@@ -1,7 +1,6 @@
 # modify from countsbio.plot in NOISeq
 CPMPlot <- function(dat, samples = NULL, toplot = "global",
                     cat.colors = NULL, legend.col = NULL, legend.inset = -0.2, ...) {
-
   ## Preparing data
   if (is.null(samples)) {
     if (NCOL(dat$result) == 1) {

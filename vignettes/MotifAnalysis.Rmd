@@ -40,11 +40,13 @@ To simplify the steps of obtaining differential expression analysis results, `DE
 ```{r atac_da_peak}
 peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
 peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-ConductDESeq2(count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
-              gene.type = "SYMBOL", outlier.detection = F, min.count = 0,
-              peak.anno.key = "All", group.key = "condition", ref.group = "WT",
-              out.folder = '/home/songyabing/R/learn/tmp/DEbPeak/ATACDE',
-              signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = '')
+ConductDESeq2(
+  count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
+  gene.type = "SYMBOL", outlier.detection = F, min.count = 0,
+  peak.anno.key = "All", group.key = "condition", ref.group = "WT",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/ATACDE",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = ""
+)
 ```
 
 
@@ -55,7 +57,7 @@ tree /home/songyabing/R/learn/tmp/DEbPeak/ATACDE
 
 Read the results:
 ```{r atac_da_peak_all}
-dds.peak.results.ordered = read.csv( "/home/songyabing/R/learn/tmp/DEbPeak/ATACDE/DEG/Condition_KO_WT_all.csv", row.names = 1)
+dds.peak.results.ordered <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/ATACDE/DEG/Condition_KO_WT_all.csv", row.names = 1)
 head(dds.peak.results.ordered)
 ```
 
@@ -67,10 +69,12 @@ Here, we will perform *de novo* motif discovery with STREME. There are **three c
 
 ```{r atac_da_motif_up_streme, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",
-               genome = '/path/to/genome.fa', streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE)
+MotifDiscovery(
+  diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",
+  genome = "/path/to/genome.fa", streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE
+)
 # after running, there will be a browser pop-up window to show the results.
 ```
 
@@ -81,11 +85,13 @@ MotifDiscovery(diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regula
 In this step, we will map *de novo* motifs against motifs provided by users (known motif database).
 
 ```{r atac_da_motif_up_tomtom, eval = FALSE}
-verteb.motifs = system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
-motif.cmp = MotifCompare(motif.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo",
-                         known.motif = verteb.motifs,
-                         tomtom.path = '~/data/software/meme-5.5.2/bin/tomtom',
-                         out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE)
+verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
+motif.cmp <- MotifCompare(
+  motif.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo",
+  known.motif = verteb.motifs,
+  tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE
+)
 # after running, there will be a browser pop-up window to show the results.
 ```
 
@@ -95,10 +101,12 @@ motif.cmp = MotifCompare(motif.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DA
 There are **three categories** for users to choose to perform motif enrichment: `Up_regulated`, `Down_regulated`, `Not_regulated`. Here, we will use `Up_regulated` as example.
 ```{r atac_da_motif_up, eval = FALSE}
 # this step is time consuming!
-da.peak.motif = MotifEnrich(de.res = dds.peak.results.ordered, reg.type = "Up_regulated",
-                            homer.motif.path = '~/anaconda3/bin/findMotifsGenome.pl',
-                            out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAmotif",
-                            other.paras = "-len 8,10,12 -size -100,50 -S 25")
+da.peak.motif <- MotifEnrich(
+  de.res = dds.peak.results.ordered, reg.type = "Up_regulated",
+  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAmotif",
+  other.paras = "-len 8,10,12 -size -100,50 -S 25"
+)
 ```
 
 The results will contains **de novo** motif results and known motif enrichment analysis results.

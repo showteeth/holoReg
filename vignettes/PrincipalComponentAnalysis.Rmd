@@ -38,9 +38,9 @@ load(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
 We will perform PCA with `prcomp`, and remove outlier samples detected by previous `QCPCA`.
 ```{r pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
 # conduct PCA
-pca.res=PCA(deobj = dds,remove.sample = outlier.res$outlier,transform.method = "rlog")
+pca.res <- PCA(deobj = dds, remove.sample = outlier.res$outlier, transform.method = "rlog")
 # get basic plots
-basic.plots=PCABasic(pca.res,colby="condition",legend.pos = "right")
+basic.plots <- PCABasic(pca.res, colby = "condition", legend.pos = "right")
 ```
 
 ### Scree plot
@@ -87,7 +87,7 @@ The lodding-related analysis in `DEbPeak` contains four aspects:
 ### Loading bar plot
 ```{r pca_loading_bar, message=FALSE, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading bar plot
-LoadingPlot(pca.res,type = "bar")
+LoadingPlot(pca.res, type = "bar")
 ```
 
 <hr />
@@ -95,15 +95,15 @@ LoadingPlot(pca.res,type = "bar")
 ### Loading heatmap
 ```{r pca_loading_heatmap, message=FALSE, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading heatmap
-LoadingPlot(pca.res,deobj = dds,type = "heat")
+LoadingPlot(pca.res, deobj = dds, type = "heat")
 ```
 
 <hr />
 
 ### Export genes
 ```{r pca_loading_export, message=FALSE, warning=FALSE}
-# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes) 
-loading.gene.df=ExportPCGenes(pca = pca.res, pc = 1:2, gene.num = 200)
+# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes)
+loading.gene.df <- ExportPCGenes(pca = pca.res, pc = 1:2, gene.num = 200)
 head(loading.gene.df)
 ```
 
@@ -114,7 +114,7 @@ head(loading.gene.df)
 # save results to working folder
 # LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)
 # return list
-loading.go.results=LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",str.width = 50,save = F)
+loading.go.results <- LoadingGO(pca.res, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", str.width = 50, save = F)
 ```
 
 <hr />
@@ -122,7 +122,7 @@ loading.go.results=LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.metho
 #### Genes with positive loaddings
 ```{r loading_go_positive, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # positive loading genes
-positive_go_results=loading.go.results[["Positive"]][["GO"]]
+positive_go_results <- loading.go.results[["Positive"]][["GO"]]
 head(positive_go_results[["table"]])
 
 positive_go_results[["plot"]]
@@ -133,7 +133,7 @@ positive_go_results[["plot"]]
 #### Genes with negative loaddings
 ```{r loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # negative loading genes
-negative_go_results=loading.go.results[["Negative"]][["GO"]]
+negative_go_results <- loading.go.results[["Negative"]][["GO"]]
 head(negative_go_results[["table"]])
 
 negative_go_results[["plot"]]
@@ -144,7 +144,7 @@ negative_go_results[["plot"]]
 ## 3D visualization
 To visualize three PCs simultaneously, `DEbPeak` provides `PCA3D` to create 3D PCA plot:
 ```{r pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
-PCA3D(pca = pca.res,color.key = "condition",main = "3D PCA")
+PCA3D(pca = pca.res, color.key = "condition", main = "3D PCA")
 ```
 
 <hr />

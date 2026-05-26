@@ -45,10 +45,12 @@ To perform differential binding analysis, we need to prepare count matrix of ChI
 * annotate the peak to its nearest gene with `ChIPseeker` (in the downstream analysis, we will not use this information)
 
 ```{r dechip_chip_matrix, eval=FALSE}
-chip.peak.meta.file = system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+chip.peak.meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
 # this will save count matrix, annotated results and peak sample metadata to consensus_peak_matrix.txt, consensus_peak_anno.txt and peak_metadata.txt
-peak.matrix.list = PeakMatrix(meta.file = chip.peak.meta.file, species = "Mouse",  seq.style = "Ensembl",
-                              summits = 0, up.dist = 250000, down.dist = 250000)
+peak.matrix.list <- PeakMatrix(
+  meta.file = chip.peak.meta.file, species = "Mouse", seq.style = "Ensembl",
+  summits = 0, up.dist = 250000, down.dist = 250000
+)
 ```
 
 <hr />
@@ -65,11 +67,13 @@ In this step, we will perform differetial expression analysis for RNA-seq:
 count.matrix.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
 meta.info.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
 gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-ConductDESeq2(count.matrix.file = count.matrix.file, meta.file = meta.info.file, data.type = "RNA",
-              gene.type = "ENSEMBL", outlier.detection = F, min.count = 10,
-              group.key = "condition", ref.group = "SHAM",
-              out.folder = '/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq',
-              signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = gmt.file)
+ConductDESeq2(
+  count.matrix.file = count.matrix.file, meta.file = meta.info.file, data.type = "RNA",
+  gene.type = "ENSEMBL", outlier.detection = F, min.count = 10,
+  group.key = "condition", ref.group = "SHAM",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = gmt.file
+)
 ```
 
 
@@ -81,7 +85,7 @@ tree /home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq
 
 Load the data:
 ```{r dechip_rna_de_data}
-enhancer.rna.res = read.csv( "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
+enhancer.rna.res <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
 head(enhancer.rna.res)
 ```
 
@@ -93,18 +97,20 @@ With the count matrix and sample metadata generated above, we will perform diffe
 ```{r dechip_chip_de, eval=FALSE}
 peak.matrix.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
 peak.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
-ConductDESeq2(count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
-              gene.type = "SYMBOL", outlier.detection = F, min.count = 0, loding.pc = 1:3,
-              peak.anno.key = "All", group.key = "Condition", ref.group = "SHAM",
-              out.folder = '/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq',
-              signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = '')
+ConductDESeq2(
+  count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
+  gene.type = "SYMBOL", outlier.detection = F, min.count = 0, loding.pc = 1:3,
+  peak.anno.key = "All", group.key = "Condition", ref.group = "SHAM",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = ""
+)
 ```
 
 The output structure is same as above.
 
 Load the data:
 ```{r dechip_chip_de_data}
-all.enhancer.res = read.csv( "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
+all.enhancer.res <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
 head(all.enhancer.res)
 ```
 
@@ -121,13 +127,13 @@ Here, we will integrate RNA-seq with **H3K4me1 ChIP-seq** data to explore the en
 ```{r dechip_de_integrate}
 # set enhancer = TRUE to use enhancer mode
 debchip.res <- DEbPeak(
-    de.res = enhancer.rna.res, peak.res = all.enhancer.res, peak.mode = "diff",  enhancer = TRUE,
-    signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0, 
-    peak.signif = "pvalue", label.key = NULL,
-    peak.signif.threshold = 0.05, peak.l2fc.threshold = 0, species = "Mouse", 
-    merge.key = "SYMBOL", n.cores = 5,
-    seq.style = "Ensembl", gtf.file = NULL, dis.threshold = 250000
-  )
+  de.res = enhancer.rna.res, peak.res = all.enhancer.res, peak.mode = "diff", enhancer = TRUE,
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0,
+  peak.signif = "pvalue", label.key = NULL,
+  peak.signif.threshold = 0.05, peak.l2fc.threshold = 0, species = "Mouse",
+  merge.key = "SYMBOL", n.cores = 5,
+  seq.style = "Ensembl", gtf.file = NULL, dis.threshold = 250000
+)
 ```
 
 <hr />
@@ -137,17 +143,21 @@ debchip.res <- DEbPeak(
 #### Venn plot
 
 ```{r debchip_de_integrate_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-debchip.plot = InteVenn(inte.res = debchip.res, inte.type = "DEbPeak", peak.mode = "diff",
-                        peak.type = "ChIP", show_percentage = FALSE)
+debchip.plot <- InteVenn(
+  inte.res = debchip.res, inte.type = "DEbPeak", peak.mode = "diff",
+  peak.type = "ChIP", show_percentage = FALSE
+)
 debchip.plot
 ```
 
 #### Quadrant diagram
 
 ```{r debchip_de_integrate_quad_plot, fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
-label.df = data.frame(Gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"))
-quad.plot = InteDiffQuad(inte.res = debchip.res, inte.type = "DEbPeak",
-                         label.df = label.df, label.color = "green")
+label.df <- data.frame(Gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"))
+quad.plot <- InteDiffQuad(
+  inte.res = debchip.res, inte.type = "DEbPeak",
+  label.df = label.df, label.color = "green"
+)
 quad.plot
 ```
 
@@ -160,8 +170,10 @@ There are **eight categories** for users to choose to perform functional enrichm
 ### Both up-regulated
 
 ```{r debchip_de_integrate_fe_up}
-debchip.up.fe.results = InteFE(inte.res = debchip.res, fe.key = "Up_Up", inte.type = "DEbPeak",
-                               gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.up.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "Up_Up", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -176,8 +188,10 @@ debchip.up.fe.results[["GO"]][["plot"]]
 ### Both down-regulated
 
 ```{r debchip_de_integrate_fe_down}
-debchip.down.fe.results = InteFE(inte.res = debchip.res, fe.key = "Down_Down", inte.type = "DEbPeak",
-                                 gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.down.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "Down_Down", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -200,9 +214,11 @@ As pointed above, there are **eight categories** for users to choose to motif en
 ```{r debchip_de_integrate_motif_up, eval = FALSE}
 # debchip.res: similar to debchip.res
 # this step is time consuming!
-FindMotif(inte.res = debchip.res, peak.motif.key = "Up_Up", peak.mode = "diff", 
-          homer.motif.path = '~/anaconda3/bin/findMotifsGenome.pl',
-          out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25")
+FindMotif(
+  inte.res = debchip.res, peak.motif.key = "Up_Up", peak.mode = "diff",
+  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
+  out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25"
+)
 ```
 
 <hr />
@@ -213,21 +229,25 @@ FindMotif(inte.res = debchip.res, peak.motif.key = "Up_Up", peak.mode = "diff",
 
 ```{r debchip_de_integrate_motif_up_denovo, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(inte.res = debchip.res, peak.motif.key = "Up_Up",
-               genome = '/path/to/genome.fa', peak.mode = "diff", 
-               streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/path/to/denovo/output")
+MotifDiscovery(
+  inte.res = debchip.res, peak.motif.key = "Up_Up",
+  genome = "/path/to/genome.fa", peak.mode = "diff",
+  streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/path/to/denovo/output"
+)
 ```
 
 #### Motif comparison
 
 ```{r debchip_de_integrate_motif_up_comparison, eval = FALSE}
-verteb.motifs = system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
+verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
 # this step is time consuming!
-chip.denovo.motif = MotifCompare(motif.folder = "/path/to/denovo/output",
-                                 known.motif = verteb.motifs, tomtom.path = '~/data/software/meme-5.5.2/bin/tomtom',
-                                 out.folder = "/path/to/denovo/output")
+chip.denovo.motif <- MotifCompare(
+  motif.folder = "/path/to/denovo/output",
+  known.motif = verteb.motifs, tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
+  out.folder = "/path/to/denovo/output"
+)
 ```
 
 <hr />
@@ -241,16 +261,20 @@ chip.denovo.motif = MotifCompare(motif.folder = "/path/to/denovo/output",
 Here, we will show the whole enhancer-gene network of **Up_Up** category:
 ```{r debchip_de_integrate_whole_network, warning=FALSE, fig.height = 10, fig.width = 11, fig.align = "center"}
 suppressWarnings(suppressMessages(library(igraph)))
-NetViz(inte.res = debchip.res, whole = TRUE, type = "Up_Up",
-       labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"), seed = 1001)
+NetViz(
+  inte.res = debchip.res, whole = TRUE, type = "Up_Up",
+  labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"), seed = 1001
+)
 ```
 
 We can extract subset of the whole network:
 ```{r debchip_de_integrate_subset_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-       gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-       peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-       show.all.labels = TRUE, seed = 1001)
+NetViz(
+  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
+  gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
+  peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
+  show.all.labels = TRUE, seed = 1001
+)
 ```
 
 <hr />
@@ -259,9 +283,11 @@ NetViz(inte.res = debchip.res, whole = FALSE, type = "Up_Up",
 
 Here, we will show enhancer-specific gene network of **Up_Up** category:
 ```{r debchip_de_integrate_gene_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-       gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-       show.all.labels = TRUE, seed = 1001)
+NetViz(
+  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
+  gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
+  show.all.labels = TRUE, seed = 1001
+)
 ```
 
 
@@ -271,9 +297,11 @@ NetViz(inte.res = debchip.res, whole = FALSE, type = "Up_Up",
 
 Here, we will show specific enhancer-gene network of **Up_Up** category:
 ```{r debchip_de_integrate_peak_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-       peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-       show.all.labels = TRUE, seed = 1001)
+NetViz(
+  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
+  peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
+  show.all.labels = TRUE, seed = 1001
+)
 ```
 
 <hr />

@@ -24,8 +24,10 @@ The raw data:
 
 ```{r raw_atac_data}
 # read the raw data
-atac.counts = utils::read.table(file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
-                                sep = "\t", header = T)
+atac.counts <- utils::read.table(
+  file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
+  sep = "\t", header = T
+)
 head(atac.counts)
 ```
 
@@ -33,8 +35,8 @@ To perform analysis (including `Quality Control`), we need to preprocess the dat
 
 ```{r preprocess_raw_atac_counts}
 # read the processed data, the feature is consist of peak region, gene symbol and annotated binding region.
-atac.counts.file = system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.counts = utils::read.table(file = atac.counts.file, sep = "\t", header = T)
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
 head(atac.counts)
 ```
 
@@ -45,8 +47,8 @@ head(atac.counts)
 And, we also need the sample metadata:
 ```{r preprocess_raw_atac_meta}
 # read the processed data
-atac.meta.file = system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-atac.meta = utils::read.table(file = atac.meta.file, sep = "\t", header = T)
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+atac.meta <- utils::read.table(file = atac.meta.file, sep = "\t", header = T)
 head(atac.meta)
 ```
 
@@ -77,9 +79,9 @@ suppressWarnings(suppressMessages(library(DEbPeak)))
 We will perform PCA with `prcomp`:
 ```{r atac_pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
 # conduct PCA
-pca.res=PCA(deobj = dds.atac,transform.method = "rlog")
+pca.res <- PCA(deobj = dds.atac, transform.method = "rlog")
 # get basic plots
-basic.plots=PCABasic(pca.res,colby="condition",legend.pos = "right")
+basic.plots <- PCABasic(pca.res, colby = "condition", legend.pos = "right")
 ```
 
 ### Scree plot
@@ -143,8 +145,8 @@ LoadingPlot(pca.res, deobj = dds.atac, data.type = "ATAC", peak.anno.key = "All"
 
 ### Export genes
 ```{r atac_pca_loading_export, message=FALSE, warning=FALSE}
-# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes) 
-loading.gene.df=ExportPCGenes(pca = pca.res, data.type = "ATAC", peak.anno.key = "All", pc = 1:2, gene.num = 200)
+# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes)
+loading.gene.df <- ExportPCGenes(pca = pca.res, data.type = "ATAC", peak.anno.key = "All", pc = 1:2, gene.num = 200)
 head(loading.gene.df)
 ```
 
@@ -155,8 +157,10 @@ head(loading.gene.df)
 # save results to working folder
 # LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)
 # return list
-loading.go.results=LoadingGO(pca.res,gene.type="SYMBOL", data.type = "ATAC", peak.anno.key = "All",
-                             go.type="BP",padj.method="BH",str.width = 50,save = F)
+loading.go.results <- LoadingGO(pca.res,
+  gene.type = "SYMBOL", data.type = "ATAC", peak.anno.key = "All",
+  go.type = "BP", padj.method = "BH", str.width = 50, save = F
+)
 ```
 
 <hr />
@@ -164,7 +168,7 @@ loading.go.results=LoadingGO(pca.res,gene.type="SYMBOL", data.type = "ATAC", pea
 #### Genes with positive loaddings
 ```{r atac_loading_go_positive, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # positive loading genes
-positive_go_results=loading.go.results[["Positive"]][["GO"]]
+positive_go_results <- loading.go.results[["Positive"]][["GO"]]
 head(positive_go_results[["table"]])
 
 positive_go_results[["plot"]]
@@ -175,7 +179,7 @@ positive_go_results[["plot"]]
 #### Genes with negative loaddings
 ```{r atac_loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # negative loading genes
-negative_go_results=loading.go.results[["Negative"]][["GO"]]
+negative_go_results <- loading.go.results[["Negative"]][["GO"]]
 head(negative_go_results[["table"]])
 
 negative_go_results[["plot"]]

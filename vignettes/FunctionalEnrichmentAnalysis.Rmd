@@ -39,8 +39,8 @@ dds$condition <- relevel(dds$condition, ref = "WT")
 # conduct differential expressed genes analysis
 dds <- DESeq(dds)
 # extract results
-dds.results <- results(dds,contrast=c("condition",'KO','WT'))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange,decreasing = TRUE),]
+dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
+dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 head(dds.results.ordered)
 ```
 
@@ -50,14 +50,14 @@ head(dds.results.ordered)
 ```{r go, message=FALSE, warning=FALSE}
 # save results to working directory
 # ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "GO")
-all.go.results=ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "GO",str.width = 50, save = F)
+all.go.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "GO", str.width = 50, save = F)
 ```
 
 ### Up regulated genes
 #### Overview
 ```{r go_up_overview, warning=FALSE}
-up.go.res=all.go.results[["UP"]][["GO"]]
-up.go.res.table=up.go.res[["table"]]
+up.go.res <- all.go.results[["UP"]][["GO"]]
+up.go.res.table <- up.go.res[["table"]]
 head(up.go.res.table)
 ```
 
@@ -76,23 +76,23 @@ Here, we can visualize selected terms with `EnrichPlot`.
 Extract results:
 ```{r go_up_select}
 # get all go results
-all.up.go.fe.res = all.go.results$UP$GO$table
+all.up.go.fe.res <- all.go.results$UP$GO$table
 # extract MF
-up.go.mf.fe.res = all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY=="MF",]
+up.go.mf.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "MF", ]
 # select terms to plot
-up.go.mf.selected = up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0017016", "GO:0031267", "GO:0017048", "GO:0005085", "GO:0005088"), ]
+up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0017016", "GO:0031267", "GO:0017048", "GO:0005085", "GO:0005088"), ]
 ```
 
 Create bar plot:
 ```{r go_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create bar plot
-EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec=c("grey", "red"))
+EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"))
 ```
 
 Create dot plot:
 ```{r go_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create dot plot
-EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec=c("grey", "red"), plot.type = "dot")
+EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />
@@ -100,8 +100,8 @@ EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec=c("grey", "red"), plot.type 
 ### Down regulated genes
 #### Overview
 ```{r go_down_overview, warning=FALSE}
-down.go.res=all.go.results[["DOWN"]][["GO"]]
-down.go.res.table = down.go.res[["table"]]
+down.go.res <- all.go.results[["DOWN"]][["GO"]]
+down.go.res.table <- down.go.res[["table"]]
 head(down.go.res.table)
 ```
 
@@ -120,23 +120,23 @@ Here, we can visualize selected terms with `EnrichPlot`.
 Extract results:
 ```{r go_down_select}
 # get all go results
-all.down.go.fe.res = all.go.results$DOWN$GO$table
+all.down.go.fe.res <- all.go.results$DOWN$GO$table
 # extract MF
-down.go.cc.fe.res = all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY=="CC",]
+down.go.cc.fe.res <- all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY == "CC", ]
 # select terms to plot
-down.go.cc.selected = down.go.cc.fe.res[down.go.cc.fe.res$ID %in% c("GO:0005604"), ]
+down.go.cc.selected <- down.go.cc.fe.res[down.go.cc.fe.res$ID %in% c("GO:0005604"), ]
 ```
 
 Create bar plot:
 ```{r go_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create bar plot
-EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec=c("grey", "red"))
+EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"))
 ```
 
 Create dot plot:
 ```{r go_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create dot plot
-EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec=c("grey", "red"), plot.type = "dot")
+EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />
@@ -145,14 +145,14 @@ EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec=c("grey", "red"), plot.typ
 ```{r kegg, message=FALSE, warning=FALSE}
 # save results to working directory
 # ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "KEGG")
-all.kegg.results=ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "KEGG", str.width = 50, save = F)
+all.kegg.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "KEGG", str.width = 50, save = F)
 ```
 
 ### Up regulated genes
 #### Overview
 ```{r kegg_up_overview, warning=FALSE}
-up.kegg.res=all.kegg.results[["UP"]][["KEGG"]]
-up.kegg.res.table=up.kegg.res[["table"]]
+up.kegg.res <- all.kegg.results[["UP"]][["KEGG"]]
+up.kegg.res.table <- up.kegg.res[["table"]]
 head(up.kegg.res.table)
 ```
 
@@ -171,21 +171,21 @@ Here, we can visualize selected terms with `EnrichPlot`.
 Extract results:
 ```{r kegg_up_select}
 # get all kegg results
-all.up.kegg.fe.res = all.kegg.results$UP$KEGG$table
+all.up.kegg.fe.res <- all.kegg.results$UP$KEGG$table
 # select terms to plot
-up.kegg.selected = all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04911", "mmu04024"), ]
+up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04911", "mmu04024"), ]
 ```
 
 Create bar plot:
 ```{r kegg_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create bar plot
-EnrichPlot(fe.res = up.kegg.selected, grad.col.vec=c("grey", "red"))
+EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
 Create dot plot:
 ```{r kegg_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create dot plot
-EnrichPlot(fe.res = up.kegg.selected, grad.col.vec=c("grey", "red"), plot.type = "dot")
+EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />
@@ -193,8 +193,8 @@ EnrichPlot(fe.res = up.kegg.selected, grad.col.vec=c("grey", "red"), plot.type =
 ### Down regulated genes
 #### Overview
 ```{r kegg_down_overview, warning=FALSE}
-down.kegg.res=all.kegg.results[["DOWN"]][["KEGG"]]
-down.kegg.res.table=down.kegg.res[["table"]]
+down.kegg.res <- all.kegg.results[["DOWN"]][["KEGG"]]
+down.kegg.res.table <- down.kegg.res[["table"]]
 head(down.kegg.res.table)
 ```
 
@@ -213,21 +213,21 @@ Here, we can visualize selected terms with `EnrichPlot`.
 Extract results:
 ```{r kegg_down_select}
 # get all kegg results
-all.down.kegg.fe.res = all.kegg.results$DOWN$KEGG$table
+all.down.kegg.fe.res <- all.kegg.results$DOWN$KEGG$table
 # select terms to plot
-down.kegg.selected = all.down.kegg.fe.res
+down.kegg.selected <- all.down.kegg.fe.res
 ```
 
 Create bar plot:
 ```{r kegg_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create bar plot
-EnrichPlot(fe.res = down.kegg.selected, grad.col.vec=c("grey", "red"))
+EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
 Create dot plot:
 ```{r kegg_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
 # create dot plot
-EnrichPlot(fe.res = down.kegg.selected, grad.col.vec=c("grey", "red"), plot.type = "dot")
+EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />
@@ -243,7 +243,7 @@ library(msigdbr)
 # list all possible species
 msigdbr_species()
 # create gene sets
-m_t2g <- msigdbr(species = "Mus musculus", category = "C5", subcategory = "BP") %>% 
+m_t2g <- msigdbr(species = "Mus musculus", category = "C5", subcategory = "BP") %>%
   dplyr::select(gs_name, entrez_gene)
 head(m_t2g)
 ```
@@ -252,14 +252,14 @@ head(m_t2g)
 
 ### GSEA
 ```{r conduct_gsea, message=FALSE, warning=FALSE}
-gsea.results=ConductGSEA(deres = dds.results.ordered,gmt.file = NULL,gene.sets = m_t2g,save = F)
+gsea.results <- ConductGSEA(deres = dds.results.ordered, gmt.file = NULL, gene.sets = m_t2g, save = F)
 ```
 
 <hr />
 
 ### Overview
 ```{r gsea_overview, warning=FALSE}
-gsea.results.table=gsea.results[["table"]]
+gsea.results.table <- gsea.results[["table"]]
 head(gsea.results.table)
 ```
 

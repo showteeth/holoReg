@@ -32,17 +32,19 @@ debchip.meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPe
 debchip.count.matrix <- read.table(file = debchip.count.file, header = T, sep = "\t")
 debchip.meta.info <- read.table(file = debchip.meta.file, header = T)
 # create DESeqDataSet object
-debchip.dds <- DESeq2::DESeqDataSetFromMatrix(countData = debchip.count.matrix, 
-                                              colData = debchip.meta.info, 
-                                              design = ~condition)
+debchip.dds <- DESeq2::DESeqDataSetFromMatrix(
+  countData = debchip.count.matrix,
+  colData = debchip.meta.info,
+  design = ~condition
+)
 
 # set control level
 debchip.dds$condition <- relevel(debchip.dds$condition, ref = "NF")
 # conduct differential expressed genes analysis
 debchip.dds <- DESeq(debchip.dds)
 # extract results
-debchip.dds.results <- results(debchip.dds,contrast=c("condition",'RX','NF'))
-debchip.dds.results.ordered <- debchip.dds.results[order(debchip.dds.results$log2FoldChange,decreasing = TRUE),]
+debchip.dds.results <- results(debchip.dds, contrast = c("condition", "RX", "NF"))
+debchip.dds.results.ordered <- debchip.dds.results[order(debchip.dds.results$log2FoldChange, decreasing = TRUE), ]
 head(debchip.dds.results.ordered)
 ```
 
@@ -53,8 +55,8 @@ head(debchip.dds.results.ordered)
 Due to the high noise of ChIP-seq experiments, control samples can be used to remove possible nonspecific interactions. Besides control samples, [replicates are another way to separate actual biological events from variability resulting from random chance](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3962196/). The peaks which have high consistency between replicates are likely to be genuine signals, and we call these peaks consensus peaks. In this step, we will get consensus peaks with [MSPC](https://genometric.github.io/MSPC/docs/quick_start/) when multiple peak files are available, but when there is only one peak file, we will use it directly (**make sure this peak file contains five columns: "chr", "start", "stop", "name", "score"**).
 ```{r debchip_consensus_peak}
 # get consensus peak
-peak.file = system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-peak.df = GetConsensusPeak(peak.file = peak.file)
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.df <- GetConsensusPeak(peak.file = peak.file)
 head(peak.df)
 ```
 
@@ -64,15 +66,17 @@ head(peak.df)
 Check the profle of consensus peaks:
 ```{r debchip_peak_profile, fig.height = 6, fig.width = 10, fig.align = "center", warning=FALSE}
 # peak profile plot
-peak.profile = PeakProfile(peak.df ,species="Mouse", by = "gene", region.type = "body", nbin = 800)
+peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
 peak.profile$profile.plot
 ```
 
 Check the reads profile with [deepTools](https://deeptools.readthedocs.io/en/latest/index.html):
 ```{r debchip_read_profile, eval=FALSE}
-ReadProfile(bw.folder = '/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq', species = "Mouse",
-            deeptools.path = "~/anaconda3/bin", 
-            out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq")
+ReadProfile(
+  bw.folder = "/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq", species = "Mouse",
+  deeptools.path = "~/anaconda3/bin",
+  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq"
+)
 ```
 
 ```{r debchip_read_profile_plot, out.height = 500, out.width=300, include=TRUE, fig.align="center", warning=FALSE, echo=FALSE}
@@ -85,8 +89,8 @@ knitr::include_graphics("/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq
 In this step, we will perform peak annotation with [ChIPseeker](https://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html). This will include annotating peaks with its nearby genes, assigning genomic region of the peaks, et al.
 ```{r debchip_peak_annotation_df}
 # peak annotation
-peak.anno = AnnoPeak(peak.df = peak.df,species = "Mouse",seq.style = "UCSC",up.dist = 20000,down.dist = 20000)
-peak.anno.df = peak.anno$df
+peak.anno <- AnnoPeak(peak.df = peak.df, species = "Mouse", seq.style = "UCSC", up.dist = 20000, down.dist = 20000)
+peak.anno.df <- peak.anno$df
 head(peak.anno.df)
 ```
 
@@ -106,10 +110,12 @@ Here, we will perform *de novo* motif discovery to illustrate the binding motif:
 
 ```{r debchip_peak_denovo, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',
-               streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/path/to/output", show.html = FALSE)
+MotifDiscovery(
+  peak.df = peak.df, genome = "/path/to/genome.fa",
+  streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/path/to/output", show.html = FALSE
+)
 # after running, there will be a browser pop-up window to show the results.
 ```
 
@@ -119,7 +125,7 @@ MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',
 In this step, we will integrate ChIP-seq and RNA-seq to get plausible direct targets of TF (in this example, Runx).
 ### Integrate
 ```{r debchip_integrate}
-debchip.res = DEbPeak(de.res = debchip.dds.results.ordered, peak.res = peak.anno.df, peak.anno.key = "Promoter", merge.key="SYMBOL", species = "Mouse")
+debchip.res <- DEbPeak(de.res = debchip.dds.results.ordered, peak.res = peak.anno.df, peak.anno.key = "Promoter", merge.key = "SYMBOL", species = "Mouse")
 head(debchip.res)
 ```
 
@@ -130,8 +136,10 @@ head(debchip.res)
 # DE and ChIP venn plot
 # debchip.plot = PlotDEbPeak(debchip.res, peak.type = "ChIP", show_percentage=FALSE)
 # debchip.plot
-debchip.plot = InteVenn(inte.res = debchip.res, inte.type = "DEbPeak", peak.type = "ChIP", 
-                        peak.mode = "consensus", gene.col = "SYMBOL",show_percentage = FALSE)
+debchip.plot <- InteVenn(
+  inte.res = debchip.res, inte.type = "DEbPeak", peak.type = "ChIP",
+  peak.mode = "consensus", gene.col = "SYMBOL", show_percentage = FALSE
+)
 debchip.plot
 ```
 
@@ -143,10 +151,12 @@ There are **five categories** for users to choose to perform functional enrichme
 ### UPbPeak
 ```{r debchip_integrate_fe_up}
 # functional enrichment on direct targets
-# debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak", 
+# debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak",
 #                                   gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.up.fe.results = InteFE(inte.res = debchip.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
-                               gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.up.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -162,10 +172,12 @@ debchip.up.fe.results[["GO"]][["plot"]]
 ### DOWNbPeak
 ```{r debchip_integrate_fe_down}
 # functional enrichment on direct targets
-# debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak", 
+# debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak",
 #                                     gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.down.fe.results = InteFE(inte.res = debchip.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
-                                 gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.down.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:

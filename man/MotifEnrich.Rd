@@ -37,7 +37,7 @@ For edgeR results, can be chosen from FDR, PValue. Default: padj.}
 \item{other.paras}{Parameter for \code{findMotifsGenome.pl}, can be '-len 8,10,12 -size -100,50 -S 25'. Default: NULL.}
 }
 \value{
-
+Dataframe contains known motif enrichment results.
 }
 \description{
 Motif Enrichment for Differentially Accessible/Binding Peaks.

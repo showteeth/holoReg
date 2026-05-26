@@ -4,7 +4,17 @@
 \alias{ExtractGEOExp}
 \title{Extract Raw Count Matrix.}
 \usage{
-ExtractGEOExp(pf.obj, acce, supp.idx = 1, down.supp = FALSE, timeout = 3600)
+ExtractGEOExp(
+  pf.obj,
+  acce,
+  supp.idx = 1,
+  down.supp = FALSE,
+  timeout = 3600,
+  file.regex = NULL,
+  extra.cols = c("chr", "start", "end", "strand", "length", "width", "chromosome",
+    "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop"),
+  transpose = TRUE
+)
 }
 \arguments{
 \item{pf.obj}{GEO object of platform.}
@@ -18,14 +28,17 @@ download supplementary files. If FALSE, use \code{ExpressionSet} (If contains no
 download supplementary files automatically). Default: FALSE.}
 
 \item{timeout}{Timeout for \code{\link{download.file}}. Default: 3600.}
+
+\item{file.regex}{The regex to extract correct count matrix files. Default: NULL.}
+
+\item{extra.cols}{Extra columns to remove, e.g., "Chr", "Start", "End", "Strand", "Length" (featureCounts).
+Default: "chr", "start", "end", "strand", "length", "width", "chromosome", "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop".}
+
+\item{transpose}{Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.}
 }
 \value{
-A dataframe.
+Count matrix.
 }
 \description{
 Extract Raw Count Matrix.
-}
-\examples{
-# pf.obj = GEOobj(acce = "GSE147507", platform = "GPL28369")
-# count.mat = ExtractGEOExp(pf.obj, acce = "GSE147507")
 }

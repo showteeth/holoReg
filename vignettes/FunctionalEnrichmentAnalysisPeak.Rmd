@@ -31,8 +31,10 @@ The raw data:
 
 ```{r raw_atac_data}
 # read the raw data
-atac.counts = utils::read.table(file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
-                                sep = "\t", header = T)
+atac.counts <- utils::read.table(
+  file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
+  sep = "\t", header = T
+)
 head(atac.counts)
 ```
 
@@ -40,8 +42,8 @@ To perform analysis (including `Quality Control`), we need to preprocess the dat
 
 ```{r preprocess_raw_atac_counts}
 # read the processed data, the feature is consist of peak region, gene symbol and annotated binding region.
-atac.counts.file = system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.counts = utils::read.table(file = atac.counts.file, sep = "\t", header = T)
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
 head(atac.counts)
 ```
 
@@ -52,8 +54,8 @@ head(atac.counts)
 And, we also need the sample metadata:
 ```{r preprocess_raw_atac_meta}
 # read the processed data
-atac.meta.file = system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-atac.meta = utils::read.table(file = atac.meta.file, sep = "\t", header = T)
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+atac.meta <- utils::read.table(file = atac.meta.file, sep = "\t", header = T)
 head(atac.meta)
 ```
 
@@ -88,8 +90,8 @@ dds.atac$condition <- relevel(dds.atac$condition, ref = "WT")
 # conduct differential expressed genes analysis
 dds.atac <- DESeq(dds.atac)
 # extract results
-dds.atac.results <- results(dds.atac,contrast=c("condition",'KO','WT'))
-dds.atac.results.ordered <- dds.atac.results[order(dds.atac.results$log2FoldChange,decreasing = TRUE),]
+dds.atac.results <- results(dds.atac, contrast = c("condition", "KO", "WT"))
+dds.atac.results.ordered <- dds.atac.results[order(dds.atac.results$log2FoldChange, decreasing = TRUE), ]
 head(dds.atac.results.ordered)
 ```
 
@@ -100,18 +102,20 @@ Different from those in RNA-seq [Functional Enrichment Analysis (RNA-seq)](https
 
 ```{r atac_go, message=FALSE, warning=FALSE}
 # save results to working directory
-# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All", 
+# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
 #           gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "GO")
 # return list of results
-all.go.results=ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All", 
-                         gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0,enrich.type = "GO",str.width = 50, save = F)
+all.go.results <- ConductFE(
+  deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
+  gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "GO", str.width = 50, save = F
+)
 ```
 
 ### Up regulated genes
 #### Overview
 ```{r atac_go_up_overview, warning=FALSE}
-up.go.res=all.go.results[["UP"]][["GO"]]
-up.go.res.table=up.go.res[["table"]]
+up.go.res <- all.go.results[["UP"]][["GO"]]
+up.go.res.table <- up.go.res[["table"]]
 head(up.go.res.table)
 ```
 
@@ -127,8 +131,8 @@ up.go.res[["plot"]]
 ### Down regulated genes
 #### Overview
 ```{r atac_go_down_overview, warning=FALSE}
-down.go.res=all.go.results[["DOWN"]][["GO"]]
-down.go.res.table = down.go.res[["table"]]
+down.go.res <- all.go.results[["DOWN"]][["GO"]]
+down.go.res.table <- down.go.res[["table"]]
 head(down.go.res.table)
 ```
 
@@ -144,17 +148,19 @@ down.go.res[["plot"]]
 ## KEGG enrichment
 ```{r atac_kegg, message=FALSE, warning=FALSE}
 # save results to working directory
-# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All", 
+# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
 #           gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0,enrich.type = "KEGG")
-all.kegg.results=ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All", 
-                           gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0,enrich.type = "KEGG", str.width = 50, save = F)
+all.kegg.results <- ConductFE(
+  deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
+  gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "KEGG", str.width = 50, save = F
+)
 ```
 
 ### Up regulated genes
 #### Overview
 ```{r atac_kegg_up_overview, warning=FALSE}
-up.kegg.res=all.kegg.results[["UP"]][["KEGG"]]
-up.kegg.res.table=up.kegg.res[["table"]]
+up.kegg.res <- all.kegg.results[["UP"]][["KEGG"]]
+up.kegg.res.table <- up.kegg.res[["table"]]
 head(up.kegg.res.table)
 ```
 
@@ -170,8 +176,8 @@ up.kegg.res[["plot"]]
 ### Down regulated genes
 #### Overview
 ```{r atac_kegg_down_overview, warning=FALSE}
-down.kegg.res=all.kegg.results[["DOWN"]][["KEGG"]]
-down.kegg.res.table=down.kegg.res[["table"]]
+down.kegg.res <- all.kegg.results[["DOWN"]][["KEGG"]]
+down.kegg.res.table <- down.kegg.res[["table"]]
 head(down.kegg.res.table)
 ```
 

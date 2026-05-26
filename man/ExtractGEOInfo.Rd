@@ -17,7 +17,3 @@ A dataframe.
 \description{
 Extract GEO Study Information.
 }
-\examples{
-# pf.obj = GEOobj(acce = "GSE147507", platform = "GPL28369")
-# pf.info = ExtractGEOInfo(pf.obj)
-}

@@ -2,20 +2,44 @@
 % Please edit documentation in R/ParseGEO.R
 \name{ExtractGEOMeta}
 \alias{ExtractGEOMeta}
-\title{Extract Sample Metadata.}
+\title{Extract Sample Metadata from GEO.}
 \usage{
-ExtractGEOMeta(pf.obj)
+ExtractGEOMeta(
+  acce,
+  platform = NULL,
+  down.supp = FALSE,
+  supp.idx = 1,
+  timeout = 3600,
+  ...
+)
 }
 \arguments{
-\item{pf.obj}{GEO object of platform.}
+\item{acce}{GEO accession number.}
+
+\item{platform}{Platform information/field. Default: NULL (all platforms).}
+
+\item{down.supp}{Logical value, whether to download supplementary files to extract sample metadata. If TRUE, always
+download supplementary files. If FALSE, extract GEO sample metadata. Default: FALSE.}
+
+\item{supp.idx}{The index of supplementary files to download. Default: 1.}
+
+\item{timeout}{Timeout for \code{\link{download.file}}. Default: 3600.}
+
+\item{...}{Parameters for \code{\link{getGEO}}.}
 }
 \value{
-A dataframe.
+Dataframe contains all metadata of provided GEO accession number.
 }
 \description{
-Extract Sample Metadata.
+Extract Sample Metadata from GEO.
 }
 \examples{
-# pf.obj = GEOobj(acce = "GSE147507", platform = "GPL28369")
-# pf.info = ExtractGEOMeta(pf.obj)
+\donttest{
+# users may need to set the size of the connection buffer
+# Sys.setenv("VROOM_CONNECTION_SIZE" = 131072 * 60)
+# extract GEO sample metadata of specified platform
+GSE223226.meta <- ExtractGEOMeta(acce = "GSE223226", platform = "GPL24995")
+# extract sample metadata from supplementary files
+GSE292261.meta.supp <- ExtractGEOMetaSupp(acce = "GSE292261", supp.idx = 4)
+}
 }

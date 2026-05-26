@@ -33,8 +33,8 @@ dds$condition <- relevel(dds$condition, ref = "WT")
 # conduct differential expressed genes analysis
 dds <- DESeq(dds)
 # extract results
-dds.results <- results(dds,contrast=c("condition",'KO','WT'))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange,decreasing = TRUE),]
+dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
+dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 head(dds.results.ordered)
 ```
 
@@ -48,7 +48,7 @@ head(count.matrix)
 
 After gene IDs conversion:
 ```{r convert_normal, warning=FALSE}
-count.matrix <- IDConversion(deres = count.matrix, gene.type = "ENSEMBL",sort.key=NULL)
+count.matrix <- IDConversion(deres = count.matrix, gene.type = "ENSEMBL", sort.key = NULL)
 head(count.matrix)
 ```
 
@@ -58,7 +58,7 @@ head(count.matrix)
 The gene length is useful when perfrom count normalization (**RPKM** and **TPM**). Here, we provide `GetGeneLength` to calculate gene length:
 ```{r geneLength, warning=FALSE, eval=F}
 # this will get DEbPeak_geneLength.txt file in working directory, you can also provide out.file
-GetGeneLength(gtf.file = '/path/to/gtf', save = TRUE)
+GetGeneLength(gtf.file = "/path/to/gtf", save = TRUE)
 ```
 
 <hr />
@@ -74,7 +74,7 @@ $$
 $$
 
 ```{r cpm ,warning=FALSE}
-cpm.matrix=NormalizedCount(dds, norm.type="CPM")
+cpm.matrix <- NormalizedCount(dds, norm.type = "CPM")
 head(cpm.matrix)
 ```
 
@@ -83,7 +83,7 @@ head(cpm.matrix)
 ### TMM
 edgeR’s *T*rimmed *M*ean of *M* values (TMM) takes into account the **sequencing depth**, **RNA composition**, and **gene length**. For detailed information, please refer to [A scaling normalization method for differential expression analysis of RNA-seq data](https://genomebiology.biomedcentral.com/articles/10.1186/gb-2010-11-3-r25).
 ```{r tmm ,warning=FALSE}
-tmm.matrix=NormalizedCount(dds, norm.type="TMM")
+tmm.matrix <- NormalizedCount(dds, norm.type = "TMM")
 head(tmm.matrix)
 ```
 
@@ -92,7 +92,7 @@ head(tmm.matrix)
 ### DESeq2’s median of ratios
 DESeq2’s median of ratios takes into account the **sequencing depth** and **RNA composition**. For detailed information, please refer to [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8).
 ```{r deseq2_norm ,warning=FALSE}
-deseq2.matrix=NormalizedCount(dds, norm.type="DESeq2")
+deseq2.matrix <- NormalizedCount(dds, norm.type = "DESeq2")
 head(deseq2.matrix)
 ```
 
@@ -107,7 +107,7 @@ $$
 
 ```{r rpkm, warning=FALSE, eval=F}
 # you can either provide gtf.file or gene.length.file
-rpkm.matrix=NormalizedCount(dds,gtf.file = '/path/to/gtf', norm.type="RPKM")
+rpkm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "RPKM")
 ```
 
 <hr />
@@ -127,7 +127,7 @@ $$
 
 ```{r tpm, warning=FALSE, eval=F}
 # you can either provide gtf.file or gene.length.file
-tpm.matrix=NormalizedCount(dds,gtf.file = '/path/to/gtf', norm.type="TPM")
+tpm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "TPM")
 ```
 
 <hr />

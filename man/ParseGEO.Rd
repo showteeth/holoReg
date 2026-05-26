@@ -2,34 +2,97 @@
 % Please edit documentation in R/ParseGEO.R
 \name{ParseGEO}
 \alias{ParseGEO}
-\title{Parse GEO Data.}
+\title{Download Matrix from GEO and Load to DESeq2.}
 \usage{
-ParseGEO(acce, platform, supp.idx = 1, down.supp = FALSE, timeout = 3600, ...)
+ParseGEO(
+  acce,
+  platform = NULL,
+  down.supp = FALSE,
+  supp.idx = 1,
+  timeout = 3600,
+  file.regex = NULL,
+  extra.cols = c("chr", "start", "end", "strand", "length", "width", "chromosome",
+    "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop"),
+  count.col = 2,
+  transpose = TRUE,
+  load2R = TRUE,
+  meta.data = NULL,
+  fmu = NULL,
+  ...
+)
 }
 \arguments{
 \item{acce}{GEO accession number.}
 
-\item{platform}{Platform information/field.}
+\item{platform}{Platform information/field. Disable when \code{down.supp} is TRUE. Default: NULL (disable).}
+
+\item{down.supp}{Logical value, whether to download supplementary files to create count matrix. If TRUE, always
+download supplementary files. If FALSE, use \code{ExpressionSet} (If contains non-integer or empty,
+download supplementary files automatically). Default: FALSE.}
 
 \item{supp.idx}{The index of supplementary files to download. This should be consistent with \code{platform}. Default: 1.}
 
-\item{down.supp}{Logical value, whether to download supplementary files to create count matrix. If TRUE, always
-download supplementary files. If FALSE, use \code{ExpressionSet} (If contains non-integer or emoty,
-download supplementary files automatically). Default: FALSE.}
-
 \item{timeout}{Timeout for \code{\link{download.file}}. Default: 3600.}
 
-\item{...}{Parameters for \code{\link{getGEO}}.}
+\item{file.regex}{The regex to extract correct count matrix files.
+Default: NULL (when multiple file extensions are available in the downloaded tar file, use the first file extension).}
+
+\item{extra.cols}{Extra columns to remove, e.g., "Chr", "Start", "End", "Strand", "Length" (featureCounts).
+Default: "chr", "start", "end", "strand", "length", "width", "chromosome", "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop".}
+
+\item{count.col}{The column index used when the count matrix is from STAR. 2: counts for unstranded RNA-seq;
+3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
+4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.}
+
+\item{transpose}{Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.}
+
+\item{load2R}{Logical value, whether to load the count matrix to R. Default: TRUE.}
+
+\item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL.}
+
+\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL.}
+
+\item{...}{Parameters for \code{\link{getGEO}}. Used when \code{down.supp} is FALSE.}
 }
 \value{
-List contains GEO object of platform, study information, raw count matrix and metadata.
+If \code{load2R} is FALSE, return count matrix, else return DESeqDataSet.
 }
 \description{
-Parse GEO Data.
+Download Matrix from GEO and Load to DESeq2.
 }
 \examples{
-# GSE149838.list = ParseGEO(acce = "GSE149838", platform = "GPL21626")
-# GPL28369 is consistent with first supplementary file
-# GSE147507.list = ParseGEO(acce = "GSE147507", platform = "GPL28369", supp.idx = 1)
-# GSE122774.list = ParseGEO(acce = "GSE122774", platform = "GPL17021")
+\dontrun{
+# supplementary file (subfile) format: tar.gz (txt.gz)
+GSE223226.dds <- ParseGEO(
+  acce = "GSE223226",
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1 # specify the index of used supplementary file
+)
+# supplementary file (subfile) format: csv.gz
+GSE214129.dds <- ParseGEO(
+  acce = "GSE214129",
+  down.supp = TRUE, supp.idx = 1,
+  timeout = 36000
+)
+# supplementary file (subfile) format: csv.gz; transposed matrix (row: cell, column: gene)
+GSE292261.dds <- ParseGEO(
+  acce = "GSE292261",
+  down.supp = TRUE, supp.idx = 2,
+  timeout = 36000
+)
+# supplementary file (subfile) format: tar.gz (tab.gz); mixture of files
+GSE192616.dds <- ParseGEO(
+  acce = "GSE192616",
+  down.supp = TRUE, supp.idx = 3,
+  file.regex = "ReadsPerGene.out.tab", # extract correct count matrix files
+  count.col = 2, # use counts for unstranded RNA-seq
+  timeout = 36000
+)
+# supplementary file (subfile) format: xlsx; output by featureCounts, with useless columns ("Chr", "Start", "End", "Strand", "Length")
+GSE182219.dds <- ParseGEO(
+  acce = "GSE182219",
+  down.supp = TRUE, supp.idx = 1,
+  timeout = 36000
+)
+}
 }

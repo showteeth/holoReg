@@ -388,7 +388,6 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
 ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           pc = 1:5, gene.num = 10) {
-
   # check parameters
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)

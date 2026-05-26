@@ -1,3 +1,9 @@
+# DEbPeak 1.4.2
+## Minor changes
+* Update `ParseGEO`, `ExtractGEOMeta`.
+
+-------------
+
 # DEbPeak 1.4.1
 ## Minor changes
 * Check valid columns in `ExtractGEOMeta`.

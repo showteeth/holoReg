@@ -53,41 +53,47 @@ rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 
 ```{r debatac_rna_deg_infer_prepare}
 # up-regulated genes
-rna.up.sig.df = rna.diff %>%
+rna.up.sig.df <- rna.diff %>%
   dplyr::filter(padj < 0.05 & log2FoldChange > 0)
 # non-differentially expressed genes
-rna.contorl.df = rna.diff %>%
-  dplyr::filter(padj > 0.5 & abs(log2FoldChange) <0.25)
+rna.contorl.df <- rna.diff %>%
+  dplyr::filter(padj > 0.5 & abs(log2FoldChange) < 0.25)
 ```
 
 While [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) only support human genes, we need to convert the mouse genes to their human orthologs.
 
 ```{r debatac_rna_deg_infer_convert, eval=FALSE}
 # convert mouse gene symbol to human entrez id
-Mouse2HumanEntrez <- function(x){
+Mouse2HumanEntrez <- function(x) {
   require("biomaRt")
-  human = biomaRt::useMart("ensembl", dataset = "hsapiens_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  mouse = biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  m2h = biomaRt::getLDS(attributes = c("mgi_symbol"), filters = "mgi_symbol", values = x ,
-                        mart = mouse, attributesL = c("entrezgene_id"), martL = human, uniqueRows=T)
+  human <- biomaRt::useMart("ensembl", dataset = "hsapiens_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
+  mouse <- biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
+  m2h <- biomaRt::getLDS(
+    attributes = c("mgi_symbol"), filters = "mgi_symbol", values = x,
+    mart = mouse, attributesL = c("entrezgene_id"), martL = human, uniqueRows = T
+  )
   m2h.ids <- unique(m2h[, 2])
   return(m2h.ids)
 }
 # convert mouse gene symbol to human entrez id
-rna.upsig.ids = Mouse2HumanEntrez(x = rownames(rna.up.sig.df))
-write.table(x = rna.upsig.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt",
-            quote = F, row.names = F, col.names = F)
-rna.contorl.ids = Mouse2HumanEntrez(x = rownames(rna.contorl.df))
-write.table(x = rna.contorl.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt",
-            quote = F, row.names = F, col.names = F)
+rna.upsig.ids <- Mouse2HumanEntrez(x = rownames(rna.up.sig.df))
+write.table(
+  x = rna.upsig.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt",
+  quote = F, row.names = F, col.names = F
+)
+rna.contorl.ids <- Mouse2HumanEntrez(x = rownames(rna.contorl.df))
+write.table(
+  x = rna.contorl.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt",
+  quote = F, row.names = F, col.names = F
+)
 ```
 
 The above codes are slow, we will load pre-run results:
 ```{r debatac_rna_deg_infer_convert_load}
-rna.upsig.ids.df = read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt")
-rna.upsig.ids = rna.upsig.ids.df$V1
-rna.contorl.ids.df = read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt")
-rna.contorl.ids = rna.contorl.ids.df$V1
+rna.upsig.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt")
+rna.upsig.ids <- rna.upsig.ids.df$V1
+rna.contorl.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt")
+rna.contorl.ids <- rna.contorl.ids.df$V1
 ```
 
 <hr />
@@ -95,7 +101,7 @@ rna.contorl.ids = rna.contorl.ids.df$V1
 ## Identify TFs with ChEA3
 
 ```{r debatac_rna_deg_infer_chea3}
-chea3.res = InferRegulator(genes = rownames(rna.up.sig.df), method = "ChEA3", species = "Mouse")
+chea3.res <- InferRegulator(genes = rownames(rna.up.sig.df), method = "ChEA3", species = "Mouse")
 head(chea3.res)
 ```
 
@@ -109,8 +115,10 @@ VizRegulator(infer.res = chea3.res, method = "ChEA3", label.gene = c("RUNX1", "R
 ## Identify TFs with BART2
 
 ```{r debatac_rna_deg_infer_bart2}
-bart2.res = InferRegulator(genes = rownames(rna.up.sig.df), method = "BART2", 
-                           species = "Mouse", bart2.path = "~/anaconda3/envs/bart2/bin/bart2")
+bart2.res <- InferRegulator(
+  genes = rownames(rna.up.sig.df), method = "BART2",
+  species = "Mouse", bart2.path = "~/anaconda3/envs/bart2/bin/bart2"
+)
 head(bart2.res)
 ```
 
@@ -124,7 +132,7 @@ VizRegulator(infer.res = bart2.res, method = "BART2", label.gene = c("RUNX1", "R
 ## Identify TFs with TFEA.ChIP
 
 ```{r debatac_rna_deg_infer_tfea}
-tfea.res = InferRegulator(genes = rna.upsig.ids, control.genes = rna.contorl.ids, method = "TFEA.ChIP")
+tfea.res <- InferRegulator(genes = rna.upsig.ids, control.genes = rna.contorl.ids, method = "TFEA.ChIP")
 head(tfea.res)
 ```
 

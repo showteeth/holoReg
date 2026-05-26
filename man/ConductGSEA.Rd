@@ -15,8 +15,7 @@ ConductGSEA(
   minGSSize = 10,
   maxGSSize = 500,
   pvalue = 0.05,
-  padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr",
-    "none"),
+  padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
   save = TRUE,
   ...
 )

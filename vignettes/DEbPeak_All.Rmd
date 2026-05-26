@@ -91,7 +91,7 @@ Here, we will extract data from [GSE122774](https://www.ncbi.nlm.nih.gov/geo/que
 # library DEbPeak
 suppressWarnings(suppressMessages(library(DEbPeak)))
 # extract data from GEO
-GSE122774.list = ParseGEO(acce = "GSE122774", platform = "GPL17021")
+GSE122774.list <- ParseGEO(acce = "GSE122774", platform = "GPL17021")
 ```
 
 The GEO object:
@@ -164,22 +164,22 @@ QC on samples including four aspects:
 
 ### Euclidean distance and pearson correlation coefficient
 ```{r qc_samples_sr, warning=FALSE,fig.height = 5, fig.width = 10, fig.align = "center"}
-SampleRelation(deobj = dds,transform.method = "rlog",anno.key = "condition")
+SampleRelation(deobj = dds, transform.method = "rlog", anno.key = "condition")
 ```
 
 ----------
 
 ### PCA
 ```{r qc_samples_pca, warning=FALSE,fig.height = 8, fig.width = 6, fig.align = "center"}
-qc.pca.res=PCA(deobj = dds,transform.method = "rlog")
-PCAtools::biplot(qc.pca.res,x="PC1",y="PC2",colby="condition",legendPosition="bottom")
+qc.pca.res <- PCA(deobj = dds, transform.method = "rlog")
+PCAtools::biplot(qc.pca.res, x = "PC1", y = "PC2", colby = "condition", legendPosition = "bottom")
 ```
 
 ----------
 
 ### outlier detection with robust PCA
 ```{r qc_samples_outlier, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
-outlier.res=OutlierDetection(deobj = dds,var.genes = NULL,transform.method = "rlog")
+outlier.res <- OutlierDetection(deobj = dds, var.genes = NULL, transform.method = "rlog")
 outlier.res$outlier
 outlier.res$plot
 ```
@@ -188,15 +188,19 @@ For batch correction and outlier detection, you can use the following codes:
 ```{r qc_samples_box, warning=FALSE,eval=FALSE}
 # batch effect correction
 # this is a demo scripts
-batch.res=QCPCA(deobj = dds,var.genes = NULL,remove.sample=NULL,transform.method = "rlog",batch = "cell",
-                colby = "dex", outlier.detection = F)
+batch.res <- QCPCA(
+  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog", batch = "cell",
+  colby = "dex", outlier.detection = F
+)
 batch.res$plot
 # outlier detection
-outlier.res=QCPCA(deobj = dds,var.genes = NULL,remove.sample=NULL,transform.method = "rlog",
-                  outlier.detection = T,rpca.method = "PcaGrid")
+outlier.res <- QCPCA(
+  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = T, rpca.method = "PcaGrid"
+)
 outlier.res$plot
 # the final dds
-dds=outlier.res$deobj # or outlier.res$plot
+dds <- outlier.res$deobj # or outlier.res$plot
 ```
 
 ----------
@@ -205,9 +209,9 @@ dds=outlier.res$deobj # or outlier.res$plot
 ## basic info
 ```{r pca_basic, warning=FALSE, fig.align = "center"}
 # conduct PCA
-pca.res=PCA(deobj = dds,remove.sample = outlier.res$outlier,transform.method = "rlog")
+pca.res <- PCA(deobj = dds, remove.sample = outlier.res$outlier, transform.method = "rlog")
 # get basic plots
-basic.plots=PCABasic(pca.res,colby="condition",legend.pos = "right")
+basic.plots <- PCABasic(pca.res, colby = "condition", legend.pos = "right")
 ```
 
 ### screen plot
@@ -231,19 +235,19 @@ basic.plots[["pairs"]]
 ### loading bar plot
 ```{r pca_loading_bar, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading bar plot
-LoadingPlot(pca.res,type = "bar")
+LoadingPlot(pca.res, type = "bar")
 ```
 
 ### loading heatmap
 ```{r pca_loading_heatmap, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading heatmap
-LoadingPlot(pca.res,deobj = dds,type = "heat")
+LoadingPlot(pca.res, deobj = dds, type = "heat")
 ```
 
 ### export loading genes
 ```{r pca_loading_export, warning=FALSE}
-# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes) 
-loading.gene.df=ExportPCGenes(pca = pca.res, pc = 1:2, gene.num = 200)
+# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes)
+loading.gene.df <- ExportPCGenes(pca = pca.res, pc = 1:2, gene.num = 200)
 head(loading.gene.df)
 ```
 
@@ -252,13 +256,13 @@ head(loading.gene.df)
 # save results to working folder
 # LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)
 # return list
-loading.go.results=LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",str.width = 50,save = F)
+loading.go.results <- LoadingGO(pca.res, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", str.width = 50, save = F)
 ```
 
 #### positive loading genes GO
 ```{r loading_go_positive, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # positive loading genes
-positive_go_results=loading.go.results[["Positive"]][["GO"]]
+positive_go_results <- loading.go.results[["Positive"]][["GO"]]
 head(positive_go_results[["table"]])
 
 positive_go_results[["plot"]]
@@ -267,7 +271,7 @@ positive_go_results[["plot"]]
 #### negative loading genes GO
 ```{r loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
 # negative loading genes
-negative_go_results=loading.go.results[["Negative"]][["GO"]]
+negative_go_results <- loading.go.results[["Negative"]][["GO"]]
 head(negative_go_results[["table"]])
 
 negative_go_results[["plot"]]
@@ -277,7 +281,7 @@ negative_go_results[["plot"]]
 
 ## 3D visualization
 ```{r pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
-PCA3D(pca = pca.res,color.key = "condition",main = "3D PCA")
+PCA3D(pca = pca.res, color.key = "condition", main = "3D PCA")
 ```
 
 --------------
@@ -291,24 +295,24 @@ dds$condition <- relevel(dds$condition, ref = "WT")
 # conduct differential expressed genes analysis
 dds <- DESeq(dds)
 # extract results
-dds.results <- results(dds,contrast=c("condition",'KO','WT'))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange,decreasing = TRUE),]
+dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
+dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 head(dds.results.ordered)
 ```
 
 For `edgeR` results:
 ```{r degs_edger, warning=FALSE}
 library(edgeR)
-snon.edgeR=DGEList(counts=count.matrix, group=meta.info$condition)
-keep <- filterByExpr(snon.edgeR,min.count=10)
-snon.edgeR <- snon.edgeR[keep, , keep.lib.sizes=FALSE]
+snon.edgeR <- DGEList(counts = count.matrix, group = meta.info$condition)
+keep <- filterByExpr(snon.edgeR, min.count = 10)
+snon.edgeR <- snon.edgeR[keep, , keep.lib.sizes = FALSE]
 snon.edgeR <- calcNormFactors(snon.edgeR)
-snon.edgeR$samples$group <- relevel(snon.edgeR$samples$group, ref="WT")
-design <- model.matrix(~snon.edgeR$samples$group)
+snon.edgeR$samples$group <- relevel(snon.edgeR$samples$group, ref = "WT")
+design <- model.matrix(~ snon.edgeR$samples$group)
 snon.edgeR <- estimateDisp(snon.edgeR, design)
 fit <- glmQLFit(snon.edgeR, design)
-qlf <- glmQLFTest(fit, coef=2)
-all.res <- topTags(qlf,n=nrow(snon.edgeR$counts))$table
+qlf <- glmQLFTest(fit, coef = 2)
+all.res <- topTags(qlf, n = nrow(snon.edgeR$counts))$table
 head(all.res)
 ```
 
@@ -318,66 +322,90 @@ head(all.res)
 ### VolcanoPlot
 ```{r volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
 # VolcanoPlot for DESeq2
-VolcanoPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-            point.alpha = 0.8, label.color=c("purple","green"),tick.trans = NULL)
+VolcanoPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL
+)
 
 # VolcanoPlot for edgeR
-VolcanoPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-            label.color=c("purple","green"),tick.trans = NULL)
+VolcanoPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green"), tick.trans = NULL
+)
 ```
 
 ### ScatterPlot
 ```{r ScatterPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # ScatterPlot for DESeq2
-ScatterPlot(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-            ref.group = "WT",signif="pvalue",l2fc.threshold=0.3,label.num = 2,
-            point.alpha = 0.8,label.color=c("purple","green"))
+ScatterPlot(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # ScatterPlot for edgeR
-ScatterPlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-            ref.group = "WT",signif="PValue",l2fc.threshold=0.3,label.num = 2,
-            point.alpha = 0.8,label.color=c("purple","green"))
+ScatterPlot(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 ```
 
 ### MAPlot
 ```{r MAPlot,warning=FALSE ,fig.height = 6, fig.width = 8, fig.align = "center"}
 # MAPlot for DESeq2
-MAPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-       point.alpha = 0.8, label.color=c("purple","green"))
+MAPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # MAPlot for edgeR
-MAPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-       label.color=c("purple","green"))
+MAPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green")
+)
 ```
 
 ### RankPlot
 ```{r RankPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # RankPlot for DESeq2
-RankPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-         point.alpha = 0.8, label.color=c("purple","green"))
+RankPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # RankPlot for edgeR
-RankPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-         label.color=c("purple","green"))
+RankPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green")
+)
 ```
 
 ### GenePlot
 ```{r GenePlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # GenePlot for DESeq2
-GenePlot(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-         ref.group = "WT",fill.color=c("red","blue"), fill.alpha = 0.8,
-         gene.num =2,signif="pvalue",l2fc.threshold=0.3)
+GenePlot(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
+  gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3
+)
 # GenePlot for edgeR
-GenePlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-         ref.group = "WT",fill.color=c("red","blue"),fill.alpha = 0.8,
-         gene.num =2,signif="PValue",l2fc.threshold=0.3)
+GenePlot(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
+  gene.num = 2, signif = "PValue", l2fc.threshold = 0.3
+)
 ```
 
 ### DEHeatmap
 ```{r DEHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
 # DEHeatmap for DESeq2
-DEHeatmap(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-          ref.group = "WT", signif="pvalue",l2fc.threshold=0.3)
+DEHeatmap(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3
+)
 # DEHeatmap for edgeR
-DEHeatmap(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-          ref.group = "WT", signif="PValue",l2fc.threshold=0.3)
+DEHeatmap(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3
+)
 ```
 
 ---------------------
@@ -387,14 +415,14 @@ DEHeatmap(deobj = snon.edgeR,deres = all.res,group.key = "condition",
 ```{r go, warning=FALSE}
 # save results to working directory
 # ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "GO")
-all.go.results=ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "GO",str.width = 50, save = F)
+all.go.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "GO", str.width = 50, save = F)
 ```
 
 ### Up regulated
 #### overview
 ```{r go_up_overview, warning=FALSE}
-up.go.res=all.go.results[["UP"]][["GO"]]
-up.go.res.table=up.go.res[["table"]]
+up.go.res <- all.go.results[["UP"]][["GO"]]
+up.go.res.table <- up.go.res[["table"]]
 head(up.go.res.table)
 ```
 
@@ -408,8 +436,8 @@ up.go.res[["plot"]]
 ### Down regulated
 #### overview
 ```{r go_down_overview, warning=FALSE}
-down.go.res=all.go.results[["DOWN"]][["GO"]]
-down.go.res.table = down.go.res[["table"]]
+down.go.res <- all.go.results[["DOWN"]][["GO"]]
+down.go.res.table <- down.go.res[["table"]]
 head(down.go.res.table)
 ```
 
@@ -424,14 +452,14 @@ down.go.res[["plot"]]
 ```{r kegg, warning=FALSE}
 # save results to working directory
 # ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "KEGG")
-all.kegg.results=ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "KEGG", str.width = 50, save = F)
+all.kegg.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "KEGG", str.width = 50, save = F)
 ```
 
 ### Up
 #### overview
 ```{r kegg_up_overview, warning=FALSE}
-up.kegg.res=all.kegg.results[["UP"]][["KEGG"]]
-up.kegg.res.table=up.kegg.res[["table"]]
+up.kegg.res <- all.kegg.results[["UP"]][["KEGG"]]
+up.kegg.res.table <- up.kegg.res[["table"]]
 head(up.kegg.res.table)
 ```
 
@@ -445,8 +473,8 @@ up.kegg.res[["plot"]]
 ### Down
 #### overview
 ```{r kegg_down_overview, warning=FALSE}
-down.kegg.res=all.kegg.results[["DOWN"]][["KEGG"]]
-down.kegg.res.table=down.kegg.res[["table"]]
+down.kegg.res <- all.kegg.results[["DOWN"]][["KEGG"]]
+down.kegg.res.table <- down.kegg.res[["table"]]
 head(down.kegg.res.table)
 ```
 
@@ -466,7 +494,7 @@ library(msigdbr)
 # list all possible species
 msigdbr_species()
 # create gene sets
-m_t2g <- msigdbr(species = "Mus musculus", category = "C5", subcategory = "BP") %>% 
+m_t2g <- msigdbr(species = "Mus musculus", category = "C5", subcategory = "BP") %>%
   dplyr::select(gs_name, entrez_gene)
 head(m_t2g)
 ```
@@ -475,14 +503,14 @@ head(m_t2g)
 
 ### Conduct GSEA
 ```{r conduct_gsea, warning=FALSE}
-gsea.results=ConductGSEA(deres = dds.results.ordered,gmt.file = NULL,gene.sets = m_t2g,save = F)
+gsea.results <- ConductGSEA(deres = dds.results.ordered, gmt.file = NULL, gene.sets = m_t2g, save = F)
 ```
 
 ---------------------
 
 ### results overview
 ```{r gsea_overview, warning=FALSE}
-gsea.results.table=gsea.results[["table"]]
+gsea.results.table <- gsea.results[["table"]]
 head(gsea.results.table)
 ```
 
@@ -503,9 +531,11 @@ m_t2g <- msigdbr(species = "Mus musculus", category = "C5") %>%
   dplyr::select(gs_name, entrez_gene)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-ConductDESeq2(count.matrix.file = count.file, meta.file = meta.file, out.folder="/home/songyabing/R/learn/tmp/DEbPeak/AllInOne",
-              signif = "pvalue", l2fc.threshold = 0.3,
-              group.key = "condition", ref.group = "WT",gmt.file = NULL, gene.sets = m_t2g)
+ConductDESeq2(
+  count.matrix.file = count.file, meta.file = meta.file, out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/AllInOne",
+  signif = "pvalue", l2fc.threshold = 0.3,
+  group.key = "condition", ref.group = "WT", gmt.file = NULL, gene.sets = m_t2g
+)
 ```
 
 The structrue of results folder:
@@ -543,41 +573,47 @@ rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 
 ```{r debatac_rna_deg_infer_prepare}
 # up-regulated genes
-rna.up.sig.df = rna.diff %>%
+rna.up.sig.df <- rna.diff %>%
   dplyr::filter(padj < 0.05 & log2FoldChange > 0)
 # non-differentially expressed genes
-rna.contorl.df = rna.diff %>%
-  dplyr::filter(padj > 0.5 & abs(log2FoldChange) <0.25)
+rna.contorl.df <- rna.diff %>%
+  dplyr::filter(padj > 0.5 & abs(log2FoldChange) < 0.25)
 ```
 
 While [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) only support human genes, we need to convert the mouse genes to their human orthologs.
 
 ```{r debatac_rna_deg_infer_convert, eval=FALSE}
 # convert mouse gene symbol to human entrez id
-Mouse2HumanEntrez <- function(x){
+Mouse2HumanEntrez <- function(x) {
   require("biomaRt")
-  human = biomaRt::useMart("ensembl", dataset = "hsapiens_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  mouse = biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  m2h = biomaRt::getLDS(attributes = c("mgi_symbol"), filters = "mgi_symbol", values = x ,
-                        mart = mouse, attributesL = c("entrezgene_id"), martL = human, uniqueRows=T)
+  human <- biomaRt::useMart("ensembl", dataset = "hsapiens_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
+  mouse <- biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
+  m2h <- biomaRt::getLDS(
+    attributes = c("mgi_symbol"), filters = "mgi_symbol", values = x,
+    mart = mouse, attributesL = c("entrezgene_id"), martL = human, uniqueRows = T
+  )
   m2h.ids <- unique(m2h[, 2])
   return(m2h.ids)
 }
 # convert mouse gene symbol to human entrez id
-rna.upsig.ids = Mouse2HumanEntrez(x = rownames(rna.up.sig.df))
-write.table(x = rna.upsig.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt",
-            quote = F, row.names = F, col.names = F)
-rna.contorl.ids = Mouse2HumanEntrez(x = rownames(rna.contorl.df))
-write.table(x = rna.contorl.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt",
-            quote = F, row.names = F, col.names = F)
+rna.upsig.ids <- Mouse2HumanEntrez(x = rownames(rna.up.sig.df))
+write.table(
+  x = rna.upsig.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt",
+  quote = F, row.names = F, col.names = F
+)
+rna.contorl.ids <- Mouse2HumanEntrez(x = rownames(rna.contorl.df))
+write.table(
+  x = rna.contorl.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt",
+  quote = F, row.names = F, col.names = F
+)
 ```
 
 The above codes are slow, we will load pre-run results:
 ```{r debatac_rna_deg_infer_convert_load}
-rna.upsig.ids.df = read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt")
-rna.upsig.ids = rna.upsig.ids.df$V1
-rna.contorl.ids.df = read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt")
-rna.contorl.ids = rna.contorl.ids.df$V1
+rna.upsig.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt")
+rna.upsig.ids <- rna.upsig.ids.df$V1
+rna.contorl.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt")
+rna.contorl.ids <- rna.contorl.ids.df$V1
 ```
 
 <hr />
@@ -585,7 +621,7 @@ rna.contorl.ids = rna.contorl.ids.df$V1
 ## Identify TFs with ChEA3
 
 ```{r debatac_rna_deg_infer_chea3}
-chea3.res = InferRegulator(genes = rownames(rna.up.sig.df), method = "ChEA3", species = "Mouse")
+chea3.res <- InferRegulator(genes = rownames(rna.up.sig.df), method = "ChEA3", species = "Mouse")
 head(chea3.res)
 ```
 
@@ -599,8 +635,10 @@ VizRegulator(infer.res = chea3.res, method = "ChEA3", label.gene = c("RUNX1", "R
 ## Identify TFs with BART2
 
 ```{r debatac_rna_deg_infer_bart2}
-bart2.res = InferRegulator(genes = rownames(rna.up.sig.df), method = "BART2", 
-                           species = "Mouse", bart2.path = "~/anaconda3/envs/bart2/bin/bart2")
+bart2.res <- InferRegulator(
+  genes = rownames(rna.up.sig.df), method = "BART2",
+  species = "Mouse", bart2.path = "~/anaconda3/envs/bart2/bin/bart2"
+)
 head(bart2.res)
 ```
 
@@ -614,7 +652,7 @@ VizRegulator(infer.res = bart2.res, method = "BART2", label.gene = c("RUNX1", "R
 ## Identify TFs with TFEA.ChIP
 
 ```{r debatac_rna_deg_infer_tfea}
-tfea.res = InferRegulator(genes = rna.upsig.ids, control.genes = rna.contorl.ids, method = "TFEA.ChIP")
+tfea.res <- InferRegulator(genes = rna.upsig.ids, control.genes = rna.contorl.ids, method = "TFEA.ChIP")
 head(tfea.res)
 ```
 
@@ -641,17 +679,19 @@ debchip.meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPe
 debchip.count.matrix <- read.table(file = debchip.count.file, header = T, sep = "\t")
 debchip.meta.info <- read.table(file = debchip.meta.file, header = T)
 # create DESeqDataSet object
-debchip.dds <- DESeq2::DESeqDataSetFromMatrix(countData = debchip.count.matrix, 
-                                              colData = debchip.meta.info, 
-                                              design = ~condition)
+debchip.dds <- DESeq2::DESeqDataSetFromMatrix(
+  countData = debchip.count.matrix,
+  colData = debchip.meta.info,
+  design = ~condition
+)
 
 # set control level
 debchip.dds$condition <- relevel(debchip.dds$condition, ref = "NF")
 # conduct differential expressed genes analysis
 debchip.dds <- DESeq(debchip.dds)
 # extract results
-debchip.dds.results <- results(debchip.dds,contrast=c("condition",'RX','NF'))
-debchip.dds.results.ordered <- debchip.dds.results[order(debchip.dds.results$log2FoldChange,decreasing = TRUE),]
+debchip.dds.results <- results(debchip.dds, contrast = c("condition", "RX", "NF"))
+debchip.dds.results.ordered <- debchip.dds.results[order(debchip.dds.results$log2FoldChange, decreasing = TRUE), ]
 head(debchip.dds.results.ordered)
 ```
 
@@ -664,8 +704,8 @@ head(debchip.dds.results.ordered)
 In this step, we will get consensus peaks with [MSPC](https://genometric.github.io/MSPC/docs/quick_start/) when multiple peak files are available, but when there is only one peak file, we will use it directly (**make sure this peak file contains five columns: "chr", "start", "stop", "name", "score"**).
 ```{r debchip_consensus_peak}
 # get consensus peak
-peak.file = system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-peak.df = GetConsensusPeak(peak.file = peak.file)
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.df <- GetConsensusPeak(peak.file = peak.file)
 head(peak.df)
 ```
 
@@ -676,7 +716,7 @@ head(peak.df)
 Check the profle of consensus peaks:
 ```{r debchip_peak_profile, fig.height = 6, fig.width = 10, fig.align = "center", warning=FALSE}
 # peak profile plot
-peak.profile = PeakProfile(peak.df ,species="Mouse", by = "gene", region.type = "body", nbin = 800)
+peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
 peak.profile$profile.plot
 ```
 
@@ -687,8 +727,8 @@ peak.profile$profile.plot
 Peak annotation with [ChIPseeker](https://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html):
 ```{r debchip_peak_annotation_df}
 # peak annotation
-peak.anno = AnnoPeak(peak.df = peak.df,species = "Mouse",seq.style = "UCSC",up.dist = 20000,down.dist = 20000)
-peak.anno.df = peak.anno$df
+peak.anno <- AnnoPeak(peak.df = peak.df, species = "Mouse", seq.style = "UCSC", up.dist = 20000, down.dist = 20000)
+peak.anno.df <- peak.anno$df
 head(peak.anno.df)
 ```
 
@@ -709,10 +749,12 @@ Here, we will perform *de novo* motif discovery to illustrate the binding motif:
 
 ```{r debchip_peak_denovo, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',
-               streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/path/to/output", show.html = FALSE)
+MotifDiscovery(
+  peak.df = peak.df, genome = "/path/to/genome.fa",
+  streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/path/to/output", show.html = FALSE
+)
 # after running, there will be a browser pop-up window to show the results.
 ```
 
@@ -725,7 +767,7 @@ In this step, we will integrate ChIP-seq and RNA-seq to get plausible direct tar
 ### Integrate
 
 ```{r debchip_integrate}
-debchip.res = DEbPeak(de.res = debchip.dds.results.ordered, peak.res = peak.anno.df, peak.anno.key = "Promoter", merge.key="SYMBOL", species = "Mouse")
+debchip.res <- DEbPeak(de.res = debchip.dds.results.ordered, peak.res = peak.anno.df, peak.anno.key = "Promoter", merge.key = "SYMBOL", species = "Mouse")
 head(debchip.res)
 ```
 
@@ -737,8 +779,10 @@ head(debchip.res)
 # DE and ChIP venn plot
 # debchip.plot = PlotDEbPeak(debchip.res, peak.type = "ChIP", show_percentage=FALSE)
 # debchip.plot
-debchip.plot = InteVenn(inte.res = debchip.res, inte.type = "DEbPeak", peak.type = "ChIP", 
-                        peak.mode = "consensus", gene.col = "SYMBOL",show_percentage = FALSE)
+debchip.plot <- InteVenn(
+  inte.res = debchip.res, inte.type = "DEbPeak", peak.type = "ChIP",
+  peak.mode = "consensus", gene.col = "SYMBOL", show_percentage = FALSE
+)
 debchip.plot
 ```
 
@@ -752,10 +796,12 @@ There are **five categories** for users to choose to perform functional enrichme
 
 ```{r debchip_integrate_fe_up}
 # functional enrichment on direct targets
-# debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak", 
+# debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak",
 #                                   gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.up.fe.results = InteFE(inte.res = debchip.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
-                               gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.up.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -772,10 +818,12 @@ debchip.up.fe.results[["GO"]][["plot"]]
 
 ```{r debchip_integrate_fe_down}
 # functional enrichment on direct targets
-# debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak", 
+# debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak",
 #                                     gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.down.fe.results = InteFE(inte.res = debchip.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
-                                 gene.type = "ENTREZID", species="Mouse",save = F)
+debchip.down.fe.results <- InteFE(
+  inte.res = debchip.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -799,9 +847,11 @@ There are **five categories** for users to choose to perform motif enrichment: `
 ```{r debatac_integrate_motif_up, eval = FALSE}
 # debatac.res: similar to debatac.res
 # this step is time consuming!
-ATAC.motif = FindMotif(inte.res = debatac.res, peak.motif.key = "UPbPeak", peak.mode = "consensus", 
-                       homer.motif.path = '~/anaconda3/bin/findMotifsGenome.pl',
-                       out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25")
+ATAC.motif <- FindMotif(
+  inte.res = debatac.res, peak.motif.key = "UPbPeak", peak.mode = "consensus",
+  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
+  out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25"
+)
 ```
 
 <hr />
@@ -812,21 +862,25 @@ ATAC.motif = FindMotif(inte.res = debatac.res, peak.motif.key = "UPbPeak", peak.
 
 ```{r debatac_integrate_motif_up_denovo, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(inte.res = debatac.res, peak.motif.key = "UPbPeak",
-               genome = '/path/to/genome.fa', peak.mode = "consensus", 
-               streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/path/to/denovo/output")
+MotifDiscovery(
+  inte.res = debatac.res, peak.motif.key = "UPbPeak",
+  genome = "/path/to/genome.fa", peak.mode = "consensus",
+  streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/path/to/denovo/output"
+)
 ```
 
 #### Motif comparison
 
 ```{r debatac_integrate_motif_up_comparison, eval = FALSE}
-verteb.motifs = system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
+verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
 # this step is time consuming!
-ATAC.denovo.motif = MotifCompare(motif.folder = "/path/to/denovo/output",
-                                 known.motif = verteb.motifs, tomtom.path = '~/data/software/meme-5.5.2/bin/tomtom',
-                                 out.folder = "/path/to/denovo/output")
+ATAC.denovo.motif <- MotifCompare(
+  motif.folder = "/path/to/denovo/output",
+  known.motif = verteb.motifs, tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
+  out.folder = "/path/to/denovo/output"
+)
 ```
 
 <hr />
@@ -866,7 +920,7 @@ atac.peak.anno <- AnnoPeak(
   peak.df = atac.peak.df, species = "Mouse",
   seq.style = "UCSC", up.dist = 20000, down.dist = 20000
 )
-atac.peak.anno.df = atac.peak.anno$df
+atac.peak.anno.df <- atac.peak.anno$df
 head(atac.peak.anno.df)
 ```
 
@@ -886,10 +940,12 @@ Here, we will perform *de novo* motif discovery to illustrate the binding motif:
 
 ```{r debchip_atac_peak_annotation_denovo, eval = FALSE}
 # this step is time consuming!
-MotifDiscovery(peak.df = atac.peak.df, genome = '/path/to/genome.fa',
-               streme.path = "~/data/software/meme-5.5.2/bin/streme",
-               samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-               out.folder = "/path/to/output", show.html = FALSE)
+MotifDiscovery(
+  peak.df = atac.peak.df, genome = "/path/to/genome.fa",
+  streme.path = "~/data/software/meme-5.5.2/bin/streme",
+  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
+  out.folder = "/path/to/output", show.html = FALSE
+)
 # after running, there will be a browser pop-up window to show the results.
 ```
 
@@ -900,9 +956,11 @@ MotifDiscovery(peak.df = atac.peak.df, genome = '/path/to/genome.fa',
 #### Integrate
 
 ```{r debpeak_integrate}
-debpeak.res = DEbCA(de.res = debchip.dds.results.ordered, chip.peak.res = peak.anno.df,
-                    atac.peak.res = atac.peak.anno.df,
-                    peak.anno.key = "Promoter", merge.key = "SYMBOL")
+debpeak.res <- DEbCA(
+  de.res = debchip.dds.results.ordered, chip.peak.res = peak.anno.df,
+  atac.peak.res = atac.peak.anno.df,
+  peak.anno.key = "Promoter", merge.key = "SYMBOL"
+)
 head(debpeak.res)
 ```
 
@@ -912,8 +970,10 @@ head(debpeak.res)
 # DE and ChIP venn plot
 # debpeak.plot = PlotDEbPeak(debpeak.res, peak.type = "Peak", show_percentage=FALSE)
 # debpeak.plot
-debpeak.plot = InteVenn(inte.res = debpeak.res, inte.type = "DEbPeak", peak.type = "Peak", 
-                        gene.col = "SYMBOL",show_percentage = FALSE)
+debpeak.plot <- InteVenn(
+  inte.res = debpeak.res, inte.type = "DEbPeak", peak.type = "Peak",
+  gene.col = "SYMBOL", show_percentage = FALSE
+)
 debpeak.plot
 ```
 
@@ -926,8 +986,10 @@ There are **five categories** for users to choose to perform functional enrichme
 ```{r debpeak_integrate_fe_up}
 # functional enrichment on direct targets
 # debpeak.up.fe.results = DEbPeakFE(de.peak = debpeak.res, peak.fe.key = "UPbPeak", gene.type = "ENTREZID", species="Mouse",save = F)
-debpeak.up.fe.results = InteFE(inte.res = debpeak.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
-                               gene.type = "ENTREZID", species="Mouse",save = F)
+debpeak.up.fe.results <- InteFE(
+  inte.res = debpeak.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -944,10 +1006,12 @@ debpeak.up.fe.results[["GO"]][["plot"]]
 
 ```{r debpeak_integrate_fe_down}
 # functional enrichment on direct targets
-# debpeak.down.fe.results = DEbPeakFE(de.peak = debpeak.res, peak.fe.key = "DOWNbPeak", 
+# debpeak.down.fe.results = DEbPeakFE(de.peak = debpeak.res, peak.fe.key = "DOWNbPeak",
 #                                     gene.type = "ENTREZID", species="Mouse",save = F)
-debpeak.down.fe.results = InteFE(inte.res = debpeak.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
-                                 gene.type = "ENTREZID", species="Mouse",save = F)
+debpeak.down.fe.results <- InteFE(
+  inte.res = debpeak.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
+  gene.type = "ENTREZID", species = "Mouse", save = F
+)
 ```
 
 The results:
@@ -968,7 +1032,7 @@ debpeak.down.fe.results[["GO"]][["plot"]]
 
 ```{r convert_deres, warning=FALSE}
 # convert for DESeq2 results
-dds.results.ordered <- IDConversion(deres = dds.results.ordered, gene.type = "ENSEMBL",sort.key = "log2FoldChange")
+dds.results.ordered <- IDConversion(deres = dds.results.ordered, gene.type = "ENSEMBL", sort.key = "log2FoldChange")
 head(dds.results.ordered)
 ```
 
@@ -977,7 +1041,7 @@ head(dds.results.ordered)
 ### normal matrix
 
 ```{r convert_normal, warning=FALSE}
-count.matrix <- IDConversion(deres = count.matrix, gene.type = "ENSEMBL",sort.key=NULL)
+count.matrix <- IDConversion(deres = count.matrix, gene.type = "ENSEMBL", sort.key = NULL)
 head(count.matrix)
 ```
 
@@ -995,7 +1059,7 @@ $$
 $$
 
 ```{r cpm ,warning=FALSE}
-cpm.matrix=NormalizedCount(dds, norm.type="CPM")
+cpm.matrix <- NormalizedCount(dds, norm.type = "CPM")
 head(cpm.matrix)
 ```
 
@@ -1005,7 +1069,7 @@ head(cpm.matrix)
 
 edgeR’s *T*rimmed *M*ean of *M* values (TMM) takes into account the **sequencing depth**, **RNA composition**, and **gene length**. For detailed information, please refer to [A scaling normalization method for differential expression analysis of RNA-seq data](https://genomebiology.biomedcentral.com/articles/10.1186/gb-2010-11-3-r25).
 ```{r tmm ,warning=FALSE}
-tmm.matrix=NormalizedCount(dds, norm.type="TMM")
+tmm.matrix <- NormalizedCount(dds, norm.type = "TMM")
 head(tmm.matrix)
 ```
 
@@ -1015,7 +1079,7 @@ head(tmm.matrix)
 
 DESeq2’s median of ratios takes into account the **sequencing depth** and **RNA composition**. For detailed information, please refer to [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8).
 ```{r deseq2_norm ,warning=FALSE}
-deseq2.matrix=NormalizedCount(dds, norm.type="DESeq2")
+deseq2.matrix <- NormalizedCount(dds, norm.type = "DESeq2")
 head(deseq2.matrix)
 ```
 
@@ -1030,7 +1094,7 @@ $$
 $$
 
 ```{r rpkm, warning=FALSE, eval=F}
-rpkm.matrix=NormalizedCount(dds,gtf.file = '/path/to/gtf', norm.type="RPKM")
+rpkm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "RPKM")
 ```
 
 ---------------------
@@ -1050,7 +1114,7 @@ $$
 $$
 
 ```{r tpm, warning=FALSE, eval=F}
-tpm.matrix=NormalizedCount(dds,gtf.file = '/path/to/gtf', norm.type="TPM")
+tpm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "TPM")
 ```
 
 ---------------------

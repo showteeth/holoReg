@@ -11,7 +11,7 @@
 #' @param out.folder The output folder. Default: NULL (current directory).
 #' @param other.paras Parameter for \code{findMotifsGenome.pl}, can be '-len 8,10,12 -size -100,50 -S 25'. Default: NULL.
 #'
-#' @return
+#' @return Dataframe contains known motif enrichment results.
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom dplyr mutate select case_when mutate_at vars filter
@@ -27,7 +27,6 @@
 #' #                          out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25")
 MotifEnrich <- function(de.res, reg.type, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0,
                         homer.motif.path = NULL, genome = "mm10", out.folder = NULL, other.paras = NULL) {
-
   # get homer motif find path
   if (is.null(homer.motif.path)) {
     # detect homer motif find path

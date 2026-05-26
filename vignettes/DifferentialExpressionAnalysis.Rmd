@@ -36,8 +36,8 @@ dds$condition <- relevel(dds$condition, ref = "WT")
 # conduct differential expressed genes analysis
 dds <- DESeq(dds)
 # extract results
-dds.results <- results(dds,contrast=c("condition",'KO','WT'))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange,decreasing = TRUE),]
+dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
+dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 head(dds.results.ordered)
 ```
 
@@ -45,16 +45,16 @@ head(dds.results.ordered)
 
 ### edgeR
 ```{r degs_edger, warning=FALSE}
-snon.edgeR=DGEList(counts=count.matrix, group=meta.info$condition)
-keep <- filterByExpr(snon.edgeR,min.count=10)
-snon.edgeR <- snon.edgeR[keep, , keep.lib.sizes=FALSE]
+snon.edgeR <- DGEList(counts = count.matrix, group = meta.info$condition)
+keep <- filterByExpr(snon.edgeR, min.count = 10)
+snon.edgeR <- snon.edgeR[keep, , keep.lib.sizes = FALSE]
 snon.edgeR <- calcNormFactors(snon.edgeR)
-snon.edgeR$samples$group <- relevel(snon.edgeR$samples$group, ref="WT")
-design <- model.matrix(~snon.edgeR$samples$group)
+snon.edgeR$samples$group <- relevel(snon.edgeR$samples$group, ref = "WT")
+design <- model.matrix(~ snon.edgeR$samples$group)
 snon.edgeR <- estimateDisp(snon.edgeR, design)
 fit <- glmQLFit(snon.edgeR, design)
-qlf <- glmQLFTest(fit, coef=2)
-all.res <- topTags(qlf,n=nrow(snon.edgeR$counts))$table
+qlf <- glmQLFTest(fit, coef = 2)
+all.res <- topTags(qlf, n = nrow(snon.edgeR$counts))$table
 head(all.res)
 ```
 
@@ -64,12 +64,16 @@ head(all.res)
 ### VolcanoPlot
 ```{r volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
 # VolcanoPlot for DESeq2
-VolcanoPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-            point.alpha = 0.8, label.color=c("purple","green"),tick.trans = NULL)
+VolcanoPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL
+)
 
 # VolcanoPlot for edgeR
-VolcanoPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-            label.color=c("purple","green"),tick.trans = NULL)
+VolcanoPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green"), tick.trans = NULL
+)
 ```
 
 <hr />
@@ -77,13 +81,17 @@ VolcanoPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha =
 ### ScatterPlot
 ```{r ScatterPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # ScatterPlot for DESeq2
-ScatterPlot(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-            ref.group = "WT",signif="pvalue",l2fc.threshold=0.3,label.num = 2,
-            point.alpha = 0.8,label.color=c("purple","green"))
+ScatterPlot(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # ScatterPlot for edgeR
-ScatterPlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-            ref.group = "WT",signif="PValue",l2fc.threshold=0.3,label.num = 2,
-            point.alpha = 0.8,label.color=c("purple","green"))
+ScatterPlot(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 ```
 
 <hr />
@@ -91,11 +99,15 @@ ScatterPlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
 ### MAPlot
 ```{r MAPlot,warning=FALSE ,fig.height = 6, fig.width = 8, fig.align = "center"}
 # MAPlot for DESeq2
-MAPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-       point.alpha = 0.8, label.color=c("purple","green"))
+MAPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # MAPlot for edgeR
-MAPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-       label.color=c("purple","green"))
+MAPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green")
+)
 ```
 
 <hr />
@@ -103,11 +115,15 @@ MAPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
 ### RankPlot
 ```{r RankPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # RankPlot for DESeq2
-RankPlot(dds.results.ordered,signif="pvalue",l2fc.threshold=0.3,label.num=2,
-         point.alpha = 0.8, label.color=c("purple","green"))
+RankPlot(dds.results.ordered,
+  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
+  point.alpha = 0.8, label.color = c("purple", "green")
+)
 # RankPlot for edgeR
-RankPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.8,
-         label.color=c("purple","green"))
+RankPlot(all.res,
+  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
+  label.color = c("purple", "green")
+)
 ```
 
 <hr />
@@ -115,13 +131,17 @@ RankPlot(all.res,signif="PValue",l2fc.threshold=0.3,label.num=2,point.alpha = 0.
 ### GenePlot
 ```{r GenePlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # GenePlot for DESeq2
-GenePlot(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-         ref.group = "WT",fill.color=c("red","blue"), fill.alpha = 0.8,
-         gene.num =2,signif="pvalue",l2fc.threshold=0.3)
+GenePlot(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
+  gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3
+)
 # GenePlot for edgeR
-GenePlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-         ref.group = "WT",fill.color=c("red","blue"),fill.alpha = 0.8,
-         gene.num =2,signif="PValue",l2fc.threshold=0.3)
+GenePlot(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
+  gene.num = 2, signif = "PValue", l2fc.threshold = 0.3
+)
 ```
 
 <hr />
@@ -129,11 +149,15 @@ GenePlot(deobj = snon.edgeR,deres = all.res,group.key = "condition",
 ### DEHeatmap
 ```{r DEHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
 # DEHeatmap for DESeq2
-DEHeatmap(deobj = dds,deres = dds.results.ordered,group.key = "condition",
-          ref.group = "WT", signif="pvalue",l2fc.threshold=0.3)
+DEHeatmap(
+  deobj = dds, deres = dds.results.ordered, group.key = "condition",
+  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3
+)
 # DEHeatmap for edgeR
-DEHeatmap(deobj = snon.edgeR,deres = all.res,group.key = "condition",
-          ref.group = "WT", signif="PValue",l2fc.threshold=0.3)
+DEHeatmap(
+  deobj = snon.edgeR, deres = all.res, group.key = "condition",
+  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3
+)
 ```
 
 <hr />

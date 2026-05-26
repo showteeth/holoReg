@@ -66,22 +66,22 @@ QC on samples including four aspects:
 
 ### Euclidean distance and pearson correlation coefficient
 ```{r qc_samples_sr, warning=FALSE,fig.height = 5, fig.width = 14, fig.align = "center"}
-SampleRelation(deobj = dds,transform.method = "rlog",anno.key = "condition")
+SampleRelation(deobj = dds, transform.method = "rlog", anno.key = "condition")
 ```
 
 <hr />
 
 ### PCA
 ```{r qc_samples_pca, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
-qc.pca.res=PCA(deobj = dds,transform.method = "rlog")
-PCAtools::biplot(qc.pca.res,x="PC1",y="PC2",colby="condition",legendPosition="bottom")
+qc.pca.res <- PCA(deobj = dds, transform.method = "rlog")
+PCAtools::biplot(qc.pca.res, x = "PC1", y = "PC2", colby = "condition", legendPosition = "bottom")
 ```
 
 <hr />
 
 ### outlier detection with robust PCA
 ```{r qc_samples_outlier, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
-outlier.res=OutlierDetection(deobj = dds,var.genes = NULL,transform.method = "rlog")
+outlier.res <- OutlierDetection(deobj = dds, var.genes = NULL, transform.method = "rlog")
 outlier.res$outlier
 outlier.res$plot
 ```
@@ -90,15 +90,19 @@ For batch correction and outlier detection, you can use the following codes:
 ```{r qc_samples_box, warning=FALSE,eval=FALSE}
 # batch effect correction
 # this is a demo scripts
-batch.res=QCPCA(deobj = dds,var.genes = NULL,remove.sample=NULL,transform.method = "rlog",batch = "cell",
-                colby = "dex", outlier.detection = F)
+batch.res <- QCPCA(
+  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog", batch = "cell",
+  colby = "dex", outlier.detection = F
+)
 batch.res$plot
 # outlier detection
-outlier.res=QCPCA(deobj = dds,var.genes = NULL,remove.sample=NULL,transform.method = "rlog",
-                  outlier.detection = T,rpca.method = "PcaGrid")
+outlier.res <- QCPCA(
+  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = T, rpca.method = "PcaGrid"
+)
 outlier.res$plot
 # the final dds
-dds=outlier.res$deobj # or outlier.res$plot
+dds <- outlier.res$deobj # or outlier.res$plot
 ```
 
 <hr />
