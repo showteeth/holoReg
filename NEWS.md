@@ -3,6 +3,7 @@
 * Update `ParseGEO`, `ExtractGEOMeta`.
 * Fix bugs in `CountQC`.
 * Enhance plot in `QCPCA`.
+* Optimize files. 
 
 -------------
 

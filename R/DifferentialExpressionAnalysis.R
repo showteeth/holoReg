@@ -1,16 +1,21 @@
 #' Conduct Differential Analysis with DESeq2.
 #'
-#' @param counts.folder Folder contains all sample's count file. Count file should be SampleName.txt.
-#' @param count.matrix.file File contains count matrix, if provided, use this instead of \code{counts.folder}. Default: NULL.
-#' @param meta.file File contains sample metadata.
-#' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL.
-#' @param count.type The source of count file, chosen from htseq-count, featurecounts. Default: htseq-count.
+#' @param meta.file File contains sample metadata (rownames: sample).
+#' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
+#' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
+#' (for count matrix file from featureCounts, delete the command line starting with #).
+#' If provided, use this instead of \code{count.folder}. Default: NULL.
+#' @param count.folder Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+#' Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.
+#' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.
+#' @param count.col The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
+#' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
+#' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param out.folder Folder to save enrichment results. Default: wording directory.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
-#' @param qc.ndepth Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 6. This parameter is only used by type "saturation".
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
@@ -96,13 +101,13 @@
 #' # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' # gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-#' # ConductDESeq2(count.matrix.file = count.file, meta.file = meta.file, group.key = "condition",
-#' #               count.type = "htseq-count", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, gmt.file = gmt.file)
-ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, group.key = NULL,
-                          count.type = c("htseq-count", "featurecounts"), min.count = 10, ref.group = NULL,
+#' # ConductDESeq2(count.file = count.file, meta.file = meta.file, group.key = "condition",
+#' #               count.source = "htseq-count", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, gmt.file = gmt.file)
+ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, count.file = NULL,
+                          count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, min.count = 10, ref.group = NULL,
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                          qc.ndepth = 6, transform.method = c("rlog", "vst", "ntd"),
+                          transform.method = c("rlog", "vst", "ntd"),
                           var.genes = NULL, batch = NULL, outlier.detection = T, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
                           pca.x = "PC1", pca.y = "PC2", pca.z = "PC3", loding.pc = 1:5, loading.gene.num = 10, loading.ncol = 2, enrich.loading.pc = 1:5, enrich.loading.gene = 200,
                           gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), enrich.type = c("ALL", "GO", "KEGG"), go.type = c("ALL", "BP", "MF", "CC"),
@@ -111,7 +116,7 @@ ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, gr
                           deg.label.df = NULL, deg.label.key = NULL, deg.label.num = 2, deg.label.color = NULL,
                           fe.gene.key = NULL, gmt.file, gene.sets = NULL, minGSSize = 10, maxGSSize = 500, gsea.pvalue = 0.05) {
   # check parameters
-  count.type <- match.arg(arg = count.type)
+  count.source <- match.arg(arg = count.source)
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
   transform.method <- match.arg(arg = transform.method)
@@ -122,58 +127,11 @@ ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, gr
   padj.method <- match.arg(arg = padj.method)
   norm.type <- match.arg(arg = norm.type)
 
-  # create DESeqDataSet section
-  meta.info <- read.table(file = meta.file, header = TRUE)
-  if (is.null(group.key)) {
-    group.key <- colnames(meta.info)[1]
-  } else if (!group.key %in% colnames(meta.info)) {
-    stop(paste0("group.key you provided is not in ", colnames(meta.info)))
-  }
-  if (!is.null(count.matrix.file)) {
-    message("Create DESeqDataSet from count matrix!")
-    count.matrix <- read.table(file = count.matrix.file, header = TRUE, sep = "\t")
-    # create raw dds
-    raw.dds <- DESeq2::DESeqDataSetFromMatrix(
-      countData = count.matrix,
-      colData = meta.info,
-      design = stats::as.formula(paste0("~", group.key))
-    )
-  } else {
-    count.files <- list.files(path = counts.folder, full.names = TRUE)
-    sample.names <- gsub(pattern = "\\.txt", replacement = "", basename(count.files))
-    if (count.type == "htseq-count") {
-      message("Create DESeqDataSet from count obtained from htseq-count!")
-      # create matrix
-      count.list <- lapply(as.character(count.files), function(fn) read.table(fn, fill = TRUE, stringsAsFactors = FALSE))
-      if (!all(sapply(count.list, function(a) all(a$V1 == count.list[[1]]$V1)))) {
-        stop("Gene IDs (first column) differ between files.")
-      }
-      count.list.pure <- sapply(count.list, function(a) a[, ncol(a)])
-      colnames(count.list.pure) <- sample.names
-      rownames(count.list.pure) <- count.list[[1]]$V1
-      # remove special terms
-      special.names <- c("no_feature", "ambiguous", "too_low_aQual", "not_aligned", "alignment_not_unique")
-      special.rows <- (substr(rownames(count.list.pure), 1, 1) == "_") | rownames(count.list.pure) %in% special.names
-      count.list.pure <- count.list.pure[!special.rows, , drop = FALSE]
-    } else if (count.type == "featurecounts") {
-      message("Create DESeqDataSet from count obtained from featureCounts!")
-      # create matrix
-      count.list <- lapply(as.character(count.files), function(fn) {
-        read.table(fn, fill = TRUE, comment.char = "#", header = TRUE, stringsAsFactors = FALSE)
-      })
-      if (!all(sapply(count.list, function(a) all(a[, 1] == count.list[[1]][, 1])))) {
-        stop("Gene IDs (first column) differ between files.")
-      }
-      count.list.pure <- sapply(count.list, function(a) a[, ncol(a)])
-      colnames(count.list.pure) <- sample.names
-      rownames(count.list.pure) <- count.list[[1]][, 1]
-    }
-    raw.dds <- DESeq2::DESeqDataSetFromMatrix(
-      countData = count.list.pure,
-      colData = meta.info,
-      design = stats::as.formula(paste0("~", group.key))
-    )
-  }
+  # load count matrix to DESeqDataSet
+  raw.dds <- Load2Matrix(
+    meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
+    count.source = count.source, count.col = count.col, return.dds = TRUE
+  )
   # set output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -185,7 +143,7 @@ ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, gr
   CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
   grDevices::dev.off()
   grDevices::pdf(file.path(out.folder, "CountQC_saturation.pdf"), width = 10, height = 6)
-  CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = qc.ndepth, min.count = min.count)
+  CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = min.count)
   grDevices::dev.off()
 
   # filter with counts and save results to dds
@@ -418,4 +376,162 @@ ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, gr
   }
   setwd(out.folder)
   message("All Analysis Done!")
+}
+
+
+#' Load Count Matrix and Metadata to DESeq2.
+#'
+#' @param meta.file File contains sample metadata (rownames: sample).
+#' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
+#' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
+#' (for count matrix file from featureCounts, delete the command line starting with #).
+#' If provided, use this instead of \code{count.folder}. Default: NULL.
+#' @param count.folder Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+#' Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.
+#' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.
+#' @param count.col The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
+#' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
+#' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
+#' @param return.dds Logical value, whether to create DESeqDataSet. Default: TRUE.
+#'
+#' @return If \code{return.dds} is TRUE, return DESeqDataSet object, else return list contains count matrix and metadata.
+#'
+Load2Matrix <- function(meta.file, group.key = NULL, count.file = NULL, count.folder = NULL,
+                        count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, return.dds = TRUE) {
+  # check parameters
+  count.source <- match.arg(arg = count.source)
+
+  # read metadata
+  meta.info <- read.table(file = meta.file, header = TRUE)
+  if (is.null(group.key)) {
+    group.key <- colnames(meta.info)[1]
+  } else if (!group.key %in% colnames(meta.info)) {
+    stop(paste0("group.key you provided is not in ", colnames(meta.info)))
+  }
+  if (!is.null(count.file)) {
+    message("Load count matrix from single file!")
+    count.matrix <- ReadFile(file.path = count.file, transpose = FALSE)
+    # check sample names
+    valid.sample.names <- intersect(colnames(count.matrix), rownames(meta.info))
+    if (length(valid.sample.names) == 0) {
+      stop("No valid sample detected between meta.file and count.file, please check!")
+    }
+    valid.count.matrix <- count.matrix[, valid.sample.names, drop = FALSE]
+    rm.rownames <- c(
+      "__no_feature", "__ambiguous", "__too_low_aQual", "__not_aligned", "__alignment_not_unique",
+      "N_unmapped", "N_multimapping", "N_noFeature", "N_ambiguous"
+    )
+    valid.count.matrix <- valid.count.matrix[!(rownames(valid.count.matrix) %in% rm.rownames), , drop = FALSE]
+    valid.count.matrix[is.na(valid.count.matrix)] <- 0
+    valid.meta.info <- meta.info[valid.sample.names, , drop = FALSE]
+    if (return.dds) {
+      # create raw dds
+      out <- DESeq2::DESeqDataSetFromMatrix(
+        countData = valid.count.matrix,
+        colData = valid.meta.info,
+        design = stats::as.formula(paste0("~", group.key))
+      )
+    } else {
+      out <- list(mat = valid.count.matrix, meta = valid.meta.info)
+    }
+  } else {
+    if (is.null(count.folder)) {
+      stop("Both count.file and count.folder are NULL, please provide at least one of them!")
+    }
+    sample.names <- rownames(meta.info)
+    valid.sample.pattern <- paste(paste0(sample.names, ".*"), collapse = "|")
+    valid.count.files <- list.files(path = count.folder, full.names = TRUE, pattern = valid.sample.pattern)
+    if (length(valid.count.files) == 0) {
+      stop("There is no valid file under count.folder that matches the sample name in meta.file, please check!")
+    }
+    if (length(valid.count.files) != length(sample.names)) {
+      warning("The number of valid files under count.folder is different from the number of sample name in meta.file, please check!")
+      sample.idx.pre <- sapply(sample.names, function(x) {
+        grep(pattern = paste0(x, ".*"), x = valid.count.files)
+      })
+      valid.sample.names <- sample.names[sapply(sample.idx.pre, length) > 0]
+      meta.info <- meta.info[valid.sample.names, , drop = FALSE]
+      sample.idx <- sample.idx.pre[valid.sample.names] %>% unlist()
+      sample.names <- valid.sample.names
+    } else {
+      sample.idx <- sapply(sample.names, function(x) {
+        grep(pattern = paste0(x, ".*"), x = valid.count.files)
+      })
+    }
+    count.files <- valid.count.files[sample.idx]
+    names(count.files) <- sample.names
+    if (count.source == "htseq-count") {
+      message("Load count matrix from files generated by htseq-count!")
+      sample.table <- count.files %>%
+        as.data.frame() %>%
+        tibble::rownames_to_column(var = "Sample")
+      colnames(sample.table) <- c("sampleName", "fileName")
+      sample.table <- merge(sample.table, meta.info, by.x = "sampleName", by.y = 0)
+      sample.table$fileName <- basename(sample.table$fileName)
+      # load to DESeq2
+      raw.dds <- DESeq2::DESeqDataSetFromHTSeqCount(
+        sampleTable = sample.table,
+        directory = count.folder,
+        design = stats::as.formula(paste0("~", group.key))
+      )
+      if (return.dds) {
+        out <- raw.dds
+      } else {
+        out.mat <- DESeq2::counts(raw.dds, normalized = FALSE)
+        out.meta <- raw.dds@colData %>% as.data.frame()
+        out <- list(mat = out.mat, meta = out.meta)
+      }
+    } else if (count.source == "featureCounts") {
+      message("Load count matrix from files generated by featureCounts!")
+      # create matrix
+      count.list <- lapply(names(count.files), function(x) {
+        # skip the command line
+        x.df <- data.table::fread(count.files[x], skip = 1) %>%
+          dplyr::select(-c("Chr", "Start", "End", "Strand", "Length")) %>%
+          as.data.frame()
+        names(x.df) <- c("Geneid", x)
+        x.df
+      })
+      count.matrix <- Reduce(function(df1, df2) merge(df1, df2, by = "Geneid"), count.list) %>% tibble::column_to_rownames(var = "Geneid")
+      count.matrix[is.na(count.matrix)] <- 0
+      if (return.dds) {
+        # create out dds
+        out <- DESeq2::DESeqDataSetFromMatrix(
+          countData = count.matrix,
+          colData = meta.info,
+          design = stats::as.formula(paste0("~", group.key))
+        )
+      } else {
+        out <- list(mat = count.matrix, meta = meta.info)
+      }
+    } else if (count.source == "STAR") {
+      message("Load count matrix from files generated by STAR!")
+      count.list <- lapply(
+        names(count.files),
+        function(x) {
+          x.df <- ReadFile(file.path = count.files[x], transpose = FALSE)
+          x.df <- x.df[, count.col - 1, drop = FALSE] # the first column is gene id
+          x.df <- x.df %>% tibble::rownames_to_column(var = "Geneid")
+          colnames(x.df) <- c("Geneid", x)
+          x.df
+        }
+      )
+      count.matrix <- Reduce(function(df1, df2) merge(df1, df2, by = "Geneid"), count.list) %>% tibble::column_to_rownames(var = "Geneid")
+      # rm unused rows: "N_unmapped", "N_multimapping", "N_noFeature", "N_ambiguous"
+      rm.rownames <- c("N_unmapped", "N_multimapping", "N_noFeature", "N_ambiguous")
+      count.matrix <- count.matrix[!(rownames(count.matrix) %in% rm.rownames), , drop = FALSE]
+      count.matrix[is.na(count.matrix)] <- 0
+      if (return.dds) {
+        # create out dds
+        out <- DESeq2::DESeqDataSetFromMatrix(
+          countData = count.matrix,
+          colData = meta.info,
+          design = stats::as.formula(paste0("~", group.key))
+        )
+      } else {
+        out <- list(mat = count.matrix, meta = meta.info)
+      }
+    }
+  }
+  return(out)
 }
