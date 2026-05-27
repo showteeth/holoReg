@@ -124,12 +124,12 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
     saturation.info <- NOISeq::dat(data, k = min.count, ndepth = ndepth, type = "saturation", ...)
     # prepare the data
     sample.saturation.df <- saturation.info@dat$saturation$global %>%
-      as.data.frame() %>%
+      as.data.frame(check.names = FALSE) %>%
       tibble::rownames_to_column(var = "Rank") %>%
       reshape2::melt(id = "Rank") %>%
       purrr::set_names(c("Rank", "Sample", "Genes"))
     sample.depth.df <- saturation.info@dat$depth %>%
-      as.data.frame() %>%
+      as.data.frame(check.names = FALSE) %>%
       tibble::rownames_to_column(var = "Rank") %>%
       reshape2::melt(id = "Rank") %>%
       purrr::set_names(c("Rank", "Sample", "Depth"))

@@ -16,7 +16,7 @@ ConductDESeq2(
   data.type = c("RNA", "ChIP", "ATAC"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
     "Distal Intergenic", "All"),
-  qc.ndepth = 10,
+  qc.ndepth = 6,
   transform.method = c("rlog", "vst", "ntd"),
   var.genes = NULL,
   batch = NULL,
@@ -81,7 +81,7 @@ ConductDESeq2(
 
 \item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
 
-\item{qc.ndepth}{Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".}
+\item{qc.ndepth}{Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 6. This parameter is only used by type "saturation".}
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
 

@@ -10,7 +10,7 @@
 #' @param out.folder Folder to save enrichment results. Default: wording directory.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
-#' @param qc.ndepth Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".
+#' @param qc.ndepth Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 6. This parameter is only used by type "saturation".
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
@@ -102,7 +102,7 @@ ConductDESeq2 <- function(counts.folder, count.matrix.file = NULL, meta.file, gr
                           count.type = c("htseq-count", "featurecounts"), min.count = 10, ref.group = NULL,
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                          qc.ndepth = 10, transform.method = c("rlog", "vst", "ntd"),
+                          qc.ndepth = 6, transform.method = c("rlog", "vst", "ntd"),
                           var.genes = NULL, batch = NULL, outlier.detection = T, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
                           pca.x = "PC1", pca.y = "PC2", pca.z = "PC3", loding.pc = 1:5, loading.gene.num = 10, loading.ncol = 2, enrich.loading.pc = 1:5, enrich.loading.gene = 200,
                           gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), enrich.type = c("ALL", "GO", "KEGG"), go.type = c("ALL", "BP", "MF", "CC"),

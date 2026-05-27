@@ -232,7 +232,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   metadata <- raw.pca$metadata
   raw.pca.plot <- PCAtools::biplot(raw.pca, colby = colby, legendPosition = legend.pos)
   raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
-    theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)))
+    theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
   plot.list[["raw"]] <- raw.pca.plot
   pca.res <- raw.pca
   if (!is.null(batch)) {
@@ -270,7 +270,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
       batch.pca <- PCA(deobj = deobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
       batch.pca.plot <- PCAtools::biplot(batch.pca, colby = colby, legendPosition = legend.pos)
       batch.pca.plot <- batch.pca.plot + labs(title = "PCA after batch correction") +
-        theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)))
+        theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
       plot.list[["batch"]] <- batch.pca.plot
       pca.res <- batch.pca
     } else {
@@ -284,13 +284,13 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
       rpca.method = rpca.method, transform.method = transform.method, k = k, ...
     )
     samples.to.remove <- outlier.res$outlier
-    outlier.plot <- outlier.res$plot
+    outlier.plot <- outlier.res$plot + theme(legend.position = legend.pos)
     plot.list[["rPCA"]] <- outlier.plot
     # after outliter removal
     outlier.pca <- PCA(deobj = deobj, var.genes = var.genes, remove.sample = samples.to.remove, transform.method = transform.method)
     outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = colby, legendPosition = legend.pos)
     outlier.pca.plot <- outlier.pca.plot + labs(title = "PCA after outliter removal") +
-      theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)))
+      theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
     plot.list[["outlier"]] <- outlier.pca.plot
     pca.res <- outlier.pca
     # get dds

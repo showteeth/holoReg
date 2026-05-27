@@ -1,6 +1,8 @@
 # DEbPeak 1.4.2
 ## Minor changes
 * Update `ParseGEO`, `ExtractGEOMeta`.
+* Fix bugs in `CountQC`.
+* Enhance plot in `QCPCA`.
 
 -------------
 
