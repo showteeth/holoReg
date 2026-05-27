@@ -1,3 +1,16 @@
+# DEbPeak 1.5.0
+## New features
+* Added `Load2DDS` to load count matrix to R.
+* Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network,
+
+## Minor changes
+* Added `show.html` to `MotifDiscovery` and `MotifCompare` to control the pop-up window.
+* Fixed bug in `InferRegulator`.
+* Fixed bug in `DEbCA` (output ChIP-seq and ATAC-seq peak information).
+* Add `Rank` column to TFs obtained with `BART2`.
+
+-------------
+
 # DEbPeak 1.4.2
 ## Minor changes
 * Update `ParseGEO`, `ExtractGEOMeta`.

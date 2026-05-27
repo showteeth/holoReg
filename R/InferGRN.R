@@ -1,0 +1,212 @@
+#' Preprocess for Inferring Gene Regulatory Network.
+#'
+#' @param meta.file File contains sample metadata (rownames: sample).
+#' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
+#' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
+#' (for count matrix file from featureCounts, delete the command line starting with #).
+#' If provided, use this instead of \code{count.folder}. Default: NULL.
+#' @param count.folder Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+#' Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.
+#' @param count.type The type of count matrix, chosen from raw, normalized. Default: raw.
+#' When using normalized count matrix, skip quality control steps, only perform filtering.
+#' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.
+#' @param count.col The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
+#' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
+#' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
+#' @param remove.sample Sample(s) to remove. Default: NULL.
+#' @param outlier.detection Logical value, whether to conduct outlier detection with robust PCA. Default: TRUE.
+#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw. Default: PcaGrid.
+#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw. Default: 2.
+#' @param batch Column in \code{meta.file} that represents batch information. Used when \code{count.type} is raw. Default value is NULL (do not conduct batch correction).
+#' @param gene.count.filter Filter genes with total number of counts smaller than this value. Default: 0 (no filtering).
+#' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Used when \code{count.type} is raw. Default: rlog.
+#' @param gene.frac.filter Filter genes expressed in less than this percent of samples. Default: 0.8.
+#' @param gene.var.filter Filter genes with low variance (bottom: \code{gene.var.filter} * 100%) across samples. Default: 0.5.
+#' @param sample.frac.filter Filter samples with less than this percent of expressed genes. Default: 0.5.
+#' @param return.raw Logical value, whether to return count matrix without transformation. Used when \code{count.type} is raw. Used when \code{count.type} is raw.
+#' Default: FALSE (transformed count matrix by \code{transform.method}).
+#'
+#' @return If \code{count.type} is normalized, return filtered count matrix; else return list contains quality control plots (CPM, saturation, sample correlation, PCA) and
+#' filtered count matrix (if \code{return.raw} is FALSE, transformed count matrix; else count matrix without transformation).
+#' @importFrom magrittr %>%
+#' @importFrom tools file_ext
+#' @importFrom readxl read_excel
+#' @importFrom data.table fread
+#' @importFrom DESeq2 DESeqDataSetFromMatrix DESeqDataSetFromHTSeqCount counts rlog vst normTransform
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @import ggplot2
+#' @importFrom reshape2 melt
+#' @importFrom purrr set_names
+#' @importFrom dplyr arrange select
+#' @importFrom scales comma
+#' @importFrom grDevices colorRampPalette
+#' @importFrom RColorBrewer brewer.pal
+#' @importFrom NOISeq readData dat
+#' @importFrom DEFormats as.DESeqDataSet
+#' @importFrom SummarizedExperiment colData assay
+#' @importFrom stats as.formula dist cor prcomp
+#' @importFrom ComplexHeatmap pheatmap draw
+#' @importFrom ggplotify as.ggplot
+#' @importFrom grid grid.grabExpr
+#' @importFrom cowplot plot_grid
+#' @importFrom matrixStats rowVars
+#' @importFrom PCAtools biplot
+#' @importFrom sva ComBat_seq
+#' @importFrom rrcov PcaGrid PcaHubert
+#' @importFrom ggrepel geom_text_repel
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon4grn <- PP4GRN(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, count.type = "raw", gene.count.filter = 10,
+#'   transform.method = "vst", gene.frac.filter = 0.8,
+#'   gene.var.filter = 0.5, sample.frac.filter = 0.5
+#' )
+PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder = NULL, count.type = c("raw", "normalized"),
+                   count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2,
+                   remove.sample = NULL, outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2, batch = NULL,
+                   gene.count.filter = 0, transform.method = c("rlog", "vst", "ntd"), gene.frac.filter = 0.8,
+                   gene.var.filter = 0.5, sample.frac.filter = 0.5, return.raw = FALSE) {
+  # check parameters
+  count.type <- match.arg(arg = count.type)
+  count.source <- match.arg(arg = count.source)
+  rpca.method <- match.arg(arg = rpca.method)
+  transform.method <- match.arg(arg = transform.method)
+
+  if (count.type == "normalized") {
+    message("Skip quality control steps, only perform filtering.")
+    # get count matrix
+    load.list <- Load2Matrix(
+      meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
+      count.source = count.source, count.col = count.col, return.dds = FALSE
+    )
+    count.mat <- load.list$mat
+    # remove sample
+    if (!is.null(remove.sample)) {
+      message("Remove samples(s): ", paste0(remove.sample, collapse = ", "))
+      valid.sample <- setdiff(colnames(count.mat), remove.sample)
+      rmsample.cnt <- count.mat[, valid.sample]
+    } else {
+      rmsample.cnt <- count.mat
+    }
+    # filter gene by counts
+    filterCount.cnt <- rmsample.cnt[rowSums(rmsample.cnt) >= gene.count.filter, ]
+    message("Remove ", nrow(rmsample.cnt) - nrow(filterCount.cnt), " genes with total counts smaller than: ", gene.count.filter)
+    # filter gene by fraction
+    if (gene.frac.filter > 1) {
+      warning("The gene.frac.filter is bigger than 1, this will remove all genes, skip filtering genes based on gene expression ratio across samples!")
+      filterFrac.cnt <- filterCount.cnt
+    } else {
+      filterCount.genes <- nrow(filterCount.cnt)
+      filterFrac.cnt <- filterCount.cnt[rowSums(filterCount.cnt > 0) >= ceiling(gene.frac.filter * ncol(filterCount.cnt)), ]
+      filterFrac.genes <- nrow(filterFrac.cnt)
+      message("Remove ", filterCount.genes - filterFrac.genes, " genes expressed in less than: ", gene.frac.filter * 100, "% samples.")
+    }
+    # filter sample by fraction
+    if (sample.frac.filter > 1) {
+      warning("The sample.frac.filter is bigger than 1, this will remove all samples, skip filtering samples based on expressed gene ratio within sample!")
+      filterSample.cnt <- filterFrac.cnt
+    } else {
+      filterFrac.samples <- ncol(filterFrac.cnt)
+      filterSample.cnt <- filterFrac.cnt[, colSums(filterFrac.cnt > 0) >= ceiling(sample.frac.filter * nrow(filterFrac.cnt))]
+      filterSample.samples <- ncol(filterSample.cnt)
+      message("Remove ", filterFrac.samples - filterSample.samples, " samples with less than: ", sample.frac.filter * 100, "% expressed genes.")
+    }
+    # filter gene variance
+    if (gene.var.filter > 1) {
+      warning("The gene.var.filter is bigger than 1, this will result in an error, skip filtering based on gene expression variance across samples!")
+      filterVar.cnt <- filterSample.cnt
+    } else {
+      filterSample.genes <- nrow(filterSample.cnt)
+      filterSample.gr <- apply(filterSample.cnt, 1, var)
+      gr.threshold <- quantile(filterSample.gr, gene.var.filter)
+      filterVar.cnt <- filterSample.cnt[filterSample.gr >= gr.threshold, ]
+      filterVar.genes <- nrow(filterVar.cnt)
+      message("Remove ", filterSample.genes - filterVar.genes, " genes with very low variance (bottom: ", gene.var.filter * 100, "%) across samples.")
+    }
+    return(filterVar.cnt)
+  } else {
+    raw.dds <- Load2Matrix(
+      meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
+      count.source = count.source, count.col = count.col, return.dds = TRUE
+    )
+    # quality control
+    message("Conduct quality control on count matrix!")
+    cpm.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
+    saturation.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = gene.count.filter)
+
+    # filter with counts and save results to dds
+    gc.keep.genes <- rowSums(DESeq2::counts(raw.dds, normalized = FALSE)) >= gene.count.filter
+    dds <- raw.dds[gc.keep.genes, ]
+    message("Remove ", nrow(raw.dds) - nrow(dds), " genes with total counts smaller than: ", gene.count.filter, ". Remain ", nrow(dds), " genes.")
+
+    message("Conduct quality control on samples!")
+    sample.correlation.plot <- SampleRelation(deobj = dds, transform.method = transform.method, anno.key = group.key)
+
+    message("Conduct PCA analysis!")
+    pca.results <- QCPCA(
+      deobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method,
+      batch = batch, raw.deobj = raw.dds, min.count = gene.count.filter,
+      outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
+    )
+    dds <- pca.results$deobj
+    pca.plot <- pca.results$plot
+
+    # filter gene by fraction
+    if (gene.frac.filter > 1) {
+      warning("The gene.frac.filter is bigger than 1, this will remove all genes, skip filtering genes based on gene expression ratio across samples!")
+      dds.rmgene <- dds
+    } else {
+      dds.cnt <- DESeq2::counts(dds, normalized = FALSE)
+      dds.genes <- nrow(dds.cnt)
+      keep.genes <- rowSums(dds.cnt > 0) >= ceiling(gene.frac.filter * ncol(dds.cnt))
+      dds.rmgene <- dds[keep.genes, ]
+      final.genes <- nrow(dds.rmgene)
+      message("Remove ", dds.genes - final.genes, " genes expressed in less than: ", gene.frac.filter * 100, "% samples.", " Remain ", final.genes, " genes.")
+    }
+    # filter sample by fraction
+    if (sample.frac.filter > 1) {
+      warning("The sample.frac.filter is bigger than 1, this will remove all samples, skip filtering samples based on expressed gene ratio within sample!")
+      dds.rmsample <- dds.rmgene
+    } else {
+      rmgene.cnt <- DESeq2::counts(dds.rmgene, normalized = FALSE)
+      rmgene.samples <- ncol(rmgene.cnt)
+      keep.samples <- colSums(rmgene.cnt > 0) >= ceiling(sample.frac.filter * nrow(rmgene.cnt))
+      dds.rmsample <- dds.rmgene[, keep.samples]
+      final.samples <- ncol(dds.rmsample)
+      message("Remove ", rmgene.samples - final.samples, " samples with less than: ", sample.frac.filter * 100, "% expressed genes.", " Remain ", final.samples, " samples.")
+    }
+    # normalization
+    transform.data <- DataTrans(dds.rmsample, transform.method)
+    transform.cnt <- SummarizedExperiment::assay(transform.data)
+    # filter gene variance
+    if (gene.var.filter > 1) {
+      warning("The gene.var.filter is bigger than 1, this will result in an error, skip filtering based on gene expression variance across samples!")
+      rmgr.cnt <- transform.cnt
+    } else {
+      rmsample.genes <- nrow(transform.cnt)
+      rmgene.gr <- apply(transform.cnt, 1, var)
+      gr.threshold <- quantile(rmgene.gr, gene.var.filter)
+      rmgr.cnt <- transform.cnt[rmgene.gr >= gr.threshold, ]
+      rmgr.genes <- nrow(rmgr.cnt)
+      message("Remove ", rmsample.genes - rmgr.genes, " genes with very low variance (bottom: ", gene.var.filter * 100, "%) across samples.", " Remain ", rmgr.genes, " genes.")
+    }
+    # return data
+    if (return.raw) {
+      message("Return raw count matrix (without normalization)!")
+      final.dds <- dds[rownames(rmgr.cnt), colnames(rmgr.cnt)]
+      final.cnt <- DESeq2::counts(final.dds, normalized = FALSE)
+      # out
+      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = final.cnt)
+      return(out)
+    } else {
+      message("Return normalized count matrix!")
+      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = rmgr.cnt)
+      return(out)
+    }
+  }
+}

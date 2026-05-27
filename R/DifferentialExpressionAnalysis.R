@@ -128,7 +128,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   norm.type <- match.arg(arg = norm.type)
 
   # load count matrix to DESeqDataSet
-  raw.dds <- Load2Matrix(
+  raw.dds <- Load2DDS(
     meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
     count.source = count.source, count.col = count.col, return.dds = TRUE
   )
@@ -395,9 +395,26 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
 #' @param return.dds Logical value, whether to create DESeqDataSet. Default: TRUE.
 #'
 #' @return If \code{return.dds} is TRUE, return DESeqDataSet object, else return list contains count matrix and metadata.
+#' @importFrom tools file_ext
+#' @importFrom readxl read_excel
+#' @importFrom magrittr %>%
+#' @importFrom data.table fread
+#' @importFrom DESeq2 DESeqDataSetFromMatrix DESeqDataSetFromHTSeqCount counts
+#' @importFrom stats as.formula
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom dplyr select
+#' @export
 #'
-Load2Matrix <- function(meta.file, group.key = NULL, count.file = NULL, count.folder = NULL,
-                        count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, return.dds = TRUE) {
+#' @examples
+#' library(DEbPeak)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folder = NULL,
+                     count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, return.dds = TRUE) {
   # check parameters
   count.source <- match.arg(arg = count.source)
 
