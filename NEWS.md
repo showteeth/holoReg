@@ -1,31 +1,26 @@
 # DEbPeak 1.5.0
 ## New features
 * Added `Load2DDS` to load count matrix to R.
-* Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network,
-
-## Minor changes
-* Added `show.html` to `MotifDiscovery` and `MotifCompare` to control the pop-up window.
-* Fixed bug in `InferRegulator`.
-* Fixed bug in `DEbCA` (output ChIP-seq and ATAC-seq peak information).
-* Add `Rank` column to TFs obtained with `BART2`.
+* Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network.
+* Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP
 
 -------------
 
 # DEbPeak 1.4.2
 ## Minor changes
-* Update `ParseGEO`, `ExtractGEOMeta`.
-* Fix bugs in `CountQC`.
-* Enhance plot in `QCPCA`.
-* Optimize files. 
+* Updated `ParseGEO`, `ExtractGEOMeta`.
+* Fixed bugs in `CountQC`.
+* Enhanced plot in `QCPCA`.
+* Optimized files. 
 
 -------------
 
 # DEbPeak 1.4.1
 ## Minor changes
 * Check valid columns in `ExtractGEOMeta`.
-* Add `timeout` to `ExtractGEOExpSupp` , `DownloadGEOSupp` and `ParseGEO`.
-* Add `tryCatch` in `ParseGEO` and `DownloadGEOSupp`.
-* Add `Gunzip` in deal with the removal of `gunzip` in GEOquery.
+* Added `timeout` to `ExtractGEOExpSupp` , `DownloadGEOSupp` and `ParseGEO`.
+* Added `tryCatch` in `ParseGEO` and `DownloadGEOSupp`.
+* Added `Gunzip` in deal with the removal of `gunzip` in GEOquery.
 
 -------------
 
@@ -38,7 +33,7 @@
 * Added `show.html` to `MotifDiscovery` and `MotifCompare` to control the pop-up window.
 * Fixed bug in `InferRegulator`.
 * Fixed bug in `DEbCA` (output ChIP-seq and ATAC-seq peak information).
-* Add `Rank` column to TFs obtained with `BART2`.
+* Added `Rank` column to TFs obtained with `BART2`.
 
 -------------
 

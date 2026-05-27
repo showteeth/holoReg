@@ -60,11 +60,11 @@ When using normalized count matrix, skip quality control steps, only perform fil
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Used when \code{count.type} is raw. Default: rlog.}
 
-\item{gene.frac.filter}{Filter genes expressed in less than this percent of samples. Default: 0.8.}
+\item{gene.frac.filter}{Filter genes expressed in less than this percent of samples. Default: 0.8 (value bigger than 1 means no filtering).}
 
-\item{gene.var.filter}{Filter genes with low variance (bottom: \code{gene.var.filter} * 100%) across samples. Default: 0.5.}
+\item{gene.var.filter}{Filter genes with low variance (bottom: \code{gene.var.filter} * 100%) across samples. Default: 0.5 (value bigger than 1 means no filtering).}
 
-\item{sample.frac.filter}{Filter samples with less than this percent of expressed genes. Default: 0.5.}
+\item{sample.frac.filter}{Filter samples with less than this percent of expressed genes. Default: 0.5 (value bigger than 1 means no filtering).}
 
 \item{return.raw}{Logical value, whether to return count matrix without transformation. Used when \code{count.type} is raw. Used when \code{count.type} is raw.
 Default: FALSE (transformed count matrix by \code{transform.method}).}

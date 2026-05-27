@@ -13,7 +13,7 @@
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param out.folder Folder to save enrichment results. Default: wording directory.
+#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.

@@ -20,9 +20,9 @@
 #' @param batch Column in \code{meta.file} that represents batch information. Used when \code{count.type} is raw. Default value is NULL (do not conduct batch correction).
 #' @param gene.count.filter Filter genes with total number of counts smaller than this value. Default: 0 (no filtering).
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Used when \code{count.type} is raw. Default: rlog.
-#' @param gene.frac.filter Filter genes expressed in less than this percent of samples. Default: 0.8.
-#' @param gene.var.filter Filter genes with low variance (bottom: \code{gene.var.filter} * 100%) across samples. Default: 0.5.
-#' @param sample.frac.filter Filter samples with less than this percent of expressed genes. Default: 0.5.
+#' @param gene.frac.filter Filter genes expressed in less than this percent of samples. Default: 0.8 (value bigger than 1 means no filtering).
+#' @param gene.var.filter Filter genes with low variance (bottom: \code{gene.var.filter} * 100%) across samples. Default: 0.5 (value bigger than 1 means no filtering).
+#' @param sample.frac.filter Filter samples with less than this percent of expressed genes. Default: 0.5 (value bigger than 1 means no filtering).
 #' @param return.raw Logical value, whether to return count matrix without transformation. Used when \code{count.type} is raw. Used when \code{count.type} is raw.
 #' Default: FALSE (transformed count matrix by \code{transform.method}).
 #'
@@ -207,6 +207,95 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
       message("Return normalized count matrix!")
       out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = rmgr.cnt)
       return(out)
+    }
+  }
+}
+
+#' Infer Gene Regulatory Network with ARACNe-AP.
+#'
+#' @param count.mat Normalized count matrix (row: gene, col: sample). Can be obtained through \code{PP4GRN} with \code{return.raw = FALSE}.
+#' @param regulators Vector contains transcription factors of interest. Default: NULL (rownames of \code{count.mat}).
+#' @param java.path Path to Java executable file.
+#' @param out.folder Output folder. Default: NULL (current wording directory).
+#' @param mi.pvalue The p-value threshold for the MI to be significant. Default: "1E-8".
+#' @param bootstrap.num The number of reproducible bootstraps. Default: 100.
+#' @param consolidate.pvalue The p-value threshold for the Poisson test of edge significance in multi-bootstrap mode. Default: "0.05".
+#' @param consolidate.correction Logical value, whether to perform Bonferroni correction when consolidating bootstraps. Default: TRUE.
+#' @param threads The number of threads. Default: 4.
+#'
+#' @return Dataframe contains significant interactions.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom data.table fread
+#' @export
+#'
+runARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100,
+                        consolidate.pvalue = "0.05", consolidate.correction = TRUE, threads = 4) {
+  # prepare regulator
+  if (is.null(regulators)) {
+    message("With regulators provided (ARACNe-AP), treat all genes as regulators.")
+    regulators <- rownames(count.mat)
+  }
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  # create output folder
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
+  # prepare files
+  count.mat <- as.data.frame(count.mat) %>% tibble::rownames_to_column(var = "gene")
+  write.table(x = count.mat, file = file.path(out.folder, "matrix.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
+  write.table(x = regulators, file = file.path(out.folder, "TF.txt"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+  # step1: calculate a threshold for Mutual Information
+  aracne.jar <- file.path(system.file("extdata", package = "DEbPeak"), "Aracne.jar")
+  calc.threshold.cmd <- paste(
+    java.path, "-Xmx5G -jar", aracne.jar, "-e", file.path(out.folder, "matrix.txt"), "-o", out.folder,
+    "--tfs", file.path(out.folder, "TF.txt"), "--pvalue", mi.pvalue, "--seed 1 --calculateThreshold --threads", threads
+  )
+  # run command
+  message(paste("Step1 calculate a threshold for mutual information: ", calc.threshold.cmd))
+  calc.threshold.status <- system(calc.threshold.cmd, intern = TRUE)
+  calc.threshold.status.code <- attr(calc.threshold.status, "status")
+  if (!is.null(calc.threshold.status.code)) {
+    stop("Error when calculating a threshold for mutual information!")
+  } else {
+    message("Run successfully on step1 calculate a threshold for mutual information.")
+    # step2: Run ARACNe on bootstraps of the input matrix
+    bs.cmd <- paste(
+      paste0("for i in {1..", bootstrap.num, "};do"), java.path, "-Xmx5G -jar", aracne.jar, "-e", file.path(out.folder, "matrix.txt"), "-o", out.folder,
+      "--tfs", file.path(out.folder, "TF.txt"), "--pvalue", mi.pvalue, "--seed", "${i}", "--threads", threads, ";done"
+    )
+    # run command
+    message(paste("Step2 run ARACNe on bootstraps of the input matrix: ", bs.cmd))
+    bs.status <- system(bs.cmd, intern = TRUE)
+    bs.status.code <- attr(bs.status, "status")
+    if (!is.null(bs.status.code)) {
+      stop("Error when running ARACNe on bootstraps of the input matrix!")
+    } else {
+      message("Run successfully on step2 run ARACNe on bootstraps of the input matrix.")
+      # step3: Consolidate, i.e. combine the bootstraps into a final network file
+      consolidate.cmd <- paste(
+        java.path, "-Xmx5G -jar", aracne.jar, "-o", out.folder,
+        "--consolidate --threads", threads, "--consolidatepvalue", consolidate.pvalue
+      )
+      if (isFALSE(consolidate.correction)) {
+        consolidate.cmd <- paste(consolidate.cmd, "--nobonferroni")
+      }
+      # run command
+      message(paste("Step3 consolidate, i.e. combine the bootstraps into a final network file: ", consolidate.cmd))
+      consolidate.status <- system(consolidate.cmd, intern = TRUE)
+      consolidate.status.code <- attr(consolidate.status, "status")
+      if (!is.null(consolidate.status.code)) {
+        stop("Error when combining the bootstraps into a final network file!")
+      } else {
+        message("Run successfully on step3 consolidate, i.e. combine the bootstraps into a final network file.")
+        net.txt <- file.path(out.folder, "network.txt")
+        reg.df <- data.table::fread(net.txt) %>% as.data.frame()
+        return(reg.df)
+      }
     }
   }
 }

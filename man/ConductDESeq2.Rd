@@ -82,7 +82,7 @@ If provided, use this instead of \code{count.folder}. Default: NULL.}
 
 \item{ref.group}{Reference group name. When set NULL, select first element of groups. Default: NULL.}
 
-\item{out.folder}{Folder to save enrichment results. Default: wording directory.}
+\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
 
 \item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
 
