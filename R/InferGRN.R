@@ -299,3 +299,107 @@ runARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NU
     }
   }
 }
+
+#' Infer Gene Regulatory Network with GENIE3/ARACNe-AP/ARACNe.
+#'
+#' @param count.mat Count matrix (row: gene, col: sample).
+#' Can be obtained through \code{PP4GRN}(for \code{GENIE3}, use \code{return.raw = TRRUE}, for \code{ARACNe-AP/ARACNe}, use \code{return.raw = FALSE}).
+#' @param regulators Vector contains transcription factors of interest. Default: NULL (rownames of \code{count.mat}).
+#' @param method Method used, chosen from GENIE3, ARACNe-AP, ARACNe. Default: GENIE3.
+#' @param eps Numeric value indicating the threshold used when removing an edge in triplet. See \code{\link{aracne}}. Used when \code{method} is ARACNe. Default: 0.
+#' @param java.path Path to Java executable file. Used when \code{method} is ARACNe-AP. Default: NULL.
+#' @param out.folder Output folder. Used when \code{method} is ARACNe-AP. Default: NULL (current wording directory).
+#' @param mi.pvalue The p-value threshold for the MI to be significant. Used when \code{method} is ARACNe-AP. Default: "1E-8".
+#' @param bootstrap.num The number of reproducible bootstraps. Used when \code{method} is ARACNe-AP. Default: 100.
+#' @param consolidate.pvalue The p-value threshold for the Poisson test of edge significance in multi-bootstrap mode. Used when \code{method} is ARACNe-AP. Default: "0.05".
+#' @param consolidate.correction Logical value, whether to perform Bonferroni correction when consolidating bootstraps. Used when \code{method} is ARACNe-AP. Default: TRUE.
+#' @param threads The number of threads. Used when \code{method} is ARACNe-AP. Default: 4.
+#' @param select.top Select top N (N > 1) or N% (0 < N < 1) interactions. Default: NULL (no filtering).
+#' @param select.threshold The threshold used to select interactions. Default: 0.
+#' @param ... Parameters for \code{\link{GENIE3}} when \code{method} is GENIE3 or \code{\link{build.mim}} when \code{method} is ARACNe.
+#'
+#' @return Dataframe contains significant interactions.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom data.table fread
+#' @importFrom GENIE3 GENIE3 getLinkList
+#' @importFrom minet build.mim aracne
+#' @importFrom dplyr arrange slice_head desc
+#' @importFrom rlang .data
+#' @export
+#'
+InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-AP", "ARACNe"), eps = 0, java.path = NULL,
+                     out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100, consolidate.pvalue = "0.05", consolidate.correction = TRUE, threads = 4,
+                     select.top = NULL, select.threshold = 0, ...) {
+  # check parameters
+  method <- match.arg(arg = method)
+  # convert count.mat to matrix
+  count.mat <- as.matrix(count.mat)
+  # check regulators
+  if (!is.null(regulators)) {
+    all.genes <- rownames(count.mat)
+    valid.regulators <- intersect(all.genes, regulators)
+    invalid.regulators <- setdiff(regulators, invalid.regulators)
+    if (length(valid.regulators) > 0) {
+      if (length(invalid.regulators) > 0) {
+        message("Detect invalid regulators: ", paste0(invalid.regulators, collapse = ", "))
+      }
+      regulators <- valid.regulators
+    } else {
+      warning("No valid regulators detected, please check. Change regulators to NULL.")
+      regulators <- NULL
+    }
+  }
+  if (method == "GENIE3") {
+    weight.mat <- GENIE3::GENIE3(exprMatrix = count.mat, regulators = regulators, ...)
+    reg.df <- GENIE3::getLinkList(weight.mat)
+  } else if (method == "ARACNe-AP") {
+    if (is.null(java.path)) {
+      stop("Run ARACNe-AP requires java.path, please set!")
+    }
+    reg.df <- runARACNeAP(
+      count.mat = count.mat, regulators = regulators, java.path = java.path, out.folder = out.folder,
+      mi.pvalue = mi.pvalue, bootstrap.num = bootstrap.num,
+      consolidate.pvalue = consolidate.pvalue, consolidate.correction = consolidate.correction, threads = threads
+    )
+    reg.df <- reg.df[, c("Regulator", "Target", "MI")] %>% as.data.frame()
+    colnames(reg.df) <- c("regulatoryGene", "targetGene", "weight")
+  } else if (method == "ARACNe") {
+    # build.mim: columns contain variables/features and rows contain outcomes/samples.
+    mi.mat <- minet::build.mim(t(count.mat), ...)
+    weight.mat <- minet::aracne(mi.mat, eps = eps)
+    # filter regulator
+    if (is.null(regulators)) {
+      message("No regulators provided, the output regulatory links are undirected.")
+      weight.mat[lower.tri(weight.mat, diag = TRUE)] <- NA
+      reg.df <- na.omit(as.data.frame(as.table(weight.mat)))
+      colnames(reg.df) <- c("Node1", "Node2", "weight")
+    } else {
+      message("With regulators provided (ARACNe), the output regulatory links are directed (first col: regulatory, second col: target).")
+      # undirected, symmetric
+      both.reg.df <- GENIE3::getLinkList(weight.mat)
+      # filter regulatory
+      reg.df <- both.reg.df[both.reg.df$regulatoryGene %in% regulators, ]
+    }
+  }
+  # select top edges
+  if (is.null(select.top)) {
+    reg.df.filtered <- reg.df
+  } else if (select.top < 1) {
+    reg.df.filtered <- reg.df %>%
+      dplyr::arrange(dplyr::desc(.data[["weight"]])) %>%
+      dplyr::slice_head(prop = select.top)
+    message("Select ", nrow(reg.df.filtered), " edges from ", nrow(reg.df), " total edges (", select.top * 100, "%).")
+  } else if (select.top >= 1) {
+    reg.df.filtered <- reg.df %>%
+      dplyr::arrange(dplyr::desc(.data[["weight"]])) %>%
+      dplyr::slice_head(n = select.top)
+    message("Select ", nrow(reg.df.filtered), " edges from ", nrow(reg.df), " total edges.")
+  } else {
+    warning("Unknown select.top!")
+    reg.df.filtered <- reg.df
+  }
+  # select edges with weight
+  reg.df.final <- reg.df.filtered[reg.df.filtered$weight >= select.threshold, ]
+  return(reg.df.final)
+}

@@ -2,7 +2,8 @@
 ## New features
 * Added `Load2DDS` to load count matrix to R.
 * Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network.
-* Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP
+* Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP.
+* Added `InferGRN` to infer gene regulatory network with GENIE3, ARACNe-AP, ARACNe.
 
 -------------
 
