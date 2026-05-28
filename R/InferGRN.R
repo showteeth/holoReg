@@ -145,7 +145,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     message("Remove ", nrow(raw.dds) - nrow(dds), " genes with total counts smaller than: ", gene.count.filter, ". Remain ", nrow(dds), " genes.")
 
     message("Conduct quality control on samples!")
-    sample.correlation.plot <- SampleRelation(deobj = dds, transform.method = transform.method, anno.key = group.key)
+    sample.correlation.plot <- SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
 
     message("Conduct PCA analysis!")
     pca.results <- QCPCA(

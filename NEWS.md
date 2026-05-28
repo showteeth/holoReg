@@ -5,6 +5,9 @@
 * Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP.
 * Added `InferGRN` to infer gene regulatory network with GENIE3, ARACNe-AP, ARACNe.
 
+## Minor changes
+* Changed `SampleRelation` to `SampleQC`.
+
 -------------
 
 # DEbPeak 1.4.2
@@ -18,7 +21,7 @@
 
 # DEbPeak 1.4.1
 ## Minor changes
-* Check valid columns in `ExtractGEOMeta`.
+* Checked valid columns in `ExtractGEOMeta`.
 * Added `timeout` to `ExtractGEOExpSupp` , `DownloadGEOSupp` and `ParseGEO`.
 * Added `tryCatch` in `ParseGEO` and `DownloadGEOSupp`.
 * Added `Gunzip` in deal with the removal of `gunzip` in GEOquery.

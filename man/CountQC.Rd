@@ -2,7 +2,7 @@
 % Please edit documentation in R/QualityControl.R
 \name{CountQC}
 \alias{CountQC}
-\title{Count QC plot.}
+\title{Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.}
 \usage{
 CountQC(
   deobj,
@@ -15,7 +15,7 @@ CountQC(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
 \item{group.key}{Sample group information. When set NULL, select first column of metadata. Default: NULL.}
 
@@ -25,24 +25,25 @@ CountQC(
 
 \item{ndepth}{Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".}
 
-\item{cat.colors}{Color used for different CPM Threshold groups or samples. Default: NULL (auto-selection).}
+\item{cat.colors}{Color used for different CPM threshold groups or samples. Default: NULL (auto-selection).}
 
 \item{...}{Parameters for \code{\link{dat}}.}
 }
 \value{
-Count QC plot
+A ggplot2 object.
 }
 \description{
-Count QC plot.
+Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.
 }
 \examples{
 library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-CountQC(deobj = dds, group.key = "condition", type = "cpm")
-CountQC(deobj = dds, group.key = "condition", type = "saturation")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
 }

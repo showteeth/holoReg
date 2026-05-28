@@ -155,7 +155,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   # get sample relation
   message("Conduct Quality Control on Samples!")
   grDevices::pdf(file.path(out.folder, "SampleQC_dist_pcc.pdf"), width = 20, height = 10)
-  SampleRelation(deobj = dds, transform.method = transform.method, anno.key = group.key)
+  SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
   grDevices::dev.off()
 
   # conduct PCA analysis

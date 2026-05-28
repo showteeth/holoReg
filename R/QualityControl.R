@@ -57,17 +57,17 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
   )
 }
 
-#' Count QC plot.
+#' Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param type QC plot type, chosen from saturation and cpm. Default: saturation.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 0. . This parameter is used by type "saturation".
 #' @param ndepth Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".
-#' @param cat.colors Color used for different CPM Threshold groups or samples. Default: NULL (auto-selection).
+#' @param cat.colors Color used for different CPM threshold groups or samples. Default: NULL (auto-selection).
 #' @param ... Parameters for \code{\link{dat}}.
 #'
-#' @return Count QC plot
+#' @return A ggplot2 object.
 #' @import ggplot2
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
@@ -87,11 +87,12 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' CountQC(deobj = dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = dds, group.key = "condition", type = "saturation")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
 CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.count = 0, ndepth = 10,
                     cat.colors = NULL, ...) {
   # check parameters, default：saturation
@@ -266,16 +267,16 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #   }
 # }
 
-#' Sample to sample relationship.
+#' Quality Control on Samples based on Euclidean Distance and Pearson Correlation Coefficient.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
-#' @param gene Genes used to create sample relationship. Default: NULL.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param used.gene Gene(s) used. Default: NULL.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param anno.key Group to annotate samples. When set NULL, select first column of metadata. Default: NULL.
 #' @param ... Parameters for \code{\link{pheatmap}}.
 #'
-#' @return Plot of sample distances and sample pearson correlation.
+#' @return A ggplot2 object (converted with ggplotify).
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom stats dist cor
@@ -293,14 +294,13 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' SampleRelation(deobj = dds, transform.method = "rlog", anno.key = "condition")
-SampleRelation <- function(deobj, gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                           anno.key = NULL, ...) {
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+                     anno.key = NULL, ...) {
   # check parameter
   transform.method <- match.arg(arg = transform.method)
 
@@ -325,8 +325,8 @@ SampleRelation <- function(deobj, gene = NULL, remove.sample = NULL, transform.m
   transform.data <- DataTrans(deobj, transform.method)
   trans.data <- SummarizedExperiment::assay(transform.data)
   # select genes data
-  if (!is.null(gene)) {
-    trans.data <- trans.data[gene, ]
+  if (!is.null(used.gene)) {
+    trans.data <- trans.data[used.gene, ]
   }
   # sample dist and sample correlation
   sample.dist <- stats::dist(t(trans.data))
