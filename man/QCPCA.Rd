@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{QCPCA}
 \alias{QCPCA}
-\title{PCA related functions used in quality control.}
+\title{PCA for Quality Control.}
 \usage{
 QCPCA(
   deobj,
@@ -48,10 +48,10 @@ QCPCA(
 \item{...}{Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.}
 }
 \value{
-List contains all step plots, final PCA results, final deobj.
+List contains all plots, final PCA results, final deobj.
 }
 \description{
-PCA related functions used in quality control.
+PCA for Quality Control.
 }
 \examples{
 library(DESeq2)

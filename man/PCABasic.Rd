@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{PCABasic}
 \alias{PCABasic}
-\title{Generated PCA baisc plots, including screen plot, biplot and pairs plot.}
+\title{Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).}
 \usage{
 PCABasic(
   pca,
@@ -42,10 +42,10 @@ PCABasic(
 \item{legend.pos}{Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.}
 }
 \value{
-A ggplot2 object.
+List of ggplot2 object.
 }
 \description{
-Generated PCA baisc plots, including screen plot, biplot and pairs plot.
+Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).
 }
 \examples{
 library(DESeq2)

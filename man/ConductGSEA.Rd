@@ -6,8 +6,8 @@
 \usage{
 ConductGSEA(
   deres,
-  gmt.file,
   gene.sets = NULL,
+  gmt.file = NULL,
   out.folder = NULL,
   gene.key = NULL,
   gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
@@ -23,9 +23,10 @@ ConductGSEA(
 \arguments{
 \item{deres}{Data frame contains all genes.}
 
-\item{gmt.file}{Gene Matrix Transposed file format.}
+\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene.
+If provided, use this instead of \code{gmt.file}. Default: NULL.}
 
-\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene. Default: NULL.}
+\item{gmt.file}{Gene Matrix Transposed file format. \code{gene.sets} and \code{gmt.file} cannot be NULL at the same time. Default: NULL.}
 
 \item{out.folder}{Folder to save enrichment results. Default: wording directory.}
 
@@ -65,5 +66,5 @@ dds <- DESeq2::DESeq(dds)
 dds.results <- results(dds, contrast = c("dex", "trt", "untrt"))
 dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 h_t2g <- msigdbr(species = "Homo sapiens", category = "C5") \%>\% dplyr::select(gs_name, entrez_gene)
-gsea.results <- ConductGSEA(deres = dds.results.ordered, gmt.file = NULL, gene.sets = h_t2g, org.db = "org.Hs.eg.db", pvalue = 0.05, save = FALSE)
+gsea.results <- ConductGSEA(deres = dds.results.ordered, gene.sets = h_t2g, org.db = "org.Hs.eg.db", pvalue = 0.05, save = FALSE)
 }

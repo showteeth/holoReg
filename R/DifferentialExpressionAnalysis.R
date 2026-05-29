@@ -1,7 +1,9 @@
-#' Conduct Differential Analysis with DESeq2.
+#' One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.
 #'
 #' @param meta.file File contains sample metadata (rownames: sample).
 #' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
+#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
+#' @param batch Batch column to conduct batch correction. Default value is NULL (no batch correction).
 #' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 #' (for count matrix file from featureCounts, delete the command line starting with #).
 #' If provided, use this instead of \code{count.folder}. Default: NULL.
@@ -12,87 +14,64 @@
 #' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
-#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param out.folder Folder to save all results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
-#' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
-#' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
-#' @param rpca.method robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
-#' @param k number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
-#' @param pca.x The principal component to display on the x axis. Default: PC1.
-#' @param pca.y The principal component to display on the y axis. Default: PC2.
-#' @param pca.z The principal component to display on the z axis. Default: PC3.
-#' @param loding.pc Specify PC to create loding plot. Default: 1:5.
-#' @param loading.gene.num Specify gene number of PC to create loding plot. Default: 10.
-#' @param loading.ncol The columns of loading bar or heatmap. Default: 2.
+#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
+#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
 #' @param enrich.loading.pc Specify PC to conduct enrichment analysis. Default: 1:5.
 #' @param enrich.loading.gene Specify gene number of PC to conduct enrichment analysis. Default: 200.
 #' @param gene.type Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.
-#' @param enrich.type Enrichment type, chosen from ALL, GO, KEGG. Default: ALL.
-#' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
-#' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
-#' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
 #' @param org.db Organism database. Default: org.Mm.eg.db.
 #' @param organism Supported organism listed in 'http://www.genome.jp/kegg/catalog/org_list.html'. Default: mmu.
-#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
-#' @param show.term Number of enrichment term to show. Default: 15.
-#' @param str.width Length of enrichment term in plot. Default: 30.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
+#' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param gene.map Use data frame instead of \code{org.db} to conduct gene id conversion, first column should be Gene. Default: NULL.
-#' @param gtf.file Gene annotation file used to get gene length, used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.
-#' @param norm.type Normalization method, chosen from DESeq2, TMM, CPM, RPKM, TPM. Default: DESeq2.
-#' @param log.counts Logical value, if TRUE, export log2(normalized.counts + 1), else export normalized.counts. Default: TRUE.
-#' @param deg.label.df Label data frame, at least contains Gene column. Default: NULL. When set NULL, use \code{deg.label.num}. When provided,
-#' the second column should not be SYMBOL, ENSEMBL, ENTREZID.
-#' @param deg.label.key Which column to use as label. Default: NULL (use Gene column of \code{deg.label.df}).
-#' @param deg.label.num Gene number to label, choose according to log2FoldChange. When \code{deg.label.df} is set NULL, use this to determine genes to label. Default: NULL.
-#' @param deg.label.color Color vector for labels. Default: NULL.
-#' @param fe.gene.key Column name to conduct enrichment analysis. Default: NULL.
-#' @param gmt.file Gene Matrix Transposed file format.
-#' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene. Default: NULL.
-#' @param minGSSize Minimal size of each geneSet for analyzing. Default: 10.
-#' @param maxGSSize Maximal size of genes annotated for testing. Default: 500.
-#' @param gsea.pvalue Cutoff value of pvalue. Default: 0.05.
+#' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene.
+#' If provided, use this instead of \code{gmt.file}. Default: NULL.
+#' @param gmt.file Gene Matrix Transposed file format. If \code{gene.sets} and \code{gmt.file} are both NULL, skip GSEA. Default: NULL.
 #'
-#' @return NULL
+#' @return List contains quality control, principal component analysis, differential analysis results.
+#' All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis, gene set enrichment analysis are stored under \code{out.folder}.)
+#' @importFrom tools file_ext
+#' @importFrom readxl read_excel
 #' @importFrom magrittr %>%
+#' @importFrom data.table fread
+#' @importFrom stats as.formula dist cor prcomp na.omit
 #' @importFrom tibble rownames_to_column column_to_rownames deframe
-#' @importFrom SummarizedExperiment colData assay
+#' @import ggplot2
+#' @importFrom reshape2 melt
+#' @importFrom purrr set_names
+#' @importFrom scales comma
 #' @importFrom grDevices colorRampPalette pdf dev.off
 #' @importFrom RColorBrewer brewer.pal
 #' @importFrom NOISeq readData dat
-#' @importFrom DEFormats as.DESeqDataSet
-#' @importFrom stats dist cor prcomp as.formula
+#' @importFrom ComplexHeatmap pheatmap draw
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
 #' @importFrom cowplot plot_grid
-#' @importFrom DESeq2 rlog vst normTransform counts estimateSizeFactors
+#' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
-#' @importFrom reshape2 melt
-#' @importFrom purrr set_names
-#' @importFrom dplyr filter group_by top_n mutate arrange desc select case_when mutate_at pull
-#' @importFrom scales comma
-#' @importFrom rrcov PcaGrid PcaHubert
-#' @import ggplot2
-#' @importFrom ggrepel geom_text_repel
+#' @importFrom DESeq2 rlog vst normTransform counts DESeqDataSetFromMatrix DESeq results DESeqDataSetFromHTSeqCount estimateSizeFactors
 #' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
-#' @importFrom plot3D scatter3D text3D
-#' @importFrom edgeR cpm
-#' @import ComplexHeatmap
-#' @importFrom circlize colorRamp2
-#' @import clusterProfiler
-#' @importFrom enrichplot dotplot gseaplot2
-#' @importFrom stringr str_wrap
+#' @importFrom ggrepel geom_text_repel
 #' @importFrom BiocManager install
-#' @importFrom utils write.csv
+#' @importFrom tidyr separate drop_na
 #' @importFrom rlang .data
+#' @importFrom DEFormats as.DESeqDataSet as.DGEList
+#' @importFrom edgeR calcNormFactors cpm rpkm
+#' @importFrom GenomicFeatures makeTxDbFromGFF exonsBy
+#' @importFrom GenomicRanges reduce width
+#' @importFrom utils read.table write.table write.csv
+#' @importFrom dplyr select mutate case_when mutate_at filter distinct group_by top_n arrange desc
+#' @import clusterProfiler
+#' @importFrom enrichplot dotplot
+#' @importFrom stringr str_wrap
+#' @importFrom patchwork wrap_plots
 #' @export
 #'
 #' @examples
@@ -101,20 +80,47 @@
 #' # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' # gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-#' # ConductDESeq2(count.file = count.file, meta.file = meta.file, group.key = "condition",
-#' #               count.source = "htseq-count", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, gmt.file = gmt.file)
-ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, count.file = NULL,
-                          count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, min.count = 10, ref.group = NULL,
+#' # snon.res = ConductDESeq2(meta.file = meta.file, group.key = "condition", ref.group = "WT",
+#' #                          count.file = count.file, count.source = "htseq-count",
+#' #                          out.folder = "F:/dev/DEbPeak_related/test/ConductDESeq2",
+#' #                          gene.type = "ENSEMBL", org.db = "org.Mm.eg.db", organism = "mmu",
+#' #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3,
+#' #                          gmt.file = gmt.file)
+#' # # explore the results --- PCA
+#' # pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
+#' # # distribution of explained variance across principal components
+#' # pca.plots$scree
+#' # # PC vs PC plot
+#' # pca.plots$biplot
+#' # # multiple PC vs PC plot
+#' # pca.plots$pairs
+#' # # explore the results --- Differential Analysis
+#' # VolcanoPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+#' # MAPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+#' # RankPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+#' # ScatterPlot(
+#' #   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' # )
+#' # GenePlot(
+#' #   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' # )
+#' # DEHeatmap(
+#' #   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' # )
+ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch = NULL,
+                          count.file = NULL, count.folder = NULL, count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, min.count = 10,
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           transform.method = c("rlog", "vst", "ntd"),
-                          var.genes = NULL, batch = NULL, outlier.detection = T, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
-                          pca.x = "PC1", pca.y = "PC2", pca.z = "PC3", loding.pc = 1:5, loading.gene.num = 10, loading.ncol = 2, enrich.loading.pc = 1:5, enrich.loading.gene = 200,
-                          gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), enrich.type = c("ALL", "GO", "KEGG"), go.type = c("ALL", "BP", "MF", "CC"),
-                          enrich.pvalue = 0.05, enrich.qvalue = 0.05, org.db = "org.Mm.eg.db", organism = "mmu", padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                          show.term = 15, str.width = 30, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, gene.map = NULL, gtf.file = NULL, norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM"), log.counts = TRUE,
-                          deg.label.df = NULL, deg.label.key = NULL, deg.label.num = 2, deg.label.color = NULL,
-                          fe.gene.key = NULL, gmt.file, gene.sets = NULL, minGSSize = 10, maxGSSize = 500, gsea.pvalue = 0.05) {
+                          outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
+                          enrich.loading.pc = 1:5, enrich.loading.gene = 200,
+                          gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
+                          org.db = "org.Mm.eg.db", organism = "mmu",
+                          signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
+                          gmt.file = NULL, gene.sets = NULL) {
   # check parameters
   count.source <- match.arg(arg = count.source)
   data.type <- match.arg(arg = data.type)
@@ -122,10 +128,6 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   transform.method <- match.arg(arg = transform.method)
   rpca.method <- match.arg(arg = rpca.method)
   gene.type <- match.arg(arg = gene.type)
-  enrich.type <- match.arg(arg = enrich.type)
-  go.type <- match.arg(arg = go.type)
-  padj.method <- match.arg(arg = padj.method)
-  norm.type <- match.arg(arg = norm.type)
 
   # load count matrix to DESeqDataSet
   raw.dds <- Load2DDS(
@@ -136,14 +138,18 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
-  # conduct Count quality Control
-  # on raw dds
-  message("Conduct Quality Control on Counts!")
-  grDevices::pdf(file.path(out.folder, "CountQC_CPM.pdf"), width = 10, height = 6)
-  CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
+
+  # quality control on count matrix (raw dds)
+  qc.out.folder <- file.path(out.folder, "1.QualityControl")
+  dir.create(qc.out.folder, showWarnings = FALSE, recursive = TRUE)
+  message("Conduct Quality Control on Count Matrix!")
+  cpm.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
+  saturation.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = min.count)
+  grDevices::pdf(file.path(qc.out.folder, "CountQC_CPM.pdf"), width = 10, height = 6)
+  print(cpm.plot)
   grDevices::dev.off()
-  grDevices::pdf(file.path(out.folder, "CountQC_saturation.pdf"), width = 10, height = 6)
-  CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = min.count)
+  grDevices::pdf(file.path(qc.out.folder, "CountQC_SequencingSaturation.pdf"), width = 10, height = 6)
+  print(saturation.plot)
   grDevices::dev.off()
 
   # filter with counts and save results to dds
@@ -152,64 +158,40 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   dds <- raw.dds[keep.genes, ]
   message("Gene number after filtered with counts bigger than ", min.count, " : ", nrow(dds))
 
-  # get sample relation
+  # quality control on samples (filtered dds)
   message("Conduct Quality Control on Samples!")
-  grDevices::pdf(file.path(out.folder, "SampleQC_dist_pcc.pdf"), width = 20, height = 10)
-  SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
+  sample.correlation.plot <- SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
+  grDevices::pdf(file.path(qc.out.folder, "SampleQC_ED_PCC.pdf"), width = 20, height = 10)
+  print(sample.correlation.plot)
   grDevices::dev.off()
 
   # conduct PCA analysis
-  message("Conduct PCA analysis!")
+  message("Conduct PCA analysis (you can explore the PCA results with function PCABasic, LoadingPlot, and PCA3D)!")
   pca.results <- QCPCA(
-    deobj = dds, var.genes = var.genes, colby = group.key, transform.method = transform.method, batch = batch, raw.deobj = raw.dds, min.count = min.count,
+    deobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method, batch = batch, raw.deobj = raw.dds, min.count = min.count,
     outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
   )
   dds <- pca.results$deobj
-  pca.results.folder <- file.path(out.folder, "PCA")
-  dir.create(pca.results.folder, showWarnings = FALSE, recursive = TRUE)
-  setwd(pca.results.folder)
-
-  grDevices::pdf("PCA_overview.pdf", width = 20, height = 15)
-  pca.results$plot
+  pca.out.folder <- file.path(out.folder, "2.PCA")
+  dir.create(pca.out.folder, showWarnings = FALSE, recursive = TRUE)
+  grDevices::pdf(file.path(qc.out.folder, "SampleQC_PCA.pdf"), width = 20, height = 15)
+  print(pca.results$plot)
   grDevices::dev.off()
+  qc.li <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.results$plot)
   pca.info <- pca.results$pca
   # check loading PC
   total.pcs <- ncol(pca.info$rotated)
-  if (length(loding.pc) > total.pcs) {
-    message("Total PCs ", total.pcs, " is smaller than loding.pc you provided, use ", total.pcs)
-    loding.pc <- 1:total.pcs
-  }
   # check loading PC for enrichment analysis
   if (length(enrich.loading.pc) > total.pcs) {
-    message("Total PCs ", total.pcs, " is smaller than loding.pc you provided, use ", total.pcs)
+    message("Total PCs ", total.pcs, " is smaller than enrich.loading.pc you provided, use ", total.pcs)
     enrich.loading.pc <- 1:total.pcs
   }
-  grDevices::pdf("PCA_scree_plot.pdf", width = 10, height = 6)
-  PCAtools::screeplot(pca.info, axisLabSize = 18, titleLabSize = 22)
-  grDevices::dev.off()
-  grDevices::pdf("PCA_biplot.pdf", width = 8, height = 8)
-  PCAtools::biplot(pca.info, x = pca.x, y = pca.y, showLoadings = TRUE, labSize = 5, pointSize = 5, sizeLoadingsNames = 5)
-  grDevices::dev.off()
-  grDevices::pdf("PCA_pairs_plot.pdf", width = 8, height = 8)
-  PCAtools::pairsplot(pca.info, colby = group.key, components = paste0("PC", loding.pc))
-  grDevices::dev.off()
-  grDevices::pdf("PCA_loading_bar.pdf", width = 10, height = 6)
-  LoadingPlot(pca = pca.info, type = "bar", pc = loding.pc, gene.num = loading.gene.num)
-  grDevices::dev.off()
-  grDevices::pdf("PCA_loading_heat.pdf", width = 10, height = 6)
-  LoadingPlot(pca = pca.info, deobj = dds, type = "heat", pc = loding.pc, gene.num = loading.gene.num)
-  grDevices::dev.off()
-  grDevices::pdf("PCA_3DPCA.pdf", width = 8, height = 8)
-  PCA3D(pca = pca.info, x = pca.x, y = pca.y, z = pca.z, color.key = group.key, main = "3D PCA")
-  grDevices::dev.off()
-
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
     message("Install org_db : ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
-
   # PC loading gene enrichment analysis
   message("Conduct Functional Enrichment on PC Loading genes!")
   pc.loading.gene.df <- ExportPCGenes(pca.info,
@@ -224,29 +206,29 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
     pc.gene.df <- pc.loading.gene.df[pc.loading.gene.df["PC"] == pc, ]
     # on PC positive genes
     pc.positive.genes <- pc.gene.df[pc.gene.df["Type"] == "Positive", "Gene"]
-    pc.positive.folder <- file.path(pca.results.folder, pc, "Positive")
+    pc.positive.folder <- file.path(pca.out.folder, pc, "Positive")
     dir.create(pc.positive.folder, showWarnings = FALSE, recursive = TRUE)
     SingleFE(
       genes = pc.positive.genes, out.folder = pc.positive.folder, regulation = paste0(pc, "_Positive"),
-      gene.type = gene.type, enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue,
-      enrich.qvalue = enrich.qvalue, org.db = org.db, organism = organism, padj.method = padj.method,
-      show.term = show.term, str.width = str.width
+      gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
+      enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH",
+      show.term = 15, str.width = 30
     )
     # on PC negative genes
     pc.negative.genes <- pc.gene.df[pc.gene.df["Type"] == "Negative", "Gene"]
-    pc.negative.folder <- file.path(pca.results.folder, pc, "Negative")
+    pc.negative.folder <- file.path(pca.out.folder, pc, "Negative")
     dir.create(pc.negative.folder, showWarnings = FALSE, recursive = TRUE)
     SingleFE(
       genes = pc.negative.genes, out.folder = pc.negative.folder, regulation = paste0(pc, "_Negative"),
-      gene.type = gene.type, enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue,
-      enrich.qvalue = enrich.qvalue, org.db = org.db, organism = organism, padj.method = padj.method,
-      show.term = show.term, str.width = str.width
+      gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
+      enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH",
+      show.term = 15, str.width = 30
     )
   }
-  setwd(out.folder)
 
-  message("Conduct Differential Expression Analysis!")
+  message("Conduct Differential Analysis (you can explore the DA results with function VolcanoPlot, ScatterPlot, MAPlot, RankPlot, GenePlot, and DEHeatmap.)!")
   # get ref condition
+  meta.info <- dds@colData %>% as.data.frame()
   groups <- unique(as.character(meta.info[, group.key]))
   if (is.null(ref.group)) {
     ref.group <- groups[1]
@@ -262,7 +244,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
 
   message("Conduct Gene ID Conversion!")
   if (data.type != "RNA") {
-    dds.results.ordered <- IDConversionPeak(deres = dds.results.ordered, org.db = org.db, gene.map = gene.map)
+    dds.results.ordered <- IDConversionPeak(deres = dds.results.ordered, org.db = org.db, gene.map = NULL)
     # filter region
     dds.results.ordered <- as.data.frame(dds.results.ordered) %>%
       tibble::rownames_to_column(var = "Peak") %>%
@@ -279,7 +261,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
     dds.results.ordered$Peak <- NULL
     dds.results.selected <- as.data.frame(dds.results.ordered) %>% tibble::rownames_to_column(var = "Peak")
   } else {
-    dds.results.ordered <- IDConversion(deres = dds.results.ordered, gene.type = gene.type, org.db = org.db, gene.map = gene.map)
+    dds.results.ordered <- IDConversion(deres = dds.results.ordered, gene.type = gene.type, org.db = org.db, gene.map = NULL)
     dds.results.selected <- as.data.frame(dds.results.ordered) %>% tibble::rownames_to_column(var = "Gene")
   }
   # remove na value in selected columns
@@ -287,95 +269,56 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, count.folder = NULL, coun
   dds.results.selected <- dds.results.selected[!is.na(dds.results.selected["log2FoldChange"]), ]
   dds.results.sig <- dds.results.selected[dds.results.selected[signif] <= signif.threshold & abs(dds.results.selected["log2FoldChange"]) >= l2fc.threshold, ]
   # create output folder
-  deg.results.folder <- file.path(out.folder, "DA")
+  deg.results.folder <- file.path(out.folder, "3.DifferentialAnalysis")
   dir.create(deg.results.folder, showWarnings = FALSE, recursive = TRUE)
-  setwd(deg.results.folder)
   # save degs
   out.deg.str <- paste0(signif, signif.threshold, "_FC", l2fc.threshold, ".csv")
   utils::write.csv(as.data.frame(dds.results.sig),
     row.names = FALSE,
-    file = paste("Condition", treat.group, ref.group, out.deg.str, sep = "_")
+    file = file.path(deg.results.folder, paste("Condition", treat.group, ref.group, out.deg.str, sep = "_"))
   )
   utils::write.csv(as.data.frame(dds.results.ordered),
-    file = paste("Condition", treat.group, ref.group, "all.csv", sep = "_")
+    file = file.path(deg.results.folder, paste("Condition", treat.group, ref.group, "all.csv", sep = "_"))
   )
   # save normalized counts
-  normalized.counts <- NormalizedCount(deobj = dds, gtf.file = gtf.file, norm.type = norm.type)
-  if (log.counts) {
-    normalized.counts <- as.matrix(log2(normalized.counts + 1))
-  }
+  message("Export Log2 DESeq2 Normalized Count Matrix (you can change the normalization method (DESeq2, TMM, CPM, RPKM, TPM) via function NormalizedCount)!")
+  normalized.counts <- NormalizedCount(deobj = dds, gtf.file = NULL, norm.type = "DESeq2")
+  normalized.counts <- as.matrix(log2(normalized.counts + 1))
   utils::write.csv(as.data.frame(normalized.counts),
-    file = "normalized_counts.csv"
+    file = file.path(deg.results.folder, "normalized_counts.csv")
   )
-
-  message("Visualize Differential Analysis Results!")
-  grDevices::pdf("DA_VolcanoPlot.pdf", width = 8, height = 10)
-  VolcanoPlot(dds.results.ordered,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    label.num = deg.label.num, label.df = deg.label.df, label.key = deg.label.key, label.color = deg.label.color
-  )
-  grDevices::dev.off()
-  grDevices::pdf("DA_ScatterPlot.pdf", width = 8, height = 9)
-  ScatterPlot(
-    deobj = dds, deres = dds.results.ordered, group.key = group.key, ref.group = ref.group,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    label.num = deg.label.num, label.df = deg.label.df, label.key = deg.label.key, label.color = deg.label.color
-  )
-  grDevices::dev.off()
-  grDevices::pdf("DA_MAPlot.pdf", width = 10, height = 8)
-  MAPlot(dds.results.ordered,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    label.num = deg.label.num, label.df = deg.label.df, label.key = deg.label.key, label.color = deg.label.color
-  )
-  grDevices::dev.off()
-  grDevices::pdf("DA_RankPlot.pdf", width = 8, height = 9)
-  RankPlot(dds.results.ordered,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    label.num = deg.label.num, label.df = deg.label.df, label.key = deg.label.key, label.color = deg.label.color
-  )
-  grDevices::dev.off()
-  grDevices::pdf("DA_GenePlot.pdf", width = 8, height = 9)
-  GenePlot(
-    deobj = dds, deres = dds.results.ordered, group.key = group.key, ref.group = ref.group,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    gene.num = deg.label.num, gene.df = deg.label.df, label.key = deg.label.key
-  )
-  grDevices::dev.off()
-  grDevices::pdf("DA_Heatmap.pdf", width = 10, height = 8)
-  DEHeatmap(
-    deobj = dds, deres = dds.results.ordered, group.key = group.key, ref.group = ref.group,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, gene.df = deg.label.df, label.key = deg.label.key
-  )
-  grDevices::dev.off()
-  setwd(out.folder)
 
   message("Conduct Functional Enrichment Analysis!")
   # create output folder
-  fe.results.folder <- file.path(out.folder, "FE")
+  fe.results.folder <- file.path(out.folder, "4.FunctionalEnrichment")
   dir.create(fe.results.folder, showWarnings = FALSE, recursive = TRUE)
-  setwd(fe.results.folder)
   ConductFE(
     deres = dds.results.ordered, out.folder = fe.results.folder, data.type = data.type, peak.anno.key = peak.anno.key,
     signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    gene.key = fe.gene.key, gene.type = gene.type, enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue,
-    enrich.qvalue = enrich.qvalue, org.db = org.db, organism = organism, padj.method = padj.method, show.term = show.term, str.width = str.width
+    gene.key = NULL, gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
+    enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH", show.term = 15, str.width = 30
   )
-  setwd(out.folder)
-  if (data.type != "RNA") {
-    message("Gene Set Enrichment Analysis is not available for ChIP-seq or ATAC-seq data!")
+  if (is.null(gmt.file) && is.null(gene.sets)) {
+    message("gmt.file and gene.sets are both NULL, skip gene set enrichment analysis!")
   } else {
-    message("Conduct Gene Set Enrichment Analysis!")
-    # create output folder
-    gsea.results.folder <- file.path(out.folder, "GSEA")
-    dir.create(gsea.results.folder, showWarnings = FALSE, recursive = TRUE)
-    setwd(gsea.results.folder)
-    ConductGSEA(
-      deres = dds.results.ordered, gmt.file = gmt.file, gene.sets = gene.sets, out.folder = gsea.results.folder, gene.key = fe.gene.key, gene.type = gene.type,
-      org.db = org.db, minGSSize = minGSSize, maxGSSize = maxGSSize, pvalue = gsea.pvalue, padj.method = padj.method
-    )
+    if (data.type != "RNA") {
+      message("Gene Set Enrichment Analysis is not available for ChIP-seq or ATAC-seq data!")
+    } else {
+      message("Conduct Gene Set Enrichment Analysis!")
+      # create output folder
+      gsea.results.folder <- file.path(out.folder, "5.GSEA")
+      dir.create(gsea.results.folder, showWarnings = FALSE, recursive = TRUE)
+      ConductGSEA(
+        deres = dds.results.ordered, gene.sets = gene.sets, gmt.file = gmt.file, out.folder = gsea.results.folder, gene.key = NULL, gene.type = gene.type,
+        org.db = org.db, minGSSize = 10, maxGSSize = 500, pvalue = 0.05, padj.method = "BH"
+      )
+    }
   }
-  setwd(out.folder)
   message("All Analysis Done!")
+  return(list(
+    QC = qc.li, PCA = list(PCAInfo = pca.info, PCLoadingGene = pc.loading.gene.df),
+    DA = list(rawdds = raw.dds, dds = dds, AllResults = dds.results.ordered, SigResults = dds.results.sig, NormCounts = normalized.counts)
+  ))
 }
 
 

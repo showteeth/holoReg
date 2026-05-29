@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{OutlierDetection}
 \alias{OutlierDetection}
-\title{Detect outlier with robust PCA}
+\title{Detect Outlier with Robust PCA}
 \usage{
 OutlierDetection(
   deobj,
@@ -30,10 +30,10 @@ OutlierDetection(
 \item{...}{Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.}
 }
 \value{
-A ggplot2 object
+A ggplot2 object.
 }
 \description{
-Detect outlier with robust PCA
+Detect Outlier with Robust PCA
 }
 \examples{
 library(DESeq2)

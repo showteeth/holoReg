@@ -99,7 +99,7 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
   return(pcaobj)
 }
 
-#' Detect outlier with robust PCA
+#' Detect Outlier with Robust PCA
 #'
 #' @param deobj Object created by DESeq2 or edgeR.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
@@ -109,7 +109,7 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
-#' @return A ggplot2 object
+#' @return A ggplot2 object.
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
@@ -174,7 +174,7 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 }
 
 
-#' PCA related functions used in quality control.
+#' PCA for Quality Control.
 #'
 #' @param deobj Object created by DESeq2 or edgeR.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
@@ -190,7 +190,7 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 #' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
-#' @return List contains all step plots, final PCA results, final deobj.
+#' @return List contains all plots, final PCA results, final deobj.
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
@@ -303,7 +303,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   return(final.res)
 }
 
-#' Generated PCA baisc plots, including screen plot, biplot and pairs plot.
+#' Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).
 #'
 #' @param pca PCA results of \code{\link{PCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
@@ -317,7 +317,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' @param pair.label.size Size of p rincipal component label. Default: 14.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.
 #'
-#' @return A ggplot2 object.
+#' @return List of ggplot2 object.
 #' @importFrom PCAtools screeplot biplot pairsplot
 #' @importFrom cowplot plot_grid
 #' @export
@@ -341,8 +341,8 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
 
   plot.list <- list()
   # screen plot
-  screen.plot <- PCAtools::screeplot(pca, hline = explain.threshold)
-  plot.list[["screen"]] <- screen.plot
+  scree.plot <- PCAtools::screeplot(pca, hline = explain.threshold)
+  plot.list[["scree"]] <- scree.plot
   # biplot
   bi.plot <- PCAtools::biplot(pca,
     x = x, y = y, colby = colby, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,

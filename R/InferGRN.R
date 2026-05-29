@@ -15,8 +15,8 @@
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param outlier.detection Logical value, whether to conduct outlier detection with robust PCA. Default: TRUE.
-#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw. Default: PcaGrid.
-#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw. Default: 2.
+#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: PcaGrid.
+#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: 2.
 #' @param batch Column in \code{meta.file} that represents batch information. Used when \code{count.type} is raw. Default value is NULL (do not conduct batch correction).
 #' @param gene.count.filter Filter genes with total number of counts smaller than this value. Default: 0 (no filtering).
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Used when \code{count.type} is raw. Default: rlog.

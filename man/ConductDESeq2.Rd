@@ -2,62 +2,36 @@
 % Please edit documentation in R/DifferentialExpressionAnalysis.R
 \name{ConductDESeq2}
 \alias{ConductDESeq2}
-\title{Conduct Differential Analysis with DESeq2.}
+\title{One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.}
 \usage{
 ConductDESeq2(
   meta.file,
   group.key = NULL,
-  count.folder = NULL,
+  ref.group = NULL,
+  batch = NULL,
   count.file = NULL,
+  count.folder = NULL,
   count.source = c("htseq-count", "featureCounts", "STAR"),
   count.col = 2,
   min.count = 10,
-  ref.group = NULL,
   out.folder = NULL,
   data.type = c("RNA", "ChIP", "ATAC"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
     "Distal Intergenic", "All"),
   transform.method = c("rlog", "vst", "ntd"),
-  var.genes = NULL,
-  batch = NULL,
-  outlier.detection = T,
+  outlier.detection = TRUE,
   rpca.method = c("PcaGrid", "PcaHubert"),
   k = 2,
-  pca.x = "PC1",
-  pca.y = "PC2",
-  pca.z = "PC3",
-  loding.pc = 1:5,
-  loading.gene.num = 10,
-  loading.ncol = 2,
   enrich.loading.pc = 1:5,
   enrich.loading.gene = 200,
   gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  enrich.type = c("ALL", "GO", "KEGG"),
-  go.type = c("ALL", "BP", "MF", "CC"),
-  enrich.pvalue = 0.05,
-  enrich.qvalue = 0.05,
   org.db = "org.Mm.eg.db",
   organism = "mmu",
-  padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-  show.term = 15,
-  str.width = 30,
   signif = "padj",
   signif.threshold = 0.05,
   l2fc.threshold = 1,
-  gene.map = NULL,
-  gtf.file = NULL,
-  norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM"),
-  log.counts = TRUE,
-  deg.label.df = NULL,
-  deg.label.key = NULL,
-  deg.label.num = 2,
-  deg.label.color = NULL,
-  fe.gene.key = NULL,
-  gmt.file,
-  gene.sets = NULL,
-  minGSSize = 10,
-  maxGSSize = 500,
-  gsea.pvalue = 0.05
+  gmt.file = NULL,
+  gene.sets = NULL
 )
 }
 \arguments{
@@ -65,12 +39,16 @@ ConductDESeq2(
 
 \item{group.key}{Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).}
 
-\item{count.folder}{Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
-Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.}
+\item{ref.group}{Reference group name. When set NULL, select first element of groups. Default: NULL.}
+
+\item{batch}{Batch column to conduct batch correction. Default value is NULL (no batch correction).}
 
 \item{count.file}{File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 (for count matrix file from featureCounts, delete the command line starting with #).
 If provided, use this instead of \code{count.folder}. Default: NULL.}
+
+\item{count.folder}{Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.}
 
 \item{count.source}{The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.}
 
@@ -80,9 +58,7 @@ If provided, use this instead of \code{count.folder}. Default: NULL.}
 
 \item{min.count}{A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.}
 
-\item{ref.group}{Reference group name. When set NULL, select first element of groups. Default: NULL.}
-
-\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
+\item{out.folder}{Folder to save all results. Default: NULL (current wording directory).}
 
 \item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
 
@@ -90,27 +66,11 @@ If provided, use this instead of \code{count.folder}. Default: NULL.}
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
 
-\item{var.genes}{Select genes with larger variance for PCA analysis. Default: all genes.}
-
-\item{batch}{Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.}
-
 \item{outlier.detection}{Logical value. If TRUE, conduct outlier detection with robust PCA.}
 
-\item{rpca.method}{robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.}
+\item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.}
 
-\item{k}{number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.}
-
-\item{pca.x}{The principal component to display on the x axis. Default: PC1.}
-
-\item{pca.y}{The principal component to display on the y axis. Default: PC2.}
-
-\item{pca.z}{The principal component to display on the z axis. Default: PC3.}
-
-\item{loding.pc}{Specify PC to create loding plot. Default: 1:5.}
-
-\item{loading.gene.num}{Specify gene number of PC to create loding plot. Default: 10.}
-
-\item{loading.ncol}{The columns of loading bar or heatmap. Default: 2.}
+\item{k}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.}
 
 \item{enrich.loading.pc}{Specify PC to conduct enrichment analysis. Default: 1:5.}
 
@@ -118,61 +78,27 @@ If provided, use this instead of \code{count.folder}. Default: NULL.}
 
 \item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
 
-\item{enrich.type}{Enrichment type, chosen from ALL, GO, KEGG. Default: ALL.}
-
-\item{go.type}{GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.}
-
-\item{enrich.pvalue}{Cutoff value of pvalue. Default: 0.05.}
-
-\item{enrich.qvalue}{Cutoff value of qvalue. Default: 0.05.}
-
 \item{org.db}{Organism database. Default: org.Mm.eg.db.}
 
 \item{organism}{Supported organism listed in 'http://www.genome.jp/kegg/catalog/org_list.html'. Default: mmu.}
 
-\item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
-
-\item{show.term}{Number of enrichment term to show. Default: 15.}
-
-\item{str.width}{Length of enrichment term in plot. Default: 30.}
-
-\item{signif}{Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.}
+\item{signif}{Significance criterion, chosen from padj, pvalue. Default: padj.}
 
 \item{signif.threshold}{Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.}
 
 \item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
 
-\item{gene.map}{Use data frame instead of \code{org.db} to conduct gene id conversion, first column should be Gene. Default: NULL.}
+\item{gmt.file}{Gene Matrix Transposed file format. If \code{gene.sets} and \code{gmt.file} are both NULL, skip GSEA. Default: NULL.}
 
-\item{gtf.file}{Gene annotation file used to get gene length, used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.}
-
-\item{norm.type}{Normalization method, chosen from DESeq2, TMM, CPM, RPKM, TPM. Default: DESeq2.}
-
-\item{log.counts}{Logical value, if TRUE, export log2(normalized.counts + 1), else export normalized.counts. Default: TRUE.}
-
-\item{deg.label.df}{Label data frame, at least contains Gene column. Default: NULL. When set NULL, use \code{deg.label.num}. When provided,
-the second column should not be SYMBOL, ENSEMBL, ENTREZID.}
-
-\item{deg.label.key}{Which column to use as label. Default: NULL (use Gene column of \code{deg.label.df}).}
-
-\item{deg.label.num}{Gene number to label, choose according to log2FoldChange. When \code{deg.label.df} is set NULL, use this to determine genes to label. Default: NULL.}
-
-\item{deg.label.color}{Color vector for labels. Default: NULL.}
-
-\item{fe.gene.key}{Column name to conduct enrichment analysis. Default: NULL.}
-
-\item{gmt.file}{Gene Matrix Transposed file format.}
-
-\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene. Default: NULL.}
-
-\item{minGSSize}{Minimal size of each geneSet for analyzing. Default: 10.}
-
-\item{maxGSSize}{Maximal size of genes annotated for testing. Default: 500.}
-
-\item{gsea.pvalue}{Cutoff value of pvalue. Default: 0.05.}
+\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene.
+If provided, use this instead of \code{gmt.file}. Default: NULL.}
+}
+\value{
+List contains quality control, principal component analysis, differential analysis results.
+All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis, gene set enrichment analysis are stored under \code{out.folder}.)
 }
 \description{
-Conduct Differential Analysis with DESeq2.
+One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.
 }
 \examples{
 # library(DESeq2)
@@ -180,6 +106,34 @@ Conduct Differential Analysis with DESeq2.
 # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 # gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-# ConductDESeq2(count.file = count.file, meta.file = meta.file, group.key = "condition",
-#               count.source = "htseq-count", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, gmt.file = gmt.file)
+# snon.res = ConductDESeq2(meta.file = meta.file, group.key = "condition", ref.group = "WT",
+#                          count.file = count.file, count.source = "htseq-count",
+#                          out.folder = "F:/dev/DEbPeak_related/test/ConductDESeq2",
+#                          gene.type = "ENSEMBL", org.db = "org.Mm.eg.db", organism = "mmu",
+#                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3,
+#                          gmt.file = gmt.file)
+# # explore the results --- PCA
+# pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
+# # distribution of explained variance across principal components
+# pca.plots$scree
+# # PC vs PC plot
+# pca.plots$biplot
+# # multiple PC vs PC plot
+# pca.plots$pairs
+# # explore the results --- Differential Analysis
+# VolcanoPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+# MAPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+# RankPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
+# ScatterPlot(
+#   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+# )
+# GenePlot(
+#   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+# )
+# DEHeatmap(
+#   deobj = snon.res$DA$dds, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
+#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+# )
 }

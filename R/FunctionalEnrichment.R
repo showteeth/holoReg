@@ -122,20 +122,20 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
 
       if (save) {
         # save png
-        ggsave(paste(regulation, "Biological_Process.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Biological_Process.png", sep = "_")),
           plot = p1, dpi = plot.resolution, width = plot.width, height = plot.height
         )
-        ggsave(paste(regulation, "Molecular_Function.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Molecular_Function.png", sep = "_")),
           plot = p2, dpi = plot.resolution, width = plot.width, height = plot.height
         )
-        ggsave(paste(regulation, "Cellular_Component.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Cellular_Component.png", sep = "_")),
           plot = p3, dpi = plot.resolution, width = plot.width, height = plot.height
         )
-        ggsave(paste(regulation, "KEGG_Enrichment.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "KEGG_Enrichment.png", sep = "_")),
           plot = p4, dpi = plot.resolution, width = plot.width, height = plot.height
         )
         # save pdf file
-        grDevices::pdf(paste(regulation, "Functional_Enrichment.pdf", sep = "_"))
+        grDevices::pdf(file.path(out.folder, paste(regulation, "Functional_Enrichment.pdf", sep = "_")))
         print(p1)
         print(p2)
         print(p3)
@@ -170,13 +170,13 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
       }
 
       if (go.type == "BP") {
-        go_png_file <- paste(regulation, "Biological_Process.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Biological_Process.png", sep = "_"))
         plot.title <- paste0("Biological Process of ", regulation, " Genes")
       } else if (go.type == "MF") {
-        go_png_file <- paste(regulation, "Molecular_Function.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Molecular_Function.png", sep = "_"))
         plot.title <- paste0("Molecular Function of ", regulation, " Genes")
       } else if (go.type == "CC") {
-        go_png_file <- paste(regulation, "Cellular_Component.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Cellular_Component.png", sep = "_"))
         plot.title <- paste0("Cellular Component of ", regulation, " Genes")
       }
 
@@ -204,11 +204,11 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
       if (save) {
         # save png
         ggsave(go_png_file, plot = p1, dpi = plot.resolution, width = plot.width, height = plot.height)
-        ggsave(paste(regulation, "KEGG_Enrichment.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "KEGG_Enrichment.png", sep = "_")),
           plot = p2, dpi = plot.resolution, width = plot.width, height = plot.height
         )
         # save pdf file
-        grDevices::pdf(paste(regulation, "Functional_Enrichment.pdf", sep = "_"))
+        grDevices::pdf(file.path(out.folder, paste(regulation, "Functional_Enrichment.pdf", sep = "_")))
         print(p1)
         print(p2)
         grDevices::dev.off()
@@ -269,17 +269,17 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
 
       if (save) {
         # save png
-        ggsave(paste(regulation, "Biological_Process.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Biological_Process.png", sep = "_")),
           plot = p1, dpi = plot.resolution, width = plot.width, height = plot.height
         )
-        ggsave(paste(regulation, "Molecular_Function.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Molecular_Function.png", sep = "_")),
           plot = p2, dpi = plot.resolution, width = plot.width, height = plot.height
         )
-        ggsave(paste(regulation, "Cellular_Component.png", sep = "_"),
+        ggsave(file.path(out.folder, paste(regulation, "Cellular_Component.png", sep = "_")),
           plot = p3, dpi = plot.resolution, width = plot.width, height = plot.height
         )
         # save pdf file
-        grDevices::pdf(paste(regulation, "Functional_Enrichment.pdf", sep = "_"))
+        grDevices::pdf(file.path(out.folder, paste(regulation, "Functional_Enrichment.pdf", sep = "_")))
         print(p1)
         print(p2)
         print(p3)
@@ -301,13 +301,13 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
         all.results[["GO"]][["table"]] <- go_df
       }
       if (go.type == "BP") {
-        go_png_file <- paste(regulation, "Biological_Process.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Biological_Process.png", sep = "_"))
         plot.title <- paste0("Biological Process of ", regulation, " Genes")
       } else if (go.type == "MF") {
-        go_png_file <- paste(regulation, "Molecular_Function.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Molecular_Function.png", sep = "_"))
         plot.title <- paste0("Molecular Function of ", regulation, " Genes")
       } else if (go.type == "CC") {
-        go_png_file <- paste(regulation, "Cellular_Component.png", sep = "_")
+        go_png_file <- file.path(out.folder, paste(regulation, "Cellular_Component.png", sep = "_"))
         plot.title <- paste0("Cellular Component of ", regulation, " Genes")
       }
       if (nrow(stats::na.omit(as.data.frame(part_go))) >= 1) {
@@ -322,7 +322,7 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
       }
       if (save) {
         ggsave(go_png_file, plot = p1, dpi = plot.resolution, width = plot.width, height = plot.height)
-        grDevices::pdf(paste(regulation, "Functional_Enrichment.pdf", sep = "_"))
+        grDevices::pdf(file.path(out.folder, paste(regulation, "Functional_Enrichment.pdf", sep = "_")))
         print(p1)
         grDevices::dev.off()
       } else {
@@ -353,10 +353,10 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
         xlab(NULL)
     }
     if (save) {
-      ggsave(paste(regulation, "KEGG_Enrichment.png", sep = "_"),
+      ggsave(file.path(out.folder, paste(regulation, "KEGG_Enrichment.png", sep = "_")),
         plot = p1, dpi = plot.resolution, width = plot.width, height = plot.height
       )
-      grDevices::pdf(paste(regulation, "Functional_Enrichment.pdf", sep = "_"))
+      grDevices::pdf(file.path(out.folder, paste(regulation, "Functional_Enrichment.pdf", sep = "_")))
       print(p1)
       grDevices::dev.off()
     } else {
@@ -645,8 +645,9 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #' Conduct Gene Set Enrichment Analysis (GSEA).
 #'
 #' @param deres Data frame contains all genes.
-#' @param gmt.file Gene Matrix Transposed file format.
-#' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene. Default: NULL.
+#' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene.
+#' If provided, use this instead of \code{gmt.file}. Default: NULL.
+#' @param gmt.file Gene Matrix Transposed file format. \code{gene.sets} and \code{gmt.file} cannot be NULL at the same time. Default: NULL.
 #' @param out.folder Folder to save enrichment results. Default: wording directory.
 #' @param gene.key Column name in \code{deres} to conduct analysis. Default: NULL (use rownames of \code{deres}).
 #' @param gene.type Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.
@@ -679,8 +680,8 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #' dds.results <- results(dds, contrast = c("dex", "trt", "untrt"))
 #' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 #' h_t2g <- msigdbr(species = "Homo sapiens", category = "C5") %>% dplyr::select(gs_name, entrez_gene)
-#' gsea.results <- ConductGSEA(deres = dds.results.ordered, gmt.file = NULL, gene.sets = h_t2g, org.db = "org.Hs.eg.db", pvalue = 0.05, save = FALSE)
-ConductGSEA <- function(deres, gmt.file, gene.sets = NULL, out.folder = NULL, gene.key = NULL, gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), org.db = "org.Mm.eg.db",
+#' gsea.results <- ConductGSEA(deres = dds.results.ordered, gene.sets = h_t2g, org.db = "org.Hs.eg.db", pvalue = 0.05, save = FALSE)
+ConductGSEA <- function(deres, gene.sets = NULL, gmt.file = NULL, out.folder = NULL, gene.key = NULL, gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), org.db = "org.Mm.eg.db",
                         minGSSize = 10, maxGSSize = 500, pvalue = 0.05, padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
                         save = TRUE, ...) {
   # check parameter
@@ -735,6 +736,9 @@ ConductGSEA <- function(deres, gmt.file, gene.sets = NULL, out.folder = NULL, ge
   gene.list.sort <- sort(gene.list, decreasing = TRUE)
 
   if (is.null(gene.sets)) {
+    if (is.null(gmt.file)) {
+      stop("Please provide either gene.sets or gmt.file!")
+    }
     # read gmt info
     gmt.info <- clusterProfiler::read.gmt(gmt.file)
   } else {
