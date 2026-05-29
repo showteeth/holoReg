@@ -4,6 +4,7 @@
 * Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network.
 * Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP.
 * Added `InferGRN` to infer gene regulatory network with GENIE3, ARACNe-AP, ARACNe.
+* Added `ConductDA` to conduct differential analysis with DESeq2.
 
 ## Minor changes
 * Changed `SampleRelation` to `SampleQC`.

@@ -391,7 +391,7 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
 #' @param plot.height The height of plot. Default: 9.
 #' @param save Logical value, whether to save all results. Default: TRUE.
 #'
-#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn list contains all results.
+#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom dplyr select mutate case_when mutate_at filter
@@ -413,16 +413,28 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' # functional enrichment
+#' ConductFE(deres = da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3)
 ConductFE <- function(deres, out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
@@ -695,14 +707,14 @@ ConductGSEA <- function(deres, gene.sets = NULL, gmt.file = NULL, out.folder = N
   }
   all_results <- list()
   if ("FDR" %in% colnames(deres)) {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList)!")
     # modify edgeR results
     de.df <- deres %>%
       tibble::rownames_to_column(var = "Gene") %>%
       dplyr::select(c(`gene.key`, "logFC")) %>%
       purrr::set_names(c(gene.key, "log2FoldChange"))
   } else if ("padj" %in% colnames(deres)) {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
     de.df <- deres %>%
       tibble::rownames_to_column(var = "Gene") %>%
       dplyr::select(c(`gene.key`, "log2FoldChange")) %>%

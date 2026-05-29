@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{QCPCA}
 \alias{QCPCA}
-\title{PCA for Quality Control.}
+\title{PCA for Quality Control, including Outlier Detection and Batch Correction.}
 \usage{
 QCPCA(
   deobj,
@@ -21,7 +21,7 @@ QCPCA(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
 \item{var.genes}{Select genes with larger variance for PCA analysis. Default: all genes.}
 
@@ -51,20 +51,25 @@ QCPCA(
 List contains all plots, final PCA results, final deobj.
 }
 \description{
-PCA for Quality Control.
+PCA for Quality Control, including Outlier Detection and Batch Correction.
 }
 \examples{
 library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pcs_res <- QCPCA(
-  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid"
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# for batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition",
+  batch = "XXXXX", raw.deobj = snon.dds # unfiltered deobj
 )
 }

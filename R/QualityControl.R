@@ -100,12 +100,12 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 
   # identify analysis method
   if (class(deobj) == "DGEList") {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList)!")
     counts.matrix <- deobj$counts
     metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
     group.key <- "group"
   } else if (class(deobj) == "DESeqDataSet") {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
     counts.matrix <- DESeq2::counts(deobj, normalized = FALSE)
     metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
   } else {
@@ -298,6 +298,8 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
 #' )
+#' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+#' snon.dds <- snon.dds[keep.genes, ]
 #' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                      anno.key = NULL, ...) {
@@ -306,11 +308,11 @@ SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.me
 
   # identify analysis method
   if (class(deobj) == "DGEList") {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
     # convert to DESeqDataSet
     deobj <- DEFormats::as.DESeqDataSet(deobj)
   } else if (class(deobj) == "DESeqDataSet") {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }

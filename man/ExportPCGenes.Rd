@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{ExportPCGenes}
 \alias{ExportPCGenes}
-\title{Export selected PC genes.}
+\title{Export Selected PC Genes.}
 \usage{
 ExportPCGenes(
   pca,
@@ -14,7 +14,7 @@ ExportPCGenes(
 )
 }
 \arguments{
-\item{pca}{PCA results of \code{\link{PCA}}.}
+\item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
 \item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
 
@@ -28,18 +28,20 @@ ExportPCGenes(
 Dataframe contains PC, Gene and Type (Positive or Negative).
 }
 \description{
-Export selected PC genes.
+Export Selected PC Genes.
 }
 \examples{
 library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pca_res <- PCA(deobj = dds, transform.method = "rlog")
-ExportPCGenes(pca = pca_res, pc = 1:2, gene.num = 200)
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
 }

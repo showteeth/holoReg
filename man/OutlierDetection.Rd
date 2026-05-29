@@ -15,7 +15,7 @@ OutlierDetection(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
 \item{var.genes}{Select genes with larger variance for PCA analysis. Default: all genes.}
 
@@ -30,7 +30,7 @@ OutlierDetection(
 \item{...}{Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.}
 }
 \value{
-A ggplot2 object.
+List contains detected outliers and a ggplot2 object.
 }
 \description{
 Detect Outlier with Robust PCA
@@ -40,12 +40,13 @@ library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-outlier.res <- OutlierDetection(deobj = dds, var.genes = NULL, transform.method = "rlog")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+snon.dds <- snon.dds[keep.genes, ]
+outlier.res <- OutlierDetection(deobj = snon.dds, var.genes = NULL, transform.method = "rlog")
 outlier.res$outlier
 outlier.res$plot
 }

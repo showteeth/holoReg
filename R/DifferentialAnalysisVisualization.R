@@ -68,7 +68,7 @@ ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
   }
   # extract the results
   if ("FDR" %in% colnames(deres)) {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -89,7 +89,7 @@ ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
       tidyr::drop_na(regulation)
     de.df[[signif]] <- -log10(de.df[[signif]])
   } else if ("padj" %in% colnames(deres)) {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -121,7 +121,7 @@ ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
 PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, label.key = NULL) {
   deres <- as.data.frame(deres)
   if ("FDR" %in% colnames(deres)) {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -138,7 +138,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
         purrr::set_names(c("Gene", "log2FoldChange", "abundance", "signif", label.key))
     }
   } else if ("padj" %in% colnames(deres)) {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -214,16 +214,27 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' VolcanoPlot(dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' VolcanoPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
 VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
                         point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL,
@@ -377,16 +388,27 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' ScatterPlot(deobj = dds, deres = dds.results.ordered, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' ScatterPlot(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
 ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10,
                         signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
                         point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
@@ -566,16 +588,27 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' MAPlot(dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' MAPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
 MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
                    point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                    label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -709,16 +742,27 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' RankPlot(dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' RankPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
 RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
                      point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "red"), legend.pos = "top",
                      label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -856,16 +900,27 @@ RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thres
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' GenePlot(deobj = dds, deres = dds.results.ordered, group.key = "condition", ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8, gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' GenePlot(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8, gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3)
 GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10, fill.color = c("blue", "red"), fill.alpha = 0.6,
                      gene.df = NULL, label.key = NULL, gene.num = 2, plot.col = 2, scales = "free",
                      signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, legend.pos = "top") {
@@ -996,16 +1051,27 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-#' DEHeatmap(deobj = dds, deres = dds.results.ordered, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' DEHeatmap(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3)
 DEHeatmap <- function(deobj, deres, group.key = NULL, ref.group = NULL, group.color = c("blue", "red"), gene.df = NULL, label.key = NULL,
                       signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
                       exp.range = c(-2, 2), exp.color = c("green", "black", "red"), heatmap.height = 20, heatmap.width = 20,

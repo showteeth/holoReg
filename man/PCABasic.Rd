@@ -19,7 +19,7 @@ PCABasic(
 )
 }
 \arguments{
-\item{pca}{PCA results of \code{\link{PCA}}.}
+\item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
 \item{x}{The principal component to display on the x axis. Default: PC1.}
 
@@ -42,7 +42,7 @@ PCABasic(
 \item{legend.pos}{Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.}
 }
 \value{
-List of ggplot2 object.
+List of ggplot2 objects.
 }
 \description{
 Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).
@@ -52,11 +52,13 @@ library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pca_res <- PCA(deobj = dds, transform.method = "rlog")
-PCABasic(pca_res, colby = "condition")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+PCABasic(pca.list$pca, colby = "condition")
 }

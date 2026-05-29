@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{LoadingGO}
 \alias{LoadingGO}
-\title{GO enrichment on PC loading genes.}
+\title{GO Enrichment on PC Loading Genes.}
 \usage{
 LoadingGO(
   pca,
@@ -27,7 +27,7 @@ LoadingGO(
 )
 }
 \arguments{
-\item{pca}{PCA results of \code{\link{PCA}}.}
+\item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
 \item{pc}{Selected PC. Default: 1.}
 
@@ -64,21 +64,23 @@ LoadingGO(
 \item{save}{Logical value, whether to save all results. Default: TRUE.}
 }
 \value{
-If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn list contains all results.
+If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 }
 \description{
-GO enrichment on PC loading genes.
+GO Enrichment on PC Loading Genes.
 }
 \examples{
 library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pca_res <- PCA(deobj = dds, transform.method = "rlog")
-LoadingGO(pca_res, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+LoadingGO(pca.list$pca, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
 }

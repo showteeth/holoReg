@@ -12,7 +12,7 @@ PCA(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
 \item{var.genes}{Select genes with larger variance for PCA analysis. Default value is NULL, using all genes.}
 
@@ -31,10 +31,11 @@ library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pca_res <- PCA(deobj = dds, transform.method = "rlog")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+snon.dds <- snon.dds[keep.genes, ]
+pca.res <- PCA(deobj = snon.dds, transform.method = "rlog")
 }

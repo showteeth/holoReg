@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{LoadingPlot}
 \alias{LoadingPlot}
-\title{PCA loading plot.}
+\title{PCA Loading Plot.}
 \usage{
 LoadingPlot(
   pca,
@@ -17,7 +17,7 @@ LoadingPlot(
 )
 }
 \arguments{
-\item{pca}{PCA results of \code{\link{PCA}}.}
+\item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
 \item{deobj}{Object created by DESeq2 or edgeR.}
 
@@ -37,19 +37,21 @@ LoadingPlot(
 Loading plot.
 }
 \description{
-PCA loading plot.
+PCA Loading Plot.
 }
 \examples{
 library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-pca_res <- PCA(deobj = dds, transform.method = "rlog")
-LoadingPlot(pca = pca_res, type = "bar")
-LoadingPlot(pca = pca_res, deobj = dds, type = "heat")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+LoadingPlot(pca = pca.list$pca, type = "bar")
+LoadingPlot(pca = pca.list$pca, deobj = dds, type = "heat")
 }

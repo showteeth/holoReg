@@ -41,5 +41,7 @@ snon.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE
 )
+keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+snon.dds <- snon.dds[keep.genes, ]
 SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 }

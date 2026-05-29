@@ -48,7 +48,7 @@ PreparePCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.
 
 #' Calculate PCA.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default value is NULL, using all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -66,12 +66,13 @@ PreparePCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+#' snon.dds <- snon.dds[keep.genes, ]
+#' pca.res <- PCA(deobj = snon.dds, transform.method = "rlog")
 PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
   # check parameters, default：rlog
   transform.method <- match.arg(arg = transform.method)
@@ -101,7 +102,7 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 
 #' Detect Outlier with Robust PCA
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -109,7 +110,7 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
-#' @return A ggplot2 object.
+#' @return List contains detected outliers and a ggplot2 object.
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
@@ -124,12 +125,13 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' outlier.res <- OutlierDetection(deobj = dds, var.genes = NULL, transform.method = "rlog")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
+#' snon.dds <- snon.dds[keep.genes, ]
+#' outlier.res <- OutlierDetection(deobj = snon.dds, var.genes = NULL, transform.method = "rlog")
 #' outlier.res$outlier
 #' outlier.res$plot
 OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
@@ -174,9 +176,9 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 }
 
 
-#' PCA for Quality Control.
+#' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -209,14 +211,19 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pcs_res <- QCPCA(
-#'   deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid"
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # for batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition",
+#'   batch = "XXXXX", raw.deobj = snon.dds # unfiltered deobj
 #' )
 QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                   batch = NULL, raw.deobj = NULL, min.count = 10, colby = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
@@ -225,6 +232,10 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   transform.method <- match.arg(arg = transform.method)
   legend.pos <- match.arg(arg = legend.pos)
   rpca.method <- match.arg(arg = rpca.method)
+
+  # filter dds
+  keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
+  deobj <- deobj[keep.genes, ]
 
   message("Conduct PCA analysis!")
   plot.list <- list()
@@ -296,6 +307,9 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
     # get dds
     valid.sample <- setdiff(colnames(deobj), samples.to.remove)
     deobj <- deobj[, valid.sample]
+    # filter dds
+    keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
+    deobj <- deobj[keep.genes, ]
   }
   # final plot
   final.pca.plot <- cowplot::plot_grid(plotlist = plot.list)
@@ -305,7 +319,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 
 #' Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).
 #'
-#' @param pca PCA results of \code{\link{PCA}}.
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
 #' @param y The principal component to display on the y axis. Default: PC2.
 #' @param explain.threshold The threshold of explained variance. Default: 90.
@@ -317,7 +331,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' @param pair.label.size Size of p rincipal component label. Default: 14.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.
 #'
-#' @return List of ggplot2 object.
+#' @return List of ggplot2 objects.
 #' @importFrom PCAtools screeplot biplot pairsplot
 #' @importFrom cowplot plot_grid
 #' @export
@@ -327,13 +341,15 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
-#' PCABasic(pca_res, colby = "condition")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' PCABasic(pca.list$pca, colby = "condition")
 PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
                      colby = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
   # check parameters
@@ -356,9 +372,9 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
   return(plot.list)
 }
 
-#' Export selected PC genes.
+#' Export Selected PC Genes.
 #'
-#' @param pca PCA results of \code{\link{PCA}}.
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
 #' @param pc Specify PC to export genes. Default: 1:5.
@@ -378,13 +394,15 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
-#' ExportPCGenes(pca = pca_res, pc = 1:2, gene.num = 200)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
 ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           pc = 1:5, gene.num = 10) {
@@ -472,11 +490,11 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
                         pc = 1:5, gene.num = 10, ncol = 2) {
   # identify analysis method
   if (class(deobj) == "DGEList") {
-    message("Differential expression analysis with edgeR!")
+    message("The deobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
     # convert to DESeqDataSet
     deobj <- DEFormats::as.DESeqDataSet(deobj)
   } else if (class(deobj) == "DESeqDataSet") {
-    message("Differential expression analysis with DESeq2!")
+    message("The deobj is from DESeq2 (DESeqDataSet)!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
@@ -512,9 +530,9 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
   return(loading.heat.plot)
 }
 
-#' PCA loading plot.
+#' PCA Loading Plot.
 #'
-#' @param pca PCA results of \code{\link{PCA}}.
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param deobj Object created by DESeq2 or edgeR.
 #' @param type loading plot type, chosen from bar, heat. Default: bar.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
@@ -546,14 +564,16 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
-#' LoadingPlot(pca = pca_res, type = "bar")
-#' LoadingPlot(pca = pca_res, deobj = dds, type = "heat")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' LoadingPlot(pca = pca.list$pca, type = "bar")
+#' LoadingPlot(pca = pca.list$pca, deobj = dds, type = "heat")
 LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
                         data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
@@ -581,9 +601,9 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
   return(loading.plot)
 }
 
-#' GO enrichment on PC loading genes.
+#' GO Enrichment on PC Loading Genes.
 #'
-#' @param pca PCA results of \code{\link{PCA}}.
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param pc Selected PC. Default: 1.
 #' @param gene.num Gene number to export for every PC. Default: 200.
 #' @param out.folder Folder to save enrichment results. Default: wording directory.
@@ -602,7 +622,7 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #' @param plot.height The height of plot. Default: 9.
 #' @param save Logical value, whether to save all results. Default: TRUE.
 #'
-#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn list contains all results.
+#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom tibble rownames_to_column
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
@@ -621,13 +641,15 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
-#' LoadingGO(pca_res, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' LoadingGO(pca.list$pca, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
 LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), data.type = c("RNA", "ChIP", "ATAC"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05, org.db = "org.Mm.eg.db",
@@ -700,7 +722,7 @@ LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type 
 
 #' 3D PCA plot.
 #'
-#' @param pca PCA results of \code{\link{PCA}}.
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
 #' @param y The principal component to display on the y axis. Default: PC2.
 #' @param z The principal component to display on the z axis. Default: PC3.
@@ -744,13 +766,15 @@ LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type 
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' pca_res <- PCA(deobj = dds, transform.method = "rlog")
-#' PCA3D(pca = pca_res, color.key = "condition", main = "3D PCA")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' PCA3D(pca = pca.list$pca, color.key = "condition", main = "3D PCA")
 PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", color.key = NULL,
                   color = NULL, cex = 1.5, col = "black", ticktype = "detailed", bty = "g",
                   box = TRUE, theta = 140, phi = 20, d = 3, colkey = FALSE, label.size = 0.5,

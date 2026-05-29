@@ -76,7 +76,7 @@ ConductFE(
 \item{save}{Logical value, whether to save all results. Default: TRUE.}
 }
 \value{
-If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn list contains all results.
+If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 }
 \description{
 Conduct Functional Enrichment Analysis.
@@ -86,14 +86,26 @@ library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-dds$condition <- relevel(dds$condition, ref = "WT")
-dds <- DESeq(dds)
-dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3)
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+# quality control on count matrix
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+# quality control on sample
+SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+# PCA, outlier detection, and batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# differential analysis
+da.list <- ConductDA(pca.list$deobj,
+  ref.group = "WT", min.count = 10,
+  gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+# functional enrichment
+ConductFE(deres = da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3)
 }
