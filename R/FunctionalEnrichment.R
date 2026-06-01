@@ -719,6 +719,8 @@ ConductGSEA <- function(deres, gene.sets = NULL, gmt.file = NULL, out.folder = N
       tibble::rownames_to_column(var = "Gene") %>%
       dplyr::select(c(`gene.key`, "log2FoldChange")) %>%
       purrr::set_names(c(gene.key, "log2FoldChange"))
+  } else {
+    stop("The deres is from either DESeq2 or edgeR!")
   }
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {

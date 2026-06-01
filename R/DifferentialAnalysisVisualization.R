@@ -109,6 +109,8 @@ ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
       dplyr::mutate_at(vars(regulation), as.factor) %>%
       tidyr::drop_na(regulation)
     de.df[[signif]] <- -log10(de.df[[signif]])
+  } else {
+    stop("The deres is from either DESeq2 or edgeR!")
   }
   # modify colnames
   if (data.type != "RNA") {
@@ -153,6 +155,8 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
         dplyr::select(c("Gene", "log2FoldChange", "baseMean", `signif`, `label.key`)) %>%
         purrr::set_names(c("Gene", "log2FoldChange", "abundance", "signif", label.key))
     }
+  } else {
+    stop("The deres is from either DESeq2 or edgeR!")
   }
   # deal with pvalue or padj is zero, min(pvalue)*0.1 or min(padj)*0.1, https://github.com/kevinblighe/EnhancedVolcano/issues/43
   signif.min <- min(de.df$signif[de.df$signif > 0])
@@ -620,6 +624,8 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
   } else if ("padj" %in% colnames(deres)) {
     x.label <- "Log2(mean of normalized counts)"
     de.df$abundance <- round(log2(de.df$abundance + 1), digits = 4)
+  } else {
+    stop("The deres is from either DESeq2 or edgeR!")
   }
   up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
   down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
