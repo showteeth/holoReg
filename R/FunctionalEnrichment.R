@@ -368,7 +368,7 @@ SingleFE <- function(genes, out.folder, regulation, gene.type = c("ENSEMBL", "EN
 
 #' Conduct Functional Enrichment Analysis.
 #'
-#' @param deres Data frame contains all genes.
+#' @param deres Data frame contains all genes. Can be obtained through \code{ConductDA}.
 #' @param out.folder Folder to save enrichment results. Default: wording directory.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
@@ -656,7 +656,7 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 
 #' Conduct Gene Set Enrichment Analysis (GSEA).
 #'
-#' @param deres Data frame contains all genes.
+#' @param deres Data frame contains all genes. Can be obtained through \code{ConductDA}.
 #' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene.
 #' If provided, use this instead of \code{gmt.file}. Default: NULL.
 #' @param gmt.file Gene Matrix Transposed file format. \code{gene.sets} and \code{gmt.file} cannot be NULL at the same time. Default: NULL.

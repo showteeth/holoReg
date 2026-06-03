@@ -21,7 +21,7 @@ ConductGSEA(
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes.}
+\item{deres}{Data frame contains all genes. Can be obtained through \code{ConductDA}.}
 
 \item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene.
 If provided, use this instead of \code{gmt.file}. Default: NULL.}

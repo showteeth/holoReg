@@ -23,7 +23,7 @@ VolcanoPlot(
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes/peaks.}
+\item{deres}{Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.}
 
 \item{signif}{Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 For edgeR results, can be chosen from FDR, PValue. Default: padj.}

@@ -31,7 +31,7 @@ ConductFE(
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes.}
+\item{deres}{Data frame contains all genes. Can be obtained through \code{ConductDA}.}
 
 \item{out.folder}{Folder to save enrichment results. Default: wording directory.}
 

@@ -1,6 +1,6 @@
 #' Extract Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
@@ -21,18 +21,28 @@
 #' library(DEbPeak)
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-#' meta.info <- read.table(file = meta.file, header = TRUE)
-#' dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-#' keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-#' dds <- dds[keep.genes, ]
-#' dds$condition <- relevel(dds$condition, ref = "WT")
-#' dds <- DESeq(dds)
-#' dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-#' dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$deobj,
+#'   ref.group = "WT", min.count = 10,
+#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
 #' dds.degs <- ExtractDA(
-#'   deres = dds.results.ordered, signif = "padj", signif.threshold = 0.05,
-#'   l2fc.threshold = 1
+#'   deres = da.list$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
 ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
@@ -181,7 +191,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 
 #' VolcanoPlot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 #' For edgeR results, can be chosen from FDR, PValue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
@@ -355,8 +365,8 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
 
 #' ScatterPlot for Differential Analysis Results.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
-#' @param deres Data frame contains all genes/peaks.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param base A positive or complex number: the base with respect to which logarithms are computed. Default: 10.
@@ -563,7 +573,7 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
 
 #' MA-plot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
@@ -719,7 +729,7 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
 
 #' Rank plot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
@@ -870,8 +880,8 @@ RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thres
 
 #' Gene Expresion or Peak Accessibility/Binding Plot.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
-#' @param deres Data frame contains all genes/peaks.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param base A positive or complex number: the base with respect to which logarithms are computed. Default: 10.
@@ -1020,8 +1030,8 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 
 #' Heatmap for Differential Analysis Results.
 #'
-#' @param deobj Object created by DESeq2 or edgeR.
-#' @param deres Data frame contains all genes/peaks.
+#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
+#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param group.color Color for different sample group. Default: blue for \code{ref.group}, and red for the other group.
@@ -1220,7 +1230,7 @@ DEHeatmap <- function(deobj, deres, group.key = NULL, ref.group = NULL, group.co
 
 #' Stat Genomic Regions of Differential Peaks with Pie Plot.
 #'
-#' @param deres Data frame contains all peaks.
+#' @param deres Data frame contains all peaks. Can be obtained through \code{ConductDA}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 #' For edgeR results, can be chosen from FDR, PValue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially accessible/binding peaks. Default: 0.05.

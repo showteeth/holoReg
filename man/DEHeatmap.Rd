@@ -25,9 +25,9 @@ DEHeatmap(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.}
 
-\item{deres}{Data frame contains all genes/peaks.}
+\item{deres}{Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.}
 
 \item{group.key}{Sample group information. When set NULL, select first column of metadata. Default: NULL.}
 

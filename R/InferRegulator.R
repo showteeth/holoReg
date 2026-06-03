@@ -201,6 +201,8 @@ RunBART2 <- function(genes, species = c("Human", "Mouse"), bart2.path = NULL, pr
   bart2.status.code <- attr(bart2.status, "status")
   if (!is.null(bart2.status.code)) {
     stop("Run BART2 error!")
+  } else {
+    message("Run BART2 successfully!")
   }
   # obtain results
   bart2.results.file <- file.path(out.folder, paste0(projet.name, "_bart_results.txt"))
