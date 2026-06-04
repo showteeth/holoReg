@@ -453,7 +453,7 @@ ConductFE <- function(deres, out.folder = NULL, data.type = c("RNA", "ChIP", "AT
 
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org_db : ", org.db)
+    message("Install OrgDb : ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
@@ -724,7 +724,7 @@ ConductGSEA <- function(deres, gene.sets = NULL, gmt.file = NULL, out.folder = N
   }
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org_db : ", org.db)
+    message("Install OrgDb : ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))

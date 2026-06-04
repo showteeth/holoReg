@@ -79,7 +79,7 @@ PeakProfile <- function(peak.df, species = c(
 
   # prepare txdb
   if (!is.null(gtf.file)) {
-    message("Create txdb from gtf file!")
+    message("Create TxDb from gtf file!")
     txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
     # annotation
     txdb.obj <- txdb
@@ -88,7 +88,7 @@ PeakProfile <- function(peak.df, species = c(
     txdb <- spe.anno[["txdb"]]
     # library txdb
     if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install txdb: ", txdb)
+      message("Install TxDb: ", txdb)
       BiocManager::install(txdb)
     }
     suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
@@ -178,8 +178,6 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #' @param peak.df Dataframe contains all consensus peaks.
 #' @param species Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
 #' "Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".
-#' @param seq.style The style of sequence, chosen from UCSC, NCBI, Ensembl, None. This should be compatible with the genome and gtf file you used
-#' to generate count matrix and peak files. Default: "UCSC".
 #' @param gtf.file GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
@@ -203,22 +201,21 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #' peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
 #' peak.anno <- AnnoPeak(
 #'   peak.df = peak.df, species = "Mouse",
-#'   seq.style = "UCSC", up.dist = 20000, down.dist = 20000
+#'   up.dist = 20000, down.dist = 20000
 #' )
 AnnoPeak <- function(peak.df, species = c(
                        "Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish", "Worm", "Bovine", "Pig", "Chicken", "Rhesus",
                        "Canine", "Xenopus", "Anopheles", "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"
                      ),
-                     seq.style = c("UCSC", "NCBI", "Ensembl", "None"), gtf.file = NULL, up.dist = 3000, down.dist = 3000, ...) {
+                     gtf.file = NULL, up.dist = 3000, down.dist = 3000, ...) {
   # check parameters
   species <- match.arg(arg = species)
-  seq.style <- match.arg(arg = seq.style)
 
   # prepare orgdb and txdb
   spe.anno <- GetSpeciesAnno(species)
   org.db <- spe.anno[["OrgDb"]]
   if (!is.null(gtf.file)) {
-    message("Create txdb from gtf file!")
+    message("Create TxDb from gtf file!")
     txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
     # annotation
     txdb.obj <- txdb
@@ -226,7 +223,7 @@ AnnoPeak <- function(peak.df, species = c(
     txdb <- spe.anno[["txdb"]]
     # library txdb
     if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install txdb: ", txdb)
+      message("Install TxDb: ", txdb)
       BiocManager::install(txdb)
     }
     suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
@@ -235,22 +232,33 @@ AnnoPeak <- function(peak.df, species = c(
   }
   # library orgdb
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org.db: ", org.db)
+    message("Install OrgDb: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
 
-  # process sequence level
-  if (seq.style != "None") {
-    GenomeInfoDb::seqlevelsStyle(txdb.obj) <- seq.style
-    peak.seqs <- unique(as.character(peak.df$chr))
-    # filter peak
-    txdb.seqs <- GenomeInfoDb::seqlevels(txdb.obj)
-    common.seqs <- intersect(peak.seqs, txdb.seqs)
+  # process sequence level: change seq levels
+  peak.seqs <- unique(as.character(peak.df$chr))
+  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)
+  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)
+  if (peak.seqstyle != txdb.seqstyle) {
+    message("The sequence style is different between TxDb and peak.df! Change TxDb sequence style.")
+    GenomeInfoDb::seqlevelsStyle(txdb.obj) <- peak.seqstyle
+  }
+  # filter peak and txdb
+  txdb.seqs <- GenomeInfoDb::seqlevels(txdb.obj)
+  common.seqs <- intersect(peak.seqs, txdb.seqs)
+  peak.uniq.seqs <- setdiff(peak.seqs, common.seqs)
+  if (length(peak.uniq.seqs) > 0) {
+    message("Remove peaks in peak.df with chr(s): ", paste(peak.uniq.seqs, collapse = ", "))
     peak.df <- peak.df[peak.df$chr %in% common.seqs, ]
+  }
+  txdb.uniq.seqs <- setdiff(txdb.seqs, common.seqs)
+  if (length(txdb.uniq.seqs) > 0) {
     # to avoid Unable to find an inherited method for function 'NSBS' for signature '"SortedByQueryHits"'
     txdb.obj <- keepSeqlevels(x = txdb.obj, value = common.seqs)
   }
+
   # preare peak information used
   # notice that the output file of MSPC is in bed format
   peak.gr <- GenomicRanges::makeGRangesFromDataFrame(
@@ -332,7 +340,7 @@ ReadProfile <- function(bw.folder, up.dist = 3000, down.dist = 3000,
   }
   # prepare txdb
   if (!is.null(gtf.file)) {
-    message("Create txdb from gtf file!")
+    message("Create TxDb from gtf file!")
     txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
     # annotation
     txdb.obj <- txdb
@@ -341,7 +349,7 @@ ReadProfile <- function(bw.folder, up.dist = 3000, down.dist = 3000,
     txdb <- spe.anno[["txdb"]]
     # library txdb
     if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install txdb: ", txdb)
+      message("Install TxDb: ", txdb)
       BiocManager::install(txdb)
     }
     suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))

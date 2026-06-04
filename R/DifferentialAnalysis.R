@@ -189,7 +189,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
   }
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org.db : ", org.db)
+    message("Install OrgDb: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
@@ -590,7 +590,7 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
   message("Conduct Gene ID Conversion!")
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org.db : ", org.db)
+    message("Install OrgDb: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))

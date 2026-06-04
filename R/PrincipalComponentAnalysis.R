@@ -677,7 +677,7 @@ LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type 
 
   # prepare org db
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org_db : ", org.db)
+    message("Install OrgDb: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))

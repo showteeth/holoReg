@@ -49,7 +49,7 @@ ProcessEnhancer <- function(de.res, signif = "padj", signif.threshold = 0.05, l2
   spe.anno <- GetSpeciesAnno(species)
   # prepare txdb
   if (!is.null(gtf.file)) {
-    message("Create txdb from gtf file!")
+    message("Create TxDb from gtf file!")
     txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
     # annotation
     txdb.obj <- txdb
@@ -57,7 +57,7 @@ ProcessEnhancer <- function(de.res, signif = "padj", signif.threshold = 0.05, l2
     txdb <- spe.anno[["txdb"]]
     # library txdb
     if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install txdb: ", txdb)
+      message("Install TxDb: ", txdb)
       BiocManager::install(txdb)
     }
     suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))

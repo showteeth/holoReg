@@ -137,7 +137,7 @@ DEbDEFE <- function(de.de, de.fe.key, out.folder = NULL, gene.type = c("ENSEMBL"
   spe.anno <- GetSpeciesAnno(species)
   org.db <- spe.anno[["OrgDb"]]
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install org_db : ", org.db)
+    message("Install OrgDb : ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))

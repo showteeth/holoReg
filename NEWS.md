@@ -10,6 +10,7 @@
 * Changed `SampleRelation` to `SampleQC`.
 * Simplified `ConductDESeq2`.
 * Optimized the output folder in `ConductFE`.
+* Removed `seq.style` in `AnnoPeak`.
 
 -------------
 
