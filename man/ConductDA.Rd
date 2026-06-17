@@ -10,8 +10,9 @@ ConductDA(
   ref.group = NULL,
   min.count = 10,
   data.type = c("RNA", "ChIP", "ATAC"),
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  org.db = "org.Mm.eg.db",
+  org.anno.list = NULL,
+  gene.type = "ENSEMBL",
+  target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
     "Distal Intergenic", "All"),
   signif = "padj",
@@ -28,11 +29,15 @@ ConductDA(
 
 \item{min.count}{A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.}
 
-\item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
+\item{data.type}{Input data type. Chosen from RNA, ChIP, ATAC. Default: RNA.}
 
-\item{gene.type}{Gene name type, used for ID conversion. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used for gene ID conversion. Default: NULL (skip gene ID conversion).}
 
-\item{org.db}{Organism database, used for ID conversion. Default: org.Mm.eg.db.}
+\item{gene.type}{The gene name type of count matrix in \code{deobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".}
+
+\item{target.gene.type}{Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
+Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").}
 
 \item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
 Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
@@ -44,14 +49,15 @@ Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
 \item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
 }
 \value{
-List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results.
+List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
 }
 \description{
 Conduct Differential Analysis with DESeq2.
 }
 \examples{
-library(DESeq2)
 library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 snon.dds <- Load2DDS(
@@ -71,7 +77,7 @@ pca.list <- QCPCA(
 # differential analysis
 da.list <- ConductDA(pca.list$deobj,
   ref.group = "WT", min.count = 10,
-  gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
 # all differential analysis results

@@ -14,7 +14,7 @@ MotifCompare(
 )
 }
 \arguments{
-\item{motif.folder}{Folder contains \code{\link{MotifDiscovery}} results.}
+\item{motif.folder}{Folder contains motif discovery results. Can be obtained through \code{MotifDiscovery} (\code{method} is STREME).}
 
 \item{known.motif}{Motif database, should be in meme format.}
 
@@ -34,6 +34,6 @@ Map Motifs against a Motif Database.
 }
 \examples{
 # library(DEbPeak)
-# motif.cmp = MotifCompare(motif.folder = "/path/to/MotifDiscovery/out", known.motif = "/path/to/database.meme",
+# motif.cmp = MotifCompare(motif.folder = "/path/to/streme/out", known.motif = "/path/to/database.meme",
 #                          tomtom.path = '/path/to/tomtom', out.folder = "/path/to/output")
 }

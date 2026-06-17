@@ -1,0 +1,736 @@
+#' Integrate Differential Expression Results with Peak Annotation/Differential Expression Results.
+#'
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param peak.res Peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{AnnoPeak$df}) or
+#' differential analysis results (\code{peak.mode} is diff, can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}).
+#' @param peak.mode The source of peak-related results, chosen from consensus (peak annotation) and diff (differential analysis).
+#' Default: consensus.
+#' @param rna.merge.key Column name in \code{rna.list$AllResults} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key} and
+#' \code{peak.merge.key}, make sure they are in same gene ID type. Default: NULL (use rownames of \code{rna.list$AllResults}).
+#' @param peak.merge.key Column name in \code{peak.res} (\code{peak.mode} is consensus) or \code{peak.res$AllResults} (\code{peak.mode} is diff) to perform integration.
+#' Before running, you'd better check the consistency between \code{rna.merge.key} and
+#' \code{peak.merge.key}, make sure they are in same gene ID type. Not required when \code{enhancer} is TRUE.
+#' Default: NULL (use geneId when \code{peak.mode} is consensus, use rownames of \code{peak.res$AllResults} when \code{peak.mode} is diff).
+#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
+#' Not required when \code{enhancer} is TRUE. Default: "Promoter".
+#' @param enhancer Logical value. Whether the data is enhancer-related data. Default: FALSE.
+#' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}. Used when \code{enhancer} is TRUE. Default: NULL.
+#' @param dis.threshold Distance threshold to identify nearby gene. Used when \code{enhancer} is TRUE. Default: 250000.
+#' @param n.cores The number of cores to be used. Used when \code{enhancer} is TRUE. Default:1.
+#'
+#' @return Dataframe contains integration results. The results will contain five categories: UPbPeak, DOWNbPeak, UP, DOWN, Peak when \code{peak.mode} is consensus
+#' and Down_Up, Up_Up, Down_Down, Up_Down when \code{peak.mode} is diff or \code{enhancer} is TRUE. RNA in front.
+#' @export
+#' @importFrom magrittr %>%
+#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all
+#' @importFrom purrr set_names
+#' @importFrom rlang .data
+#' @importFrom GenomicFeatures genes
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom tidyr drop_na separate separate_rows
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom IRanges distance
+#' @importFrom BiocParallel register MulticoreParam bplapply
+#'
+#' @examples
+#' library(DEbPeak)
+#' ### consensus mode
+#' # prepare annotations
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # ChIP-seq
+#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' chip.df <- GetConsensusPeak(peak.file = chip.file)
+#' chip.anno <- AnnoPeak(
+#'   peak.df = chip.df, org.anno.list = mmu.anno.list,
+#'   up.dist = 20000, down.dist = 20000
+#' )
+#' # RNA-seq data
+#' count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+#' rna.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file
+#' )
+#' rna.list <-
+#'   ConductDA(rna.dds,
+#'     group.key = "condition", ref.group = "NF", min.count = 10,
+#'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",
+#'     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1
+#'   )
+#' consensus.df <- RNAbPeak(
+#'   rna.list = rna.list, peak.res = chip.anno$df, peak.mode = "consensus", peak.anno.key = "Promoter",
+#'   rna.merge.key = "ENTREZID", peak.merge.key = NULL
+#' )
+#' ### diff mode
+#' # ATAC-seq data
+#' peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+#' peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+#' peak.dds <- Load2DDS(
+#'   meta.file = peak.meta.file, group.key = "condition", count.file = peak.matrix.file
+#' )
+#' peak.list <-
+#'   ConductDA(peak.dds,
+#'     group.key = "condition", ref.group = "WT", min.count = 0, data.type = "ATAC",
+#'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL", peak.anno.key = "All",
+#'     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0
+#'   )
+#' # RNA-seq data
+#' rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
+#' rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
+#' rna.list <- list(AllResults = rna.diff, paras = list(signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0))
+#' # integrate
+#' diff.df <- RNAbPeak(
+#'   rna.list = rna.list, peak.res = peak.list, peak.mode = "diff", peak.anno.key = "All",
+#'   rna.merge.key = NULL, peak.merge.key = NULL
+#' )
+#' ### enhancer
+#' # ChIP-seq data
+#' enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
+#' enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+#' enhancer.dds <- Load2DDS(
+#'   meta.file = enhancer.meta.file, group.key = "Condition", count.file = enhancer.count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # differential analysis
+#' peak.list <-
+#'   ConductDA(enhancer.dds,
+#'     group.key = "Condition", ref.group = "SHAM", min.count = 0,
+#'     data.type = "ChIP", peak.anno.key = "All",
+#'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",
+#'     signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0
+#'   )
+#' # get nearby genes around peaks, to check the gene name type (Near_Gene column), useful for rna.merge.key selection
+#' enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
+#' # RNA-seq data
+#' count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+#' rna.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # differential analysis
+#' rna.list <-
+#'   ConductDA(rna.dds,
+#'     group.key = "condition", ref.group = "SHAM", min.count = 10,
+#'     org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+#'     signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0
+#'   )
+#' enhancer.df <- RNAbPeak(
+#'   rna.list = rna.list, peak.res = peak.list, peak.mode = "diff", enhancer = TRUE,
+#'   org.anno.list = mmu.anno.list, rna.merge.key = "ENTREZID",
+#'   dis.threshold = 250000, n.cores = 1
+#' )
+#' # gene ID conversion
+#' enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
+RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
+                     peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
+                     rna.merge.key = NULL, peak.merge.key = NULL, enhancer = FALSE, org.anno.list = NULL, dis.threshold = 250000, n.cores = 1) {
+  # check parameters
+  peak.mode <- match.arg(arg = peak.mode)
+  peak.anno.key <- match.arg(arg = peak.anno.key)
+
+  # check required data and paras
+  CheckDataParas(da.list = rna.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"), name = "rna.list")
+  # prepare the input
+  deres <- rna.list$AllResults %>% as.data.frame()
+  signif <- rna.list$paras$signif
+  signif.threshold <- rna.list$paras$signif.threshold
+  l2fc.threshold <- rna.list$paras$l2fc.threshold
+  # process RNA results
+  de.df <- PrepareDEPlot(
+    deres = deres, signif = signif, signif.threshold = signif.threshold,
+    l2fc.threshold = l2fc.threshold, label.key = rna.merge.key
+  )
+  # check merge key
+  if (is.null(rna.merge.key)) {
+    rna.merge.key <- "Gene"
+  }
+  # split rna.merge.key
+  de.df <- de.df %>%
+    tidyr::separate_rows(.data[[rna.merge.key]], sep = ",,") %>%
+    dplyr::filter(.data[[rna.merge.key]] != "NA") %>%
+    dplyr::filter(!is.na(.data[[rna.merge.key]])) %>%
+    dplyr::arrange(desc(abs(log2FoldChange))) %>%
+    dplyr::distinct(.data[[rna.merge.key]], .keep_all = TRUE) %>%
+    as.data.frame()
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df[, rna.merge.key]))) {
+    de.df[, rna.merge.key] <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df[, rna.merge.key])
+  }
+  # get deg
+  deg.df <- de.df %>% dplyr::filter(regulation != "Not_regulated")
+  rna.degs <- deg.df[, rna.merge.key]
+  if (peak.mode == "consensus") {
+    # parepare peak results
+    peak.res <- as.data.frame(peak.res)
+    peak.alt.columns <- c("ENSEMBL", "SYMBOL", "GENENAME", "ENTREZID")
+    peak.alt.valid <- intersect(colnames(peak.res), peak.alt.columns)
+    if (length(peak.alt.valid) == 0) {
+      sele.cols <- c("geneId", "Peak", "annotation", "anno")
+    } else {
+      sele.cols <- c("geneId", "Peak", "annotation", "anno", peak.alt.valid)
+    }
+    if (is.null(peak.merge.key)) {
+      peak.merge.key <- "geneId"
+    }
+    # check peak.merge.key
+    if (!peak.merge.key %in% colnames(peak.res)) {
+      stop("The peak.merge.key: ", peak.merge.key, " you provided is not valid, valid values: ", paste(colnames(peak.res), collapse = ", "))
+    }
+    sele.cols <- unique(c(sele.cols, peak.merge.key))
+    used.cols <- setdiff(sele.cols, "Peak")
+    CheckColumns(peak.res, c(used.cols, "seqnames", "start", "end"))
+    peak.df <- peak.res %>%
+      dplyr::filter(anno == peak.anno.key) %>%
+      dplyr::mutate(Peak = paste(seqnames, paste(start, end, sep = "-"), sep = ":")) %>%
+      dplyr::select(sele.cols)
+    # split peak.merge.key
+    peak.df <- peak.df %>%
+      tidyr::separate_rows(.data[[peak.merge.key]], sep = ",,") %>%
+      dplyr::filter(.data[[peak.merge.key]] != "NA") %>%
+      dplyr::filter(!is.na(.data[[peak.merge.key]])) %>%
+      dplyr::distinct(.data[[peak.merge.key]], .data[["annotation"]], .data[["Peak"]], .keep_all = TRUE) %>%
+      as.data.frame()
+    peak.genes <- peak.df[, peak.merge.key]
+    valid.genes <- intersect(rna.degs, peak.genes)
+    if (length(valid.genes) == 0) {
+      stop(
+        "There is no overlap between RNA-seq differentially expressed genes (", paste(rna.degs[1:5], collapse = ", "), ") and peak-related genes (", paste(peak.genes[1:5], collapse = ", "),
+        "). Please set the proper rna.merge.key and peak.merge.key or check the data!"
+      )
+    }
+    all.gene.used <- union(rna.degs, peak.genes)
+    de.df.used <- de.df[de.df[, rna.merge.key] %in% all.gene.used, ]
+    # merge DE and Peak results
+    de.peak <- merge(peak.df, de.df.used, by.x = peak.merge.key, by.y = rna.merge.key, all = TRUE)
+    # five categories: UPbPeak, DOWNbPeak, UP, DOWN, Peak
+    de.peak <- de.peak %>%
+      dplyr::mutate(Type = dplyr::case_when(
+        is.na(annotation) & regulation == "Up_regulated" ~ "UP",
+        is.na(annotation) & regulation == "Down_regulated" ~ "DOWN",
+        !is.na(annotation) & (regulation == "Not_regulated" | is.na(regulation)) ~ "Peak",
+        !is.na(annotation) & regulation == "Up_regulated" ~ "UPbPeak",
+        !is.na(annotation) & regulation == "Down_regulated" ~ "DOWNbPeak"
+      ))
+  } else if (peak.mode == "diff") {
+    # check required data and paras
+    CheckDataParas(da.list = peak.res, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"), name = "peak.res")
+    # prepare the input
+    peak.all <- peak.res$AllResults %>% as.data.frame()
+    peak.signif <- peak.res$paras$signif
+    peak.signif.threshold <- peak.res$paras$signif.threshold
+    peak.l2fc.threshold <- peak.res$paras$l2fc.threshold
+    if (enhancer) {
+      peak.deg.df <- ProcessEnhancer(
+        peak.list = peak.res, org.anno.list = org.anno.list,
+        gene.key = NULL, dis.threshold = dis.threshold, n.cores = n.cores
+      )
+      peak.deg.df <- peak.deg.df %>% tibble::rownames_to_column(var = "Peak")
+      # seperate Near_gene and distance
+      peak.deg.df <- suppressWarnings(peak.deg.df %>%
+        tidyr::separate_rows(Near_Gene, sep = ", ") %>%
+        tidyr::separate(col = Near_Gene, into = c("Near_Gene", "Near_Distance"), sep = "\\|") %>%
+        as.data.frame())
+      # select used columns
+      peak.deg.df <- peak.deg.df[c("Peak", "log2FoldChange", "abundance", "signif", "regulation", "Near_Gene", "Near_Distance")]
+      colnames(peak.deg.df) <- gsub(pattern = "^", replacement = "Peak_", x = colnames(peak.deg.df))
+      peak.merge.key <- "Near_Gene"
+    } else {
+      # prepare diff peak results
+      peak.de.df <- PrepareDEPlot(
+        deres = peak.all, signif = peak.signif, signif.threshold = peak.signif.threshold,
+        l2fc.threshold = peak.l2fc.threshold, label.key = peak.merge.key
+      )
+      if (is.null(peak.merge.key)) {
+        peak.merge.key <- "Gene"
+      }
+      # split peak.merge.key
+      peak.de.df <- peak.de.df %>%
+        tidyr::separate_rows(.data[[peak.merge.key]], sep = ",,") %>%
+        dplyr::filter(.data[[peak.merge.key]] != "NA") %>%
+        dplyr::filter(!is.na(.data[[peak.merge.key]])) %>%
+        dplyr::arrange(desc(abs(log2FoldChange))) %>%
+        dplyr::mutate(PeakAnno = gsub(pattern = "(.*)\\|.*\\|(.*)", replacement = "\\1|\\2", x = peak.de.df$Gene)) %>%
+        dplyr::distinct(.data[[peak.merge.key]], .data[["PeakAnno"]], .keep_all = TRUE) %>%
+        dplyr::select(-PeakAnno) %>%
+        as.data.frame()
+      # remove ENS gene version information
+      if (all(grepl("^ENS", peak.de.df[, peak.merge.key]))) {
+        peak.de.df[, peak.merge.key] <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = peak.de.df[, peak.merge.key])
+      }
+      # filter with peak.anno.key
+      if (peak.anno.key == "All") {
+        peak.de.df <- peak.de.df
+      } else {
+        peak.de.df$PeakRegion <- gsub(pattern = ".*\\|.*\\|(.*)", replacement = "\\1", x = peak.de.df$Gene)
+        anno.key.named <- c("P", "5U", "3U", "E", "I", "D", "DI")
+        names(anno.key.named) <- c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic")
+        peak.de.df <- peak.de.df[peak.de.df$PeakRegion == anno.key.named[peak.anno.key], ]
+        peak.de.df$PeakRegion <- NULL
+      }
+      colnames(peak.de.df) <- gsub(pattern = "^Gene", replacement = "Peak", x = colnames(peak.de.df))
+      peak.de.df$Gene <- gsub(pattern = ".*\\|(.*)\\|.*", replacement = "\\1", x = peak.de.df$Peak)
+      # extract de results
+      peak.deg.df <- peak.de.df %>% dplyr::filter(regulation != "Not_regulated")
+      colnames(peak.deg.df) <- gsub(pattern = "^", replacement = "Peak_", x = colnames(peak.deg.df))
+    }
+    # change RNA-seq columns
+    colnames(deg.df) <- gsub(pattern = "^", replacement = "RNA_", x = colnames(deg.df))
+    # merge results
+    de.peak <- merge(peak.deg.df, deg.df, by.x = paste0("Peak_", peak.merge.key), by.y = paste0("RNA_", rna.merge.key), all = TRUE)
+    # # simplify enhancer with no degs out
+    # if (enhancer) {
+    # # with RNA regulation information
+    # de.peak.rna <- de.peak %>% dplyr::filter(!is.na(RNA_regulation))
+    # # without RNA regulation information
+    # de.peak.norna <- de.peak %>% dplyr::filter(is.na(RNA_regulation))
+    # # store levels
+    # de.peak.norna.reg.levels <- levels(de.peak.norna$Peak_regulation)
+    # # convert to string
+    # de.peak.norna$Peak_regulation <- as.character(de.peak.norna$Peak_regulation)
+    # # store colnames
+    # de.peak.norna.cols <- colnames(de.peak.norna)
+    # # merge rows with same peak
+    # de.peak.norna <- de.peak.norna %>%
+    #   dplyr::group_by(Peak_Peak) %>%
+    #   dplyr::summarise_all(~ toString(unique(.))) %>%
+    #   as.data.frame()
+    # # convert NA
+    # de.peak.norna[de.peak.norna == "NA"] <- NA
+    # # restore cols
+    # de.peak.norna <- de.peak.norna[de.peak.norna.cols]
+    # # restore levels
+    # de.peak.norna$Peak_regulation <- factor(de.peak.norna$Peak_regulation, levels = de.peak.norna.reg.levels)
+    # # final out
+    # de.peak <- rbind(de.peak.rna, de.peak.norna) %>% as.data.frame()
+    # # change column type
+    # de.peak$Peak_log2FoldChange <- suppressWarnings(as.numeric(de.peak$Peak_log2FoldChange))
+    # de.peak$Peak_abundance <- suppressWarnings(as.numeric(de.peak$Peak_abundance))
+    # de.peak$Peak_signif <- suppressWarnings(as.numeric(de.peak$Peak_signif))
+    # de.peak$Peak_Near_Distance <- suppressWarnings(as.numeric(de.peak$Peak_Near_Distance))
+    # de.peak$RNA_log2FoldChange <- suppressWarnings(as.numeric(de.peak$RNA_log2FoldChange))
+    # de.peak$RNA_abundance <- suppressWarnings(as.numeric(de.peak$RNA_abundance))
+    # de.peak$RNA_signif <- suppressWarnings(as.numeric(de.peak$RNA_signif))
+    # }
+    # anno the results
+    de.peak <- de.peak %>% dplyr::mutate(Type = dplyr::case_when(
+      RNA_regulation == "Up_regulated" & Peak_regulation == "Up_regulated" ~ "Up_Up",
+      RNA_regulation == "Up_regulated" & Peak_regulation == "Down_regulated" ~ "Up_Down",
+      RNA_regulation == "Up_regulated" & is.na(Peak_regulation) ~ "RNAUp",
+      RNA_regulation == "Down_regulated" & Peak_regulation == "Up_regulated" ~ "Down_Up",
+      RNA_regulation == "Down_regulated" & Peak_regulation == "Down_regulated" ~ "Down_Down",
+      RNA_regulation == "Down_regulated" & is.na(Peak_regulation) ~ "RNADown",
+      is.na(RNA_regulation) & Peak_regulation == "Up_regulated" ~ "PeakUp",
+      is.na(RNA_regulation) & Peak_regulation == "Down_regulated" ~ "PeakDown"
+    ))
+    de.peak$Type <- factor(de.peak$Type, levels = c(
+      "Down_Up", "Up_Up", "Down_Down", "Up_Down",
+      "RNAUp", "RNADown", "PeakUp", "PeakDown"
+    ))
+    colnames(de.peak) <- gsub(pattern = paste0("^Peak_", peak.merge.key, "$"), replacement = peak.merge.key, x = colnames(de.peak))
+  }
+  # arrange distance
+  if (enhancer) {
+    de.peak <- de.peak %>%
+      dplyr::group_by(Near_Gene) %>%
+      dplyr::arrange(Peak_Near_Distance)
+  }
+  return(de.peak)
+}
+
+#' Get Genes Near Differential Peaks.
+#'
+#' @param peak.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
+#' @param gene.key Column name in \code{peak.list$AllResults} to keep. Default: NULL.
+#' @param dis.threshold Distance threshold to identify nearby gene. Default: 250000.
+#' @param n.cores The number of cores to be used. Default:1.
+#'
+#' @return Dataframe contains differential peaks and their near genes.
+#' @export
+#' @importFrom GenomicFeatures genes
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom dplyr select mutate case_when mutate_at vars filter
+#' @importFrom purrr set_names
+#' @importFrom tidyr drop_na separate
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom IRanges distance
+#' @importFrom BiocParallel register MulticoreParam bplapply
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
+#' count.file <- "F:/dev/DEbPeak/inst/extdata/consensus_peak_matrix.txt"
+#' # meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+#' meta.file <- "F:/dev/DEbPeak/inst/extdata/peak_metadata.txt"
+#' enhancer.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "Condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(deobj = enhancer.dds, group.key = "Condition", type = "cpm")
+#' CountQC(deobj = enhancer.dds, group.key = "Condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(deobj = enhancer.dds, transform.method = "rlog", anno.key = "Condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   deobj = enhancer.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "Condition"
+#' )
+#' # differential analysis
+#' peak.list <-
+#'   ConductDA(pca.list$deobj,
+#'     group.key = "Condition", ref.group = "SHAM", min.count = 0,
+#'     data.type = "ATAC", peak.anno.key = "All",
+#'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",
+#'     signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0
+#'   )
+#' enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
+ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.threshold = 250000, n.cores = 1) {
+  # check required data and paras
+  CheckDataParas(da.list = peak.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"), name = "peak.list")
+  # prepare the input
+  peak.res <- peak.list$AllResults %>% as.data.frame()
+  signif <- peak.list$paras$signif
+  signif.threshold <- peak.list$paras$signif.threshold
+  l2fc.threshold <- peak.list$paras$l2fc.threshold
+  # prepare org.db and txdb
+  org.anno.names <- names(org.anno.list)
+  if (!"TxDb" %in% org.anno.names) {
+    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
+  }
+  txdb.obj <- org.anno.list$TxDb
+  # get diff enhancer
+  peak.de.df <- PrepareDEPlot(
+    deres = peak.res, signif = signif, signif.threshold = signif.threshold,
+    l2fc.threshold = l2fc.threshold, label.key = gene.key
+  )
+  # get diff enhancer
+  diff.res <- peak.de.df %>%
+    dplyr::filter(regulation != "Not_regulated") %>%
+    dplyr::mutate(Range = gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = Gene))
+  # extract range
+  diff.res.range <- diff.res["Range"] %>%
+    dplyr::mutate(SRange = Range) %>%
+    tidyr::separate(col = SRange, into = c("chr", "region"), sep = ":") %>%
+    tidyr::separate(col = region, into = c("start", "end"), sep = "-")
+  # process sequence level: change seq levels
+  peak.seqs <- unique(as.character(diff.res.range$chr))
+  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)[1]
+  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)[1]
+  if (peak.seqstyle != txdb.seqstyle) {
+    message("The sequence style is different between TxDb and peak.list$AllResults! Change TxDb sequence style.")
+    GenomeInfoDb::seqlevelsStyle(txdb.obj) <- peak.seqstyle
+  }
+  # filter peak and txdb
+  txdb.seqs <- GenomeInfoDb::seqlevels(txdb.obj)
+  common.seqs <- intersect(peak.seqs, txdb.seqs)
+  peak.uniq.seqs <- setdiff(peak.seqs, common.seqs)
+  if (length(peak.uniq.seqs) > 0) {
+    message("Remove peaks in peak.list$AllResults with chr(s): ", paste(peak.uniq.seqs, collapse = ", "))
+    diff.res.range <- diff.res.range[diff.res.range$chr %in% common.seqs, ]
+  }
+  txdb.uniq.seqs <- setdiff(txdb.seqs, common.seqs)
+  if (length(txdb.uniq.seqs) > 0) {
+    # to avoid Unable to find an inherited method for function 'NSBS' for signature '"SortedByQueryHits"'
+    txdb.obj <- keepSeqlevels(x = txdb.obj, value = common.seqs)
+  }
+  # get gene region
+  gene.gr <- GenomicFeatures::genes(txdb.obj)
+  gene.df <- as.data.frame(gene.gr)
+  # get near genes
+  if (is.null(n.cores) || n.cores == 1) {
+    diff.res.range.list <- lapply(1:nrow(diff.res.range), function(x) {
+      Region2Gene(x.df = diff.res.range[x, ], gene.gr = gene.gr, dis.threshold = dis.threshold)
+    })
+  } else {
+    # register
+    BiocParallel::register(BiocParallel::MulticoreParam(workers = n.cores), default = TRUE)
+    diff.res.range.sl <- split(diff.res.range, diff.res.range$Range)
+    diff.res.range.list <- BiocParallel::bplapply(diff.res.range.sl, BPPARAM = BiocParallel::MulticoreParam(), FUN = function(x) {
+      Region2Gene(x.df = x, gene.gr = gene.gr, dis.threshold = dis.threshold)
+    })
+  }
+  diff.res.range.df <- do.call(rbind, diff.res.range.list)
+  diff.res.range.df <- diff.res.range.df %>%
+    dplyr::mutate(Range = paste(chr, paste(start, end, sep = "-"), sep = ":")) %>%
+    dplyr::select(-c(chr, start, end))
+  # get final results
+  diff.res.gene <- merge(diff.res, diff.res.range.df, by = "Range", all.x = TRUE) %>%
+    as.data.frame() %>%
+    dplyr::select(-Range) %>%
+    tibble::column_to_rownames(var = "Gene")
+  return(diff.res.gene)
+}
+
+# get near gene of peak
+Region2Gene <- function(x.df, gene.gr, dis.threshold) {
+  # convert df to granges
+  x.gr <- GenomicRanges::makeGRangesFromDataFrame(x.df)
+  # distance
+  dis <- IRanges::distance(x.gr, gene.gr)
+  valid.dis <- which(dis < dis.threshold)
+  # convert gene granges to df
+  gene.df <- as.data.frame(gene.gr)
+  if (length(valid.dis) > 0) {
+    x.dis <- gene.df[valid.dis, ]
+    x.dis$dist <- dis[valid.dis]
+    x.dis$gene_id <- paste(x.dis$gene_id, x.dis$dist, sep = "|")
+    x.df$Near_Gene <- paste0(x.dis$gene_id, collapse = ", ")
+  } else {
+    x.df$Near_Gene <- ""
+  }
+  return(x.df)
+}
+
+#' Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq.
+#'
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param chip.peak.res Dataframe contains peak annotation results of ChIP-seq data.
+#' @param atac.peak.res Dataframe contains peak annotation results of ATAC-seq data.
+#' @param rna.merge.key Column name in \code{rna.list$AllResults} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key}, and
+#' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use rownames of \code{rna.list$AllResults}).
+#' @param chip.merge.key Column name in \code{chip.peak.res} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key},
+#' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
+#' @param atac.merge.key Column name in \code{atac.peak.res} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key},
+#' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
+#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
+#'
+#' @return Dataframe contains integrated results. The results will contain eleven categories: UP, DOWN, ChIP, ATAC, UPbChIP, DOWNbChIP
+#' UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.
+#' @export
+#' @importFrom magrittr %>%
+#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all
+#' @importFrom purrr set_names
+#' @importFrom rlang .data
+#' @importFrom GenomicFeatures genes
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom tidyr drop_na separate separate_rows
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom IRanges distance
+#' @importFrom BiocParallel register MulticoreParam bplapply
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotations
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # ChIP-seq
+#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' chip.df <- GetConsensusPeak(peak.file = chip.file)
+#' chip.anno <- AnnoPeak(
+#'   peak.df = chip.df, org.anno.list = mmu.anno.list,
+#'   up.dist = 20000, down.dist = 20000
+#' )
+#' # gene id conversion
+#' chip.anno.df <- IDConversion(df = chip.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
+#' # RNA-seq data
+#' count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+#' rna.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file
+#' )
+#' rna.list <-
+#'   ConductDA(rna.dds,
+#'     group.key = "condition", ref.group = "NF", min.count = 10,
+#'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",
+#'     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1
+#'   )
+#' # ATAC-seq data
+#' atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+#' atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
+#' atac.peak.anno <- AnnoPeak(
+#'   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,
+#'   up.dist = 20000, down.dist = 20000
+#' )
+#' # gene id conversion
+#' atac.peak.anno.df <- IDConversion(df = atac.peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
+#' # integrate RNA-seq, ChIP-seq, and ATAC-seq
+#' rna.chip.atac <- RNAbCA(
+#'   rna.list = rna.list, chip.peak.res = chip.anno.df, atac.peak.res = atac.peak.anno.df,
+#'   peak.anno.key = "Promoter", rna.merge.key = NULL,
+#'   chip.merge.key = "SYMBOL", atac.merge.key = "SYMBOL"
+#' )
+RNAbCA <- function(rna.list, chip.peak.res, atac.peak.res,
+                   rna.merge.key = NULL, chip.merge.key = NULL, atac.merge.key = NULL,
+                   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All")) {
+  # check parameters
+  peak.anno.key <- match.arg(arg = peak.anno.key)
+
+  # Integrate RNA-seq and ChIP-seq results
+  debchip.res <- RNAbPeak(
+    rna.list = rna.list, peak.res = chip.peak.res, peak.mode = "consensus",
+    peak.anno.key = peak.anno.key, rna.merge.key = rna.merge.key, peak.merge.key = chip.merge.key
+  )
+  if (is.null(chip.merge.key)) {
+    merge.gene.key <- "geneId"
+  } else {
+    merge.gene.key <- chip.merge.key
+  }
+  debchip.genes <- unique(debchip.res[, merge.gene.key])
+  # parepare ATAC-seq results
+  peak.res <- as.data.frame(atac.peak.res)
+  peak.alt.columns <- c("ENSEMBL", "SYMBOL", "GENENAME", "ENTREZID")
+  peak.alt.valid <- intersect(colnames(peak.res), peak.alt.columns)
+  if (length(peak.alt.valid) == 0) {
+    sele.cols <- c("geneId", "Peak", "annotation", "anno")
+  } else {
+    sele.cols <- c("geneId", "Peak", "annotation", "anno", peak.alt.valid)
+  }
+  if (is.null(atac.merge.key)) {
+    atac.merge.key <- "geneId"
+  }
+  # check atac.merge.key
+  if (!atac.merge.key %in% colnames(peak.res)) {
+    stop("The atac.merge.key: ", atac.merge.key, " you provided is not valid, valid values: ", paste(colnames(peak.res), collapse = ", "))
+  }
+  sele.cols <- unique(c(sele.cols, atac.merge.key))
+  used.cols <- setdiff(sele.cols, "Peak")
+  CheckColumns(peak.res, c(used.cols, "seqnames", "start", "end"))
+  peak.df <- peak.res %>%
+    dplyr::filter(anno == peak.anno.key) %>%
+    dplyr::mutate(Peak = paste(seqnames, paste(start, end, sep = "-"), sep = ":")) %>%
+    dplyr::select(sele.cols)
+  # split atac.merge.key
+  peak.df <- peak.df %>%
+    tidyr::separate_rows(.data[[atac.merge.key]], sep = ",,") %>%
+    dplyr::filter(.data[[atac.merge.key]] != "NA") %>%
+    dplyr::filter(!is.na(.data[[atac.merge.key]])) %>%
+    dplyr::distinct(.data[[atac.merge.key]], .data[["annotation"]], .data[["Peak"]], .keep_all = TRUE) %>%
+    as.data.frame()
+  peak.genes <- peak.df[, atac.merge.key]
+  # check the merge key
+  valid.genes <- intersect(debchip.genes, peak.genes)
+  if (length(valid.genes) == 0) {
+    stop(
+      "There is no overlap between genes of RNA-seq and ChIP-seq integration results (", paste(debchip.genes[1:5], collapse = ", "), ") and ATAC-seq peak-related genes (", paste(peak.genes[1:5], collapse = ", "),
+      "). Please set the proper rna.merge.key, chip.merge.key, and atac.merge.key or check the data!"
+    )
+  }
+  # Integrate with ATAC-seq
+  # change debchip results name
+  debchip.res[debchip.res$Type == "UPbPeak", "Type"] <- "UPbChIP"
+  debchip.res[debchip.res$Type == "DOWNbPeak", "Type"] <- "DOWNbChIP"
+  debchip.res[debchip.res$Type == "Peak", "Type"] <- "ChIP"
+  colnames(debchip.res) <- gsub(pattern = "Type", replacement = "Type1", x = colnames(debchip.res))
+  de.peak <- merge(debchip.res, peak.df, by.x = merge.gene.key, by.y = atac.merge.key, all = TRUE, suffixes = c("_ChIP", "_ATAC"))
+  # eleven categories: UP, DOWN, ChIP, ATAC, UPbChIP, DOWNbChIP, UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak
+  de.peak <- de.peak %>%
+    dplyr::mutate(Type = dplyr::case_when(
+      is.na(annotation_ATAC) & Type1 == "UP" ~ "UP",
+      is.na(annotation_ATAC) & Type1 == "DOWN" ~ "DOWN",
+      is.na(annotation_ATAC) & Type1 == "ChIP" ~ "ChIP",
+      is.na(annotation_ATAC) & Type1 == "UPbChIP" ~ "UPbChIP",
+      is.na(annotation_ATAC) & Type1 == "DOWNbChIP" ~ "DOWNbChIP",
+      !is.na(annotation_ATAC) & is.na(Type1) ~ "ATAC",
+      !is.na(annotation_ATAC) & Type1 == "UP" ~ "UPbATAC",
+      !is.na(annotation_ATAC) & Type1 == "DOWN" ~ "DOWNbATAC",
+      !is.na(annotation_ATAC) & Type1 == "ChIP" ~ "ChIPbATAC",
+      !is.na(annotation_ATAC) & Type1 == "UPbChIP" ~ "UPbPeak",
+      !is.na(annotation_ATAC) & Type1 == "DOWNbChIP" ~ "DOWNbPeak"
+    ))
+  return(de.peak)
+}
+
+#' GO Enrichment on Integrated Results.
+#'
+#' @param inte.res Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbRNA}, \code{RNAbCA}.
+#' @param fe.key The type of integrated results ("Type" column in \code{inte.res}) to perform functional enrichment.
+#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
+#' @param gene.key Column name in \code{inte.res} to conduct functional enrichment. Default: NULL (the first column of \code{inte.res}).
+#' @param gene.type Gene name type corresponding to \code{gene.key}. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
+#' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
+#' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
+#' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
+#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param show.term Number of enrichment term to show. Default: 15.
+#' @param str.width Length of enrichment term in plot. Default: 30.
+#' @param plot.resolution Resolution of plot. Default: 300.
+#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
+#' @param save Logical value, whether to save all results. Default: TRUE.
+#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#'
+#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn result dataframe.
+#' @importFrom magrittr %>%
+#' @importFrom AnnotationDbi columns
+#' @importFrom dplyr filter
+#' @importFrom clusterProfiler enrichGO filter
+#' @importFrom stats na.omit
+#' @importFrom utils write.table
+#' @importFrom enrichplot dotplot
+#' @importFrom grDevices pdf dev.off
+#' @import ggplot2
+#' @importFrom stringr str_wrap
+#' @importFrom patchwork wrap_plots
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotations
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # RNA-seq and RNA-seq
+#' rna.inte.up.go <- InteFE(inte.res = rna.inte, fe.key = "Up_Up", org.anno.list = mmu.anno.list, gene.type = "SYMBOL")
+#' # consensus mode
+#' consensus.up.go <- InteFE(inte.res = consensus.df, fe.key = "UPbPeak", org.anno.list = mmu.anno.list, gene.type = "ENTREZID")
+InteFE <- function(inte.res, fe.key, org.anno.list, gene.key = NULL, gene.type = "ENSEMBL",
+                   go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
+                   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
+                   show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9),
+                   save = FALSE, out.folder = NULL) {
+  # check parameter
+  go.type <- match.arg(arg = go.type)
+  padj.method <- match.arg(arg = padj.method)
+  # valid parameter value
+  CheckColumns(inte.res, c("Type"))
+  if (!fe.key %in% as.character(unique(inte.res$Type))) {
+    stop("The fe.key: ", fe.key, " you provided is not valid, valid values: ", paste(as.character(unique(inte.res$Type)), collapse = ", "))
+  }
+  # get genes
+  if (is.null(gene.key)) {
+    gene.key <- colnames(inte.res)[1]
+  }
+  if (!gene.key %in% colnames(inte.res)) {
+    stop("The gene.key: ", gene.key, " you provided is not valid, valid values: ", paste(colnames(inte.res), collapse = ", "))
+  }
+  inte.res.fe <- inte.res %>%
+    dplyr::filter(Type == fe.key) %>%
+    tidyr::separate_rows(.data[[gene.key]], sep = ",,") %>%
+    dplyr::filter(.data[[gene.key]] != "NA") %>%
+    dplyr::filter(!is.na(.data[[gene.key]])) %>%
+    as.data.frame()
+  inte.genes <- as.character(unique(inte.res.fe[, gene.key]))
+  # prepare org db
+  org.anno.names <- names(org.anno.list)
+  if (!"OrgDB" %in% org.anno.names) {
+    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
+  }
+  # set output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  if (save) {
+    SingleFE(
+      genes = inte.genes, out.folder = out.folder, regulation = fe.key, org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
+    )
+    return(NULL)
+  } else {
+    inte.go.results <- SingleFE(
+      genes = inte.genes, out.folder = out.folder, regulation = fe.key, org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
+    )
+    return(inte.go.results$GO)
+  }
+}

@@ -2,13 +2,10 @@
 % Please edit documentation in R/DifferentialAnalysisVisualization.R
 \name{MAPlot}
 \alias{MAPlot}
-\title{MA-plot for Differential Analysis Results.}
+\title{MA Plot for Differential Analysis Results.}
 \usage{
 MAPlot(
-  deres,
-  signif = "padj",
-  signif.threshold = 0.05,
-  l2fc.threshold = 1,
+  da.list,
   point.alpha = 0.6,
   point.size.vec = c(2, 4),
   linetype = 2,
@@ -21,30 +18,27 @@ MAPlot(
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.}
+\item{da.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required).
+Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
-\item{signif}{Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.}
-
-\item{signif.threshold}{Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.}
-
-\item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
-
-\item{point.alpha}{Opacity of a geom. Default: 0.6.}
+\item{point.alpha}{Transparency of points. Default: 0.6.}
 
 \item{point.size.vec}{Point size for regular (all points) and(or) labeled points. Default: 2 for regular and 4 for labeled points.}
 
-\item{linetype}{Threshold linetype. Default: 2.}
+\item{linetype}{Line type corresponding to log2FoldChange thresholds. Default: 2.}
 
 \item{point.color.vec}{Point color for Down, Not, Up regulated genes or peaks. Default: red for Up, grey for Not and blue for Down.}
 
-\item{legend.pos}{Legend position. Default: top.}
+\item{legend.pos}{Legend position. Valid values: bottom, top, left, right, none. Default: top.}
 
-\item{label.num}{Gene/Peak number to label, choose according to log2FoldChange. When \code{label.df} is set NULL, use this to determine genes to label. Default: NULL.}
+\item{label.num}{Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.}
 
-\item{label.df}{Label data frame, at least contains Gene column. Default: NULL(use \code{label.num}). When provided,
-the second column should not be in \code{deres}.}
+\item{label.df}{Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).}
 
-\item{label.key}{Which column to use as label. Default: NULL (use rownames of \code{deres} or Gene column of \code{gene.df}).}
+\item{label.key}{Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
+Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).}
 
 \item{label.color}{Color vector for labels. Default: NULL.}
 }
@@ -52,11 +46,12 @@ the second column should not be in \code{deres}.}
 A ggplot2 object.
 }
 \description{
-MA-plot for Differential Analysis Results.
+MA Plot for Differential Analysis Results.
 }
 \examples{
-library(DESeq2)
 library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 snon.dds <- Load2DDS(
@@ -76,8 +71,8 @@ pca.list <- QCPCA(
 # differential analysis
 da.list <- ConductDA(pca.list$deobj,
   ref.group = "WT", min.count = 10,
-  gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
-MAPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+MAPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
 }

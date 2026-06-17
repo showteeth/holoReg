@@ -2,7 +2,7 @@
 % Please edit documentation in R/FunctionalEnrichment.R
 \name{EnrichPlot}
 \alias{EnrichPlot}
-\title{Create Plot for Functional Enrichment Analysis.}
+\title{Visualize the Functional Enrichment Analysis Results.}
 \usage{
 EnrichPlot(
   fe.res,
@@ -12,14 +12,13 @@ EnrichPlot(
   fill.color = "red",
   str.width = 30,
   plot.type = c("bar", "dot"),
-  plot.resolution = 300,
-  plot.width = 7,
-  plot.height = 9,
+  plot.size = c(7, 9),
   save = FALSE
 )
 }
 \arguments{
-\item{fe.res}{Functional enrichment analysis results to plot, usually selected from raw results.}
+\item{fe.res}{Functional enrichment analysis results to plot, usually selected from raw results.
+Can be obtained through \code{ConductFE}.}
 
 \item{signif}{Significance criterion of the results, choose from p.adjust, pvalue, qvalue,
 NULL (do not show significance information). Default: p.adjust.}
@@ -35,11 +34,7 @@ Used when \code{signif} is not NULL. Default: c("grey", "red").}
 
 \item{plot.type}{The type of the plot, choose from bar and dot. Default: bar.}
 
-\item{plot.resolution}{Resolution of plot. Default: 300.}
-
-\item{plot.width}{The width of plot. Default: 7.}
-
-\item{plot.height}{The height of plot. Default: 9.}
+\item{plot.size}{Vector contains width (first element) and height (second element). Default: c(7, 9).}
 
 \item{save}{Logical value, whether to save all results. Default: FALSE.}
 }
@@ -47,13 +42,41 @@ Used when \code{signif} is not NULL. Default: c("grey", "red").}
 If \code{save} is TRUE, return NULL, else return a ggplot2 object.
 }
 \description{
-Create Plot for Functional Enrichment Analysis.
+Visualize the Functional Enrichment Analysis Results.
 }
 \examples{
+library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+# quality control on count matrix
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+# quality control on sample
+SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+# PCA, outlier detection, and batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# differential analysis
+da.list <- ConductDA(pca.list$deobj,
+  ref.group = "WT", min.count = 10,
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+# functional enrichment
+fe.res <- ConductFE(da.list = da.list, org.anno.list = mmu.anno.list, gene.key = "ENTREZID", gene.type = "ENTREZID")
+# fe.res = ConductFE(da.list = da.list, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL") # rownames of da.list$AllResults are ENSEMBL
 # show p.adjust
-# EnrichPlot(fe.res = fe.res, grad.col.vec=c("grey", "red"))
-# EnrichPlot(fe.res = fe.res, grad.col.vec=c("grey", "red"), plot.type = "dot")
+EnrichPlot(fe.res = fe.res$Up$GO$table, grad.col.vec = c("grey", "red"))
+EnrichPlot(fe.res = fe.res$Up$GO$table, grad.col.vec = c("grey", "red"), plot.type = "dot")
 # do not show signif
-# EnrichPlot(fe.res = fe.res, signif = NULL, fill.color = "red")
-# EnrichPlot(fe.res = fe.res, signif = NULL, fill.color = "red", plot.type = "dot")
+EnrichPlot(fe.res = fe.res$Up$GO$table, signif = NULL, fill.color = "red")
+EnrichPlot(fe.res = fe.res$Up$GO$table, signif = NULL, fill.color = "red", plot.type = "dot")
 }

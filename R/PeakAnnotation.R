@@ -30,13 +30,10 @@ GetSpeciesAnno <- function(species) {
   return(species_info)
 }
 
-#' Create ChIP Peak Binding Profile.
+#' Visualize Peak Binding Profile.
 #'
 #' @param peak.df Dataframe contains all consensus peaks.
-#' @param species Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis",
-#' "Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-#' "Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".
-#' @param gtf.file GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.
+#' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param weight.col The column name of weight. Parameter of \code{\link{peakHeatmap}},
 #' \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: NULL.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
@@ -52,48 +49,29 @@ GetSpeciesAnno <- function(species) {
 #' @param nbin The amount of nbines. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.
 #'
 #' @return List contains all profile plots.
-#' @importFrom GenomicFeatures makeTxDbFromGFF
-#' @importFrom BiocManager install
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom ggplotify as.ggplot
-#' @importFrom cowplot plot_grid
-#' @import ChIPseeker
+#' @importFrom ChIPseeker peakHeatmap plotAvgProf2 plotPeakProf2
 #' @export
 #'
 #' @examples
 #' library(DEbPeak)
+#' # prepare annotation list
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
-#' peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
-PeakProfile <- function(peak.df, species = c(
-                          "Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish", "Worm", "Bovine", "Pig", "Chicken", "Rhesus",
-                          "Canine", "Xenopus", "Anopheles", "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"
-                        ),
-                        gtf.file = NULL, weight.col = NULL, up.dist = 3000, down.dist = 3000,
+#' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
+PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 3000, down.dist = 3000,
                         color = "red", conf = 0.95, up.rel = 0.2, down.rel = 0.2, by = c("gene", "transcript", "exon", "intron", "3UTR", "5UTR"),
                         region.type = c("start_site", "end_site", "body"), nbin = NULL) {
   # check parameters
-  species <- match.arg(arg = species)
   by <- match.arg(arg = by)
   region.type <- match.arg(arg = region.type)
 
-  # prepare txdb
-  if (!is.null(gtf.file)) {
-    message("Create TxDb from gtf file!")
-    txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
-    # annotation
-    txdb.obj <- txdb
-  } else {
-    spe.anno <- GetSpeciesAnno(species)
-    txdb <- spe.anno[["txdb"]]
-    # library txdb
-    if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install TxDb: ", txdb)
-      BiocManager::install(txdb)
-    }
-    suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
-    # annotation
-    txdb.obj <- get(txdb)
+  # prepare org db
+  org.anno.names <- names(org.anno.list)
+  if (!"TxDb" %in% org.anno.names) {
+    stop("The required TxDb is not in org.anno.list, please check (use PrepareOrgAnno to generate org.anno.list)!")
   }
 
   # preare peak information used
@@ -106,141 +84,83 @@ PeakProfile <- function(peak.df, species = c(
 
   # create heatmap plot
   peak.heatmap <- ggplotify::as.ggplot(function() {
-    peakHeatmap(
+    ChIPseeker::peakHeatmap(
       peak = peak.gr, weightCol = weight.col,
-      TxDb = txdb.obj, upstream = up.dist, downstream = down.dist,
+      TxDb = org.anno.list$TxDb, upstream = up.dist, downstream = down.dist,
       title = "Heatmap of Peak binding to TSS regions", color = color
     )
   })
 
   # create Average Profile
-  avg.profile.plot <- plotAvgProf2(peak.gr,
-    TxDb = txdb.obj, upstream = up.dist, downstream = down.dist,
+  avg.profile.plot <- ChIPseeker::plotAvgProf2(peak.gr,
+    TxDb = org.anno.list$TxDb, upstream = up.dist, downstream = down.dist,
     conf = conf, weightCol = weight.col,
     xlab = "Genomic Region (5'->3')", ylab = "Read Count Frequency"
   )
   # Profile of ChIP peaks binding to body regions
   if (is.null(up.rel) | is.null(down.rel)) {
-    peak.type.profile <- plotPeakProf2(
+    peak.type.profile <- ChIPseeker::plotPeakProf2(
       peak = peak.gr, upstream = up.dist, downstream = down.dist, conf = conf,
       weightCol = weight.col, by = by, type = region.type, nbin = nbin,
-      TxDb = txdb.obj
+      TxDb = org.anno.list$TxDb
     )
   } else if (up.rel <= 1 & up.rel > 0 & down.rel > 0 & down.rel <= 1) {
-    peak.type.profile <- plotPeakProf2(
+    peak.type.profile <- ChIPseeker::plotPeakProf2(
       peak = peak.gr, upstream = rel(up.rel), downstream = rel(down.rel), conf = conf,
       weightCol = weight.col, by = by, type = region.type, nbin = nbin,
-      TxDb = txdb.obj
+      TxDb = org.anno.list$TxDb
     )
   }
 
   # merge plot
-  profile.plot <- cowplot::plot_grid(peak.heatmap, cowplot::plot_grid(avg.profile.plot, peak.type.profile, ncol = 1))
+  # profile.plot <- cowplot::plot_grid(peak.heatmap, cowplot::plot_grid(avg.profile.plot, peak.type.profile, ncol = 1))
   plot.list <- list(
-    profile.plot = profile.plot, peak.heatmap = peak.heatmap,
+    peak.heatmap = peak.heatmap,
     avg.profile.plot = avg.profile.plot, peak.type.profile = peak.type.profile
   )
   return(plot.list)
 }
 
-#' Create Peak Annotation Pie Plot with ggplot2.
-#'
-#' @param peak.obj Peak annotation object, returned from \code{\link{annotatePeak}}.
-#' @param ... Parameters for \code{\link{ggpie}}.
-#'
-#' @return A ggplot2 object.
-#' @importFrom ggpie ggpie
-#' @export
-#'
-#' @examples
-#' library(DEbPeak)
-#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-#' peak.df <- GetConsensusPeak(peak.file = peak.file)
-#' peak.anno <- AnnoPeak(
-#'   peak.df = peak.df, species = "Mouse",
-#'   seq.style = "UCSC", up.dist = 20000, down.dist = 20000
-#' )
-#' PeakAnnoPie(peak.anno$anno.obj)
-PeakAnnoPie <- function(peak.obj, ...) {
-  freq.stat <- peak.obj@annoStat
-  colnames(freq.stat) <- c("group", "count")
-  freq.stat$count <- round(freq.stat$count, 2)
-  pie.plot <- ggpie(
-    data = freq.stat, count_type = "count", label_pos = "out",
-    label_type = "horizon", label_info = "ratio", ...
-  ) +
-    theme(legend.title = element_blank())
-  return(pie.plot)
-}
-
-#' Conduct Peak Annotation.
+#' Peak Annotation.
 #'
 #' @param peak.df Dataframe contains all consensus peaks.
-#' @param species Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-#' "Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".
-#' @param gtf.file GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.
+#' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
 #' @param ... Parameters for \code{\link{annotatePeak}}.
 #'
-#' @return List contains peak annotation dataframe and plot.
-#' @importFrom GenomicFeatures makeTxDbFromGFF
-#' @importFrom BiocManager install
+#' @return List contains peak annotation dataframe and plots.
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
-#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels seqnames
-#' @importFrom ggplotify as.ggplot
-#' @importFrom cowplot plot_grid
-#' @import ChIPseeker
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @import ggupset
 #' @export
 #'
 #' @examples
 #' library(DEbPeak)
+#' # prepare annotation list
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
-#' peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
+#' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 #' peak.anno <- AnnoPeak(
-#'   peak.df = peak.df, species = "Mouse",
+#'   peak.df = peak.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
-AnnoPeak <- function(peak.df, species = c(
-                       "Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish", "Worm", "Bovine", "Pig", "Chicken", "Rhesus",
-                       "Canine", "Xenopus", "Anopheles", "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"
-                     ),
-                     gtf.file = NULL, up.dist = 3000, down.dist = 3000, ...) {
-  # check parameters
-  species <- match.arg(arg = species)
-
-  # prepare orgdb and txdb
-  spe.anno <- GetSpeciesAnno(species)
-  org.db <- spe.anno[["OrgDb"]]
-  if (!is.null(gtf.file)) {
-    message("Create TxDb from gtf file!")
-    txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
-    # annotation
-    txdb.obj <- txdb
-  } else {
-    txdb <- spe.anno[["txdb"]]
-    # library txdb
-    if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install TxDb: ", txdb)
-      BiocManager::install(txdb)
-    }
-    suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
-    # annotation
-    txdb.obj <- get(txdb)
+#' # gene ID conversion
+#' peak.anno.df <- IDConversion(df = peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
+AnnoPeak <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...) {
+  # prepare org.db and txdb
+  org.anno.names <- names(org.anno.list)
+  if (!"TxDb" %in% org.anno.names) {
+    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
-  # library orgdb
-  if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
-    BiocManager::install(org.db)
-  }
-  suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
+  txdb.obj <- org.anno.list$TxDb
 
   # process sequence level: change seq levels
   peak.seqs <- unique(as.character(peak.df$chr))
-  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)
-  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)
+  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)[1]
+  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)[1]
   if (peak.seqstyle != txdb.seqstyle) {
     message("The sequence style is different between TxDb and peak.df! Change TxDb sequence style.")
     GenomeInfoDb::seqlevelsStyle(txdb.obj) <- peak.seqstyle
@@ -268,7 +188,7 @@ AnnoPeak <- function(peak.df, species = c(
   )
   peak.anno <- ChIPseeker::annotatePeak(peak.gr,
     tssRegion = c(-up.dist, down.dist),
-    TxDb = txdb.obj, annoDb = org.db, ...
+    TxDb = txdb.obj, annoDb = NULL, ...
   )
 
   # anno dataframe
@@ -277,21 +197,52 @@ AnnoPeak <- function(peak.df, species = c(
   anno.df$anno <- gsub(pattern = "[[:space:]]+\\(.*\\)", replacement = "", x = anno.df$annotation)
 
   # plot
-  anno.pie <- ggplotify::as.ggplot(function() plotAnnoPie(peak.anno))
-  anno.upset <- upsetplot(peak.anno)
-  anno.distribution <- plotDistToTSS(peak.anno, title = "Distribution of binding loci relative to TSS")
+  # anno.pie <- ggplotify::as.ggplot(function() ChIPseeker::plotAnnoPie(peak.anno))
+  anno.pie <- PeakAnnoPie(peak.anno)
+  anno.upset <- ChIPseeker::upsetplot(peak.anno)
+  anno.distribution <- ChIPseeker::plotDistToTSS(peak.anno, title = "Distribution of binding loci relative to TSS")
   # merge plots
-  anno.plots <- cowplot::plot_grid(cowplot::plot_grid(anno.pie, anno.distribution, ncol = 2),
-    anno.upset,
-    ncol = 1
-  )
+  # anno.plots <- patchwork::wrap_plots(anno.pie, anno.distribution, anno.upset, ncol = 1, heights = c(1,0.2,1), guides = "keep")
 
   # get return results
   anno.res <- list(
-    anno.obj = peak.anno, df = anno.df, plots = anno.plots,
+    anno.obj = peak.anno, df = anno.df, plots = list(pie = anno.pie, distribution = anno.distribution, upset = anno.upset),
     pie = anno.pie, upset = anno.upset, distribution = anno.distribution
   )
   return(anno.res)
+}
+
+#' Visualize Peak Annotation Results with Pie Plot.
+#'
+#' @param peak.obj Peak annotation object. Can be obtained through \code{AnnoPeak}.
+#' @param ... Parameters for \code{\link{ggpie}}.
+#'
+#' @return A ggplot2 object.
+#' @importFrom ggpie ggpie
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation list
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' peak.df <- GetConsensusPeak(peak.file = peak.file)
+#' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
+#' peak.anno <- AnnoPeak(
+#'   peak.df = peak.df, org.anno.list = mmu.anno.list,
+#'   up.dist = 20000, down.dist = 20000
+#' )
+#' PeakAnnoPie(peak.anno$anno.obj)
+PeakAnnoPie <- function(peak.obj, ...) {
+  freq.stat <- peak.obj@annoStat
+  colnames(freq.stat) <- c("group", "count")
+  freq.stat$count <- round(freq.stat$count, 2)
+  pie.plot <- ggpie::ggpie(
+    data = freq.stat, count_type = "count", label_pos = "out",
+    label_type = "horizon", label_info = "ratio", ...
+  ) +
+    theme(legend.title = element_blank())
+  return(pie.plot)
 }
 
 #' Generate Reads Profile with deepTools.
@@ -309,8 +260,7 @@ AnnoPeak <- function(peak.df, species = c(
 #' @param out.format Output heatmap format. Choose from pdf, png, eps and svg. Default: pdf.
 #'
 #' @return NULL.
-#' @importFrom BiocManager install
-#' @importFrom GenomicFeatures makeTxDbFromGFF transcripts
+#' @importFrom GenomicFeatures transcripts
 #' @importFrom magrittr %>%
 #' @importFrom dplyr arrange
 #' @importFrom utils write.table
@@ -318,13 +268,10 @@ AnnoPeak <- function(peak.df, species = c(
 #'
 #' @examples
 #' # library(DEbPeak)
-#' # ReadProfile(bw.folder = path/to/bigWigs, species = "Mouse", deeptools.path = "~/anaconda3/bin")
-ReadProfile <- function(bw.folder, up.dist = 3000, down.dist = 3000,
-                        species = c(
-                          "Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish", "Worm", "Bovine", "Pig", "Chicken", "Rhesus",
-                          "Canine", "Xenopus", "Anopheles", "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"
-                        ),
-                        gtf.file = NULL, compute.matrix.paras = "-p 2", plot.heatmap.paras = "--whatToShow 'heatmap and colorbar'",
+#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # ReadProfile(bw.folder = path/to/bigWigs, org.anno.list = mmu.anno.list, deeptools.path = "~/anaconda3/bin")
+ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 3000,
+                        compute.matrix.paras = "-p 2", plot.heatmap.paras = "--whatToShow 'heatmap and colorbar'",
                         deeptools.path = NULL, out.folder = NULL, out.format = c("pdf", "png", "eps", "svg")) {
   # check parameters
   species <- match.arg(arg = species)
@@ -338,24 +285,14 @@ ReadProfile <- function(bw.folder, up.dist = 3000, down.dist = 3000,
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
+
   # prepare txdb
-  if (!is.null(gtf.file)) {
-    message("Create TxDb from gtf file!")
-    txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
-    # annotation
-    txdb.obj <- txdb
-  } else {
-    spe.anno <- GetSpeciesAnno(species)
-    txdb <- spe.anno[["txdb"]]
-    # library txdb
-    if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
-      message("Install TxDb: ", txdb)
-      BiocManager::install(txdb)
-    }
-    suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
-    # annotation
-    txdb.obj <- get(txdb)
+  org.anno.names <- names(org.anno.list)
+  if (!"TxDb" %in% org.anno.names) {
+    stop("The required TxDb is not in org.anno.list, please check (use PrepareOrgAnno to generate org.anno.list)!")
   }
+  txdb.obj <- org.anno.list$TxDb
+
   # extract all transcripts
   tx.gr <- GenomicFeatures::transcripts(txdb.obj, columns = c("tx_id", "tx_name", "gene_id"), filter = NULL, use.names = FALSE)
   tx.df <- as.data.frame(tx.gr)

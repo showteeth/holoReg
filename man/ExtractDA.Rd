@@ -2,24 +2,18 @@
 % Please edit documentation in R/DifferentialAnalysisVisualization.R
 \name{ExtractDA}
 \alias{ExtractDA}
-\title{Extract Differential Analysis Results.}
+\title{Extract Differential Analysis Results (change the signif, signif.threshold, l2fc.threshold).}
 \usage{
 ExtractDA(
-  deres,
-  data.type = c("RNA", "ChIP", "ATAC"),
-  peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
-    "Distal Intergenic", "All"),
+  da.list,
   signif = "padj",
   signif.threshold = 0.05,
   l2fc.threshold = 1
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.}
-
-\item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
-
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
+\item{da.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ConductDESeq2$DA$da.list}.}
 
 \item{signif}{Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 For edgeR results, can be chosen from FDR, PValue. Default: padj.}
@@ -29,14 +23,15 @@ For edgeR results, can be chosen from FDR, PValue. Default: padj.}
 \item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
 }
 \value{
-A data frame.
+List contains the updated da.list and da.df (add a column regulation: Up_regulated, Down_regulated, Not_regulated).
 }
 \description{
-Extract Differential Analysis Results.
+Extract Differential Analysis Results (change the signif, signif.threshold, l2fc.threshold).
 }
 \examples{
-library(DESeq2)
 library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 snon.dds <- Load2DDS(
@@ -56,10 +51,15 @@ pca.list <- QCPCA(
 # differential analysis
 da.list <- ConductDA(pca.list$deobj,
   ref.group = "WT", min.count = 10,
-  gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
-dds.degs <- ExtractDA(
-  deres = da.list$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+# change the threshold of signif, signif.threshold and l2fc.threshold
+da.updated <- ExtractDA(
+  da.list = da.list, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
+# updated da.list
+names(da.updated$da.list)
+# updated da.df, add a column: regulation
+head(da.updated$da.df)
 }

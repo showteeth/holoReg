@@ -1,3 +1,7 @@
+# DEbPeak 2.0.0
+Rewrote and simplified most functions to better support non-model species.
+
+
 # DEbPeak 1.5.0
 ## New features
 * Added `Load2DDS` to load count matrix to R.
@@ -5,6 +9,7 @@
 * Added `runARACNeAP` to infer gene regulatory network with ARACNe-AP.
 * Added `InferGRN` to infer gene regulatory network with GENIE3, ARACNe-AP, ARACNe.
 * Added `ConductDA` to conduct differential analysis with DESeq2.
+* Added `ExistOrgAnno` and `PrepareOrgAnno` to create OrgDB and TxDb for non-model organism(s).
 
 ## Minor changes
 * Changed `SampleRelation` to `SampleQC`.

@@ -1,149 +1,144 @@
-#' Motif Enrichment for Differentially Accessible/Binding Peaks.
+#' Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 #'
-#' @param de.res Differential analysis results of peak-related data.
-#' @param reg.type The regulation type, choose from Up_regulated, Not_regulated, Down_regulated.
-#' @param signif Significance criterion to get differential peaks. For DESeq2 results, can be chosen from padj, pvalue.
-#' For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differential peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differential peaks. Default: 0.
-#' @param homer.motif.path The path to Homer's \code{findMotifsGenome.pl}. Default: NULL.
-#' @param genome Parameter for \code{findMotifsGenome.pl}, can be genome FASTA files or pre-build genome info. Default: mm10.
-#' @param out.folder The output folder. Default: NULL (current directory).
-#' @param other.paras Parameter for \code{findMotifsGenome.pl}, can be '-len 8,10,12 -size -100,50 -S 25'. Default: NULL.
-#'
-#' @return Dataframe contains known motif enrichment results.
-#' @importFrom magrittr %>%
-#' @importFrom tibble rownames_to_column
-#' @importFrom dplyr mutate select case_when mutate_at vars filter
-#' @importFrom tidyr drop_na separate
-#' @importFrom purrr set_names
-#' @importFrom data.table fread
-#' @export
-#'
-#' @examples
-#' # dds.peak.results.ordered is differential analysis of peak-related data.
-#' # peak.motif = MotifEnrich(de.res = dds.peak.results.ordered, reg.type = "Up_regulated",
-#' #                          homer.motif.path = '~/anaconda3/bin/findMotifsGenome.pl',
-#' #                          out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25")
-MotifEnrich <- function(de.res, reg.type, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0,
-                        homer.motif.path = NULL, genome = "mm10", out.folder = NULL, other.paras = NULL) {
-  # get homer motif find path
-  if (is.null(homer.motif.path)) {
-    # detect homer motif find path
-    homer.motif.path <- Sys.which("findMotifsGenome.pl")
-    if (homer.motif.path == "") {
-      stop("Can not find findMotifsGenome.pl automatically, please specify the path!")
-    }
-  } else {
-    homer.motif.path <- homer.motif.path
-  }
-  export.path <- paste0('export PATH="$PATH:', dirname(homer.motif.path), '";')
-
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- file.path(getwd(), "Motif")
-  } else {
-    out.folder <- file.path(out.folder, "Motif")
-  }
-  # prepare used dataframe
-  de.df <- PrepareDEPlot(
-    deres = de.res, signif = signif, signif.threshold = signif.threshold,
-    l2fc.threshold = l2fc.threshold, label.key = NULL
-  )
-  reg.de.df <- de.df[de.df$regulation == reg.type, ]
-  # run
-  if (nrow(reg.de.df) >= 1) {
-    # prepare bed file
-    reg.de.peak <- reg.de.df %>%
-      dplyr::filter(!is.na(Gene)) %>%
-      dplyr::select(Gene) %>%
-      dplyr::mutate(name = Gene) %>%
-      tidyr::separate(col = Gene, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
-      tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
-      tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
-      dplyr::select(c("seqnames", "start", "end", "name"))
-    reg.de.peak$score <- 1
-    # write bed
-    reg.bed.file <- tempfile(pattern = reg.type, fileext = ".bed")
-    write.table(
-      x = reg.de.peak, file = reg.bed.file, quote = FALSE, sep = "\t",
-      col.names = FALSE, row.names = FALSE
-    )
-    # command used
-    reg.out.folder <- file.path(out.folder, reg.type)
-    reg.homer.motif.cmd <- paste(homer.motif.path, reg.bed.file, genome, reg.out.folder, other.paras)
-    # add path
-    reg.homer.motif.cmd <- paste0(export.path, reg.homer.motif.cmd)
-    # run command
-    message(paste("Calling findMotifsGenome.pl on", reg.type, ":", reg.homer.motif.cmd))
-    reg.homer.motif.status <- system(reg.homer.motif.cmd, intern = TRUE)
-    reg.homer.motif.status.code <- attr(reg.homer.motif.status, "status")
-    if (!is.null(reg.homer.motif.status.code)) {
-      stop("Run findMotifsGenome.pl error!")
-    }
-    # read reg known motif
-    reg.known.motif <- data.table::fread(file = file.path(reg.out.folder, "knownResults.txt"), sep = "\t") %>%
-      as.data.frame()
-  } else {
-    reg.known.motif <- data.frame()
-  }
-  return(reg.known.motif)
-}
-
-#' de novo Motif Discovery with STREME.
-#'
-#' @param peak.df Dataframe contains peaks, should contains chr, start, stop columns. Default: NULL.
-#' @param diff.peak Dataframe contains differential peaks, the rownames should be peak annotations results. Default: NULL.
-#' @param inte.res The Dataframe contains integrated results. \code{peak.df}, \code{diff.peak} and \code{inte.res}
-#' cannot be empty at the same time. Dafault: NULL.
-#' @param peak.motif.key The key type of integrated results ("Type" column of \code{inte.res}) or
-#' regulation type of differential peaks (Up_regulated, Not_regulated, Down_regulated) to perfrom de novo motif discovery.
-#' Used when \code{inte.res} is not NULL. Dafault: NULL.
-#' @param genome The genome fasta path.
-#' @param signif Significance criterion to get differential peaks. Used when \code{diff.peak} is not NULL.
-#' For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differential peaks. Used when \code{diff.peak} is not NULL. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differential peaks. Used when \code{diff.peak} is not NULL. Default: 0.
-#' @param peak.mode The source of \code{inte.res} results, choose from consensus (consensus mode) and diff (differential analysis).
-#' Default: consensus.
-#' @param samtools.path The path to samtools (the version should >=1.9). Default: NULL (conduct automatic detection).
-#' @param streme.path The path to MEME's streme. Default: NULL (conduct automatic detection).
-#' @param streme.paras Parameter for MEME's streme.
-#' Default: "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center".
-#' @param out.folder Output folder. Default: NULL (current working directory).
+#' @param genome Genome FASTA files (suitable for both HOMER and STREME) or pre-build genome info (e.g. mm10, suitable for HOMER).
+#' @param peak.df Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{AnnoPeak$df}.
+#' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
+#' @param diff.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
+#' @param inte.res Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbCA}.
+#' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
+#' @param motif.key The type of integrated results ("Type" column in \code{inte.res}) or regulation (\code{diff.list}) of  to perform analysis.
+#' Not required when \code{peak.df} is not NULL. Default: NULL.
+#' @param peakbpeak Logical value, whether the \code{inte.res} is from \code{PeakPeak}. Default: FALSE.
+#' @param rnabca Logical value, whether the \code{inte.res} is from \code{RNAbCA}. Default: FALSE.
+#' @param peak.mode The source of peak-related data to perform integration, chosen from consensus (peak annotation) and diff (differential analysis).
+#' Used when \code{inte.res} is not NULL and \code{rnabca} is FALSE. Default: consensus.
+#' @param peak.col The peak column used. Used when \code{inte.res} is not NULL and \code{rnabca}/\code{peakbpeak} is TRUE. For \code{rnabca} is TRUE, valid values: Peak_ChIP, Peak_ATAC.
+#' For \code{peakbpeak} is TRUE, valid values when \code{peak.mode} is "consensus": Peak1, Peak2, valid values when \code{peak.mode} is "diff": Peak1_Peak, Peak2_Peak. Default: NULL.
+#' @param method Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and STREME (\code{streme}). Default: HOMER.
+#' @param method.path Path to \code{findMotifsGenome.pl} or \code{streme}. Default: NULL (conduct automatic detection).
+#' @param method.paras Parameters for \code{STAR} or \code{cellranger}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
+#' "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center" for \code{streme}.
+#' @param samtools.path Path to samtools (the version should >=1.9), required when \code{method} is STREME. Default: NULL (conduct automatic detection).
+#' @param out.folder Folder to save motif discovery results. Default: NULL (current wording directory).
 #' @param show.html Logical value, whether to show the results with pop-up window. Default: TRUE.
 #'
-#' @return NULL.
-#' @importFrom magrittr %>%
-#' @importFrom utils write.table browseURL
-#' @importFrom tibble rownames_to_column
-#' @importFrom dplyr mutate select case_when mutate_at vars filter
-#' @importFrom tidyr drop_na separate
+#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is STREME).
+#' @importFrom dplyr mutate select filter distinct case_when mutate_at vars
+#' @importFrom tidyr separate drop_na
+#' @importFrom utils write.table
+#' @importFrom data.table fread
 #' @importFrom purrr set_names
+#' @importFrom tibble rownames_to_column
+#' @importFrom magrittr %>%
+#' @importFrom rlang .data
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
-#' # # de novo motif discovery with peak sets
-#' # peak.file = system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-#' # peak.df = GetConsensusPeak(peak.file = peak.file)
-#' # MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',
-#' #                streme.path = "/path/to/streme", samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
-#' # # de novo motif discovery with differential peaks
-#' # MotifDiscovery(diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",
-#' #                genome = '/path/to/genome.fa', streme.path = "/path/to/streme",
-#' #                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
-#' # # de novo motif discovery with integrated results
-#' # MotifDiscovery(inte.res = debatac.res, peak.motif.key = "Up_Up",
-#' #                genome = '/path/to/genome.fa', peak.mode = "diff", streme.path = "/path/to/streme",
-#' #                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
-MotifDiscovery <- function(peak.df = NULL, diff.peak = NULL, inte.res = NULL, peak.motif.key = NULL, genome,
-                           signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0,
-                           peak.mode = c("consensus", "diff"), samtools.path = NULL, streme.path = NULL,
-                           streme.paras = "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center",
+MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
+                           peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "STREME"),
+                           method.path = NULL, method.paras = NULL, samtools.path = NULL,
                            out.folder = NULL, show.html = TRUE) {
   # check prameters
   peak.mode <- match.arg(arg = peak.mode)
+  method <- match.arg(arg = method)
+
+  # prepare tools path
+  if (method == "HOMER") {
+    motif.df <- RunHOMER(
+      genome = genome, peak.df = peak.df, diff.list = diff.list, inte.res = inte.res,
+      motif.key = motif.key, peakbpeak = peakbpeak, rnabca = rnabca, peak.mode = peak.mode, peak.col = peak.col,
+      homer.path = method.path, homer.paras = method.paras, out.folder = out.folder, show.html = show.html
+    )
+  } else {
+    motif.df <- RunSTREME(
+      genome = genome, peak.df = peak.df, diff.list = diff.list, inte.res = inte.res,
+      motif.key = motif.key, peakbpeak = peakbpeak, rnabca = rnabca, peak.mode = peak.mode, peak.col = peak.col,
+      streme.path = method.path, streme.paras = method.paras, samtools.path = samtools.path,
+      out.folder = out.folder, show.html = show.html
+    )
+  }
+  return(motif.df)
+}
+
+RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
+                     motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
+                     homer.path = NULL, homer.paras = "-len 8,10,12 -size -100,50 -S 25", out.folder = NULL, show.html = TRUE) {
+  # check prameters
+  peak.mode <- match.arg(arg = peak.mode)
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  # get findMotifsGenome.pl path
+  if (is.null(homer.path)) {
+    # detect findMotifsGenome.pl path
+    homer.path <- Sys.which("findMotifsGenome.pl")
+    if (homer.path == "") {
+      stop("Can not find findMotifsGenome.pl automatically, please specify the path!")
+    }
+  } else {
+    homer.path <- homer.path
+  }
+  export.path <- paste0('export PATH="$PATH:', dirname(homer.path), '";')
+  # prepare input
+  peak.ls <- PrepareMotifPeak(
+    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
+    peakbpeak = peakbpeak, rnabca = rnabca,
+    peak.mode = peak.mode, peak.col = peak.col
+  )
+  used.peak <- peak.ls$peak
+  name <- peak.ls$name
+  # split
+  used.peak.final <- used.peak %>%
+    dplyr::mutate(name = Peak) %>%
+    tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
+    tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+    dplyr::select(c("seqnames", "start", "end", "name"))
+  used.peak.final$score <- 1
+  used.peak.final$strand <- "+"
+  # write bed
+  peak.bed.file <- file.path(out.folder, paste0("HOMER_", name, ".txt"))
+  write.table(
+    x = used.peak.final, file = peak.bed.file, quote = FALSE, sep = "\t",
+    col.names = FALSE, row.names = FALSE
+  )
+  # command used
+  peak.out.folder <- file.path(out.folder, paste0("HOMER_", name))
+  peak.homer.motif.cmd <- paste(homer.path, peak.bed.file, genome, peak.out.folder, homer.paras)
+  # add path
+  peak.homer.motif.cmd <- paste0(export.path, peak.homer.motif.cmd)
+
+  # run command
+  message(paste("Calling findMotifsGenome.pl on", name, ":", peak.homer.motif.cmd))
+  peak.homer.motif.status <- system(peak.homer.motif.cmd, intern = TRUE)
+  peak.homer.motif.status.code <- attr(peak.homer.motif.status, "status")
+  if (!is.null(peak.homer.motif.status.code)) {
+    stop("Run findMotifsGenome.pl error!")
+  }
+  # read peak known motif
+  peak.known.motif <- data.table::fread(file = file.path(peak.out.folder, "knownResults.txt"), sep = "\t") %>%
+    as.data.frame()
+  if (show.html) {
+    # open result html
+    browseURL(file.path(peak.out.folder, "knownResults.html"))
+  }
+  return(peak.known.motif)
+}
+
+# read the output file
+RunSTREME <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
+                      motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
+                      streme.path = NULL, streme.paras = "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center", samtools.path = NULL,
+                      out.folder = NULL, show.html = TRUE) {
+  # check prameters
+  peak.mode <- match.arg(arg = peak.mode)
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  # prepare software path
   # get samtools path
   if (is.null(samtools.path)) {
     # detect samtools path
@@ -163,7 +158,7 @@ MotifDiscovery <- function(peak.df = NULL, diff.peak = NULL, inte.res = NULL, pe
   if (!grepl(pattern = "region-file", x = paste0(samtools.faidx.run, collapse = " "))) {
     stop("Please update you samtools to support --region-file parameter (faidx)!")
   }
-  # get meme path
+  # get streme path
   if (is.null(streme.path)) {
     # detect streme path
     streme.path <- Sys.which("streme")
@@ -173,70 +168,30 @@ MotifDiscovery <- function(peak.df = NULL, diff.peak = NULL, inte.res = NULL, pe
   } else {
     streme.path <- streme.path
   }
-  # prepare output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
-  # prepare peak
-  if (is.null(peak.df) && is.null(inte.res) && is.null(diff.peak)) {
-    stop("Please provide one of peak.df, diff.peak and inte.res!")
-  }
-  if (!is.null(peak.df)) {
-    message("Run motif discovery on consensus peaks!")
-    # check peak.df
-    used.cols <- c("chr", "start", "stop")
-    if (!all(used.cols %in% colnames(peak.df))) {
-      stop("The peak.df you provided must contains chr, start and stop columns, please check!")
-    }
-    used.peak <- peak.df %>%
-      dplyr::mutate(Peak = paste(chr, paste(start, stop, sep = "-"), sep = ":")) %>%
-      dplyr::select(Peak)
-  } else if (!is.null(diff.peak)) {
-    message("Run motif discovery on differential peaks!")
-    # prepare used dataframe
-    diff.peak.df <- PrepareDEPlot(
-      deres = diff.peak, signif = signif, signif.threshold = signif.threshold,
-      l2fc.threshold = l2fc.threshold, label.key = NULL
-    )
-    used.peak <- diff.peak.df %>%
-      dplyr::filter(regulation == peak.motif.key) %>%
-      dplyr::select(Peak_Gene = Gene) %>%
-      dplyr::filter(!is.na(Peak_Gene)) %>%
-      tidyr::separate(col = Peak_Gene, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
-      dplyr::select(Peak)
-  } else if (!is.null(inte.res)) {
-    if (peak.mode == "consensus") {
-      message("Run motif discovery on DEbPeak (consensus mode)!")
-      used.peak <- inte.res %>%
-        dplyr::filter(Type == peak.motif.key) %>%
-        dplyr::filter(!is.na(Peak)) %>%
-        dplyr::select(Peak)
-    } else if (peak.mode == "diff") {
-      message("Run motif discovery on DEbPeak (diff mode)!")
-      used.peak <- inte.res %>%
-        dplyr::filter(Type == peak.motif.key) %>%
-        dplyr::filter(!is.na(Peak_Gene)) %>%
-        dplyr::select(Peak_Gene) %>%
-        tidyr::separate(col = Peak_Gene, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
-        dplyr::select(Peak)
-    }
-  }
+  # prepare input
+  peak.ls <- PrepareMotifPeak(
+    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
+    peakbpeak = peakbpeak, rnabca = rnabca,
+    peak.mode = peak.mode, peak.col = peak.col
+  )
+  used.peak <- peak.ls$peak
+  name <- peak.ls$name
   # write region file
-  peak.region.file <- file.path(out.folder, paste0("DEbPeak_", peak.motif.key, ".txt"))
+  peak.region.file <- file.path(out.folder, paste0("STREME_", name, ".txt"))
   write.table(x = used.peak, file = peak.region.file, quote = FALSE, col.names = FALSE, row.names = FALSE)
   # extract region fasta
-  peak.fasta.file <- file.path(out.folder, paste0("DEbPeak_", peak.motif.key, ".fa"))
+  peak.fasta.file <- file.path(out.folder, paste0("STREME_", name, ".fa"))
   # run samtools command
   samtools.faidx.cmd <- paste(samtools.path, "faidx", genome, "--region-file", peak.region.file, ">", peak.fasta.file)
-  message(paste("Calling samtools on", peak.motif.key, ":", samtools.faidx.cmd))
+  message(paste("Calling samtools on", name, ":", samtools.faidx.cmd))
   samtools.faidx.cmd.status <- system(samtools.faidx.cmd, intern = TRUE)
   samtools.faidx.cmd.status.code <- attr(samtools.faidx.cmd.status, "status")
   if (!is.null(samtools.faidx.cmd.status.code)) {
     stop("Run samtools faidx error!")
   }
   # run streme
-  streme.cmd <- paste(streme.path, "--p", peak.fasta.file, "--dna --oc", file.path(out.folder, "streme_denovo"), streme.paras)
-  message(paste("Calling streme on", peak.motif.key, ":", streme.cmd))
+  streme.cmd <- paste(streme.path, "--p", peak.fasta.file, "--dna --oc", file.path(out.folder, paste0("STREME_", name)), streme.paras)
+  message(paste("Calling streme on", name, ":", streme.cmd))
   streme.cmd.status <- system(streme.cmd, intern = TRUE)
   streme.cmd.status.code <- attr(streme.cmd.status, "status")
   if (!is.null(streme.cmd.status.code)) {
@@ -244,14 +199,149 @@ MotifDiscovery <- function(peak.df = NULL, diff.peak = NULL, inte.res = NULL, pe
   }
   if (show.html) {
     # open result html
-    browseURL(file.path(out.folder, "streme_denovo", "streme.html"))
+    browseURL(file.path(out.folder, paste0("STREME_", name), "streme.html"))
   }
+  return(NULL)
 }
 
+PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
+                             peak.mode = c("consensus", "diff"), peak.col = NULL) {
+  # prepare peak
+  if (is.null(peak.df) && is.null(inte.res) && is.null(diff.list)) {
+    stop("Please provide one of peak.df, diff.list and inte.res!")
+  }
+  if (!is.null(peak.df)) {
+    message("Run motif discovery on consensus peaks (output by GetConsensusPeak/AnnoPeak$df)!")
+    # check peak.df
+    valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(peak.df))
+    if (length(valid.chr) == 0) {
+      stop("The peak.df does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+    }
+    valid.start <- intersect(c("start"), colnames(peak.df))
+    if (length(valid.start) == 0) {
+      stop("The peak.df does not contain start column.")
+    }
+    valid.end <- intersect(c("end", "stop"), colnames(peak.df))
+    if (length(valid.end) == 0) {
+      stop("The peak.df does not contain end column, valid colnames: end, stop.")
+    }
+    peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
+    colnames(peak.df) <- c("chr", "start", "stop")
+    used.peak <- peak.df %>%
+      dplyr::mutate(Peak = paste(chr, paste(start, stop, sep = "-"), sep = ":")) %>%
+      dplyr::select(Peak) %>%
+      dplyr::distinct()
+    name.tag <- "consensus"
+  } else if (!is.null(diff.list)) {
+    message("Run motif discovery on differential peaks!")
+    # check required data and paras
+    CheckDataParas(
+      da.list = diff.list, rd = c("AllResults", "paras"),
+      rp = c("signif", "signif.threshold", "l2fc.threshold"), name = "diff.list"
+    )
+    # prepare the input
+    diff.peak <- diff.list$AllResults %>% as.data.frame()
+    signif <- diff.list$paras$signif
+    signif.threshold <- diff.list$paras$signif.threshold
+    l2fc.threshold <- diff.list$paras$l2fc.threshold
+    # prepare used dataframe
+    diff.peak.df <- PrepareDEPlot(
+      deres = diff.peak, signif = signif, signif.threshold = signif.threshold,
+      l2fc.threshold = l2fc.threshold, label.key = NULL
+    )
+    # check motif.key
+    if (is.null(motif.key)) {
+      stop("Please provide motif.key, valid values: ", paste(as.character(unique(diff.peak.df$regulation)), collapse = ", "))
+    }
+    CheckColumns(diff.peak.df, c("regulation"))
+    if (!motif.key %in% as.character(unique(diff.peak.df$regulation))) {
+      stop("The motif.key: ", motif.key, " you provided is not valid, valid values: ", paste(as.character(unique(diff.peak.df$regulation)), collapse = ", "))
+    }
+    # get used peak
+    used.peak <- diff.peak.df %>%
+      dplyr::filter(regulation == motif.key) %>%
+      dplyr::select(Gene) %>%
+      dplyr::filter(!is.na(Gene)) %>%
+      tidyr::separate(col = Gene, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
+      dplyr::select(Peak) %>%
+      dplyr::distinct()
+    name.tag <- paste("diff", motif.key, sep = "_")
+  } else if (!is.null(inte.res)) {
+    # check motif.key
+    if (is.null(motif.key)) {
+      stop("Please provide motif.key, valid values: ", paste(as.character(unique(inte.res$Type)), collapse = ", "))
+    }
+    if (isTRUE(peakbpeak)) {
+      if (peak.mode == "consensus") {
+        message("Run motif discovery on integration results (PeakbPeak consensus mode)!")
+        if (is.null(peak.col)) {
+          stop("The peakbpeak is TRUE, please provide peak.col, valid values: Peak1, Peak2.")
+        } else if (!peak.col %in% c("Peak1", "Peak2")) {
+          stop("The peak.col: ", peak.col, " you provided is not valid, valid values: : Peak1, Peak2.")
+        }
+        CheckColumns(inte.res, c("Type", "Peak1", "Peak2"))
+      } else if (peak.mode == "diff") {
+        message("Run motif discovery on integration results (PeakbPeak diff mode)!")
+        if (is.null(peak.col)) {
+          stop("The peakbpeak is TRUE, please provide peak.col, valid values: Peak1_Peak, Peak2_Peak.")
+        } else if (!peak.col %in% c("Peak1_Peak", "Peak2_Peak")) {
+          stop("The peak.col: ", peak.col, " you provided is not valid, valid values: : Peak1_Peak, Peak2_Peak.")
+        }
+        CheckColumns(inte.res, c("Type", "Peak1_Peak", "Peak2_Peak"))
+      }
+      used.peak <- inte.res %>%
+        dplyr::filter(Type == motif.key) %>%
+        dplyr::select(peak.col) %>%
+        purrr::set_names(c("Gene")) %>%
+        dplyr::filter(!is.na(Gene)) %>%
+        tidyr::separate(col = Gene, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
+        dplyr::select(Peak) %>%
+        dplyr::distinct()
+      name.tag <- paste("PeakbPeak", peak.mode, motif.key, peak.col, sep = "_")
+    } else if (isTRUE(rnabca)) {
+      message("Run motif discovery on integration results (RNAbCA)!")
+      CheckColumns(inte.res, c("Type", "Peak_ChIP", "Peak_ATAC"))
+      if (is.null(peak.col)) {
+        stop("The rnabca is TRUE, please provide peak.col, valid values: Peak_ChIP, Peak_ATAC.")
+      } else if (!peak.col %in% c("Peak_ChIP", "Peak_ATAC")) {
+        stop("The peak.col: ", peak.col, " you provided is not valid, valid values: : Peak_ChIP, Peak_ATAC.")
+      }
+      used.peak <- inte.res %>%
+        dplyr::filter(Type == motif.key) %>%
+        dplyr::select(peak.col) %>%
+        purrr::set_names(c("Peak")) %>%
+        dplyr::filter(!is.na(Peak)) %>%
+        dplyr::distinct()
+      name.tag <- paste("RNAbCA", motif.key, peak.col, sep = "_")
+    } else {
+      if (peak.mode == "consensus") {
+        message("Run motif discovery on integration results (consensus mode)!")
+        CheckColumns(inte.res, c("Type", "Peak"))
+        used.peak <- inte.res %>%
+          dplyr::filter(Type == motif.key) %>%
+          dplyr::filter(!is.na(Peak)) %>%
+          dplyr::select(Peak) %>%
+          dplyr::distinct()
+      } else if (peak.mode == "diff") {
+        message("Run motif discovery on integration results (diff mode)!")
+        CheckColumns(inte.res, c("Type", "Peak_Peak"))
+        used.peak <- inte.res %>%
+          dplyr::filter(Type == motif.key) %>%
+          dplyr::filter(!is.na(Peak_Peak)) %>%
+          dplyr::select(Peak_Peak) %>%
+          tidyr::separate(col = Peak_Peak, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
+          dplyr::select(Peak) %>%
+          dplyr::distinct()
+      }
+      name.tag <- paste("RNAbPeak", peak.mode, motif.key, sep = "_")
+    }
+  }
+  return(list(peak = used.peak, name = name.tag))
+}
 
 #' Map Motifs against a Motif Database.
 #'
-#' @param motif.folder Folder contains \code{\link{MotifDiscovery}} results.
+#' @param motif.folder Folder contains motif discovery results. Can be obtained through \code{MotifDiscovery} (\code{method} is STREME).
 #' @param known.motif Motif database, should be in meme format.
 #' @param tomtom.path The path to MEME's tomtom. Default: NULL (conduct automatic detection).
 #' @param tomtom.paras Parameter for MEME's tomtom. Default: "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0".
@@ -263,7 +353,7 @@ MotifDiscovery <- function(peak.df = NULL, diff.peak = NULL, inte.res = NULL, pe
 #'
 #' @examples
 #' # library(DEbPeak)
-#' # motif.cmp = MotifCompare(motif.folder = "/path/to/MotifDiscovery/out", known.motif = "/path/to/database.meme",
+#' # motif.cmp = MotifCompare(motif.folder = "/path/to/streme/out", known.motif = "/path/to/database.meme",
 #' #                          tomtom.path = '/path/to/tomtom', out.folder = "/path/to/output")
 MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
                          tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
@@ -279,9 +369,7 @@ MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
     tomtom.path <- tomtom.path
   }
   # detect motif files
-  if (file.exists(file.path(motif.folder, "streme_denovo", "streme.txt"))) {
-    motif.file <- file.path(motif.folder, "streme_denovo", "streme.txt")
-  } else if (file.exists(file.path(motif.folder, "streme.txt"))) {
+  if (file.exists(file.path(motif.folder, "streme.txt"))) {
     motif.file <- file.path(motif.folder, "streme.txt")
   } else {
     stop("There is no streme.txt detected!")

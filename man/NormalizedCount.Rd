@@ -6,15 +6,16 @@
 \usage{
 NormalizedCount(
   deobj,
-  gtf.file = NULL,
+  org.anno.list = NULL,
   gene.length.file = NULL,
   norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM")
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.}
 
-\item{gtf.file}{Gene annotation file used to get gene length, used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.}
+\item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
+Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.}
 
 \item{gene.length.file}{Gene length file, tab-separated, should contains "Gene" and "Length" columns.
 Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.}
@@ -32,12 +33,25 @@ library(DESeq2)
 library(DEbPeak)
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-meta.info <- read.table(file = meta.file, header = TRUE)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-keep.genes <- rowSums(DESeq2::counts(dds, normalized = FALSE)) >= 10
-dds <- dds[keep.genes, ]
-dds$condition <- relevel(dds$condition, ref = "WT")
-dds <- DESeq(dds)
-NormalizedCount(dds, norm.type = "CPM")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+# quality control on count matrix
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+# quality control on sample
+SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+# PCA, outlier detection, and batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# differential analysis
+da.list <- ConductDA(pca.list$deobj,
+  ref.group = "WT", min.count = 10,
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+cpm.normalized.counts <- NormalizedCount(da.list$deobj, norm.type = "CPM")
 }

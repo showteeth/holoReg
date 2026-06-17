@@ -4,12 +4,12 @@
 \alias{GetGeneLength}
 \title{Get Gene Length from GTF.}
 \usage{
-GetGeneLength(gtf.file, save = FALSE, out.file = NULL)
+GetGeneLength(org.anno.list, save = FALSE, out.file = NULL)
 }
 \arguments{
-\item{gtf.file}{GTF file.}
+\item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{save}{Logical value, whether to save the dataframe.Default: FALSE.}
+\item{save}{Logical value, whether to save the dataframe. Default: FALSE.}
 
 \item{out.file}{File to save gene length, used when \code{save} is TRUE. Default: NULL.}
 }
@@ -20,5 +20,7 @@ A dataframe or NULL.
 Get Gene Length from GTF.
 }
 \examples{
-# GetGeneLength(gtf.file, save = TRUE)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.geneLength.df <- GetGeneLength(org.anno.list = mmu.anno.list, save = FALSE)
 }

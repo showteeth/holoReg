@@ -5,36 +5,31 @@
 \title{Conduct Gene Set Enrichment Analysis (GSEA).}
 \usage{
 ConductGSEA(
-  deres,
+  da.list,
+  gene.key = NULL,
   gene.sets = NULL,
   gmt.file = NULL,
-  out.folder = NULL,
-  gene.key = NULL,
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  org.db = "org.Mm.eg.db",
   minGSSize = 10,
   maxGSSize = 500,
   pvalue = 0.05,
   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-  save = TRUE,
+  save = FALSE,
+  out.folder = NULL,
   ...
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes. Can be obtained through \code{ConductDA}.}
+\item{da.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list. Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
-\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene.
+\item{gene.key}{Column name in \code{da.list$AllResults} to conduct analysis. Before running, you'd better check the consistency between \code{gene.key} and
+the gene column in \code{gene.sets} or \code{gmt.file}, make sure they are in same gene ID type.
+Default: NULL (use rownames of \code{da.list$AllResults}).}
+
+\item{gene.sets}{Dataframe of gene sets, should contain two columns: term, gene.
 If provided, use this instead of \code{gmt.file}. Default: NULL.}
 
 \item{gmt.file}{Gene Matrix Transposed file format. \code{gene.sets} and \code{gmt.file} cannot be NULL at the same time. Default: NULL.}
-
-\item{out.folder}{Folder to save enrichment results. Default: wording directory.}
-
-\item{gene.key}{Column name in \code{deres} to conduct analysis. Default: NULL (use rownames of \code{deres}).}
-
-\item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
-
-\item{org.db}{Organism database. Default: org.Mm.eg.db.}
 
 \item{minGSSize}{Minimal size of each geneSet for analyzing. Default: 10.}
 
@@ -44,27 +39,49 @@ If provided, use this instead of \code{gmt.file}. Default: NULL.}
 
 \item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
 
-\item{save}{Logical value, whether to save results. Default: TRUE.}
+\item{save}{Logical value, whether to save results. Default: FALSE.}
 
-\item{...}{Parameters for \code{\link{GSEA}}.}
+\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
+
+\item{...}{Parameters for \code{\link{GSEA}}. For example, add "seed = TRUE" to make result reproducible.}
 }
 \value{
-NULL or list contains all results (\code{GSEA} is FALSE)
+NULL or list contains GSEA object ('gsea'), GSEA table (table), sorted genes for GSEA (geneSorted) (\code{save} is FALSE)
 }
 \description{
 Conduct Gene Set Enrichment Analysis (GSEA).
 }
 \examples{
-library(airway)
-library(msigdbr)
-library(DESeq2)
 library(DEbPeak)
-# load the data
-data(airway)
-dds <- DESeq2::DESeqDataSet(airway, design = ~ cell + dex)
-dds <- DESeq2::DESeq(dds)
-dds.results <- results(dds, contrast = c("dex", "trt", "untrt"))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-h_t2g <- msigdbr(species = "Homo sapiens", category = "C5") \%>\% dplyr::select(gs_name, entrez_gene)
-gsea.results <- ConductGSEA(deres = dds.results.ordered, gene.sets = h_t2g, org.db = "org.Hs.eg.db", pvalue = 0.05, save = FALSE)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+# quality control on count matrix
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+# quality control on sample
+SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+# PCA, outlier detection, and batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# differential analysis
+da.list <- ConductDA(pca.list$deobj,
+  ref.group = "WT", min.count = 10,
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+# get gene sets
+m_t2g <- msigdbr::msigdbr(species = "Mus musculus") \%>\% dplyr::select(gs_name, ncbi_gene) # dplyr::select(gs_name, entrez_gene) for older version
+# GSEA add "seed = TRUE" to make result reproducible
+gsea.results <- ConductGSEA(
+  da.list = da.list, gene.sets = m_t2g, gene.key = "ENTREZID",
+  pvalue = 0.05, save = FALSE, seed = TRUE
+)
 }

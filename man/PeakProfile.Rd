@@ -2,14 +2,11 @@
 % Please edit documentation in R/PeakAnnotation.R
 \name{PeakProfile}
 \alias{PeakProfile}
-\title{Create ChIP Peak Binding Profile.}
+\title{Visualize Peak Binding Profile.}
 \usage{
 PeakProfile(
   peak.df,
-  species = c("Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish",
-    "Worm", "Bovine", "Pig", "Chicken", "Rhesus", "Canine", "Xenopus", "Anopheles",
-    "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"),
-  gtf.file = NULL,
+  org.anno.list,
   weight.col = NULL,
   up.dist = 3000,
   down.dist = 3000,
@@ -25,11 +22,7 @@ PeakProfile(
 \arguments{
 \item{peak.df}{Dataframe contains all consensus peaks.}
 
-\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis",
-"Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
-
-\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
+\item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{weight.col}{The column name of weight. Parameter of \code{\link{peakHeatmap}},
 \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: NULL.}
@@ -58,11 +51,13 @@ Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{down.dist}. D
 List contains all profile plots.
 }
 \description{
-Create ChIP Peak Binding Profile.
+Visualize Peak Binding Profile.
 }
 \examples{
 library(DEbPeak)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
-peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
+peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 }

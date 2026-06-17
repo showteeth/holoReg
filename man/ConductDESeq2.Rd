@@ -2,10 +2,12 @@
 % Please edit documentation in R/DifferentialAnalysis.R
 \name{ConductDESeq2}
 \alias{ConductDESeq2}
-\title{One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.}
+\title{One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.}
 \usage{
 ConductDESeq2(
   meta.file,
+  org.anno.list,
+  gene.type = "ENSEMBL",
   group.key = NULL,
   ref.group = NULL,
   batch = NULL,
@@ -24,18 +26,20 @@ ConductDESeq2(
   k = 2,
   enrich.loading.pc = 1:5,
   enrich.loading.gene = 200,
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  org.db = "org.Mm.eg.db",
-  organism = "mmu",
+  target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
   signif = "padj",
   signif.threshold = 0.05,
-  l2fc.threshold = 1,
-  gmt.file = NULL,
-  gene.sets = NULL
+  l2fc.threshold = 1
 )
 }
 \arguments{
 \item{meta.file}{File contains sample metadata (rownames: sample).}
+
+\item{org.anno.list}{List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.}
+
+\item{gene.type}{The gene name type of count matrix. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG enrichment, if gene ID type stored in KEGG is different from \code{gene.type}, skip KEGG.
+Default: ENSEMBL.}
 
 \item{group.key}{Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).}
 
@@ -65,7 +69,7 @@ Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the s
 \item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
 Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
 
-\item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
+\item{transform.method}{Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.}
 
 \item{outlier.detection}{Logical value. If TRUE, conduct outlier detection with robust PCA.}
 
@@ -77,42 +81,35 @@ Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
 
 \item{enrich.loading.gene}{Specify gene number of PC to conduct enrichment analysis. Default: 200.}
 
-\item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
-
-\item{org.db}{Organism database. Default: org.Mm.eg.db.}
-
-\item{organism}{Supported organism listed in 'http://www.genome.jp/kegg/catalog/org_list.html'. Default: mmu.}
+\item{target.gene.type}{Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
+Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").}
 
 \item{signif}{Significance criterion, chosen from padj, pvalue. Default: padj.}
 
 \item{signif.threshold}{Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.}
 
 \item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
-
-\item{gmt.file}{Gene Matrix Transposed file format. If \code{gene.sets} and \code{gmt.file} are both NULL, skip GSEA. Default: NULL.}
-
-\item{gene.sets}{Gene sets information, containing two columns: gs_name, entrez_gene.
-If provided, use this instead of \code{gmt.file}. Default: NULL.}
 }
 \value{
 List contains quality control, principal component analysis, differential analysis results.
-All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis, gene set enrichment analysis are stored under \code{out.folder}.)
+All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis are stored under \code{out.folder}.)
 }
 \description{
-One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.
+One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.
 }
 \examples{
 # library(DESeq2)
 # library(DEbPeak)
+# prepare annotation
+# mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-# gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-# snon.res = ConductDESeq2(meta.file = meta.file, group.key = "condition", ref.group = "WT",
+# # for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
+# snon.res = ConductDESeq2(meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
+#                          group.key = "condition", ref.group = "WT",
 #                          count.file = count.file, count.source = "htseq-count",
-#                          out.folder = "F:/dev/DEbPeak_related/test/ConductDESeq2",
-#                          gene.type = "ENSEMBL", org.db = "org.Mm.eg.db", organism = "mmu",
-#                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3,
-#                          gmt.file = gmt.file)
+#                          out.folder = "./ConductDESeq2",
+#                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
 # # explore the results --- PCA
 # pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
 # # distribution of explained variance across principal components
@@ -122,19 +119,11 @@ One-command Wrapper for Quality Control, Principal Component Analysis, Different
 # # multiple PC vs PC plot
 # pca.plots$pairs
 # # explore the results --- Differential Analysis
-# VolcanoPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-# MAPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-# RankPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-# ScatterPlot(
-#   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-# )
-# GenePlot(
-#   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-# )
-# DEHeatmap(
-#   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-# )
+# VolcanoPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+# ScatterPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+# MAPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+# RankPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
+# feature.df = data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+# FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+# DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
 }

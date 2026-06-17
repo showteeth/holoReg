@@ -6,12 +6,9 @@
 \usage{
 ReadProfile(
   bw.folder,
+  org.anno.list,
   up.dist = 3000,
   down.dist = 3000,
-  species = c("Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish",
-    "Worm", "Bovine", "Pig", "Chicken", "Rhesus", "Canine", "Xenopus", "Anopheles",
-    "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"),
-  gtf.file = NULL,
   compute.matrix.paras = "-p 2",
   plot.heatmap.paras = "--whatToShow 'heatmap and colorbar'",
   deeptools.path = NULL,
@@ -26,11 +23,6 @@ ReadProfile(
 
 \item{down.dist}{The downstream distance from the TSS. Default: 3000bp.}
 
-\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
-
-\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
-
 \item{compute.matrix.paras}{Parameters for deepTools \code{computeMatrix}. Default: "-p 2".}
 
 \item{plot.heatmap.paras}{Parameters for deepTools \code{plotHeatmap}. Default: "--whatToShow 'heatmap and colorbar'".}
@@ -40,6 +32,11 @@ ReadProfile(
 \item{out.folder}{Output folder. Default: NULL (current working directory).}
 
 \item{out.format}{Output heatmap format. Choose from pdf, png, eps and svg. Default: pdf.}
+
+\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
+"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
+
+\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
 }
 \value{
 NULL.
@@ -49,5 +46,6 @@ Generate Reads Profile with deepTools.
 }
 \examples{
 # library(DEbPeak)
-# ReadProfile(bw.folder = path/to/bigWigs, species = "Mouse", deeptools.path = "~/anaconda3/bin")
+# mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+# ReadProfile(bw.folder = path/to/bigWigs, org.anno.list = mmu.anno.list, deeptools.path = "~/anaconda3/bin")
 }

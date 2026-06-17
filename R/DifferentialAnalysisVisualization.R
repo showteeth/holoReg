@@ -1,14 +1,13 @@
-#' Extract Differential Analysis Results.
+#' Extract Differential Analysis Results (change the signif, signif.threshold, l2fc.threshold).
 #'
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
+#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ConductDESeq2$DA$da.list}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 #' For edgeR results, can be chosen from FDR, PValue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
 #'
-#' @return A data frame.
+#' @return List contains the updated da.list and da.df (add a column regulation: Up_regulated, Down_regulated, Not_regulated).
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom dplyr mutate case_when mutate_at vars filter
@@ -17,8 +16,9 @@
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -38,20 +38,24 @@
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' dds.degs <- ExtractDA(
-#'   deres = da.list$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' # change the threshold of signif, signif.threshold and l2fc.threshold
+#' da.updated <- ExtractDA(
+#'   da.list = da.list, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
-                      peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                      signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
-  # check parameters
-  data.type <- match.arg(arg = data.type)
-
-  # make sure the input is dataframe
-  deres <- as.data.frame(deres)
+#' # updated da.list
+#' names(da.updated$da.list)
+#' # updated da.df, add a column: regulation
+#' head(da.updated$da.df)
+ExtractDA <- function(da.list, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("data.type", "peak.anno.key"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  data.type <- da.list$paras$data.type
+  peak.anno.key <- da.list$paras$peak.anno.key
   # prepare for different data type
   if (data.type != "RNA") {
     # seperate the data
@@ -126,10 +130,33 @@ ExtractDA <- function(deres, data.type = c("RNA", "ChIP", "ATAC"),
   if (data.type != "RNA") {
     colnames(de.df) <- gsub(pattern = "^Gene$", replacement = "Peak", x = colnames(de.df))
   }
-  return(de.df)
+  # update paras
+  da.list$paras$signif <- signif
+  da.list$paras$signif.threshold <- signif.threshold
+  da.list$paras$l2fc.threshold <- l2fc.threshold
+  return(list(da.list = da.list, da.df = de.df))
 }
 
-# classify up, down and not differentially expressed
+# check required data and paras
+CheckDataParas <- function(da.list, rd, rp, name = "da.list") {
+  # check required data
+  dn <- names(da.list)
+  valid.dn <- intersect(rd, dn)
+  if (length(valid.dn) != length(rd)) {
+    lack.dn <- setdiff(rd, dn)
+    stop("Require ", paste(rd, collapse = ", "), " in ", name, ", lack: ", paste(lack.dn, collapse = ", "), ". You should run ConductDA first!")
+  }
+  # check required paras
+  para.list <- da.list$paras
+  para.names <- names(para.list)
+  valid.paras <- intersect(rp, para.names)
+  if (length(valid.paras) != length(rp)) {
+    lack.paras <- setdiff(rp, para.names)
+    stop("Require ", paste(rp, collapse = ", "), " in ", name, "$paras, lack: ", paste(lack.paras, collapse = ", "), ". You should run ConductDA first!")
+  }
+}
+
+# classify Up_regulated, Down_regulated and Not_regulated
 PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, label.key = NULL) {
   deres <- as.data.frame(deres)
   if ("FDR" %in% colnames(deres)) {
@@ -189,26 +216,23 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
   return(de.df)
 }
 
-#' VolcanoPlot for Differential Analysis Results.
+#' Volcano Plot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
-#' For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param point.alpha Opacity of a geom. Default: 0.6.
+#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
 #' @param point.size.vec Point size for regular (all points) and(or) labeled points.
 #' Default: 2 for regular and 4 for labeled points.
-#' @param linetype Threshold linetype. Default: 2.
+#' @param linetype Line type corresponding to (log2FoldChange and pvalue/padj) thresholds. Default: 2.
 #' @param point.color.vec Point color for Down, Not, Up regulated results.
 #' Default: red for Up, grey for Not and blue for Down.
-#' @param legend.pos Legend position. Default: top.
-#' @param label.num Gene/Peak number to label, choose according to log2FoldChange.
-#' When \code{label.df} is set NULL, use this to determine genes to label. Default: NULL.
-#' @param label.df Label data frame, at least contains Gene column. Default: NULL(use \code{label.num}).
-#' When provided, the second column should not be in \code{deres}.
-#' @param label.key Which column to use as label.
-#' Default: NULL (use rownames of \code{deres} or Gene column of \code{gene.df}).
+#' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
+#' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+#' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
+#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
+#' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
 #' @param tick.trans Scale transformations for y axis. Default: sqrt.
 #' @param ticklabel.break Y axis tick label break. Default: NULL.
@@ -224,8 +248,9 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -245,19 +270,39 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' VolcanoPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
-VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
-                        point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
+#' VolcanoPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2,
+                        point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL,
                         tick.trans = NULL, ticklabel.break = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
   # preapare DE dataframe
-  de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      if (is.null(label.df)) {
+        stop("The label.df is NULL and label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!label.key %in% colnames(label.df)) {
+        stop("The label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and label.df (", paste(colnames(label.df), collapse = ", "), ")")
+      }
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
   up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
   down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
-
+  # plot
   if (length(point.size.vec) == 1) {
     point.size.vec <- rep(point.size.vec, 2)
   }
@@ -295,7 +340,7 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
     if (!is.null(label.num)) {
       label.data.up <- up.de.df %>% dplyr::top_n(n = label.num, wt = log2FoldChange)
       label.data.down <- down.de.df %>% dplyr::top_n(n = label.num, wt = -log2FoldChange)
-      if (is.null(label.key)) {
+      if (is.null(label.key) || (!label.key %in% colnames(up.de.df))) {
         label.key <- "Label"
         label.data.up[, label.key] <- label.data.up$Gene
         label.data.down[, label.key] <- label.data.down$Gene
@@ -363,25 +408,22 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
   return(p)
 }
 
-#' ScatterPlot for Differential Analysis Results.
+#' Scatter Plot for Differential Analysis Results.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
-#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param base A positive or complex number: the base with respect to which logarithms are computed. Default: 10.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param point.alpha Opacity of a geom. Default: 0.6.
+#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param base The base of logarithms. Default: 10.
+#' @param point.alpha Transparency of points. Default: 0.6.
 #' @param point.size.vec Point size for regular (all points) and(or) labeled points. Default: 2 for regular and 4 for labeled points.
-#' @param linetype Diagonal linetype. Default: 2.
-#' @param point.color.vec Point color for Down, Not, Up regulated genes peaks. Default: red for Up, grey for Not and blue for Down.
-#' @param legend.pos Legend position. Default: top.
-#' @param label.num Gene/Peak number to label, choose according to log2FoldChange. When \code{label.df} is set NULL, use this to determine genes to label. Default: NULL.
-#' @param label.df Label data frame, at least contains Gene column. Default: NULL(use \code{label.num}). When provided,
-#' the second column should not be in \code{deres}.
-#' @param label.key Which column to use as label. Default: NULL (use rownames of \code{deres} or Gene column of \code{gene.df}).
+#' @param linetype The type of diagonal line. Default: 2.
+#' @param point.color.vec Point color for Down, Not, Up regulated genes/peaks. Default: red for Up, grey for Not and blue for Down.
+#' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
+#' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+#' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
+#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL(use \code{label.num}).
+#' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
+#' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
 #'
 #' @return A ggplot2 object.
@@ -390,16 +432,15 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
 #' @importFrom dplyr select mutate case_when mutate_at pull filter top_n vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
-#' @importFrom edgeR cpm
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
-#' @importFrom purrr set_names
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -419,41 +460,34 @@ VolcanoPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.th
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' ScatterPlot(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
-ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10,
-                        signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
-                        point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
+#' ScatterPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = c(2, 4),
+                        linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
-  # identify analysis method
-  if (class(deobj) == "DGEList") {
-    counts.matrix <- edgeR::cpm(deobj, normalized.lib.sizes = TRUE)
-    metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
-    group.key <- "group"
-  } else if (class(deobj) == "DESeqDataSet") {
-    if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-      deobj <- DESeq2::estimateSizeFactors(deobj)
-    }
-    counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
-    metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
-  } else {
-    stop("Input object is either DESeq2 or edgeR results!")
+  # check required data and paras
+  CheckDataParas(
+    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
+  )
+  # prepare the input
+  deobj <- da.list$deobj
+  deres <- da.list$AllResults %>% as.data.frame()
+  group.key <- da.list$paras$group.key
+  ref.group <- da.list$paras$ref.group
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # get count matrix and metadata
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
+    deobj <- DESeq2::estimateSizeFactors(deobj)
   }
-  # get group key
-  if (is.null(group.key)) {
-    group.key <- colnames(metadata)[2]
-  } else if (!group.key %in% colnames(metadata)) {
-    stop(paste0("group.key you provided is not in ", colnames(metadata)))
-  }
+  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref condition
   groups <- unique(as.character(metadata[, group.key]))
-  if (is.null(ref.group)) {
-    ref.group <- groups[1]
-  } else if (!ref.group %in% groups) {
-    stop(paste0("ref.group you provided is not in ", groups))
-  }
   # get mean matrix
   treat.group <- setdiff(groups, ref.group)
   ref.samples <- metadata[metadata[, group.key] == ref.group, ] %>% dplyr::pull(Sample)
@@ -472,10 +506,22 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
   # get log transformed matrix
   log.mean.matrix <- round(log(mean.matrix + 1, base = base), digits = 4)
   # preapare DE dataframe
-  de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      if (is.null(label.df)) {
+        stop("The label.df is NULL and label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!label.key %in% colnames(label.df)) {
+        stop("The label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and label.df (", paste(colnames(label.df), collapse = ", "), ")")
+      }
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
   # merge info
   de.df <- merge(de.df, log.mean.matrix, by.x = "Gene", by.y = 0)
-
   # create basic plot
   if (length(point.size.vec) == 1) {
     point.size.vec <- rep(point.size.vec, 2)
@@ -503,7 +549,7 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
     if (!is.null(label.num)) {
       label.data.up <- up.de.df %>% dplyr::top_n(n = label.num, wt = log2FoldChange)
       label.data.down <- down.de.df %>% dplyr::top_n(n = label.num, wt = -log2FoldChange)
-      if (is.null(label.key)) {
+      if (is.null(label.key) || (!label.key %in% colnames(up.de.df))) {
         label.key <- "Label"
         label.data.up[, label.key] <- label.data.up$Gene
         label.data.down[, label.key] <- label.data.down$Gene
@@ -571,21 +617,21 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
   return(p)
 }
 
-#' MA-plot for Differential Analysis Results.
+#' MA Plot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param point.alpha Opacity of a geom. Default: 0.6.
+#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
 #' @param point.size.vec Point size for regular (all points) and(or) labeled points. Default: 2 for regular and 4 for labeled points.
-#' @param linetype Threshold linetype. Default: 2.
+#' @param linetype Line type corresponding to log2FoldChange thresholds. Default: 2.
 #' @param point.color.vec Point color for Down, Not, Up regulated genes or peaks. Default: red for Up, grey for Not and blue for Down.
-#' @param legend.pos Legend position. Default: top.
-#' @param label.num Gene/Peak number to label, choose according to log2FoldChange. When \code{label.df} is set NULL, use this to determine genes to label. Default: NULL.
-#' @param label.df Label data frame, at least contains Gene column. Default: NULL(use \code{label.num}). When provided,
-#' the second column should not be in \code{deres}.
-#' @param label.key Which column to use as label. Default: NULL (use rownames of \code{deres} or Gene column of \code{gene.df}).
+#' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
+#' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+#' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
+#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
+#' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
 #'
 #' @return A ggplot2 object.
@@ -598,8 +644,9 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -619,15 +666,35 @@ ScatterPlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base =
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' MAPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
-MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
-                   point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
+#' MAPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2,
+                   point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                    label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
   # preapare DE dataframe
-  de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      if (is.null(label.df)) {
+        stop("The label.df is NULL and label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!label.key %in% colnames(label.df)) {
+        stop("The label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and label.df (", paste(colnames(label.df), collapse = ", "), ")")
+      }
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
   # determine analysis method
   if ("FDR" %in% colnames(deres)) {
     x.label <- "Average log CPM"
@@ -659,7 +726,7 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
     if (!is.null(label.num)) {
       label.data.up <- up.de.df %>% dplyr::top_n(n = label.num, wt = log2FoldChange)
       label.data.down <- down.de.df %>% dplyr::top_n(n = label.num, wt = -log2FoldChange)
-      if (is.null(label.key)) {
+      if (is.null(label.key) || (!label.key %in% colnames(up.de.df))) {
         label.key <- "Label"
         label.data.up[, label.key] <- label.data.up$Gene
         label.data.down[, label.key] <- label.data.down$Gene
@@ -727,21 +794,20 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
   return(p)
 }
 
-#' Rank plot for Differential Analysis Results.
+#' Rank Plot for Differential Analysis Results.
 #'
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param point.alpha Opacity of a geom. Default: 0.6.
+#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
 #' @param point.size.vec Point size for regular (all points) and(or) labeled points. Default: 2 for regular and 4 for labeled points.
-#' @param linetype Threshold linetype. Default: 2.
 #' @param point.color.vec Point color for Down, Up regulated genes or peaks. Default: red for Up and blue for Down.
-#' @param legend.pos Legend position. Default: top.
-#' @param label.num Gene/Peak number to label, choose according to log2FoldChange. When \code{label.df} is set NULL, use this to determine genes to label. Default: NULL.
-#' @param label.df Label data frame, at least contains Gene column. Default: NULL(use \code{label.num}). When provided,
-#' the second column should not be in \code{deres}.
-#' @param label.key Which column to use as label. Default: NULL (use rownames of \code{deres} or Gene column of \code{gene.df}).
+#' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
+#' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+#' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
+#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
+#' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
 #'
 #' @return A ggplot2 object.
@@ -754,8 +820,9 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -775,22 +842,41 @@ MAPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thresho
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' RankPlot(da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
-RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
-                     point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2, point.color.vec = c("blue", "red"), legend.pos = "top",
+#' RankPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
+RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
+                     point.color.vec = c("blue", "red"), legend.pos = "top",
                      label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
   # preapare DE dataframe
-  de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      if (is.null(label.df)) {
+        stop("The label.df is NULL and label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!label.key %in% colnames(label.df)) {
+        stop("The label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and label.df (", paste(colnames(label.df), collapse = ", "), ")")
+      }
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
   up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
   down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
   deg.df <- as.data.frame(rbind(up.de.df, down.de.df)) %>% dplyr::arrange(dplyr::desc(log2FoldChange))
   deg.df$Order <- 1:nrow(deg.df)
   up.deg.df <- deg.df %>% dplyr::filter(regulation == "Up_regulated")
   down.deg.df <- deg.df %>% dplyr::filter(regulation == "Down_regulated")
-
   # create plot
   if (length(point.size.vec) == 1) {
     point.size.vec <- rep(point.size.vec, 2)
@@ -810,7 +896,7 @@ RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thres
     if (!is.null(label.num)) {
       label.data.up <- up.deg.df %>% dplyr::top_n(n = label.num, wt = log2FoldChange)
       label.data.down <- down.deg.df %>% dplyr::top_n(n = label.num, wt = -log2FoldChange)
-      if (is.null(label.key)) {
+      if (is.null(label.key) || (!label.key %in% colnames(up.de.df))) {
         label.key <- "Label"
         label.data.up[, label.key] <- label.data.up$Gene
         label.data.down[, label.key] <- label.data.down$Gene
@@ -878,42 +964,38 @@ RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thres
   return(p)
 }
 
-#' Gene Expresion or Peak Accessibility/Binding Plot.
+#' Gene Expression or Peak Accessibility/Binding Plot.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
-#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param base A positive or complex number: the base with respect to which logarithms are computed. Default: 10.
-#' @param fill.color Color for box,
-#' @param fill.alpha Opacity of a geom. Default: 0.6.
-#' @param gene.num Gene/Peak number to plot, choose according to log2FoldChange. When \code{gene.df} is set NULL, use this to determine genes/peak to plot. Default: NULL.
-#' @param gene.df Gene data frame, at least contains Gene column. Default: NULL. When set NULL, use \code{gene.num}.
-#' @param label.key Column name in \code{gene.df} or \code{deres} to use as gene plot title. Default: NULL. When set NULL, use Gene column.
+#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param feature.df Dataframe contains genes/peaks (should be in the Gene column) to show.
+#' @param feature.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
+#' Default: NULL (use Gene column of \code{feature.df}).
+#' @param base The base of logarithms. Default: 10.
+#' @param fill.color.vec Color to fill the box, the length should be the same as the length of the value of \code{da.list$paras$group.key}.
+#' Default: c("blue", "red").
+#' @param fill.alpha Transparency of color to fill. Default: 0.6.
 #' @param plot.col Column number of final plot. Default: 2.
 #' @param scales Scales same as \code{\link{facet_wrap}}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param legend.pos Legend position. Default: top.
+#' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
 #'
 #' @return A ggplot2 object.
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column column_to_rownames
-#' @importFrom dplyr select mutate case_when mutate_at filter top_n vars
+#' @importFrom dplyr select mutate case_when mutate_at filter vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
-#' @importFrom edgeR cpm
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
 #' @importFrom reshape2 melt
-#' @importFrom purrr set_names
 #' @import ggplot2
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -933,81 +1015,70 @@ RankPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.thres
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' GenePlot(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8, gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3)
-GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10, fill.color = c("blue", "red"), fill.alpha = 0.6,
-                     gene.df = NULL, label.key = NULL, gene.num = 2, plot.col = 2, scales = "free",
-                     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, legend.pos = "top") {
-  # identify analysis method
-  if (class(deobj) == "DGEList") {
-    counts.matrix <- edgeR::cpm(deobj, normalized.lib.sizes = TRUE)
-    metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
-    group.key <- "group"
-  } else if (class(deobj) == "DESeqDataSet") {
-    if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-      deobj <- DESeq2::estimateSizeFactors(deobj)
-    }
-    counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
-    metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
-  } else {
-    stop("Input object is either DESeq2 or edgeR results!")
+#' # visualize
+#' feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+#' FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
+                           base = 10, fill.color.vec = c("blue", "red"), fill.alpha = 0.6,
+                           plot.col = 2, scales = "free", legend.pos = "top") {
+  # check required data and paras
+  CheckDataParas(
+    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
+  )
+  # prepare the input
+  deobj <- da.list$deobj
+  deres <- da.list$AllResults %>% as.data.frame()
+  group.key <- da.list$paras$group.key
+  ref.group <- da.list$paras$ref.group
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # get count matrix and metadata
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
+    deobj <- DESeq2::estimateSizeFactors(deobj)
   }
-  # get group key
-  if (is.null(group.key)) {
-    group.key <- colnames(metadata)[2]
-  } else if (!group.key %in% colnames(metadata)) {
-    stop(paste0("group.key you provided is not in ", colnames(metadata)))
-  }
+  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref and treat condition
   groups <- unique(as.character(metadata[, group.key]))
-  if (is.null(ref.group)) {
-    ref.group <- groups[1]
-  } else if (!ref.group %in% groups) {
-    stop(paste0("ref.group you provided is not in ", groups))
-  }
   treat.group <- setdiff(groups, ref.group)
   # get log transformed matrix
   log.counts.matrix <- round(log(counts.matrix + 1, base = base), digits = 4)
-  if (is.null(gene.df)) {
-    if (is.null(gene.num)) {
-      stop("Please specify gene or gene.num!")
-    } else {
-      # preapare DE dataframe
-      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
-      up.plot.df <- de.df %>%
-        dplyr::filter(regulation == "Up_regulated") %>%
-        dplyr::top_n(n = gene.num, wt = log2FoldChange)
-      down.plot.df <- de.df %>%
-        dplyr::filter(regulation == "Down_regulated") %>%
-        dplyr::top_n(n = gene.num, wt = -log2FoldChange)
-      deg.plot.df <- as.data.frame(rbind(up.plot.df, down.plot.df))
-      if (is.null(label.key)) {
-        label.key <- "Label"
-        gene.df <- deg.plot.df["Gene"]
-        gene.df[, label.key] <- gene.df$Gene
-      } else {
-        gene.df <- deg.plot.df[c("Gene", label.key)]
+  # prepare feature dataframe
+  if (!is.null(feature.key)) {
+    if (!feature.key %in% colnames(deres)) {
+      if (!feature.key %in% colnames(feature.df)) {
+        warning("The feature.key: ", feature.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and feature.df (", paste(colnames(feature.df), collapse = ", "), "). Use the Gene column as feature.key!")
+        feature.key <- "Label"
+        feature.df[, feature.key] <- feature.df$Gene
       }
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = feature.key)
+      feature.df <- merge(feature.df, de.df, by = "Gene")
     }
-  } else if (nrow(gene.df) >= 1) {
-    if (is.null(label.key)) {
-      label.key <- "Label"
-      gene.df[, label.key] <- gene.df$Gene
-    }
+  } else {
+    feature.key <- "Label"
+    feature.df[, feature.key] <- feature.df$Gene
   }
+  feature.df <- feature.df[, c("Gene", feature.key)] %>%
+    dplyr::filter(.data[[feature.key]] != "NA") %>%
+    dplyr::filter(!is.na(.data[[feature.key]])) %>%
+    dplyr::distinct(.data[[feature.key]], .keep_all = TRUE)
   # get plot matrix
-  gene.matrix <- merge(log.counts.matrix, gene.df, by.y = "Gene", by.x = 0) %>%
+  gene.matrix <- merge(log.counts.matrix, feature.df, by.y = "Gene", by.x = 0) %>%
     tibble::column_to_rownames(var = "Row.names") %>%
-    reshape2::melt(id.vars = label.key, variable.name = "Sample", value.name = "Expression")
+    reshape2::melt(id.vars = feature.key, variable.name = "Sample", value.name = "Expression")
   # merge with metadata
   use.meta <- metadata[c("Sample", group.key)]
   colnames(use.meta) <- c("Sample", "Condition")
   plot.df <- merge(gene.matrix, use.meta, by = "Sample") %>%
     as.data.frame() %>%
     purrr::set_names(c("Sample", "Label", "Expression", "Condition"))
-  plot.df$Label <- factor(plot.df$Label, levels = as.character(gene.df[, label.key]))
+  plot.df$Label <- factor(plot.df$Label, levels = as.character(feature.df[, feature.key]))
   plot.df$Condition <- factor(plot.df$Condition, levels = c(ref.group, treat.group))
   # create basic plot
   p <- ggplot(plot.df, aes(x = Label, y = Expression, fill = Condition)) +
@@ -1018,9 +1089,9 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
       axis.ticks.x = element_blank(),
       axis.text.x = element_blank()
     ) +
-    scale_fill_manual(values = fill.color) +
+    scale_fill_manual(values = fill.color.vec) +
     labs(
-      x = "Gene",
+      x = "Feature",
       y = paste0("Log", base, "(Normalized Counts)"), fill = ""
     ) +
     facet_wrap(~Label, scales = scales, ncol = plot.col)
@@ -1030,17 +1101,13 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 
 #' Heatmap for Differential Analysis Results.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
-#' @param deres Data frame contains all genes/peaks. Can be obtained through \code{ConductDA}.
-#' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
-#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param group.color Color for different sample group. Default: blue for \code{ref.group}, and red for the other group.
-#' @param gene.df Gene data frame, at least contains Gene column. Default: NULL. When provided,
-#' the second column should not be in \code{deres}.
-#' @param label.key Which column to use as label. Default: NULL. When set NULL, use rownames of \code{deres} or Gene column of \code{gene.df}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
+#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param feature.df Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).
+#' @param feature.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
+#' Default: NULL (use Gene column of \code{feature.df}).
+#' @param group.color Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").
 #' @param exp.range Z-score range to plot. Default: c(-2,2).
 #' @param exp.color Color map used for heatmap. Default: c("green","black","red").
 #' @param heatmap.height The height of whole heatmap. Default: 20cm.
@@ -1050,7 +1117,6 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 #' @param link.height The height of the segments. Default: 4mm.
 #'
 #' @return A \code{\link{Heatmap-class}}.
-#' @importFrom edgeR cpm
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
 #' @importFrom magrittr %>%
@@ -1058,13 +1124,14 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 #' @importFrom dplyr select mutate case_when mutate_at pull filter arrange desc vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
-#' @import ComplexHeatmap
+#' @importFrom ComplexHeatmap HeatmapAnnotation Heatmap rowAnnotation
 #' @importFrom circlize colorRamp2
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -1084,76 +1151,94 @@ GenePlot <- function(deobj, deres, group.key = NULL, ref.group = NULL, base = 10
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' DEHeatmap(deobj = da.list$deobj, deres = da.list$AllResults, group.key = "condition", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3)
-DEHeatmap <- function(deobj, deres, group.key = NULL, ref.group = NULL, group.color = c("blue", "red"), gene.df = NULL, label.key = NULL,
-                      signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
+#' feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+#' DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+DAHeatmap <- function(da.list, feature.df = NULL, feature.key = NULL, group.color = c("blue", "red"),
                       exp.range = c(-2, 2), exp.color = c("green", "black", "red"), heatmap.height = 20, heatmap.width = 20,
                       col.gap = 2, legend.height = 5, link.height = 4) {
-  # identify analysis method
-  if (class(deobj) == "DGEList") {
-    counts.matrix <- edgeR::cpm(deobj, normalized.lib.sizes = TRUE)
-    metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
-    group.key <- "group"
-  } else if (class(deobj) == "DESeqDataSet") {
-    if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-      deobj <- DESeq2::estimateSizeFactors(deobj)
-    }
-    counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
-    metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
-  } else {
-    stop("Input object is either DESeq2 or edgeR results!")
+  # check required data and paras
+  CheckDataParas(
+    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
+  )
+  # prepare the input
+  deobj <- da.list$deobj
+  deres <- da.list$AllResults %>% as.data.frame()
+  group.key <- da.list$paras$group.key
+  ref.group <- da.list$paras$ref.group
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # get count matrix and metadata
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
+    deobj <- DESeq2::estimateSizeFactors(deobj)
   }
-  # get group key
-  if (is.null(group.key)) {
-    group.key <- colnames(metadata)[2]
-  } else if (!group.key %in% colnames(metadata)) {
-    stop(paste0("group.key you provided is not in ", colnames(metadata)))
-  }
-  # get ref condition
+  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+  # get ref and treat condition
   groups <- unique(as.character(metadata[, group.key]))
-  if (is.null(ref.group)) {
-    ref.group <- groups[1]
-  } else if (!ref.group %in% groups) {
-    stop(paste0("ref.group you provided is not in ", groups))
-  }
   treat.group <- setdiff(groups, ref.group)
   ref.samples <- metadata[metadata[, group.key] == ref.group, ] %>% dplyr::pull(Sample)
   treat.samples <- metadata[metadata[, group.key] == treat.group, ] %>% dplyr::pull(Sample)
-
   # preapare DE dataframe
-  de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+  if (!is.null(feature.key)) {
+    if (!feature.key %in% colnames(deres)) {
+      if (is.null(feature.df)) {
+        stop("The feature.df is NULL and feature.key: ", feature.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!feature.key %in% colnames(feature.df)) {
+        stop("The feature.key: ", feature.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and feature.df (", paste(colnames(feature.df), collapse = ", "), ")")
+      }
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = feature.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
   deg.df <- de.df %>% dplyr::filter(regulation != "Not_regulated")
   # get plot genes
-  if (is.null(gene.df)) {
+  if (is.null(feature.df)) {
     selected.df <- deg.df
-    if (is.null(label.key)) {
-      label.key <- "Label"
-      selected.df[, label.key] <- selected.df$Gene
-      selected.df <- selected.df[c("Gene", "log2FoldChange", label.key)]
+    if (is.null(feature.key)) {
+      feature.key <- "Label"
+      selected.df[, feature.key] <- selected.df$Gene
+      selected.df <- selected.df[c("Gene", "log2FoldChange", feature.key)]
       mark.genes <- NULL
     }
   } else {
-    selected.df <- merge(deg.df, gene.df, all = T) %>% as.data.frame()
-    label.selected.df <- merge(deg.df, gene.df, all.y = T) %>% as.data.frame()
-    if (is.null(label.key)) {
-      label.key <- "Label"
+    plot.genes <- unique(c(deg.df$Gene, feature.df$Gene))
+    selected.df <- merge(de.df, feature.df, by = "Gene", all = TRUE) %>%
+      dplyr::filter(Gene %in% plot.genes)
+    label.selected.df <- merge(de.df, feature.df, by = "Gene", all.y = TRUE)
+    if (is.null(feature.key)) {
+      feature.key <- "Label"
       selected.df <- selected.df[c("Gene", "log2FoldChange")]
-      selected.df[, label.key] <- selected.df$Gene
-      mark.genes <- gene.df$Gene
+      selected.df[, feature.key] <- selected.df$Gene
+      mark.genes <- feature.df$Gene
     } else {
-      selected.df <- selected.df[c("Gene", "log2FoldChange", label.key)]
-      selected.df[, label.key] <- ifelse(is.na(selected.df[, label.key]), selected.df[, "Gene"], selected.df[, label.key])
-      mark.genes <- label.selected.df[, label.key]
+      if (feature.key %in% colnames(selected.df)) {
+        selected.df <- selected.df[c("Gene", "log2FoldChange", feature.key)]
+        selected.df[, feature.key] <- ifelse(is.na(selected.df[, feature.key]), selected.df[, "Gene"], selected.df[, feature.key])
+        mark.genes <- label.selected.df[, feature.key]
+      } else {
+        feature.key <- "Label"
+        selected.df <- selected.df[c("Gene", "log2FoldChange")]
+        selected.df[, feature.key] <- selected.df$Gene
+        mark.genes <- feature.df$Gene
+      }
     }
   }
   # get normalized counts and order
   selected.matrix <- merge(selected.df, counts.matrix, by.x = "Gene", by.y = 0) %>%
+    dplyr::arrange(dplyr::desc(abs(log2FoldChange))) %>%
+    dplyr::filter(!is.na(.data[[feature.key]])) %>%
+    dplyr::distinct(.data[[feature.key]], .keep_all = TRUE) %>%
     dplyr::arrange(dplyr::desc(log2FoldChange)) %>%
     dplyr::select(-c("Gene", "log2FoldChange")) %>%
-    tibble::column_to_rownames(var = label.key)
+    tibble::column_to_rownames(var = feature.key)
   # log transform and score
   log.selected.matrix <- t(round(log2(selected.matrix + 1), digits = 4))
   scale.selected.matrix <- scale(log.selected.matrix)
@@ -1230,11 +1315,9 @@ DEHeatmap <- function(deobj, deres, group.key = NULL, ref.group = NULL, group.co
 
 #' Stat Genomic Regions of Differential Peaks with Pie Plot.
 #'
-#' @param deres Data frame contains all peaks. Can be obtained through \code{ConductDA}.
-#' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
-#' For edgeR results, can be chosen from FDR, PValue. Default: padj.
-#' @param signif.threshold Significance threshold to get differentially accessible/binding peaks. Default: 0.05.
-#' @param l2fc.threshold Log2 fold change threshold to get differentially accessible/binding peaks. Default: 1.
+#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #'
 #' @return List contains ggplot2 objects.
 #' @importFrom magrittr %>%
@@ -1245,12 +1328,21 @@ DEHeatmap <- function(deobj, deres, group.key = NULL, ref.group = NULL, group.co
 #' @importFrom ggpie ggpie
 #' @export
 #'
-DiffPeakPie <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
+DiffPeakPie <- function(da.list) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
   # extract differential analysis results
-  de.res <- ExtractDA(
-    deres = deres, data.type = "ATAC", peak.anno.key = "All",
+  da.list$paras$data.type <- "ATAC"
+  da.list$paras$peak.anno.key <- "All"
+  de.updated <- ExtractDA(
+    da.list = da.list,
     signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold
   )
+  de.res <- de.updated$da.df
   # change annotation information
   anno.key.named <- c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic")
   names(anno.key.named) <- c("P", "5U", "3U", "E", "I", "D", "DI")

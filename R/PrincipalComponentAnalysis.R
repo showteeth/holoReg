@@ -145,9 +145,9 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
   trans.data.used <- prepare.list[["td"]]
   # run PCA
   if (rpca.method == "PcaGrid") {
-    pca <- PcaGrid(trans.data.used, k = k, ...)
+    pca <- rrcov::PcaGrid(trans.data.used, k = k, ...)
   } else if (rpca.method == "PcaHubert") {
-    pca <- PcaHubert(trans.data.used, k = k, ...)
+    pca <- rrcov::PcaHubert(trans.data.used, k = k, ...)
   }
   # get outiler
   outliers.flag <- pca@flag
@@ -203,7 +203,7 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 #' @importFrom rrcov PcaGrid PcaHubert
 #' @import ggplot2
 #' @importFrom ggrepel geom_text_repel
-#' @importFrom cowplot plot_grid
+#' @importFrom patchwork wrap_plots
 #' @export
 #'
 #' @examples
@@ -312,7 +312,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
     deobj <- deobj[keep.genes, ]
   }
   # final plot
-  final.pca.plot <- cowplot::plot_grid(plotlist = plot.list)
+  final.pca.plot <- patchwork::wrap_plots(plot.list)
   final.res <- list(plot = final.pca.plot, deobj = deobj, pca = pca.res)
   return(final.res)
 }
@@ -333,7 +333,6 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #'
 #' @return List of ggplot2 objects.
 #' @importFrom PCAtools screeplot biplot pairsplot
-#' @importFrom cowplot plot_grid
 #' @export
 #'
 #' @examples
@@ -480,7 +479,7 @@ LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
       labs(title = paste0("Lodding info of ", pcu)) +
       theme(plot.title = element_text(hjust = 0.5))
   }
-  loading.bar.plot <- cowplot::plot_grid(plotlist = plot.list, ncol = ncol)
+  loading.bar.plot <- patchwork::wrap_plots(plot.list, ncol = ncol)
   return(loading.bar.plot)
 }
 
@@ -526,7 +525,7 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
     )
     plot.list[[pcu]] <- ggplotify::as.ggplot(grid::grid.grabExpr(ComplexHeatmap::draw(pcu.heat)))
   }
-  loading.heat.plot <- cowplot::plot_grid(plotlist = plot.list, ncol = ncol)
+  loading.heat.plot <- patchwork::wrap_plots(plot.list, ncol = ncol)
   return(loading.heat.plot)
 }
 
@@ -549,13 +548,12 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' @importFrom magrittr %>%
 #' @import ggplot2
 #' @importFrom DEFormats as.DESeqDataSet
-#' @importFrom cowplot plot_grid
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom DESeq2 counts estimateSizeFactors
 #' @importFrom ComplexHeatmap pheatmap draw
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
-#' @importFrom cowplot plot_grid
+#' @importFrom patchwork wrap_plots
 #' @importFrom tidyr separate
 #' @export
 #'
@@ -604,23 +602,23 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #' GO Enrichment on PC Loading Genes.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
+#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param pc Selected PC. Default: 1.
 #' @param gene.num Gene number to export for every PC. Default: 200.
-#' @param out.folder Folder to save enrichment results. Default: wording directory.
-#' @param gene.type Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.
+#' @param gene.type Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
 #' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
 #' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
-#' @param org.db Organism database. Default: org.Mm.eg.db.
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
 #' @param plot.resolution Resolution of plot. Default: 300.
-#' @param plot.width The width of plot. Default: 7.
-#' @param plot.height The height of plot. Default: 9.
-#' @param save Logical value, whether to save all results. Default: TRUE.
+#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
+#' @param save Logical value, whether to save all results. Default: FALSE.
+#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom tibble rownames_to_column
@@ -628,17 +626,23 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #' @importFrom purrr set_names
 #' @importFrom dplyr filter group_by top_n mutate arrange desc select
 #' @importFrom magrittr %>%
-#' @import clusterProfiler
+#' @importFrom clusterProfiler enrichGO filter
 #' @importFrom enrichplot dotplot
 #' @import ggplot2
 #' @importFrom stringr str_wrap
-#' @importFrom BiocManager install
 #' @importFrom tidyr separate
+#' @importFrom AnnotationDbi columns
+#' @importFrom stats na.omit
+#' @importFrom utils write.table
+#' @importFrom grDevices pdf dev.off
+#' @importFrom patchwork wrap_plots
 #' @export
 #'
 #' @examples
 #' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -649,19 +653,17 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
-#' LoadingGO(pca.list$pca, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
-LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), data.type = c("RNA", "ChIP", "ATAC"),
+#' loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
+LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "ENSEMBL", data.type = c("RNA", "ChIP", "ATAC"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                      go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05, org.db = "org.Mm.eg.db",
+                      go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                       padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                      show.term = 15, str.width = 30, plot.resolution = 300, plot.width = 7, plot.height = 9, save = TRUE) {
+                      show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9), save = FALSE, out.folder = NULL) {
   # check parameter
-  gene.type <- match.arg(arg = gene.type)
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
   go.type <- match.arg(arg = go.type)
   padj.method <- match.arg(arg = padj.method)
-
   # get positive and negative genes
   pc.loading.genes <- ExportPCGenes(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
@@ -670,18 +672,14 @@ LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type 
   # prepare genes for ChIP-seq and ATAC-seq
   if (data.type != "RNA") {
     pc.loading.genes$Gene <- gsub(pattern = ".*\\|(.*)\\|.*", replacement = "\\1", x = pc.loading.genes$Gene)
-    gene.type <- "SYMBOL"
   }
   pc.loading.genes.positive <- pc.loading.genes[pc.loading.genes$Type == "Positive", "Gene"]
   pc.loading.genes.negative <- pc.loading.genes[pc.loading.genes$Type == "Negative", "Gene"]
-
   # prepare org db
-  if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
-    BiocManager::install(org.db)
+  org.anno.names <- names(org.anno.list)
+  if (!"OrgDB" %in% org.anno.names) {
+    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
-  suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
-
   # set output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -689,33 +687,37 @@ LoadingGO <- function(pca, pc = 1, gene.num = 200, out.folder = NULL, gene.type 
   if (save) {
     # for positive
     SingleFE(
-      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", gene.type = gene.type, enrich.type = "GO", go.type = go.type,
-      enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue, org.db = org.db, padj.method = padj.method,
-      show.term = show.term, str.width = str.width, save = save
+      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
     )
     # for negative
     SingleFE(
-      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", gene.type = gene.type, enrich.type = "GO", go.type = go.type,
-      enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue, org.db = org.db, padj.method = padj.method,
-      show.term = show.term, str.width = str.width, save = save
+      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
     )
     return(NULL)
   } else {
     loading.go.results <- list()
     # for positive
     loading.positive.go <- SingleFE(
-      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", gene.type = gene.type, enrich.type = "GO", go.type = go.type,
-      enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue, org.db = org.db, padj.method = padj.method,
-      show.term = show.term, str.width = str.width, save = save
+      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
     )
     # for negative
     loading.negative.go <- SingleFE(
-      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", gene.type = gene.type, enrich.type = "GO", go.type = go.type,
-      enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue, org.db = org.db, padj.method = padj.method,
-      show.term = show.term, str.width = str.width, save = save
+      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      plot.size = plot.size, save = save
     )
-    loading.go.results[["Positive"]] <- loading.positive.go
-    loading.go.results[["Negative"]] <- loading.negative.go
+    loading.go.results[["Positive"]] <- loading.positive.go$GO
+    loading.go.results[["Negative"]] <- loading.negative.go$GO
     return(loading.go.results)
   }
 }

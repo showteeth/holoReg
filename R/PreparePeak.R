@@ -2,6 +2,7 @@
 #'
 #' @param meta.file Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
 #' peak count matrix file. Should be tab-separated.
+#' @param org.anno.list List contains TxDb, OrgDB. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix. Default: 2.
 #' Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE.
@@ -22,27 +23,19 @@
 #' @param used.cols Used columns used to create sample metadata. If specified, sampleID should be placed first.
 #' Default: c("SampleID", "Condition"). Used when \code{count.matrix} is FALSE.
 #' @param out.folder Output folder to save created count matrix and sample metadata. Default: NULL (current working directory).
-#' @param species Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-#' "Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".
-#' @param seq.style The style of sequence, chosen from UCSC, NCBI, Ensembl, None. This should be compatible with the genome and gtf file you used
-#' to generate count matrix and peak files. Default: "UCSC".
-#' @param gtf.file GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.
-#' @param up.dist The upstream distance from the TSS. Default: 3000bp.
-#' @param down.dist The downstream distance from the TSS. Default: 3000bp.
-#' @param ... Parameters for \code{\link{annotatePeak}}.
+#' @param up.dist The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.
+#' @param down.dist The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.
+#' @param ... Parameters for \code{\link{annotatePeak}}. Used for peak annotation.
 #'
 #' @return A dataframe contains count matrix, peak annotation and sample metadata (if provided \code{used.cols}). And
 #' all save the corresponding results to consensus_peak_matrix.txt, consensus_peak_anno.txt and peak_metadata.txt files.
 #' @importFrom utils read.table write.table
 #' @importFrom magrittr %>%
 #' @importFrom dplyr mutate select case_when
-#' @importFrom GenomicFeatures makeTxDbFromGFF
-#' @importFrom BiocManager install
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
-#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels seqnames
-#' @importFrom ggplotify as.ggplot
-#' @importFrom cowplot plot_grid
-#' @import ChIPseeker
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
+#' @importFrom pkgcond suppress_messages suppress_warnings
 #' @import ggupset
 #' @import DiffBind
 #' @import parallel
@@ -52,18 +45,16 @@
 #' @examples
 #' # library(DEbPeak)
 #' # library(DESeq2)
+#' # prepare annotation list
+#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # metadata file contains peak and bam information
 #' # beaware of the PeakCaller type (determine the score column)
 #' # meta.file = 'path/to/metadata'
-#' # PeakMatrix(meta.file = meta.file, species = "Human",  seq.style = "UCSC",
+#' # PeakMatrix(meta.file = meta.file, org.anno.list = mmu.anno.list,
 #' #            up.dist = 20000, down.dist = 20000)
-PeakMatrix <- function(meta.file, count.matrix = FALSE, min.overlap = 2, summits = 200, use.summarizeOverlaps = TRUE,
+PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overlap = 2, summits = 200, use.summarizeOverlaps = TRUE,
                        filter = 1, blacklist = TRUE, sub.control = TRUE, used.cols = c("SampleID", "Condition"),
-                       out.folder = NULL, species = c(
-                         "Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish", "Worm", "Bovine", "Pig", "Chicken", "Rhesus",
-                         "Canine", "Xenopus", "Anopheles", "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"
-                       ),
-                       seq.style = c("UCSC", "NCBI", "Ensembl", "None"), gtf.file = NULL, up.dist = 3000, down.dist = 3000, ...) {
+                       out.folder = NULL, up.dist = 3000, down.dist = 3000, ...) {
   # load sample meta info
   sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
   if (count.matrix) {
@@ -124,10 +115,7 @@ PeakMatrix <- function(meta.file, count.matrix = FALSE, min.overlap = 2, summits
   colnames(peak.df) <- c("chr", "start", "stop")
   peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$stop, sep = "-"), sep = ":")
   # peak annotation
-  peak.anno <- AnnoPeak(
-    peak.df = peak.df, species = species, seq.style = seq.style,
-    gtf.file = gtf.file, up.dist = up.dist, down.dist = down.dist, ...
-  )
+  peak.anno <- AnnoPeak(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
   peak.anno.df <- peak.anno$df
   # change anno type
   peak.anno.df <- peak.anno.df %>%
@@ -140,7 +128,7 @@ PeakMatrix <- function(meta.file, count.matrix = FALSE, min.overlap = 2, summits
       anno == "Downstream" ~ "D",
       anno == "Distal Intergenic" ~ "DI"
     )) %>%
-    dplyr::mutate(FullName = paste(name, SYMBOL, AnnoType, sep = "|")) %>%
+    dplyr::mutate(FullName = paste(name, geneId, AnnoType, sep = "|")) %>%
     dplyr::select(c("name", "FullName"))
   # merge count columns
   count.df <- count.df %>%

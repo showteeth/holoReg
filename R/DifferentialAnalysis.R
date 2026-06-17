@@ -1,6 +1,10 @@
-#' One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis, Gene Set Enrichment Analysis.
+#' One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.
 #'
 #' @param meta.file File contains sample metadata (rownames: sample).
+#' @param org.anno.list List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.
+#' @param gene.type The gene name type of count matrix. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG enrichment, if gene ID type stored in KEGG is different from \code{gene.type}, skip KEGG.
+#' Default: ENSEMBL.
 #' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param batch Batch column to conduct batch correction. Default value is NULL (no batch correction).
@@ -18,24 +22,20 @@
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
 #' Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".
-#' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
+#' @param transform.method Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
 #' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
 #' @param enrich.loading.pc Specify PC to conduct enrichment analysis. Default: 1:5.
 #' @param enrich.loading.gene Specify gene number of PC to conduct enrichment analysis. Default: 200.
-#' @param gene.type Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.
-#' @param org.db Organism database. Default: org.Mm.eg.db.
-#' @param organism Supported organism listed in 'http://www.genome.jp/kegg/catalog/org_list.html'. Default: mmu.
+#' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
+#' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
-#' @param gene.sets Gene sets information, containing two columns: gs_name, entrez_gene.
-#' If provided, use this instead of \code{gmt.file}. Default: NULL.
-#' @param gmt.file Gene Matrix Transposed file format. If \code{gene.sets} and \code{gmt.file} are both NULL, skip GSEA. Default: NULL.
 #'
 #' @return List contains quality control, principal component analysis, differential analysis results.
-#' All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis, gene set enrichment analysis are stored under \code{out.folder}.)
+#' All results (quality control, principal component analysis, differential analysis results, functional enrichment analysis are stored under \code{out.folder}.)
 #' @importFrom tools file_ext
 #' @importFrom readxl read_excel
 #' @importFrom magrittr %>%
@@ -52,7 +52,6 @@
 #' @importFrom ComplexHeatmap pheatmap draw
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
-#' @importFrom cowplot plot_grid
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
 #' @importFrom DESeq2 rlog vst normTransform counts DESeqDataSetFromMatrix DESeq results DESeqDataSetFromHTSeqCount estimateSizeFactors
@@ -60,16 +59,15 @@
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
 #' @importFrom ggrepel geom_text_repel
-#' @importFrom BiocManager install
 #' @importFrom tidyr separate drop_na
 #' @importFrom rlang .data
 #' @importFrom DEFormats as.DESeqDataSet as.DGEList
 #' @importFrom edgeR calcNormFactors cpm rpkm
-#' @importFrom GenomicFeatures makeTxDbFromGFF exonsBy
+#' @importFrom GenomicFeatures exonsBy
 #' @importFrom GenomicRanges reduce width
 #' @importFrom utils read.table write.table write.csv
 #' @importFrom dplyr select mutate case_when mutate_at filter distinct group_by top_n arrange desc
-#' @import clusterProfiler
+#' @importFrom clusterProfiler download_KEGG enrichGO enrichKEGG setReadable filter
 #' @importFrom enrichplot dotplot
 #' @importFrom stringr str_wrap
 #' @importFrom patchwork wrap_plots
@@ -78,15 +76,16 @@
 #' @examples
 #' # library(DESeq2)
 #' # library(DEbPeak)
+#' # prepare annotation
+#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' # gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-#' # snon.res = ConductDESeq2(meta.file = meta.file, group.key = "condition", ref.group = "WT",
+#' # # for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
+#' # snon.res = ConductDESeq2(meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
+#' #                          group.key = "condition", ref.group = "WT",
 #' #                          count.file = count.file, count.source = "htseq-count",
-#' #                          out.folder = "F:/dev/DEbPeak_related/test/ConductDESeq2",
-#' #                          gene.type = "ENSEMBL", org.db = "org.Mm.eg.db", organism = "mmu",
-#' #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3,
-#' #                          gmt.file = gmt.file)
+#' #                          out.folder = "./ConductDESeq2",
+#' #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
 #' # # explore the results --- PCA
 #' # pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
 #' # # distribution of explained variance across principal components
@@ -96,39 +95,28 @@
 #' # # multiple PC vs PC plot
 #' # pca.plots$pairs
 #' # # explore the results --- Differential Analysis
-#' # VolcanoPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-#' # MAPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-#' # RankPlot(deres = snon.res$DA$AllResults, signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
-#' # ScatterPlot(
-#' #   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-#' # )
-#' # GenePlot(
-#' #   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-#' # )
-#' # DEHeatmap(
-#' #   deobj = snon.res$DA$deobj, deres = snon.res$DA$AllResults, group.key = "condition", ref.group = "WT",
-#' #   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
-#' # )
-ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch = NULL,
+#' # VolcanoPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+#' # ScatterPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' # MAPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' # RankPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
+#' # feature.df = data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+#' # FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+#' # DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group.key = NULL, ref.group = NULL, batch = NULL,
                           count.file = NULL, count.folder = NULL, count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, min.count = 10,
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           transform.method = c("rlog", "vst", "ntd"),
                           outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
                           enrich.loading.pc = 1:5, enrich.loading.gene = 200,
-                          gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-                          org.db = "org.Mm.eg.db", organism = "mmu",
-                          signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1,
-                          gmt.file = NULL, gene.sets = NULL) {
+                          target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
+                          signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
   # check parameters
   count.source <- match.arg(arg = count.source)
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
   transform.method <- match.arg(arg = transform.method)
   rpca.method <- match.arg(arg = rpca.method)
-  gene.type <- match.arg(arg = gene.type)
 
   # load count matrix to DESeqDataSet
   raw.dds <- Load2DDS(
@@ -188,11 +176,10 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
     enrich.loading.pc <- 1:total.pcs
   }
   # prepare org db
-  if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
-    BiocManager::install(org.db)
+  org.anno.names <- names(org.anno.list)
+  if (!"OrgDB" %in% org.anno.names) {
+    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
-  suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
   # PC loading gene enrichment analysis
   message("Conduct Functional Enrichment on PC Loading genes!")
   pc.loading.gene.df <- ExportPCGenes(pca.info,
@@ -211,9 +198,10 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
     dir.create(pc.positive.folder, showWarnings = FALSE, recursive = TRUE)
     SingleFE(
       genes = pc.positive.genes, out.folder = pc.positive.folder, regulation = paste0(pc, "_Positive"),
-      gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
-      enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH",
-      show.term = 15, str.width = 30
+      org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
+      padj.method = "BH", show.term = 15, str.width = 30, plot.resolution = 300,
+      plot.size = c(7, 9), save = TRUE
     )
     # on PC negative genes
     pc.negative.genes <- pc.gene.df[pc.gene.df["Type"] == "Negative", "Gene"]
@@ -221,17 +209,18 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
     dir.create(pc.negative.folder, showWarnings = FALSE, recursive = TRUE)
     SingleFE(
       genes = pc.negative.genes, out.folder = pc.negative.folder, regulation = paste0(pc, "_Negative"),
-      gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
-      enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH",
-      show.term = 15, str.width = 30
+      org.anno.list = org.anno.list, gene.type = gene.type,
+      enrich.type = "GO", go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
+      padj.method = "BH", show.term = 15, str.width = 30, plot.resolution = 300,
+      plot.size = c(7, 9), save = TRUE
     )
   }
 
   message("Conduct Differential Analysis (you can explore the DA results with function VolcanoPlot, ScatterPlot, MAPlot, RankPlot, GenePlot, and DEHeatmap.)!")
   da.list <- ConductDA(
     deobj = dds, group.key = group.key, ref.group = ref.group, min.count = min.count, data.type = data.type,
-    gene.type = gene.type, org.db = org.db, peak.anno.key = peak.anno.key,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold
+    org.anno.list = org.anno.list, gene.type = gene.type, target.gene.type = target.gene.type,
+    peak.anno.key = peak.anno.key, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold
   )
   dds <- da.list$deobj
   groups <- unique(as.character(dds@colData[, group.key]))
@@ -260,7 +249,7 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
   )
   # save normalized counts
   message("Export Log2 DESeq2 Normalized Count Matrix (you can change the normalization method (DESeq2, TMM, CPM, RPKM, TPM) via function NormalizedCount)!")
-  normalized.counts <- NormalizedCount(deobj = dds, gtf.file = NULL, norm.type = "DESeq2")
+  normalized.counts <- NormalizedCount(deobj = dds, org.anno.list = org.anno.list, norm.type = "DESeq2")
   normalized.counts <- as.matrix(log2(normalized.counts + 1))
   utils::write.csv(as.data.frame(normalized.counts),
     file = file.path(deg.results.folder, "normalized_counts.csv")
@@ -271,33 +260,17 @@ ConductDESeq2 <- function(meta.file, group.key = NULL, ref.group = NULL, batch =
   fe.results.folder <- file.path(out.folder, "4.FunctionalEnrichment")
   dir.create(fe.results.folder, showWarnings = FALSE, recursive = TRUE)
   ConductFE(
-    deres = da.list$AllResults, out.folder = fe.results.folder, data.type = data.type, peak.anno.key = peak.anno.key,
-    signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold,
-    gene.key = NULL, gene.type = gene.type, enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05,
-    enrich.qvalue = 0.2, org.db = org.db, organism = organism, padj.method = "BH", show.term = 15, str.width = 30
+    da.list = da.list, org.anno.list = org.anno.list, gene.key = NULL, gene.type = gene.type,
+    enrich.type = "ALL", go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2, padj.method = "BH",
+    show.term = 15, str.width = 30, plot.size = c(7, 9), save = TRUE, out.folder = fe.results.folder
   )
-  if (is.null(gmt.file) && is.null(gene.sets)) {
-    message("gmt.file and gene.sets are both NULL, skip gene set enrichment analysis!")
-  } else {
-    if (data.type != "RNA") {
-      message("Gene Set Enrichment Analysis is not available for ChIP-seq or ATAC-seq data!")
-    } else {
-      message("Conduct Gene Set Enrichment Analysis!")
-      # create output folder
-      gsea.results.folder <- file.path(out.folder, "5.GSEA")
-      dir.create(gsea.results.folder, showWarnings = FALSE, recursive = TRUE)
-      ConductGSEA(
-        deres = da.list$AllResults, gene.sets = gene.sets, gmt.file = gmt.file, out.folder = gsea.results.folder, gene.key = NULL, gene.type = gene.type,
-        org.db = org.db, minGSSize = 10, maxGSSize = 500, pvalue = 0.05, padj.method = "BH"
-      )
-    }
-  }
+
   message("All Analysis Done!")
   return(list(
     QC = qc.li, PCA = list(PCAInfo = pca.info, PCLoadingGene = pc.loading.gene.df),
     DA = list(
       rawdeobj = raw.dds, deobj = dds, AllResults = da.list$AllResults, SigResults = da.list$SigResults,
-      UpSig = da.list$UpSigResults, DownSig = da.list$DownSigResults, NormCounts = normalized.counts
+      UpSig = da.list$UpSigResults, DownSig = da.list$DownSigResults, NormCounts = normalized.counts, da.list = da.list
     )
   ))
 }
@@ -482,20 +455,23 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{deobj}).
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
-#' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param gene.type Gene name type, used for ID conversion. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.
-#' @param org.db Organism database, used for ID conversion. Default: org.Mm.eg.db.
+#' @param data.type Input data type. Chosen from RNA, ChIP, ATAC. Default: RNA.
+#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used for gene ID conversion. Default: NULL (skip gene ID conversion).
+#' @param gene.type The gene name type of count matrix in \code{deobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".
+#' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
+#' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
 #' Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
 #'
-#' @return List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results.
+#' @return List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
 #' @importFrom magrittr %>%
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom DESeq2 counts DESeq results
-#' @importFrom BiocManager install
+#' @importFrom AnnotationDbi columns
 #' @importFrom tibble rownames_to_column column_to_rownames
 #' @importFrom dplyr distinct mutate select arrange desc
 #' @importFrom clusterProfiler bitr
@@ -503,8 +479,9 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' @export
 #'
 #' @examples
-#' library(DESeq2)
 #' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 #' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 #' snon.dds <- Load2DDS(
@@ -524,7 +501,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$deobj,
 #'   ref.group = "WT", min.count = 10,
-#'   gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
 #' # all differential analysis results
@@ -536,13 +513,12 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' # down-regulated results
 #' da.list$DownSigResults
 ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10, data.type = c("RNA", "ChIP", "ATAC"),
-                      gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"), org.db = "org.Mm.eg.db",
+                      org.anno.list = NULL, gene.type = "ENSEMBL", target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
   # check parameters
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
-  gene.type <- match.arg(arg = gene.type)
 
   # identify analysis method
   if (class(deobj) == "DGEList") {
@@ -587,15 +563,24 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
   dds.results <- DESeq2::results(deobj, contrast = c(group.key, treat.group, ref.group))
   dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 
-  message("Conduct Gene ID Conversion!")
-  # prepare org db
-  if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
-    BiocManager::install(org.db)
+  # gene ID conversion
+  if (is.null(org.anno.list)) {
+    message("org.anno.list is NULL, skip gene ID conversion!")
+  } else {
+    org.anno.names <- names(org.anno.list)
+    common.anno.names <- intersect(org.anno.names, c("OrgDB"))
+    if (length(common.anno.names) != 1) {
+      warning("The required OrgDB is not in org.anno.list, please check (use PrepareOrgAnno to generate org.anno.list). Skip gene ID conversion!")
+    } else {
+      message("Conduct Gene ID Conversion!")
+      dds.results.ordered <- IDConversion(
+        df = dds.results.ordered, gene.type = gene.type, org.anno.list = org.anno.list,
+        data.type = data.type, target.gene.type = target.gene.type
+      )
+    }
   }
-  suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
+  # change rownames
   if (data.type != "RNA") {
-    dds.results.ordered <- IDConversionPeak(deres = dds.results.ordered, org.db = org.db, gene.map = NULL)
     # filter region
     dds.results.ordered <- as.data.frame(dds.results.ordered) %>%
       tibble::rownames_to_column(var = "Peak") %>%
@@ -612,7 +597,6 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
     dds.results.ordered$Peak <- NULL
     dds.results.selected <- as.data.frame(dds.results.ordered) %>% tibble::rownames_to_column(var = "Peak")
   } else {
-    dds.results.ordered <- IDConversion(deres = dds.results.ordered, gene.type = gene.type, org.db = org.db, gene.map = NULL)
     dds.results.selected <- as.data.frame(dds.results.ordered) %>% tibble::rownames_to_column(var = "Gene")
   }
   # remove na value in selected columns
@@ -622,6 +606,17 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
   # distinguish up and down regulated genes
   dds.results.upsig <- dds.results.sig[dds.results.sig$log2FoldChange > 0, ]
   dds.results.downsig <- dds.results.sig[dds.results.sig$log2FoldChange < 0, ]
+  # get parameter list
+  para.list <- list(
+    group.key = group.key, ref.group = ref.group, min.count = min.count, data.type = data.type,
+    gene.type = gene.type, org.anno.list = org.anno.list, target.gene.type = target.gene.type,
+    peak.anno.key = peak.anno.key, signif = signif, signif.threshold = signif.threshold,
+    l2fc.threshold = l2fc.threshold
+  )
+
   # return
-  return(list(deobj = deobj, AllResults = dds.results.ordered, SigResults = dds.results.sig, UpSigResults = dds.results.upsig, DownSigResults = dds.results.downsig))
+  return(list(
+    deobj = deobj, AllResults = dds.results.ordered, SigResults = dds.results.sig,
+    UpSigResults = dds.results.upsig, DownSigResults = dds.results.downsig, paras = para.list
+  ))
 }

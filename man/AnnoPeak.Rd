@@ -2,26 +2,14 @@
 % Please edit documentation in R/PeakAnnotation.R
 \name{AnnoPeak}
 \alias{AnnoPeak}
-\title{Conduct Peak Annotation.}
+\title{Peak Annotation.}
 \usage{
-AnnoPeak(
-  peak.df,
-  species = c("Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish",
-    "Worm", "Bovine", "Pig", "Chicken", "Rhesus", "Canine", "Xenopus", "Anopheles",
-    "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"),
-  gtf.file = NULL,
-  up.dist = 3000,
-  down.dist = 3000,
-  ...
-)
+AnnoPeak(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...)
 }
 \arguments{
 \item{peak.df}{Dataframe contains all consensus peaks.}
 
-\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
-
-\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
+\item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{up.dist}{The upstream distance from the TSS. Default: 3000bp.}
 
@@ -30,18 +18,22 @@ AnnoPeak(
 \item{...}{Parameters for \code{\link{annotatePeak}}.}
 }
 \value{
-List contains peak annotation dataframe and plot.
+List contains peak annotation dataframe and plots.
 }
 \description{
-Conduct Peak Annotation.
+Peak Annotation.
 }
 \examples{
 library(DEbPeak)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
-peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
+peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 peak.anno <- AnnoPeak(
-  peak.df = peak.df, species = "Mouse",
+  peak.df = peak.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )
+# gene ID conversion
+peak.anno.df <- IDConversion(df = peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
 }

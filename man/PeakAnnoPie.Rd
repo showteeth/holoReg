@@ -2,12 +2,12 @@
 % Please edit documentation in R/PeakAnnotation.R
 \name{PeakAnnoPie}
 \alias{PeakAnnoPie}
-\title{Create Peak Annotation Pie Plot with ggplot2.}
+\title{Visualize Peak Annotation Results with Pie Plot.}
 \usage{
 PeakAnnoPie(peak.obj, ...)
 }
 \arguments{
-\item{peak.obj}{Peak annotation object, returned from \code{\link{annotatePeak}}.}
+\item{peak.obj}{Peak annotation object. Can be obtained through \code{AnnoPeak}.}
 
 \item{...}{Parameters for \code{\link{ggpie}}.}
 }
@@ -15,15 +15,18 @@ PeakAnnoPie(peak.obj, ...)
 A ggplot2 object.
 }
 \description{
-Create Peak Annotation Pie Plot with ggplot2.
+Visualize Peak Annotation Results with Pie Plot.
 }
 \examples{
 library(DEbPeak)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
+peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 peak.anno <- AnnoPeak(
-  peak.df = peak.df, species = "Mouse",
-  seq.style = "UCSC", up.dist = 20000, down.dist = 20000
+  peak.df = peak.df, org.anno.list = mmu.anno.list,
+  up.dist = 20000, down.dist = 20000
 )
 PeakAnnoPie(peak.anno$anno.obj)
 }

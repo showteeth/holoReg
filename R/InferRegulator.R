@@ -99,7 +99,7 @@ RunChEA3 <- function(genes, species = c("Human", "Mouse"), projet.name = NULL,
   org.db <- spe.anno[["OrgDb"]]
   # library orgdb
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
+    message("Install OrgDB: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
@@ -160,7 +160,7 @@ RunBART2 <- function(genes, species = c("Human", "Mouse"), bart2.path = NULL, pr
   org.db <- spe.anno[["OrgDb"]]
   # library orgdb
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
+    message("Install OrgDB: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
@@ -243,7 +243,7 @@ RunTFEA <- function(genes, control.genes) {
   org.db <- spe.anno[["OrgDb"]]
   # library orgdb
   if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
-    message("Install OrgDb: ", org.db)
+    message("Install OrgDB: ", org.db)
     BiocManager::install(org.db)
   }
   suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))

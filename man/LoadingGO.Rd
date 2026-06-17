@@ -6,36 +6,36 @@
 \usage{
 LoadingGO(
   pca,
+  org.anno.list,
   pc = 1,
   gene.num = 200,
-  out.folder = NULL,
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
+  gene.type = "ENSEMBL",
   data.type = c("RNA", "ChIP", "ATAC"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
     "Distal Intergenic", "All"),
   go.type = c("ALL", "BP", "MF", "CC"),
   enrich.pvalue = 0.05,
   enrich.qvalue = 0.05,
-  org.db = "org.Mm.eg.db",
   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
   show.term = 15,
   str.width = 30,
   plot.resolution = 300,
-  plot.width = 7,
-  plot.height = 9,
-  save = TRUE
+  plot.size = c(7, 9),
+  save = FALSE,
+  out.folder = NULL
 )
 }
 \arguments{
 \item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
+
 \item{pc}{Selected PC. Default: 1.}
 
 \item{gene.num}{Gene number to export for every PC. Default: 200.}
 
-\item{out.folder}{Folder to save enrichment results. Default: wording directory.}
-
-\item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
+\item{gene.type}{Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 
 \item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
 
@@ -47,8 +47,6 @@ LoadingGO(
 
 \item{enrich.qvalue}{Cutoff value of qvalue. Default: 0.05.}
 
-\item{org.db}{Organism database. Default: org.Mm.eg.db.}
-
 \item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
 
 \item{show.term}{Number of enrichment term to show. Default: 15.}
@@ -57,11 +55,11 @@ LoadingGO(
 
 \item{plot.resolution}{Resolution of plot. Default: 300.}
 
-\item{plot.width}{The width of plot. Default: 7.}
+\item{plot.size}{Vector contains width (first element) and height (second element). Default: c(7, 9).}
 
-\item{plot.height}{The height of plot. Default: 9.}
+\item{save}{Logical value, whether to save all results. Default: FALSE.}
 
-\item{save}{Logical value, whether to save all results. Default: TRUE.}
+\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
 }
 \value{
 If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
@@ -72,6 +70,8 @@ GO Enrichment on PC Loading Genes.
 \examples{
 library(DESeq2)
 library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 snon.dds <- Load2DDS(
@@ -82,5 +82,5 @@ pca.list <- QCPCA(
   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 )
-LoadingGO(pca.list$pca, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
+loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
 }

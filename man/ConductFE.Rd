@@ -5,51 +5,34 @@
 \title{Conduct Functional Enrichment Analysis.}
 \usage{
 ConductFE(
-  deres,
-  out.folder = NULL,
-  data.type = c("RNA", "ChIP", "ATAC"),
-  peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
-    "Distal Intergenic", "All"),
-  signif = "padj",
-  signif.threshold = 0.05,
-  l2fc.threshold = 1,
+  da.list,
+  org.anno.list,
   gene.key = NULL,
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  org.db = "org.Mm.eg.db",
+  gene.type = "ENSEMBL",
   enrich.type = c("ALL", "GO", "KEGG"),
   go.type = c("ALL", "BP", "MF", "CC"),
   enrich.pvalue = 0.05,
   enrich.qvalue = 0.05,
-  organism = "mmu",
   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
   show.term = 15,
   str.width = 30,
-  plot.resolution = 300,
-  plot.width = 7,
-  plot.height = 9,
-  save = TRUE
+  plot.size = c(7, 9),
+  save = FALSE,
+  out.folder = NULL
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes. Can be obtained through \code{ConductDA}.}
+\item{da.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
-\item{out.folder}{Folder to save enrichment results. Default: wording directory.}
+\item{org.anno.list}{List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
+\item{gene.key}{Column name in \code{da.list$AllResults} to conduct analysis. For KEGG enrichment, you'd better check the gene ID type stored in KEGG.
+For example, the genes of mouse-related terms (https://rest.kegg.jp/link/mmu/pathway) are ENTREZID, then you should set \code{gene.key} to ENTREZID (if not, skip KEGG).
+Default: NULL (use rownames of \code{da.list$AllResults}, for peak-related data where rownames are peak|geneId|annoType, use geneId).}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
-
-\item{signif}{Significance criterion. For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.}
-
-\item{signif.threshold}{Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.}
-
-\item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
-
-\item{gene.key}{Column name in \code{deres} to conduct analysis. Default: NULL (use rownames of \code{deres}).}
-
-\item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.}
-
-\item{org.db}{Organism database. Default: org.Mm.eg.db.}
+\item{gene.type}{Gene name type corresponding to \code{gene.key}. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG, Default: ENSEMBL.}
 
 \item{enrich.type}{Enrichment type, chosen from ALL, GO, KEGG. Default: ALL.}
 
@@ -59,21 +42,17 @@ ConductFE(
 
 \item{enrich.qvalue}{Cutoff value of qvalue. Default: 0.05.}
 
-\item{organism}{Supported organism listed in 'http://www.genome.jp/kegg/catalog/org_list.html'. Default: mmu.}
-
 \item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
 
 \item{show.term}{Number of enrichment term to show. Default: 15.}
 
 \item{str.width}{Length of enrichment term in plot. Default: 30.}
 
-\item{plot.resolution}{Resolution of plot. Default: 300.}
+\item{plot.size}{Vector contains width (first element) and height (second element). Default: c(7, 9).}
 
-\item{plot.width}{The width of plot. Default: 7.}
+\item{save}{Logical value, whether to save all results. Default: FALSE.}
 
-\item{plot.height}{The height of plot. Default: 9.}
-
-\item{save}{Logical value, whether to save all results. Default: TRUE.}
+\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
 }
 \value{
 If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
@@ -82,8 +61,9 @@ If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else
 Conduct Functional Enrichment Analysis.
 }
 \examples{
-library(DESeq2)
 library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
 snon.dds <- Load2DDS(
@@ -103,9 +83,10 @@ pca.list <- QCPCA(
 # differential analysis
 da.list <- ConductDA(pca.list$deobj,
   ref.group = "WT", min.count = 10,
-  gene.type = "ENSEMBL", org.db = "org.Mm.eg.db",
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
 # functional enrichment
-ConductFE(deres = da.list$AllResults, signif = "pvalue", l2fc.threshold = 0.3)
+fe.res <- ConductFE(da.list = da.list, org.anno.list = mmu.anno.list, gene.key = "ENTREZID", gene.type = "ENTREZID")
+# fe.res = ConductFE(da.list = da.list, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL") # rownames of da.list$AllResults are ENSEMBL
 }

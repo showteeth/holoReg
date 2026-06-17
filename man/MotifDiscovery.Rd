@@ -2,79 +2,68 @@
 % Please edit documentation in R/MotifEnrichment.R
 \name{MotifDiscovery}
 \alias{MotifDiscovery}
-\title{de novo Motif Discovery with STREME.}
+\title{Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).}
 \usage{
 MotifDiscovery(
-  peak.df = NULL,
-  diff.peak = NULL,
-  inte.res = NULL,
-  peak.motif.key = NULL,
   genome,
-  signif = "padj",
-  signif.threshold = 0.05,
-  l2fc.threshold = 0,
+  peak.df = NULL,
+  diff.list = NULL,
+  inte.res = NULL,
+  motif.key = NULL,
+  peakbpeak = FALSE,
+  rnabca = FALSE,
   peak.mode = c("consensus", "diff"),
+  peak.col = NULL,
+  method = c("HOMER", "STREME"),
+  method.path = NULL,
+  method.paras = NULL,
   samtools.path = NULL,
-  streme.path = NULL,
-  streme.paras = "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center",
   out.folder = NULL,
   show.html = TRUE
 )
 }
 \arguments{
-\item{peak.df}{Dataframe contains peaks, should contains chr, start, stop columns. Default: NULL.}
+\item{genome}{Genome FASTA files (suitable for both HOMER and STREME) or pre-build genome info (e.g. mm10, suitable for HOMER).}
 
-\item{diff.peak}{Dataframe contains differential peaks, the rownames should be peak annotations results. Default: NULL.}
+\item{peak.df}{Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{AnnoPeak$df}.
+\code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.}
 
-\item{inte.res}{The Dataframe contains integrated results. \code{peak.df}, \code{diff.peak} and \code{inte.res}
-cannot be empty at the same time. Dafault: NULL.}
+\item{diff.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+\code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.}
 
-\item{peak.motif.key}{The key type of integrated results ("Type" column of \code{inte.res}) or
-regulation type of differential peaks (Up_regulated, Not_regulated, Down_regulated) to perfrom de novo motif discovery.
-Used when \code{inte.res} is not NULL. Dafault: NULL.}
+\item{inte.res}{Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbCA}.
+\code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.}
 
-\item{genome}{The genome fasta path.}
+\item{motif.key}{The type of integrated results ("Type" column in \code{inte.res}) or regulation (\code{diff.list}) of  to perform analysis.
+Not required when \code{peak.df} is not NULL. Default: NULL.}
 
-\item{signif}{Significance criterion to get differential peaks. Used when \code{diff.peak} is not NULL.
-For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.}
+\item{peakbpeak}{Logical value, whether the \code{inte.res} is from \code{PeakPeak}. Default: FALSE.}
 
-\item{signif.threshold}{Significance threshold to get differential peaks. Used when \code{diff.peak} is not NULL. Default: 0.05.}
+\item{rnabca}{Logical value, whether the \code{inte.res} is from \code{RNAbCA}. Default: FALSE.}
 
-\item{l2fc.threshold}{Log2 fold change threshold to get differential peaks. Used when \code{diff.peak} is not NULL. Default: 0.}
+\item{peak.mode}{The source of peak-related data to perform integration, chosen from consensus (peak annotation) and diff (differential analysis).
+Used when \code{inte.res} is not NULL and \code{rnabca} is FALSE. Default: consensus.}
 
-\item{peak.mode}{The source of \code{inte.res} results, choose from consensus (consensus mode) and diff (differential analysis).
-Default: consensus.}
+\item{peak.col}{The peak column used. Used when \code{inte.res} is not NULL and \code{rnabca}/\code{peakbpeak} is TRUE. For \code{rnabca} is TRUE, valid values: Peak_ChIP, Peak_ATAC.
+For \code{peakbpeak} is TRUE, valid values when \code{peak.mode} is "consensus": Peak1, Peak2, valid values when \code{peak.mode} is "diff": Peak1_Peak, Peak2_Peak. Default: NULL.}
 
-\item{samtools.path}{The path to samtools (the version should >=1.9). Default: NULL (conduct automatic detection).}
+\item{method}{Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and STREME (\code{streme}). Default: HOMER.}
 
-\item{streme.path}{The path to MEME's streme. Default: NULL (conduct automatic detection).}
+\item{method.path}{Path to \code{findMotifsGenome.pl} or \code{streme}. Default: NULL (conduct automatic detection).}
 
-\item{streme.paras}{Parameter for MEME's streme.
-Default: "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center".}
+\item{method.paras}{Parameters for \code{STAR} or \code{cellranger}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
+"--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center" for \code{streme}.}
 
-\item{out.folder}{Output folder. Default: NULL (current working directory).}
+\item{samtools.path}{Path to samtools (the version should >=1.9), required when \code{method} is STREME. Default: NULL (conduct automatic detection).}
+
+\item{out.folder}{Folder to save motif discovery results. Default: NULL (current wording directory).}
 
 \item{show.html}{Logical value, whether to show the results with pop-up window. Default: TRUE.}
 }
 \value{
-NULL.
+Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is STREME).
 }
 \description{
-de novo Motif Discovery with STREME.
-}
-\examples{
-# library(DEbPeak)
-# # de novo motif discovery with peak sets
-# peak.file = system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-# peak.df = GetConsensusPeak(peak.file = peak.file)
-# MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',
-#                streme.path = "/path/to/streme", samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
-# # de novo motif discovery with differential peaks
-# MotifDiscovery(diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",
-#                genome = '/path/to/genome.fa', streme.path = "/path/to/streme",
-#                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
-# # de novo motif discovery with integrated results
-# MotifDiscovery(inte.res = debatac.res, peak.motif.key = "Up_Up",
-#                genome = '/path/to/genome.fa', peak.mode = "diff", streme.path = "/path/to/streme",
-#                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")
+Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 }

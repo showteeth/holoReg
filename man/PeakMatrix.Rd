@@ -6,6 +6,7 @@
 \usage{
 PeakMatrix(
   meta.file,
+  org.anno.list,
   count.matrix = FALSE,
   min.overlap = 2,
   summits = 200,
@@ -15,11 +16,6 @@ PeakMatrix(
   sub.control = TRUE,
   used.cols = c("SampleID", "Condition"),
   out.folder = NULL,
-  species = c("Human", "Mouse", "Rat", "Fly", "Arabidopsis", "Yeast", "Zebrafish",
-    "Worm", "Bovine", "Pig", "Chicken", "Rhesus", "Canine", "Xenopus", "Anopheles",
-    "Chimp", "E coli strain Sakai", "Myxococcus xanthus DK 1622"),
-  seq.style = c("UCSC", "NCBI", "Ensembl", "None"),
-  gtf.file = NULL,
   up.dist = 3000,
   down.dist = 3000,
   ...
@@ -28,6 +24,8 @@ PeakMatrix(
 \arguments{
 \item{meta.file}{Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
 peak count matrix file. Should be tab-separated.}
+
+\item{org.anno.list}{List contains TxDb, OrgDB. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{count.matrix}{Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.}
 
@@ -58,19 +56,11 @@ Default: c("SampleID", "Condition"). Used when \code{count.matrix} is FALSE.}
 
 \item{out.folder}{Output folder to save created count matrix and sample metadata. Default: NULL (current working directory).}
 
-\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
+\item{up.dist}{The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.}
 
-\item{seq.style}{The style of sequence, chosen from UCSC, NCBI, Ensembl, None. This should be compatible with the genome and gtf file you used
-to generate count matrix and peak files. Default: "UCSC".}
+\item{down.dist}{The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.}
 
-\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
-
-\item{up.dist}{The upstream distance from the TSS. Default: 3000bp.}
-
-\item{down.dist}{The downstream distance from the TSS. Default: 3000bp.}
-
-\item{...}{Parameters for \code{\link{annotatePeak}}.}
+\item{...}{Parameters for \code{\link{annotatePeak}}. Used for peak annotation.}
 }
 \value{
 A dataframe contains count matrix, peak annotation and sample metadata (if provided \code{used.cols}). And
@@ -82,9 +72,11 @@ Prepare Count Matrix and Sample Metadata for Peak-related data.
 \examples{
 # library(DEbPeak)
 # library(DESeq2)
+# prepare annotation list
+# mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # metadata file contains peak and bam information
 # beaware of the PeakCaller type (determine the score column)
 # meta.file = 'path/to/metadata'
-# PeakMatrix(meta.file = meta.file, species = "Human",  seq.style = "UCSC",
+# PeakMatrix(meta.file = meta.file, org.anno.list = mmu.anno.list,
 #            up.dist = 20000, down.dist = 20000)
 }

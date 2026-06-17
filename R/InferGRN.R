@@ -48,7 +48,6 @@
 #' @importFrom ComplexHeatmap pheatmap draw
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
-#' @importFrom cowplot plot_grid
 #' @importFrom matrixStats rowVars
 #' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq

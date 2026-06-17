@@ -2,25 +2,56 @@
 % Please edit documentation in R/FunctionalEnrichment.R
 \name{VisGSEA}
 \alias{VisGSEA}
-\title{Visualize GSEA results.}
+\title{Visualize GSEA Results.}
 \usage{
-VisGSEA(gsea.res, gs.id = NULL, ncol = 1, ...)
+VisGSEA(gsea.res, gs.id = NULL, ...)
 }
 \arguments{
-\item{gsea.res}{GSEA results, should be gseaResult object.}
+\item{gsea.res}{GSEA results. Can be obtained through \code{ConductGSEA}.}
 
-\item{gs.id}{Gene set ID name used to create plot, can be single or multiple. Default: NULL.}
-
-\item{ncol}{The plot column when \code{gs.id} is larger than 1. Default: 1.}
+\item{gs.id}{Gene set ID name(s) used to create plot, can be single or multiple. Default: NULL.}
 
 \item{...}{Parameters for \code{\link{gseaplot2}}.}
 }
 \value{
-A ggplot2 or patchwork object.
+A ggplot2 object or list of ggplot2 objects.
 }
 \description{
-Visualize GSEA results.
+Visualize GSEA Results.
 }
 \examples{
-# VisGSEA(gsea.res = gsea.results$gsea, gs.id = c("GOCC_CONTRACTILE_FIBER", "GOMF_SIGNALING_RECEPTOR_REGULATOR_ACTIVITY"))
+library(DEbPeak)
+# prepare annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+snon.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file,
+  count.folder = NULL, return.dds = TRUE
+)
+# quality control on count matrix
+CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+# quality control on sample
+SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+# PCA, outlier detection, and batch correction
+pca.list <- QCPCA(
+  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+)
+# differential analysis
+da.list <- ConductDA(pca.list$deobj,
+  ref.group = "WT", min.count = 10,
+  org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+# get gene sets
+m_t2g <- msigdbr::msigdbr(species = "Mus musculus") \%>\% dplyr::select(gs_name, ncbi_gene) # dplyr::select(gs_name, entrez_gene) for older version
+# GSEA add "seed = TRUE" to make result reproducible
+gsea.results <- ConductGSEA(
+  da.list = da.list, gene.sets = m_t2g, gene.key = "ENTREZID",
+  pvalue = 0.05, save = FALSE, seed = TRUE
+)
+# visualize the results
+VisGSEA(gsea.res = gsea.results$gsea, gs.id = c("GOBP_RESPONSE_TO_CHEMOKINE", "GOBP_EPITHELIAL_CELL_PROLIFERATION"))
 }

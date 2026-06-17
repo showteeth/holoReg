@@ -5,21 +5,28 @@
 \title{Gene ID Conversion.}
 \usage{
 IDConversion(
-  deres,
-  gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL"),
-  org.db = "org.Mm.eg.db",
-  gene.map = NULL,
+  df,
+  gene.type,
+  org.anno.list,
+  gene.key = NULL,
+  data.type = c("RNA", "ChIP", "ATAC"),
+  target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
   sort.key = "log2FoldChange"
 )
 }
 \arguments{
-\item{deres}{Data frame contains all genes.}
+\item{df}{Dataframe or count matrix for ID conversion. Rownames are genes/peaks(peak|geneId|annoType) to convert, otherwise, set \code{gene.key}.}
 
-\item{gene.type}{Gene name type. Chosen from ENSEMBL, ENTREZID, SYMBOL. Default: ENSEMBL.}
+\item{gene.type}{Gene name type corresponding to the rownames of \code{df}.}
 
-\item{org.db}{Organism database. Default: org.Mm.eg.db.}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{gene.map}{Use data frame instead of \code{org.db} to conduct gene id conversion, first column should be Gene. Default: NULL.}
+\item{gene.key}{Column name in \code{df} to convert, instead of using rownames of \code{df}. Useful when duplicates exist. Default: NULL (use rownames of \code{df}).}
+
+\item{data.type}{Input data type. Chosen from RNA, ChIP, ATAC. Default: RNA.}
+
+\item{target.gene.type}{Vector of target gene types, should have overlaps with the columns of \code{org.anno.list$OrgDB}.
+Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").}
 
 \item{sort.key}{Column to sort the results. Default: log2FoldChange.}
 }
@@ -31,7 +38,9 @@ Gene ID Conversion.
 }
 \examples{
 library(DEbPeak)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
-IDConversion(count.matrix, gene.type = "ENSEMBL", sort.key = NULL)
+convert.id.df <- IDConversion(df = count.matrix, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", sort.key = NULL)
 }

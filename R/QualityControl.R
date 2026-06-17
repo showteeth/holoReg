@@ -285,7 +285,7 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' @importFrom RColorBrewer brewer.pal
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
-#' @importFrom cowplot plot_grid
+#' @importFrom patchwork wrap_plots
 #' @importFrom DESeq2 rlog vst normTransform
 #' @export
 #'
@@ -337,7 +337,7 @@ SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.me
   if (is.null(anno.key)) {
     anno.key <- colnames(metadata)[1]
   } else if (!anno.key %in% colnames(metadata)) {
-    stop("anno.key you provided is not in ", colnames(metadata))
+    stop("anno.key you provided is not valid, valid values: ", paste(colnames(metadata), collapse = ", "))
   }
   anno.col <- metadata[anno.key]
   anno.color.list <- list()
@@ -359,6 +359,6 @@ SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.me
   )
   plot.list[["corr"]] <- ggplotify::as.ggplot(grid::grid.grabExpr(ComplexHeatmap::draw(sample.pcc.plot)))
   # arrange plot
-  sample.relation.plot <- cowplot::plot_grid(plotlist = plot.list, ncol = 2)
+  sample.relation.plot <- patchwork::wrap_plots(plot.list, ncol = 2)
   return(sample.relation.plot)
 }
