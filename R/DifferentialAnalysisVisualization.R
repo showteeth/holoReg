@@ -273,7 +273,9 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' VolcanoPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+#' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+#' VolcanoPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
 VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2,
                         point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL,
@@ -299,6 +301,10 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
     }
   } else {
     de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
   }
   up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
   down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
@@ -353,6 +359,10 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
     if (is.null(label.key)) {
       label.key <- "Label"
       label.df[, label.key] <- label.df$Gene
+    }
+    # remove ENS gene version information
+    if (all(grepl("^ENS", label.df$Gene))) {
+      label.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = label.df$Gene)
     }
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
@@ -463,7 +473,9 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' ScatterPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+#' # ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = c(2, 4),
                         linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -522,6 +534,10 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
   }
   # merge info
   de.df <- merge(de.df, log.mean.matrix, by.x = "Gene", by.y = 0)
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
   # create basic plot
   if (length(point.size.vec) == 1) {
     point.size.vec <- rep(point.size.vec, 2)
@@ -562,6 +578,10 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
     if (is.null(label.key)) {
       label.key <- "Label"
       label.df[, label.key] <- label.df$Gene
+    }
+    # remove ENS gene version information
+    if (all(grepl("^ENS", label.df$Gene))) {
+      label.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = label.df$Gene)
     }
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
@@ -669,7 +689,9 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' MAPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+#' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+#' MAPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetype = 2,
                    point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                    label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -694,6 +716,10 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
     }
   } else {
     de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
   }
   # determine analysis method
   if ("FDR" %in% colnames(deres)) {
@@ -739,6 +765,10 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
     if (is.null(label.key)) {
       label.key <- "Label"
       label.df[, label.key] <- label.df$Gene
+    }
+    # remove ENS gene version information
+    if (all(grepl("^ENS", label.df$Gene))) {
+      label.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = label.df$Gene)
     }
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
@@ -845,7 +875,9 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' RankPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
+#' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+#' RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, point.color.vec = c("purple", "green"))
 RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
                      point.color.vec = c("blue", "red"), legend.pos = "top",
                      label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -870,6 +902,10 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
     }
   } else {
     de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
   }
   up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
   down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
@@ -909,6 +945,10 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
     if (is.null(label.key)) {
       label.key <- "Label"
       label.df[, label.key] <- label.df$Gene
+    }
+    # remove ENS gene version information
+    if (all(grepl("^ENS", label.df$Gene))) {
+      label.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = label.df$Gene)
     }
     label.data.up <- merge(up.deg.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.deg.df, label.df, by = "Gene") %>% as.data.frame()
@@ -1019,7 +1059,8 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
 #' # visualize
-#' feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+#' feature.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # feature.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
 #' FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
 FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
                            base = 10, fill.color.vec = c("blue", "red"), fill.alpha = 0.6,
@@ -1048,6 +1089,13 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
   treat.group <- setdiff(groups, ref.group)
   # get log transformed matrix
   log.counts.matrix <- round(log(counts.matrix + 1, base = base), digits = 4)
+  log.counts.matrix <- log.counts.matrix %>%
+    as.data.frame() %>%
+    tibble::rownames_to_column(var = "Gene") %>%
+    as.data.frame()
+  if (all(grepl("^ENS", log.counts.matrix$Gene))) {
+    log.counts.matrix$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = log.counts.matrix$Gene)
+  }
   # prepare feature dataframe
   if (!is.null(feature.key)) {
     if (!feature.key %in% colnames(deres)) {
@@ -1058,6 +1106,12 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
       }
     } else {
       de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = feature.key)
+      if (all(grepl("^ENS", de.df$Gene))) {
+        de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+      }
+      if (all(grepl("^ENS", feature.df$Gene))) {
+        feature.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = feature.df$Gene)
+      }
       feature.df <- merge(feature.df, de.df, by = "Gene")
     }
   } else {
@@ -1068,9 +1122,13 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
     dplyr::filter(.data[[feature.key]] != "NA") %>%
     dplyr::filter(!is.na(.data[[feature.key]])) %>%
     dplyr::distinct(.data[[feature.key]], .keep_all = TRUE)
+  # remove ENS gene version information
+  if (all(grepl("^ENS", feature.df$Gene))) {
+    feature.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = feature.df$Gene)
+  }
   # get plot matrix
-  gene.matrix <- merge(log.counts.matrix, feature.df, by.y = "Gene", by.x = 0) %>%
-    tibble::column_to_rownames(var = "Row.names") %>%
+  gene.matrix <- merge(log.counts.matrix, feature.df, by = "Gene") %>%
+    tibble::column_to_rownames(var = "Gene") %>%
     reshape2::melt(id.vars = feature.key, variable.name = "Sample", value.name = "Expression")
   # merge with metadata
   use.meta <- metadata[c("Sample", group.key)]
@@ -1104,8 +1162,8 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
-#' @param feature.df Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).
-#' @param feature.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
+#' @param label.df Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).
+#' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
 #' Default: NULL (use Gene column of \code{feature.df}).
 #' @param group.color Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").
 #' @param exp.range Z-score range to plot. Default: c(-2,2).
@@ -1154,9 +1212,10 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
-#' DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
-DAHeatmap <- function(da.list, feature.df = NULL, feature.key = NULL, group.color = c("blue", "red"),
+#' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+#' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+#' DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
+DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = c("blue", "red"),
                       exp.range = c(-2, 2), exp.color = c("green", "black", "red"), heatmap.height = 20, heatmap.width = 20,
                       col.gap = 2, legend.height = 5, link.height = 4) {
   # check required data and paras
@@ -1177,6 +1236,14 @@ DAHeatmap <- function(da.list, feature.df = NULL, feature.key = NULL, group.colo
     deobj <- DESeq2::estimateSizeFactors(deobj)
   }
   counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+  counts.matrix <- counts.matrix %>%
+    as.data.frame() %>%
+    tibble::rownames_to_column(var = "Gene") %>%
+    as.data.frame()
+  # remove ENS gene version information
+  if (all(grepl("^ENS", counts.matrix$Gene))) {
+    counts.matrix$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = counts.matrix$Gene)
+  }
   metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref and treat condition
   groups <- unique(as.character(metadata[, group.key]))
@@ -1184,61 +1251,69 @@ DAHeatmap <- function(da.list, feature.df = NULL, feature.key = NULL, group.colo
   ref.samples <- metadata[metadata[, group.key] == ref.group, ] %>% dplyr::pull(Sample)
   treat.samples <- metadata[metadata[, group.key] == treat.group, ] %>% dplyr::pull(Sample)
   # preapare DE dataframe
-  if (!is.null(feature.key)) {
-    if (!feature.key %in% colnames(deres)) {
-      if (is.null(feature.df)) {
-        stop("The feature.df is NULL and feature.key: ", feature.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
-      } else if (!feature.key %in% colnames(feature.df)) {
-        stop("The feature.key: ", feature.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and feature.df (", paste(colnames(feature.df), collapse = ", "), ")")
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      if (is.null(label.df)) {
+        stop("The label.df is NULL and label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "))
+      } else if (!label.key %in% colnames(label.df)) {
+        stop("The label.key: ", label.key, " is not in the colnames of da.list$AllResults (", paste(colnames(deres), collapse = ", "), ") and label.df (", paste(colnames(label.df), collapse = ", "), ")")
       }
       de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
     } else {
-      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = feature.key)
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
     }
   } else {
     de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
   }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
   deg.df <- de.df %>% dplyr::filter(regulation != "Not_regulated")
   # get plot genes
-  if (is.null(feature.df)) {
+  if (is.null(label.df)) {
     selected.df <- deg.df
-    if (is.null(feature.key)) {
-      feature.key <- "Label"
-      selected.df[, feature.key] <- selected.df$Gene
-      selected.df <- selected.df[c("Gene", "log2FoldChange", feature.key)]
+    if (is.null(label.key)) {
+      label.key <- "Label"
+      selected.df[, label.key] <- selected.df$Gene
+      selected.df <- selected.df[c("Gene", "log2FoldChange", label.key)]
       mark.genes <- NULL
     }
   } else {
-    plot.genes <- unique(c(deg.df$Gene, feature.df$Gene))
-    selected.df <- merge(de.df, feature.df, by = "Gene", all = TRUE) %>%
+    # remove ENS gene version information
+    if (all(grepl("^ENS", label.df$Gene))) {
+      label.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = label.df$Gene)
+    }
+    plot.genes <- unique(c(deg.df$Gene, label.df$Gene))
+    selected.df <- merge(de.df, label.df, by = "Gene", all = TRUE) %>%
       dplyr::filter(Gene %in% plot.genes)
-    label.selected.df <- merge(de.df, feature.df, by = "Gene", all.y = TRUE)
-    if (is.null(feature.key)) {
-      feature.key <- "Label"
+    label.selected.df <- merge(de.df, label.df, by = "Gene", all.y = TRUE)
+    if (is.null(label.key)) {
+      label.key <- "Label"
       selected.df <- selected.df[c("Gene", "log2FoldChange")]
-      selected.df[, feature.key] <- selected.df$Gene
-      mark.genes <- feature.df$Gene
+      selected.df[, label.key] <- selected.df$Gene
+      mark.genes <- label.df$Gene
     } else {
-      if (feature.key %in% colnames(selected.df)) {
-        selected.df <- selected.df[c("Gene", "log2FoldChange", feature.key)]
-        selected.df[, feature.key] <- ifelse(is.na(selected.df[, feature.key]), selected.df[, "Gene"], selected.df[, feature.key])
-        mark.genes <- label.selected.df[, feature.key]
+      if (label.key %in% colnames(selected.df)) {
+        selected.df <- selected.df[c("Gene", "log2FoldChange", label.key)]
+        selected.df[, label.key] <- ifelse(is.na(selected.df[, label.key]), selected.df[, "Gene"], selected.df[, label.key])
+        mark.genes <- label.selected.df[, label.key]
       } else {
-        feature.key <- "Label"
+        label.key <- "Label"
         selected.df <- selected.df[c("Gene", "log2FoldChange")]
-        selected.df[, feature.key] <- selected.df$Gene
-        mark.genes <- feature.df$Gene
+        selected.df[, label.key] <- selected.df$Gene
+        mark.genes <- label.df$Gene
       }
     }
   }
   # get normalized counts and order
-  selected.matrix <- merge(selected.df, counts.matrix, by.x = "Gene", by.y = 0) %>%
+  selected.matrix <- merge(selected.df, counts.matrix, by = "Gene") %>%
     dplyr::arrange(dplyr::desc(abs(log2FoldChange))) %>%
-    dplyr::filter(!is.na(.data[[feature.key]])) %>%
-    dplyr::distinct(.data[[feature.key]], .keep_all = TRUE) %>%
+    dplyr::filter(!is.na(.data[[label.key]])) %>%
+    dplyr::distinct(.data[[label.key]], .keep_all = TRUE) %>%
     dplyr::arrange(dplyr::desc(log2FoldChange)) %>%
     dplyr::select(-c("Gene", "log2FoldChange")) %>%
-    tibble::column_to_rownames(var = feature.key)
+    tibble::column_to_rownames(var = label.key)
   # log transform and score
   log.selected.matrix <- t(round(log2(selected.matrix + 1), digits = 4))
   scale.selected.matrix <- scale(log.selected.matrix)

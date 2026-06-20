@@ -1,6 +1,14 @@
+# DEbPeak 2.0.1
+## New features
+* Added `RunBETA` to integrate RNA-seq and ChIP-seq with BETA2.
+* Added `RunWGCNA`.
+
+-------------
+
 # DEbPeak 2.0.0
 Rewrote and simplified most functions to better support non-model species.
 
+-------------
 
 # DEbPeak 1.5.0
 ## New features

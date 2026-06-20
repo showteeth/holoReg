@@ -79,7 +79,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
   if (count.type == "normalized") {
     message("Skip quality control steps, only perform filtering.")
     # get count matrix
-    load.list <- Load2Matrix(
+    load.list <- Load2DDS(
       meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
       count.source = count.source, count.col = count.col, return.dds = FALSE
     )
@@ -129,7 +129,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     }
     return(filterVar.cnt)
   } else {
-    raw.dds <- Load2Matrix(
+    raw.dds <- Load2DDS(
       meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
       count.source = count.source, count.col = count.col, return.dds = TRUE
     )
@@ -401,4 +401,451 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
   # select edges with weight
   reg.df.final <- reg.df.filtered[reg.df.filtered$weight >= select.threshold, ]
   return(reg.df.final)
+}
+
+#' Run WGCNA.
+#'
+#' @param count.mat Count matrix (row: gene, col: sample). Can be obtained through \code{PP4GRN}(use \code{return.raw = FALSE}).
+#' @param soft.threshold Soft-thresholding power used for network construction. Default: NULL (select with \code{WGCNA::pickSoftThreshold}).
+#' @param power.vec Vector of soft-thresholding powers for which the scale free topology fit indices are to be calculated.
+#' Used when \code{soft.threshold} is NULL. Corresponding to \code{powerVector} of \code{WGCNA::pickSoftThreshold}. Default: NULL (\code{c(c(1:10), seq(from = 12, to=20, by=2))}).
+#' @param Rsquared.cut Desired minimum scale free topology fitting index R^2. Used when \code{soft.threshold} is NULL.
+#' Corresponding to \code{RsquaredCut} of \code{WGCNA::pickSoftThreshold}. Default: 0.85.
+#' @param cor.method Method used to calculate co-expression similarity for correlation networks. Chosen from pearson and bicor.
+#' Corresponding to \code{corFnc} of \code{WGCNA::pickSoftThreshold}/\code{WGCNA::intramodularConnectivity.fromExpr} and \code{corType} of \code{WGCNA::blockwiseModules}. Default: pearson.
+#' @param net.type Network type, chosen from unsigned, signed, signed hybrid.
+#' Corresponding to \code{networkType} of \code{WGCNA::pickSoftThreshold}/\code{WGCNA::intramodularConnectivity.fromExpr}/\code{WGCNA::blockwiseModules}. Default: unsigned.
+#' @param connectivity.threshold Connectivity threshold used for hub gene identification. If \code{connectivity.threshold} >= 1,
+#' select top number (\code{connectivity.threshold}), descending order according to \code{kWithin} (intramodular connectivity). If 0 < \code{connectivity.threshold} < 1,
+#' select top fraction (\code{connectivity.threshold}), descending order according to \code{kWithin}. If \code{connectivity.threshold} == 0, skip filtering based on connectivity. Default: 0.1.
+#' @param mm.threshold Module membership threshold used for hub gene identification (filter out genes with module membership smaller than this value).
+#' If \code{mm.threshold} == 0, skip filtering based on module membership. Default: 0.8.
+#' @param mm.pvalue.threshold P value threshold (module membership) used for hub gene identification (filter out genes with P value bigger than this value).
+#' If \code{mm.pvalue.threshold} == 0, skip filtering. Default: 0.05.
+#' @param trait.mat Dataframe or matrix contains trait information. \code{trait.mat} has two forms: dataframe/matrix contains all numeric values (row: sample, col: group1, group2, ...);
+#' dataframe/matrix contains sample matadata (row: sample, col: one column contains group information; require \code{trait.col} to generate 0-1 trait matrix).
+#' Used to calculate gene significance and module-trait association. Default: NULL (skip calculating).
+#' @param trait.col Column in \code{trait.mat} to generate 0-1 trait matrix. Default: NULL.
+#' @param ... Parameters for \code{WGCNA::blockwiseModules}.
+#'
+#' @return List contains used count matrix (count.mat.used), plot for soft thresholding power (sft.threshold.plot), network (net), network statistics (net.stat),
+#' genes in each module (module.gene.df), connectivity/module membership/gene significance (mm.connectivity.gs),
+#' hub genes (hub.genes), module-trait association (module.trait), parameters for \code{WGCNA::blockwiseModules} (args).
+#' @importFrom WGCNA cor pickSoftThreshold bicor blockwiseModules intramodularConnectivity.fromExpr corPvalueStudent
+#' @importFrom magrittr %>%
+#' @importFrom dplyr filter arrange desc group_by top_n top_frac
+#' @importFrom rlang .data
+#' @import ggplot2
+#' @importFrom patchwork wrap_plots
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom purrr set_names
+#' @importFrom stats cor model.matrix as.formula
+#' @importFrom fastcluster hclust
+#' @importFrom ComplexHeatmap pheatmap
+#' @export
+#'
+RunWGCNA <- function(count.mat, soft.threshold = NULL, power.vec = NULL, Rsquared.cut = 0.85,
+                     cor.method = c("pearson", "bicor"), net.type = c("unsigned", "signed", "signed hybrid"),
+                     connectivity.threshold = 0.1, mm.threshold = 0.8, mm.pvalue.threshold = 0.05,
+                     trait.mat = NULL, trait.col = NULL, ...) {
+  # check parameters
+  cor.method <- match.arg(arg = cor.method)
+  net.type <- match.arg(arg = net.type)
+  # setting
+  cor <- WGCNA::cor
+  # convert count.mat
+  count.mat <- t(count.mat)
+  # common paras
+  args <- list(...)
+  if (cor.method == "bicor") {
+    if ("maxPOutliers" %in% names(args)) {
+      maxPOutliers <- args$maxPOutliers
+      bicor.options <- paste("use = 'p'", paste0("maxPOutliers = ", maxPOutliers), sep = ", ")
+      bicor.options.list <- list(use = "p", maxPOutliers = maxPOutliers)
+    } else {
+      maxPOutliers <- 1 # default value
+      bicor.options <- "use = 'p'"
+      bicor.options.list <- list(use = "p")
+    }
+  }
+  # pick soft threshold
+  if (is.null(soft.threshold)) {
+    if (is.null(power.vec)) {
+      power.vec <- c(c(1:10), seq(from = 12, to = 20, by = 2))
+    }
+    if (cor.method == "pearson") {
+      sft.threshold <- WGCNA::pickSoftThreshold(
+        data = count.mat, powerVector = power.vec,
+        RsquaredCut = Rsquared.cut, verbose = 5,
+        corFnc = cor, corOptions = list(use = "p"),
+        networkType = net.type
+      )
+    } else if (cor.method == "bicor") {
+      sft.threshold <- WGCNA::pickSoftThreshold(
+        data = count.mat, powerVector = power.vec,
+        RsquaredCut = Rsquared.cut, verbose = 5,
+        corFnc = WGCNA::bicor, corOptions = bicor.options.list,
+        networkType = net.type
+      )
+    }
+    soft.threshold <- sft.threshold$powerEstimate
+    # plot
+    sft.threshold.df <- data.frame(
+      power = sft.threshold$fitIndices[, 1],
+      fit = -sign(sft.threshold$fitIndices[, 3]) * sft.threshold$fitIndices[, 2],
+      connectivity = sft.threshold$fitIndices[, 5]
+    )
+    sft.threshold.df.select <- sft.threshold.df %>% dplyr::filter(power == sft.threshold$powerEstimate)
+    sft.threshold.df.bg <- sft.threshold.df %>% dplyr::filter(power != sft.threshold$powerEstimate)
+    scale.independence.plot <-
+      ggplot() +
+      geom_text(
+        data = sft.threshold.df.bg,
+        mapping = aes_string(x = "power", y = "fit", label = "power")
+      ) +
+      geom_text(
+        data = sft.threshold.df.select,
+        mapping = aes_string(x = "power", y = "fit", label = "power"), color = "red"
+      ) +
+      theme_classic() +
+      theme(plot.title = element_text(hjust = 0.5)) +
+      labs(
+        x = "Soft Threshold (power)", title = "Scale independence",
+        y = expression(paste("Scale Free Topology Model Fit, signed ", R^{
+          2
+        }))
+      ) +
+      geom_hline(yintercept = Rsquared.cut, color = "red", linetype = "dashed")
+    connectivity.plot <-
+      ggplot() +
+      geom_text(
+        data = sft.threshold.df.bg,
+        mapping = aes_string(x = "power", y = "connectivity", label = "power")
+      ) +
+      geom_text(
+        data = sft.threshold.df.select,
+        mapping = aes_string(x = "power", y = "connectivity", label = "power"), color = "red"
+      ) +
+      theme_classic() +
+      theme(plot.title = element_text(hjust = 0.5)) +
+      labs(
+        x = "Soft Threshold (power)", title = "Mean Connectivity",
+        y = "Mean Connectivity"
+      )
+    sft.threshold.plot <- patchwork::wrap_plots(scale.independence.plot, connectivity.plot, ncol = 2)
+  } else {
+    message("With given soft threshold, the related plots are NULL.")
+    sft.threshold.plot <- NULL
+  }
+  # perform automatic network construction and module detection on large expression datasets in a block-wise manner (save memory)
+  ## check args
+  if ("corType" %in% names(args)) {
+    if (args$corType != cor.method) {
+      warning("The corType passed is different from cor.method, change to cor.method now!")
+    }
+    args$corType <- cor.method
+  } else {
+    args$corType <- cor.method
+  }
+  if ("networkType" %in% names(args)) {
+    if (args$networkType != net.type) {
+      warning("The networkType passed is different from net.type, change to net.type now!")
+    }
+    args$networkType <- net.type
+  } else {
+    args$networkType <- net.type
+  }
+  if ("numericLabels" %in% names(args)) {
+    if (isTRUE(args$numericLabels)) {
+      warning("The numericLabels passed is TRUE, change to FALSE now!")
+    }
+    args$numericLabels <- FALSE
+  } else {
+    args$numericLabels <- FALSE
+  }
+  args$power <- soft.threshold
+  message("Run blockwiseModules with args: ", paste(names(unlist(args)), collapse = ", "), "; corresponding values: ", paste(unlist(args), collapse = ", "))
+  args$datExpr <- count.mat
+  net <- do.call(WGCNA::blockwiseModules, args)
+
+  # module gene dataframe
+  module.gene.df <- as.data.frame(net$colors) %>%
+    tibble::rownames_to_column(var = "Gene") %>%
+    purrr::set_names(c("Gene", "Module"))
+  module.gene.df$Module <- paste0("ME", module.gene.df$Module)
+  module.gene.df <- module.gene.df[, c("Module", "Gene")]
+
+  # module genes, module correlation
+  net.stat <- ModuleStat(net = net)
+
+  # hub genes related metrics: Connectivity, Module Membership, Gene Significance
+  ## Connectivity
+  ### get weights
+  if ("weights" %in% names(args)) {
+    weights <- args$weights
+  } else {
+    weights <- NULL
+  }
+  ### calculate
+  if (cor.method == "pearson") {
+    connectivity.df <-
+      WGCNA::intramodularConnectivity.fromExpr(
+        datExpr = count.mat, colors = net$colors,
+        networkType = net.type, weights = weights,
+        corFnc = "cor", corOptions = "use = 'p'"
+      )
+  } else if (cor.method == "bicor") {
+    connectivity.df <-
+      WGCNA::intramodularConnectivity.fromExpr(
+        datExpr = count.mat, colors = net$colors,
+        networkType = net.type, weights = weights,
+        corFnc = "bicor", corOptions = bicor.options
+      )
+  }
+  rownames(connectivity.df) <- colnames(count.mat)
+  connectivity.df$Module <- net$colors
+  ### for consistency
+  connectivity.df$Module <- paste0("ME", connectivity.df$Module)
+  connectivity.df <- connectivity.df[connectivity.df$Module != "MEgrey", ]
+  ## Module Membership
+  modules <- setdiff(unique(net$colors), "grey")
+  mm.df <- data.frame()
+  for (mod in modules) {
+    mod.mes <- paste0("ME", mod)
+    if (cor.method == "pearson") {
+      mod.mm <- WGCNA::cor(count.mat[, net$colors == mod],
+        net$MEs[, mod.mes],
+        use = "p"
+      )
+    } else if (cor.method == "bicor") {
+      mod.mm <- WGCNA::bicor(count.mat[, net$colors == mod],
+        net$MEs[, mod.mes],
+        maxPOutliers = maxPOutliers,
+        use = "p"
+      )
+    }
+    # pvalue
+    mod.mm.pvalues <- WGCNA::corPvalueStudent(mod.mm, nrow(net$MEs))
+    mod.mm <- as.data.frame(mod.mm)
+    colnames(mod.mm) <- "ModuleMembership"
+    mod.mm$Module <- mod.mes
+    mod.mm.pvalues <- as.data.frame(mod.mm.pvalues)
+    colnames(mod.mm.pvalues) <- "ModuleMembership.pvalue"
+    # merege
+    mod.mm.pvalue <- merge(mod.mm, mod.mm.pvalues, by = 0, all = TRUE) %>%
+      tibble::column_to_rownames(var = "Row.names")
+    mm.df <- rbind(mm.df, mod.mm.pvalue)
+  }
+  # mm.df <- WGCNA::signedKME(count.mat, net$MEs, corFnc = cor.fnc, corOptions = "use = 'p'")
+  ## merge Connectivity and Module Membership (添加pvalue)
+  mm.df <- mm.df %>% tibble::rownames_to_column(var = "Gene")
+  connectivity.df <- connectivity.df %>% tibble::rownames_to_column(var = "Gene")
+  mm.connectivity <- merge(mm.df, connectivity.df, by = c("Gene", "Module"), all = TRUE)
+  mm.connectivity <- mm.connectivity %>%
+    tibble::column_to_rownames(var = "Gene") %>%
+    dplyr::arrange(.data[["Module"]], desc(.data[["ModuleMembership"]]), desc(.data[["kWithin"]]))
+  ## Gene Significance
+  if (!is.null(trait.mat)) {
+    gs <- GeneSignificance(
+      count.mat = count.mat, net = net,
+      trait.mat = trait.mat, trait.col = trait.col
+    )
+    mm.connectivity.gs <- merge(mm.connectivity, gs, by = 0, all.x = T) %>%
+      tibble::column_to_rownames(var = "Row.names") %>%
+      dplyr::arrange(.data[["Module"]], desc(.data[["ModuleMembership"]]), desc(.data[["kWithin"]]))
+  } else {
+    mm.connectivity.gs <- mm.connectivity
+  }
+  # filter hub genes
+  if (connectivity.threshold == 0) {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs
+  } else if (connectivity.threshold >= 1) {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs %>%
+      tibble::rownames_to_column(var = "Gene") %>%
+      dplyr::group_by(.data[["Module"]]) %>%
+      dplyr::arrange(desc(.data[["kWithin"]])) %>%
+      dplyr::top_n(connectivity.threshold, wt = .data[["kWithin"]]) %>%
+      tibble::column_to_rownames(var = "Gene")
+  } else if (connectivity.threshold < 1) {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs %>%
+      tibble::rownames_to_column(var = "Gene") %>%
+      dplyr::group_by(.data[["Module"]]) %>%
+      dplyr::arrange(desc(.data[["kWithin"]])) %>%
+      dplyr::top_frac(connectivity.threshold, wt = .data[["kWithin"]]) %>%
+      tibble::column_to_rownames(var = "Gene")
+  }
+  if (mm.threshold == 0) {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered
+  } else {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered %>%
+      dplyr::filter(ModuleMembership >= mm.threshold)
+  }
+  if (mm.pvalue.threshold == 0) {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered
+  } else {
+    mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered %>%
+      dplyr::filter(ModuleMembership.pvalue <= mm.pvalue.threshold)
+  }
+
+  # Module-Trait Correlations
+  if (is.null(trait.mat)) {
+    module.trait <- list()
+  } else {
+    module.trait <- ModuleTraitPCC(net = net, trait.mat = trait.mat, trait.col = trait.col)
+  }
+
+  # valid count matrix
+  count.mat.used <- t(count.mat)[names(net$colors), rownames(net$MEs)]
+  args$datExpr <- NULL
+
+  # the standard cor() function
+  cor <- stats::cor
+  return(list(
+    count.mat.used = count.mat.used, sft.threshold.plot = sft.threshold.plot, net = net, net.stat = net.stat,
+    module.gene.df = module.gene.df, mm.connectivity.gs = mm.connectivity.gs, hub.genes = mm.connectivity.gs.filtered,
+    module.trait = module.trait, args = args
+  ))
+}
+
+# summarize and plot the number of genes in each module, calculate and plot the correlation between modules
+ModuleStat <- function(net) {
+  # get module genes
+  module.gene.stat.df <- as.data.frame(table(net$colors))
+  colnames(module.gene.stat.df) <- c("Module", "Num")
+  module.gene.stat.df <- module.gene.stat.df %>% dplyr::arrange(desc(Num))
+  unassigned.genes <- module.gene.stat.df[module.gene.stat.df$Module == "grey", "Num"]
+  message("The number of unassigned genes (grey module): ", unassigned.genes)
+  ## for consistency
+  module.gene.stat.df$Module <- paste0("ME", module.gene.stat.df$Module)
+  ## plot
+  module.gene.stat.df$Module <- factor(module.gene.stat.df$Module, levels = rev(module.gene.stat.df$Module))
+  module.gene.plot <-
+    ggplot(data = module.gene.stat.df, aes(x = Module, y = Num)) +
+    geom_bar(stat = "identity", fill = "black", color = "white") +
+    theme_classic() +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.1), add = c(0, 0))) +
+    coord_flip() +
+    labs(y = "Gene number")
+  # module correlation
+  ## extract module eigengenes
+  mes <- net$MEs
+  ## remove grey module
+  mes.used <- mes[, !colnames(mes) %in% "MEgrey"]
+  mes.cor <- stats::cor(mes.used)
+  ## get cluster: https://rdrr.io/github/milescsmith/WGCNA/src/R/Functions.R
+  dis.mes <- as.dist(1 - mes.cor)
+  mes.cluster <- fastcluster::hclust(dis.mes, method = "average")
+  ## plot
+  mes.heatmap <- ComplexHeatmap::pheatmap(mes.cor,
+    cluster_cols = mes.cluster,
+    cluster_rows = mes.cluster,
+    main = "Module Eigengene Correlation",
+    name = "PCC"
+  )
+  return(list(
+    module.gene.stat = module.gene.stat.df, module.gene.stat.plot = module.gene.plot,
+    MEs.cor = mes.cor, MEs.cor.heatmap = mes.heatmap
+  ))
+}
+
+# pearson correlation coefficient between module and trait, p value, module-trait association plot
+ModuleTraitPCC <- function(net, trait.mat, trait.col = NULL) {
+  # prepare trait matrix
+  valid.samples <- rownames(net$MEs)
+  check.samples <- intersect(valid.samples, rownames(trait.mat))
+  if (length(check.samples) != length(valid.samples)) {
+    stop(
+      "trait.mat (rownames) may have lost some samples：",
+      paste0(setdiff(valid.samples, check.samples), collapse = ", ")
+    )
+  }
+  trait.mat <- trait.mat[valid.samples, , drop = FALSE]
+  trait.mat <- PrepareTrait(trait.mat = trait.mat, trait.col = trait.col)
+  ## correlation
+  mes <- net$MEs
+  module.trait.pcc <- WGCNA::cor(mes, trait.mat, use = "pairwise.complete.obs")
+  module.trait.pvalue <- WGCNA::corPvalueStudent(module.trait.pcc, length(valid.samples))
+  ## plot
+  disp.text <- paste(signif(module.trait.pcc, 2), "\n(",
+    signif(module.trait.pvalue, 1), ")",
+    sep = ""
+  )
+  dim(disp.text) <- dim(module.trait.pcc)
+  anno.row <- data.frame(
+    row.names = rownames(module.trait.pcc),
+    Module = rownames(module.trait.pcc)
+  )
+  anno.colors.vec <- gsub(pattern = "ME", replacement = "", x = rownames(module.trait.pcc))
+  names(anno.colors.vec) <- rownames(module.trait.pcc)
+  anno.colors <- list(Module = anno.colors.vec)
+  module.trait.plot <-
+    ComplexHeatmap::pheatmap(module.trait.pcc,
+      cluster_rows = FALSE, cluster_cols = FALSE,
+      display_numbers = disp.text, number_color = "black",
+      border_color = "grey", main = "Module-Trait Relationships",
+      name = "PCC", color = blueWhiteRed(50), row_names_side = "left",
+      annotation_row = anno.row, annotation_colors = anno.colors,
+      annotation_legend = FALSE, annotation_names_row = FALSE
+    )
+  return(list(
+    module.trait.pcc = module.trait.pcc, module.trait.pvalue = module.trait.pvalue,
+    module.trait.plot = module.trait.plot
+  ))
+}
+
+# create trait matrix
+PrepareTrait <- function(trait.mat, trait.col = NULL) {
+  ## generate trait matrix
+  if (is.null(trait.col)) {
+    # check value
+    trait.values <- unlist(trait.mat)
+    if (!all(is.numeric(trait.values))) {
+      stop("The provided trait.mat contains non-numeric values! Please check or set trait.col.")
+    }
+  } else {
+    # generate trait matrix
+    fmu <- stats::as.formula(paste("~", "0 +", trait.col))
+    trait.mat <- as.data.frame(stats::model.matrix(fmu, trait.mat))
+    colnames(trait.mat) <- gsub(
+      pattern = trait.col, replacement = "",
+      x = colnames(trait.mat)
+    )
+  }
+  return(trait.mat)
+}
+
+# calculate gene significance
+GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
+  # prepare trait matrix
+  valid.samples <- rownames(net$MEs)
+  check.samples <- intersect(valid.samples, rownames(trait.mat))
+  if (length(check.samples) != length(valid.samples)) {
+    stop(
+      "trait.mat (rownames) may have lost some samples：",
+      paste0(setdiff(valid.samples, check.samples), collapse = ", ")
+    )
+  }
+  trait.mat <- trait.mat[valid.samples, , drop = FALSE]
+  trait.mat <- PrepareTrait(trait.mat = trait.mat, trait.col = trait.col)
+  # prepare count matrix
+  count.mat <- count.mat[valid.samples, names(net$colors)]
+  # calculate
+  gs.list <- lapply(colnames(trait.mat), function(x) {
+    gs.cor <- WGCNA::cor(
+      count.mat, trait.mat[, x],
+      use = "pairwise.complete.obs"
+    )
+    gs.pvalues <- WGCNA::corPvalueStudent(gs.cor, length(valid.samples))
+    gs.cor <- as.data.frame(gs.cor)
+    colnames(gs.cor) <- paste0(x, ".GS")
+    gs.pvalues <- as.data.frame(gs.pvalues)
+    colnames(gs.pvalues) <- paste0(x, ".GSpvalue")
+    gs.df <- merge(gs.cor, gs.pvalues, by = 0, all = TRUE)
+    return(gs.df)
+  })
+  gs.df <- Reduce(f = function(x, y) {
+    merge(x, y, by = "Row.names", all = T)
+  }, x = gs.list)
+  gs.df <- gs.df %>% tibble::column_to_rownames(var = "Row.names")
+  return(gs.df)
 }

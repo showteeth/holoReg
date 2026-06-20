@@ -72,6 +72,7 @@ da.list <- ConductDA(pca.list$deobj,
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
 # visualize
-feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
+feature.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# feature.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
 FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
 }

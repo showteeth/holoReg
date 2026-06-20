@@ -74,5 +74,7 @@ da.list <- ConductDA(pca.list$deobj,
   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
-MAPlot(da.list = da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
+label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+MAPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 }

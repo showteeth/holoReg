@@ -6,8 +6,8 @@
 \usage{
 DAHeatmap(
   da.list,
-  feature.df = NULL,
-  feature.key = NULL,
+  label.df = NULL,
+  label.key = NULL,
   group.color = c("blue", "red"),
   exp.range = c(-2, 2),
   exp.color = c("green", "black", "red"),
@@ -23,9 +23,9 @@ DAHeatmap(
 up-regulated results, down-regulated results, and parameter list (required).
 Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
-\item{feature.df}{Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).}
+\item{label.df}{Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).}
 
-\item{feature.key}{Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
+\item{label.key}{Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
 Default: NULL (use Gene column of \code{feature.df}).}
 
 \item{group.color}{Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").}
@@ -76,6 +76,7 @@ da.list <- ConductDA(pca.list$deobj,
   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
-feature.df <- data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
-DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
 }

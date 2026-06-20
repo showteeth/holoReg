@@ -119,11 +119,12 @@ One-command Wrapper for Quality Control, Principal Component Analysis, Different
 # # multiple PC vs PC plot
 # pca.plots$pairs
 # # explore the results --- Differential Analysis
-# VolcanoPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
-# ScatterPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
-# MAPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, label.color = c("purple", "green"))
-# RankPlot(da.list = snon.res$DA$da.list, label.num = 2, point.alpha = 0.8, point.color.vec = c("purple", "green"))
-# feature.df = data.frame(Gene = c("ENSMUSG00000022595.7", "ENSMUSG00000070524.1", "ENSMUSG00000097814.5"))
-# FeatureBoxPlot(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
-# DAHeatmap(da.list = da.list, feature.df = feature.df, feature.key = "SYMBOL")
+# label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+# VolcanoPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
+# ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
+# MAPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
+# RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, point.color.vec = c("purple", "green"))
+# FeatureBoxPlot(da.list = da.list, feature.df = label.df, feature.key = "SYMBOL")
+# DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
 }

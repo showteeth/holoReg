@@ -639,6 +639,239 @@ RNAbCA <- function(rna.list, chip.peak.res, atac.peak.res,
   return(de.peak)
 }
 
+# prepare files for BETA
+PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activation", "knockdown"), use.peak.cols = 3, gtf.file = NULL) {
+  # check peak
+  ## peak column number
+  peak.df <- peak.res %>% as.data.frame()
+  peak.cols <- ifelse(ncol(peak.df) < use.peak.cols, ncol(peak.df), use.peak.cols)
+  valid.col.types <- c("character", "integer", "integer", "character", "numeric")
+  if (peak.cols < 3) {
+    stop("The peak.res has less than 3 columns or use.peak.cols is smaller than 3, please check!")
+  } else if (peak.cols >= 5) {
+    message("Use the first 5 columns of peak.res!")
+    peak.df <- peak.df[, 1:5]
+    colnames(peak.df) <- c("chrom", "chromStart", "chromEnd", "name", "score")
+    # check data type
+    peak.col.types <- sapply(peak.df, class)
+    if (!all(peak.col.types == valid.col.types)) {
+      stop("The data types of first 5 columns should be: ", paste(valid.col.types, collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+    }
+    ## replace inf with max value + 1
+    peak.df[peak.df$score == "Inf", "score"] <- max(peak.df$score[is.finite(peak.df$score)]) + 1
+  } else {
+    message("Use the first 3 columns of peak.res!")
+    peak.df <- peak.df[, 1:3]
+    colnames(peak.df) <- c("chrom", "chromStart", "chromEnd")
+    # check data type
+    peak.col.types <- sapply(peak.df, class)
+    if (!all(peak.col.types == valid.col.types[1:3])) {
+      stop("The data types of first 3 columns should be: ", paste(valid.col.types[1:3], collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+    }
+  }
+  ## chr info: process in gtf.file
+  ## peak number
+  peak.number <- nrow(peak.df)
+  if (peak.number > 10000) {
+    warning("Total number of peaks in peak.res: ", peak.number, " is bigger than 10000. Change the parameter --pn to use all peaks.")
+  }
+  # check RNA-seq
+  ## check required data and paras
+  CheckDataParas(da.list = rna.list, rd = c("AllResults", "paras"), rp = c("signif"), name = "rna.list")
+  ## prepare the input
+  deres <- rna.list$AllResults %>% as.data.frame()
+  signif <- rna.list$paras$signif
+  ## extract used columns
+  if (!signif %in% colnames(deres)) {
+    stop("The signif: ", signif, " is not in the colnames of rna.list$AllResults, please check!")
+  }
+  de.df <- deres %>% tibble::rownames_to_column(var = "Gene")
+  if (is.null(gene.key)) {
+    de.df <- de.df[, c("Gene", "log2FoldChange", signif)]
+  } else if (gene.key %in% colnames(de.df)) {
+    de.df <- de.df[, c(gene.key, "log2FoldChange", signif)]
+  } else {
+    stop("The gene.key: ", gene.key, " is not in the colnames of rna.list$AllResults, please check!")
+  }
+  colnames(de.df) <- c("Gene", "log2FC", "signif")
+  de.df <- de.df %>%
+    tidyr::separate_rows(Gene, sep = ",,") %>%
+    dplyr::filter(Gene != "NA") %>%
+    dplyr::filter(!is.na(Gene)) %>%
+    dplyr::arrange(desc(abs(log2FC))) %>%
+    dplyr::distinct(Gene, .keep_all = TRUE) %>%
+    as.data.frame()
+  ## check status
+  if (rna.status == "knockdown") {
+    message("This is differential expression analysis results from TF knockdown/knockout/inhibition vs control, now flip the sign of log2FC values.")
+    de.df$log2FC <- -1 * de.df$log2FC
+  }
+  # check genome
+  valid.chrs <- c(
+    "chr1", "chr2", "chr3", "chr4", "chr5", "chr6", "chr7", "chr8", "chr9", "chr10",
+    "chr11", "chr12", "chr13", "chr14", "chr15", "chr16", "chr17", "chr18", "chr19", "chr20",
+    "chr21", "chr22", "chrX", "chrY"
+  )
+  if (!is.null(gtf.file)) {
+    message("Process GTF file.")
+    gff.gr <- rtracklayer::import(gtf.file, format = "gtf")
+    gff.df <- as.data.frame(gff.gr)
+    transcripts.df <- subset(gff.df, type == "mRNA" | type == "transcript")
+    if (nrow(transcripts.df) == 0) {
+      stop("There is no transcripts detected, please check the gtf.file!")
+    }
+    transcripts.used.df <- transcripts.df[, c("transcript_id", "seqnames", "strand", "start", "end", "gene_id")]
+    # rename the chr names
+    g.chrs <- transcripts.used.df$seqnames %>%
+      unique() %>%
+      stringr::str_sort(numeric = TRUE)
+    common.chrs <- intersect(valid.chrs, g.chrs)
+    if (length(common.chrs) == 0 || (length(common.chrs) != length(g.chrs))) {
+      message("Not all chrs are valid, all chrs in gtf.file: ", paste0(g.chrs, collapse = ", "), "; valid chrs (supported by BETA): ", paste0(valid.chrs, collapse = ", "))
+      message("Rename the chrs in gtf.file, from ", paste0(g.chrs, collapse = ", "), " to ", paste0(valid.chrs[1:length(g.chrs)], collapse = ", "))
+      new.chrs <- valid.chrs[1:length(g.chrs)]
+      names(new.chrs) <- g.chrs
+      transcripts.used.df$chrom <- new.chrs[transcripts.used.df$seqnames]
+      transcripts.used.df$seqnames <- NULL
+      transcripts.used.df <- transcripts.used.df[, c("transcript_id", "chrom", "strand", "start", "end", "gene_id")]
+      colnames(transcripts.used.df) <- c("#name", "chrom", "strand", "txStart", "txEnd", "name2")
+      # rename peak.df
+      peak.df$chr <- new.chrs[peak.df$chrom]
+      peak.df$chrom <- NULL
+      peak.df <- peak.df[, c("chr", setdiff(colnames(peak.df), "chr"))]
+      colnames(peak.df) <- gsub(pattern = "chr", replacement = "chrom", x = colnames(peak.df))
+    }
+  } else {
+    transcripts.used.df <- data.frame()
+  }
+  # check peak chr
+  peak.chrs <- peak.df$chrom %>%
+    unique() %>%
+    stringr::str_sort(numeric = TRUE)
+  peak.valid.chr <- intersect(valid.chrs, peak.chrs)
+  if (length(peak.valid.chr) == 0 || (length(peak.valid.chr) != length(peak.chrs))) {
+    stop(
+      "Not all chrs in peak.res are valid, all chrs in peak.res: ", paste0(peak.chrs, collapse = ", "),
+      "; valid chrs (supported by BETA): ", paste0(valid.chrs, collapse = ", "), ". You can provide gtf.file for custom genome!"
+    )
+  }
+  return(list(peak = peak.df, de = de.df, genome = transcripts.used.df))
+}
+
+#' Integrate RNA-seq and ChIP-seq with BETA2.
+#'
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param peak.res Dataframe contains peaks. When \code{use.peak.cols} is 3, the first three columns should be "chrom", "chromStart", "chromEnd".
+#' When \code{use.peak.cols} is 5, the first five columns should be chrom", "chromStart", "chromEnd", "name", "score".
+#' Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{AnnoPeak$df} (\code{use.peak.cols} is 3).
+#' @param gene.key Column name in \code{rna.list$AllResults} to use, should match #name or name2 (add \code{--gname2} in \code{beta.paras}) of corresponding \code{genome} file.
+#' For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (ENSEMBl or ENTREZID), should set \code{gene.key} to "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
+#' For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to NULL and add \code{--gname2} in \code{beta.paras}. Default: NULL.
+#' @param rna.status The type of RNA-seq, TF activation/overexpression/stimulation (activation) vs control or TF knockdown/knockout/inhibition (knockdown).
+#' For knockdown, the sign of log2FC values is flipped. Default: activation.
+#' @param use.peak.cols The number of \code{peak.res} columns to use. Default: 3 (first three columns).
+#' @param beta.path BART2 path. Default: NULL (conduct automatic detection).
+#' @param genome Genome used, chosen from hg38, hg19, hg18, mm10, mm9, custom.
+#' For hg38/hg19/hg18/mm10/mm9, valid chromosomes are: chr1-22, chrX, chrY. For other species, please use custom and provide \code{gtf.file}. Default: hg38.
+#' @param gtf.file The GTF file used to extract transcripts, should contains mRNA or transcript in the third column. Required when \code{genome} is custom.Default: NULL.
+#' @param out.folder Folder to save results. Default: NULL (current wording directory).
+#' @param beta.paras Parameters for BETA2 basic. Default: "--da 500".
+#'
+#' @return List contains up-regulated direct target genes, up-targets associate peaks, down-regulated direct target genes, down-targets associate peaks.
+#' @importFrom data.table fread
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom rtracklayer import
+#' @importFrom stringr str_sort
+#' @importFrom tidyr separate_rows
+#' @importFrom dplyr filter arrange distinct desc
+#' @export
+#'
+RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activation", "knockdown"), use.peak.cols = 3,
+                    beta.path = NULL, genome = c("hg38", "hg19", "hg18", "mm10", "mm9", "custom"), gtf.file = NULL, out.folder = NULL,
+                    beta.paras = "--da 500") {
+  # check parameters
+  de.status <- match.arg(arg = de.status)
+  genome <- match.arg(arg = genome)
+  # check genome
+  if (genome == "custom" && is.null(gtf.file)) {
+    stop("Please provide gtf.file for custom genome!")
+  }
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  # create output folder
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
+  # get BETA path
+  if (is.null(beta.path)) {
+    # specify beta path
+    beta.path <- Sys.which("beta")
+    if (beta.path == "") {
+      stop("Can not find beta automatically, please specify the path!")
+    }
+  } else {
+    beta.path <- beta.path
+  }
+  # prepare files
+  f.list <- PrepareBETA(rna.list = rna.list, peak.res = peak.res, gene.key = gene.key, rna.status = rna.status, use.peak.cols = use.peak.cols, gtf.file = gtf.file)
+  write.table(x = f.list$de, file = file.path(out.folder, "rna_res.txt"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+  write.table(x = f.list$peak, file = file.path(out.folder, "peak.bed"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+  # prepare beta cmd
+  beta.cmd <- paste(
+    beta.path, "basic", "-p", file.path(out.folder, "peak.bed"), "-e", file.path(out.folder, "rna_res.txt"), "-k BSF",
+    "-o", out.folder, beta.paras
+  )
+  if (genome == "custom") {
+    if (nrow(f.list$genome) > 0) {
+      write.table(x = f.list$genome, file = file.path(out.folder, "genome.txt"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
+    } else {
+      stop("No valid transcripts in gtf.file, please check!")
+    }
+    beta.cmd <- paste(beta.cmd, "-r", file.path(out.folder, "genome.txt"))
+  } else {
+    beta.cmd <- paste(beta.cmd, "-g", genome)
+  }
+  # # run command
+  message(paste("Running BETA: ", beta.cmd))
+  beta.status <- system(beta.cmd, intern = TRUE)
+  beta.status.code <- attr(beta.status, "status")
+  if (!is.null(beta.status.code)) {
+    stop("Run BETA error!")
+  } else {
+    out.pdf <- list.files(path = out.folder, pattern = "function_prediction.pdf")
+    if (length(out.pdf) == 0) {
+      stop("No function_prediction.pdf file detected, run BETA error!")
+    }
+    up.file <- list.files(path = out.folder, pattern = "uptarget.txt", full.names = TRUE)
+    up.associate.file <- list.files(path = out.folder, pattern = "uptarget_associate_peaks.bed", full.names = TRUE)
+    if (length(up.file) == 0) {
+      message("No up targets detected!")
+      up.df <- data.frame()
+      up.associate.bed <- data.frame()
+    } else {
+      up.df <- data.table::fread(up.file) %>% as.data.frame()
+      up.associate.bed <- data.table::fread(up.associate.file) %>% as.data.frame()
+    }
+    down.file <- list.files(path = out.folder, pattern = "downtarget.txt", full.names = TRUE)
+    down.associate.file <- list.files(path = out.folder, pattern = "downtarget_associate_peaks.bed", full.names = TRUE)
+    if (length(down.file) == 0) {
+      message("No down targets detected!")
+      down.df <- data.frame()
+      down.associate.bed <- data.frame()
+    } else {
+      down.df <- data.table::fread(down.file) %>% as.data.frame()
+      down.associate.bed <- data.table::fread(down.associate.file) %>% as.data.frame()
+    }
+    message("Run BETA successfully!")
+    return(list(UpTargets = up.df, UpTargetsPeak = up.associate.bed, DownTargets = down.df, DownTargetsPeak = down.associate.bed))
+  }
+}
+
 #' GO Enrichment on Integrated Results.
 #'
 #' @param inte.res Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbRNA}, \code{RNAbCA}.

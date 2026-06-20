@@ -35,7 +35,6 @@
 #' @importFrom rlang .data
 #' @export
 #'
-#' @examples
 MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
                            peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "STREME"),
                            method.path = NULL, method.paras = NULL, samtools.path = NULL,
