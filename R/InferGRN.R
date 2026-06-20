@@ -849,3 +849,138 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
   gs.df <- gs.df %>% tibble::column_to_rownames(var = "Row.names")
   return(gs.df)
 }
+
+
+#' Export WGCNA Network to Cytoscape.
+#'
+#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param module.vec Vector contains modules to export. Default: NULL (all modules).
+#' @param mode Export mode, chosen from separate (export edge and node files for every module) and merge (export single edge/node file). Default: separate.
+#' @param out.folder Output folder to save exported results. Default: NULL (current wording directory).
+#' @param threshold Threshold for including edges in the output. Because we use TOM instead of the adjacency matrix, \code{threshold} should be smaller than that used for the adjacency matrix.
+#' Default: 0.02.
+#'
+#' @return List contains TOM matrix and data for Cytoscape.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom WGCNA TOMsimilarityFromExpr exportNetworkToCytoscape
+#' @export
+#'
+ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate", "merge"),
+                               out.folder = NULL, threshold = 0.02) {
+  # check parameter
+  mode <- match.arg(arg = mode)
+  # get used count matrix
+  count.mat <- t(wgcna.res$count.mat.used)
+  # get args for RunWGCNA
+  args <- wgcna.res$args
+  weights <- args$weights
+  cor.method <- ifelse(is.null(args$corType), "pearson", args$corType)
+  net.type <- ifelse(is.null(args$networkType), "unsigned", args$networkType)
+  soft.threshold <- ifelse(is.null(args$power), 6, args$power)
+  tom.type <- ifelse(is.null(args$TOMType), "signed", args$TOMType)
+  TOMDenom <- ifelse(is.null(args$TOMDenom), "min", args$TOMDenom)
+  maxPOutliers <- ifelse(is.null(args$maxPOutliers), 1, args$maxPOutliers)
+  quickCor <- ifelse(is.null(args$quickCor), 0, args$quickCor)
+  pearsonFallback <- ifelse(is.null(args$pearsonFallback), "individual", args$pearsonFallback)
+  cosineCorrelation <- ifelse(is.null(args$cosineCorrelation), FALSE, args$cosineCorrelation)
+  replaceMissingAdjacencies <- ifelse(is.null(args$replaceMissingAdjacencies), FALSE, args$replaceMissingAdjacencies)
+  suppressTOMForZeroAdjacencies <- ifelse(is.null(args$suppressTOMForZeroAdjacencies), FALSE, args$suppressTOMForZeroAdjacencies)
+  suppressNegativeTOM <- ifelse(is.null(args$suppressNegativeTOM), FALSE, args$suppressNegativeTOM)
+  useInternalMatrixAlgebra <- ifelse(is.null(args$useInternalMatrixAlgebra), FALSE, args$useInternalMatrixAlgebra)
+  nThreads <- ifelse(is.null(args$nThreads), 0, args$nThreads)
+  verbose <- ifelse(is.null(args$verbose), 1, args$verbose)
+  indent <- ifelse(is.null(args$indent), 0, args$indent)
+  # filter module genes
+  ## module-gene dataframe
+  net <- wgcna.res$net
+  module.gene.df <- as.data.frame(net$colors)
+  colnames(module.gene.df) <- "Module"
+  ## for consistency
+  module.gene.df$Module <- paste0("ME", module.gene.df$Module)
+  module.gene.df <- module.gene.df %>% tibble::rownames_to_column(var = "Gene")
+  all.modules <- unique(module.gene.df$Module)
+  # filter module
+  if (!is.null(module.vec)) {
+    valid.modules <- intersect(module.vec, all.modules)
+    if (length(valid.modules) > 0) {
+      message("Detect valid modules: ", paste0(valid.modules, collapse = ", "))
+      sub.module.df <- module.gene.df[module.gene.df$Module %in% valid.modules, ]
+    } else {
+      stop("Invalid modules: ", paste0(module.vec, collapse = ", "), ". Available modules: ", paste0(all.modules, collapse = ", "))
+    }
+  } else {
+    message("Use all modules: ", paste(all.modules, collapse = ", "))
+    sub.module.df <- module.gene.df
+  }
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
+  # determine mode
+  if (mode == "separate") {
+    message("Draw networks for each module!")
+    module.genes.list <- split(sub.module.df$Gene, sub.module.df$Module)
+    module.tom.list <- lapply(module.genes.list, function(x) {
+      x.mat <- count.mat[, x]
+      x.tom <- WGCNA::TOMsimilarityFromExpr(
+        datExpr = x.mat, weights = weights, corType = cor.method, networkType = net.type,
+        power = soft.threshold, TOMType = tom.type, TOMDenom = TOMDenom,
+        maxPOutliers = maxPOutliers, quickCor = quickCor, pearsonFallback = pearsonFallback,
+        cosineCorrelation = cosineCorrelation, replaceMissingAdjacencies = replaceMissingAdjacencies,
+        suppressTOMForZeroAdjacencies = suppressTOMForZeroAdjacencies,
+        suppressNegativeTOM = suppressNegativeTOM, useInternalMatrixAlgebra = useInternalMatrixAlgebra,
+        nThreads = nThreads, verbose = verbose, indent = indent
+      )
+      rownames(x.tom) <- colnames(x.mat)
+      colnames(x.tom) <- colnames(x.mat)
+      x.tom
+    })
+    tom.out <- lapply(names(module.tom.list), function(x) {
+      x.tom <- module.tom.list[[x]]
+      # export
+      x.edge.file <- file.path(out.folder, paste(x, "edges4cytoscape.txt", sep = "_"))
+      x.node.file <- file.path(out.folder, paste(x, "nodes4cytoscape.txt", sep = "_"))
+      x.node.color <- rep(gsub(pattern = "^ME", replacement = "", x = x), ncol(x.tom))
+      WGCNA::exportNetworkToCytoscape(x.tom,
+        edgeFile = x.edge.file,
+        nodeFile = x.node.file, weighted = TRUE,
+        threshold = threshold,
+        nodeAttr = x.node.color
+      )
+    })
+    names(tom.out) <- names(module.tom.list)
+    return(list(TOM = module.tom.list, CytoscapeData = tom.out))
+  } else if (mode == "merge") {
+    message("Draw networks for selected modules!")
+    count.mat.used <- count.mat[, sub.module.df$Gene]
+    tom <- WGCNA::TOMsimilarityFromExpr(
+      datExpr = count.mat.used, weights = weights, corType = cor.method, networkType = net.type,
+      power = soft.threshold, TOMType = tom.type, TOMDenom = TOMDenom,
+      maxPOutliers = maxPOutliers, quickCor = quickCor, pearsonFallback = pearsonFallback,
+      cosineCorrelation = cosineCorrelation, replaceMissingAdjacencies = replaceMissingAdjacencies,
+      suppressTOMForZeroAdjacencies = suppressTOMForZeroAdjacencies,
+      suppressNegativeTOM = suppressNegativeTOM, useInternalMatrixAlgebra = useInternalMatrixAlgebra,
+      nThreads = nThreads, verbose = verbose, indent = indent
+    )
+    rownames(tom) <- colnames(count.mat.used)
+    colnames(tom) <- colnames(count.mat.used)
+    # export
+    edge.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "edges4cytoscape.txt", sep = "_"))
+    node.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "nodes4cytoscape.txt", sep = "_"))
+    sub.module.vec <- sub.module.df$Module
+    names(sub.module.vec) <- sub.module.df$Gene
+    node.color <- gsub(pattern = "^ME", replacement = "", x = sub.module.vec[colnames(count.mat.used)])
+    tom.out <- WGCNA::exportNetworkToCytoscape(tom,
+      edgeFile = edge.file,
+      nodeFile = node.file, weighted = TRUE,
+      threshold = threshold,
+      nodeAttr = node.color
+    )
+    return(list(TOM = tom, CytoscapeData = tom.out))
+  }
+}
