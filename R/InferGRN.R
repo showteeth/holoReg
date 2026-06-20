@@ -984,3 +984,210 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
     return(list(TOM = tom, CytoscapeData = tom.out))
   }
 }
+
+
+#' Module Comparison/Preservation.
+#'
+#' @param wgcna.list List contains two or more WGCNA results (if \code{method} is Preservation, only use the first two WGCNA results). Each WGCNA results be obtained through \code{RunWGCNA}.
+#' @param method Method used, chosen from Similarity (Jaccard similarity) and Preservation (\code{WGCNA::modulePreservation}). Default: Similarity.
+#' @param ref.net The index of WGCNA network that is treated as a reference network. Default: 1.
+#' @param ... Parameters for \code{WGCNA::modulePreservation}.
+#'
+#' @return List contains comparison/preservation results and plot.
+#' @importFrom magrittr %>%
+#' @importFrom purrr set_names
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom dplyr filter mutate arrange desc select
+#' @importFrom tidyr spread
+#' @importFrom ComplexHeatmap pheatmap
+#' @importFrom WGCNA modulePreservation
+#' @import ggplot2
+#' @importFrom ggrepel geom_text_repel
+#' @importFrom patchwork wrap_plots
+#' @export
+#'
+ModuleCompare <- function(wgcna.list, method = c("Similarity", "Preservation"), ref.net = 1, ...) {
+  # check parameter
+  method <- match.arg(arg = method)
+  # prepare net.list
+  net.list <- lapply(wgcna.list, function(x) {
+    x$net
+  })
+  # prepare count matrix
+  count.list <- lapply(wgcna.list, function(x) {
+    list(data = t(x$count.mat.used))
+  })
+  # Jaccard Similarity
+  if (method == "Similarity") {
+    # for pvalue
+    net.gene.list <- lapply(net.list, function(x) {
+      unique(names(x$colors))
+    })
+    # for Jaccard Similarity
+    net.module.ll <- lapply(net.list, function(x) {
+      net.module.df <- as.data.frame(x$colors) %>%
+        purrr::set_names("Module") %>%
+        tibble::rownames_to_column(var = "Gene") %>%
+        dplyr::filter(Module != "grey") %>%
+        dplyr::mutate(Module = paste0("ME", Module))
+      net.module.list <- split(net.module.df$Gene, net.module.df$Module)
+      return(net.module.list)
+    })
+    net.module.ref <- net.module.ll[ref.net]
+    net.module.trt <- net.module.ll[setdiff(1:length(net.module.ll), ref.net)]
+    js.df <- data.frame()
+    for (trt in names(net.module.trt)) {
+      ref.module.list <- net.module.ref[[1]]
+      ref.genes <- net.gene.list[ref.net][[1]]
+      trt.modules.list <- net.module.trt[[trt]]
+      trt.genes <- net.gene.list[[trt]]
+      ref.trt.all.genes <- unique(c(ref.genes, trt.genes))
+      ft.df <- data.frame(Gene = ref.trt.all.genes)
+      for (rm in names(ref.module.list)) {
+        rm.genes <- ref.module.list[[rm]]
+        for (tm in names(trt.modules.list)) {
+          tm.genes <- trt.modules.list[[tm]]
+          rt.jaccard <- JaccardSimilarity(rm.genes, tm.genes)
+          ft.df <- ft.df %>%
+            dplyr::mutate(RefModule = ifelse(Gene %in% rm.genes, T, F)) %>%
+            dplyr::mutate(TrtModule = ifelse(Gene %in% tm.genes, T, F))
+          # use 'greater' to detect overlapping modules, 'less' to detect mutually exclusive modules, 'two-sided' to detect both
+          ft.pvalue <- -log10(fisher.test(table(ft.df$RefModule, ft.df$TrtModule), alternative = "greater")$p.value)
+          rt.jaccard.df <- data.frame(
+            RefModule = paste(names(net.module.ref), rm, sep = "_"),
+            TrtModule = paste(trt, tm, sep = "_"),
+            JaccardSimilarity = rt.jaccard,
+            JaccardSimilarityPvalue = ft.pvalue
+          )
+          js.df <- rbind(js.df, rt.jaccard.df)
+        }
+      }
+    }
+    js.df <- js.df %>% dplyr::arrange(desc(.data[["JaccardSimilarity"]]))
+    # plot
+    ## Jaccard Similarity
+    js.df.wide <- js.df %>%
+      dplyr::select(c(RefModule, TrtModule, JaccardSimilarity)) %>%
+      tidyr::spread(key = TrtModule, value = JaccardSimilarity) %>%
+      as.data.frame() %>%
+      tibble::column_to_rownames(var = "RefModule") %>%
+      as.matrix()
+    js.df.wide.show <- round(js.df.wide, 2)
+    js.df.wide.show[js.df.wide.show == 0] <- ""
+    ## Jaccard Similarity Pvalue
+    js.df.fill <- js.df
+    js.pvalue.max <- max(js.df.fill[js.df.fill$JaccardSimilarityPvalue != Inf, "JaccardSimilarityPvalue"])
+    js.df.fill[js.df.fill$JaccardSimilarityPvalue == Inf, "JaccardSimilarityPvalue"] <- js.pvalue.max + 1
+    jspvalue.df.wide <- js.df.fill %>%
+      dplyr::select(c(RefModule, TrtModule, JaccardSimilarityPvalue)) %>%
+      tidyr::spread(key = TrtModule, value = JaccardSimilarityPvalue) %>%
+      as.data.frame() %>%
+      tibble::column_to_rownames(var = "RefModule") %>%
+      as.matrix()
+    js.df.wide.show <- js.df.wide.show[rownames(jspvalue.df.wide), colnames(jspvalue.df.wide)]
+    js.plot <-
+      ComplexHeatmap::pheatmap(jspvalue.df.wide,
+        cluster_rows = FALSE, cluster_cols = FALSE,
+        display_numbers = js.df.wide.show, number_color = "black",
+        main = "Module Comparison (Jaccard Similarity)", name = "Pvalue",
+        color = circlize::colorRamp2(c(0, -log10(0.05), max(jspvalue.df.wide)), c("white", "lightblue", "red"))
+      )
+    return(list(JaccardSimilarity = js.df, JaccardSimilarity.plot = js.plot))
+  } else if (method == "Preservation") {
+    # check count matrix
+    if (is.null(count.list)) {
+      stop("Calculation of module preservation statistics requires count.list.")
+    }
+    if (length(count.list) > 2) {
+      warning("The length of count.list is bigger than 2, use the first two: ", paste(names(count.list)[1:2], collapse = ", "))
+      count.list <- count.list[1:2]
+    }
+
+    # prepare color list
+    color.list <- lapply(net.list, function(x) {
+      x$colors
+    })
+    color.list <- color.list[names(count.list)]
+    # process
+    args <- list(...)
+    if ("referenceNetworks" %in% names(args)) {
+      if (length(args$referenceNetworks) > 1) {
+        warning("The length of referenceNetworks passed is bigger than 1, use the first one!")
+        args$referenceNetworks <- args$referenceNetworks[1]
+      }
+      if (args$referenceNetworks != ref.net) {
+        warning("The referenceNetworks passed is different from ref.net, change to ref.net now!")
+      }
+      args$referenceNetworks <- ref.net
+    } else {
+      args$referenceNetworks <- ref.net
+    }
+    message("Run modulePreservation with args: ", paste(names(unlist(args)), collapse = ", "), "; corresponding values: ", paste(unlist(args), collapse = ", "))
+    if ("dataIsExpr" %in% names(args)) {
+      if (isFALSE(args$dataIsExpr)) {
+        warning("The dataIsExpr passed is FALSE, change to TRUE now!")
+      }
+      args$dataIsExpr <- TRUE
+    } else {
+      args$dataIsExpr <- TRUE
+    }
+    args$multiData <- count.list
+    args$multiColor <- color.list
+    module.preservation <- do.call(WGCNA::modulePreservation, args)
+    # prepare plot
+    test.net <- setdiff(1:2, ref.net)
+    ref.name <- paste0("ref.", names(count.list)[ref.net])
+    test.name <- paste0("inColumnsAlsoPresentIn.", names(count.list)[test.net])
+    mp.used.data <- data.frame(
+      Module = rownames(module.preservation$preservation$observed[[ref.name]][[test.name]]),
+      ModuleSizes = module.preservation$preservation$Z[[ref.name]][[test.name]][, 1],
+      Zsummary = module.preservation$preservation$Z[[ref.name]][[test.name]][, 2],
+      MedianRank = module.preservation$preservation$observed[[ref.name]][[test.name]][, 2]
+    )
+    # filter grey and gold
+    # The "gold" module is an artificial reference module automatically generated by WGCNA's modulePreservation() function as a technical control.
+    mp.used.data <- mp.used.data %>%
+      dplyr::filter(!.data[["Module"]] %in% c("grey", "gold")) %>%
+      dplyr::mutate(ModuleColors = Module)
+    # for consistency
+    mp.used.data$Module <- paste0("ME", mp.used.data$Module)
+    # plot
+    medianrank.plot <- ggplot(mp.used.data, aes(x = ModuleSizes, y = MedianRank, label = Module, fill = Module)) +
+      geom_point(color = "black", pch = 21) +
+      scale_fill_manual(values = mp.used.data$ModuleColors) +
+      ggrepel::geom_text_repel(color = "black") +
+      xlab("Module Size") +
+      ylab("Median Rank") +
+      theme_classic() +
+      theme(legend.position = "none") +
+      labs(title = "Preservation Median Rank") +
+      theme(plot.title = element_text(hjust = 0.5))
+    zsummary.plot <-
+      ggplot(mp.used.data, aes(x = ModuleSizes, y = Zsummary, label = Module, fill = Module)) +
+      geom_point(color = "black", pch = 21) +
+      scale_fill_manual(values = mp.used.data$ModuleColors) +
+      ggrepel::geom_text_repel(color = "black") +
+      xlab("Module Size") +
+      ylab("Zsummary") +
+      theme_classic() +
+      theme(legend.position = "none") +
+      labs(title = "Preservation Zsummary") +
+      theme(plot.title = element_text(hjust = 0.5)) +
+      geom_hline(yintercept = 2, linetype = "dashed", color = "red") + # Threshold line
+      geom_hline(yintercept = 10, linetype = "dashed", color = "blue") # Strong preservation line
+    module.preservation.plot <- patchwork::wrap_plots(medianrank.plot, zsummary.plot, ncol = 2)
+    return(list(
+      module.preservation = module.preservation,
+      module.preservation.data = mp.used.data,
+      module.preservation.plot = module.preservation.plot
+    ))
+  }
+}
+
+# calculate Jaccard similarity
+JaccardSimilarity <- function(gene.vec1, gene.vec2) {
+  common <- length(intersect(gene.vec1, gene.vec2))
+  union <- length(union(gene.vec1, gene.vec2))
+  jaccard.similarity <- common / union
+  return(round(jaccard.similarity, 4))
+}
