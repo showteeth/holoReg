@@ -285,6 +285,10 @@ ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 30
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
 
   # prepare txdb
   org.anno.names <- names(org.anno.list)

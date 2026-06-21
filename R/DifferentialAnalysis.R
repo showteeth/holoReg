@@ -128,6 +128,10 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
 
   # quality control on count matrix (raw dds)
   qc.out.folder <- file.path(out.folder, "1.QualityControl")

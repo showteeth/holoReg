@@ -1359,12 +1359,12 @@ ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "E
     message("Perform GO enrichment analysis on all modules: ", paste0(all.modules, collapse = ", "))
     module.genes.list <- split(module.gene.df$Gene, module.gene.df$Module)
   }
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
   # functional enrichment
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
     module.fe.list <- lapply(names(module.genes.list), function(x) {
       x.out.folder <- file.path(out.folder, x)
       dir.create(x.out.folder, recursive = TRUE, showWarnings = FALSE)

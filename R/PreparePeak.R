@@ -145,6 +145,10 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
   # write count matrix
   write.table(
     x = count.df, file = file.path(out.folder, "consensus_peak_matrix.txt"),

@@ -556,11 +556,15 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
       }
     }
   }
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
+    if (!dir.exists(out.folder)) {
+      message(out.folder, " does not exist, create automatically!")
+      dir.create(out.folder, recursive = TRUE)
+    }
     # conduct GO and KEGG analysis for UP regulated genes
     SingleFE(
       genes = up.degs, out.folder = out.folder, regulation = "Up", org.anno.list = org.anno.list, gene.type = gene.type,
@@ -568,7 +572,6 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
       padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
-
     # conduct GO and KEGG analysis for DOWN regulated genes
     SingleFE(
       genes = down.degs, out.folder = out.folder, regulation = "Down", org.anno.list = org.anno.list, gene.type = gene.type,
@@ -576,7 +579,6 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
       padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
-
     return(NULL)
   } else {
     go.results <- list()
@@ -614,6 +616,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' @param plot.type The type of the plot, choose from bar and dot. Default: bar.
 #' @param save Logical value, whether to save all results. Default: FALSE.
 #' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL, else return a ggplot2 object.
 #' @importFrom magrittr %>%
@@ -660,7 +663,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' EnrichPlot(fe.res = fe.res$Up$GO$table, signif = NULL, fill.color = "red", plot.type = "dot")
 EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec = c("grey", "red"),
                        fill.color = "red", str.width = 30, plot.type = c("bar", "dot"),
-                       save = FALSE, plot.size = c(7, 9)) {
+                       save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameters
   plot.type <- match.arg(arg = plot.type)
   # create dataframe
@@ -744,10 +747,18 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
     )
   # plot
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
+    if (!dir.exists(out.folder)) {
+      message(out.folder, " does not exist, create automatically!")
+      dir.create(out.folder, recursive = TRUE)
+    }
     # save png
-    ggsave("Enrichment_plot.png", plot = enrich.plot, dpi = 300, width = plot.size[1], height = plot.size[2])
+    ggsave(file.path(out.folder, "Enrichment_plot.png"), plot = enrich.plot, dpi = 300, width = plot.size[1], height = plot.size[2])
     # save pdf
-    grDevices::pdf("Enrichment_plot.pdf", width = plot.size[1], height = plot.size[2])
+    grDevices::pdf(file.path(out.folder, "Enrichment_plot.pdf"), width = plot.size[1], height = plot.size[2])
     print(enrich.plot)
     grDevices::dev.off()
     return(NULL)
@@ -891,21 +902,26 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
     maxGSSize = maxGSSize, pvalueCutoff = pvalue,
     pAdjustMethod = padj.method, ...
   )
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
   gsea.info <- as.data.frame(gsea)
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
+    if (!dir.exists(out.folder)) {
+      message(out.folder, " does not exist, create automatically!")
+      dir.create(out.folder, recursive = TRUE)
+    }
     # save results
     gsea.out.file <- file.path(out.folder, "GSEA_enrich_result.csv")
     utils::write.csv(gsea.info, file = gsea.out.file, row.names = FALSE)
+    return(NULL)
   } else {
     all_results[["gsea"]] <- gsea
     all_results[["table"]] <- gsea.info
     all_results[["geneSorted"]] <- gene.list.sort
+    return(all_results)
   }
-  return(all_results)
 }
 
 #' Visualize GSEA Results.

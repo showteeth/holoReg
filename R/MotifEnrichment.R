@@ -70,6 +70,10 @@ RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   if (is.null(out.folder)) {
     out.folder <- getwd()
   }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
   # get findMotifsGenome.pl path
   if (is.null(homer.path)) {
     # detect findMotifsGenome.pl path
@@ -136,6 +140,10 @@ RunSTREME <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   # prepare output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
+  }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
   }
   # prepare software path
   # get samtools path
@@ -376,6 +384,10 @@ MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
   # prepare output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
+  }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
   }
   # run tomtom
   tomtom.cmd <- paste(tomtom.path, "-oc", file.path(out.folder, "tomtom"), tomtom.paras, motif.file, known.motif)

@@ -13,7 +13,8 @@ EnrichPlot(
   str.width = 30,
   plot.type = c("bar", "dot"),
   save = FALSE,
-  plot.size = c(7, 9)
+  plot.size = c(7, 9),
+  out.folder = NULL
 )
 }
 \arguments{
@@ -37,6 +38,8 @@ Used when \code{signif} is not NULL. Default: c("grey", "red").}
 \item{save}{Logical value, whether to save all results. Default: FALSE.}
 
 \item{plot.size}{Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).}
+
+\item{out.folder}{Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).}
 }
 \value{
 If \code{save} is TRUE, return NULL, else return a ggplot2 object.

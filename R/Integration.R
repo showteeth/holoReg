@@ -945,11 +945,15 @@ InteFE <- function(inte.res, fe.key, org.anno.list, gene.key = NULL, gene.type =
   if (!"OrgDB" %in% org.anno.names) {
     stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
+    if (!dir.exists(out.folder)) {
+      message(out.folder, " does not exist, create automatically!")
+      dir.create(out.folder, recursive = TRUE)
+    }
     SingleFE(
       genes = inte.genes, out.folder = out.folder, regulation = fe.key, org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,

@@ -679,11 +679,15 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
   if (!"OrgDB" %in% org.anno.names) {
     stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
-  # set output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
   if (save) {
+    # set output folder
+    if (is.null(out.folder)) {
+      out.folder <- getwd()
+    }
+    if (!dir.exists(out.folder)) {
+      message(out.folder, " does not exist, create automatically!")
+      dir.create(out.folder, recursive = TRUE)
+    }
     # for positive
     SingleFE(
       genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
