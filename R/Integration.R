@@ -891,7 +891,7 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @param save Logical value, whether to save all results. Default: TRUE.
 #' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
 #'
-#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn result dataframe.
+#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return result dataframe.
 #' @importFrom magrittr %>%
 #' @importFrom AnnotationDbi columns
 #' @importFrom dplyr filter
@@ -903,6 +903,8 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @import ggplot2
 #' @importFrom stringr str_wrap
 #' @importFrom patchwork wrap_plots
+#' @importFrom tidyr separate_rows
+#' @importFrom rlang .data
 #' @export
 #'
 #' @examples

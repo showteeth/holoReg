@@ -55,7 +55,7 @@ Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 \item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
 }
 \value{
-If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else retutn result dataframe.
+If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return result dataframe.
 }
 \description{
 GO Enrichment on Integrated Results.

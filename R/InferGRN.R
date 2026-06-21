@@ -1302,3 +1302,97 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
   }
   return(trait.me.plot)
 }
+
+#' GO Enrichment on Module Genes.
+#'
+#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
+#' @param module.vec Vector contains modules for GO enrichment analysis. Default: NULL (all modules).
+#' @param gene.type Gene name type corresponding to \code{wgcna.res$module.gene.df$Gene}. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG, Default: ENSEMBL.
+#' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
+#' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
+#' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
+#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param show.term Number of enrichment term to show. Default: 15.
+#' @param str.width Length of enrichment term in plot. Default: 30.
+#' @param plot.resolution Resolution of plot. Default: 300.
+#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
+#' @param save Logical value, whether to save all results. Default: TRUE.
+#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#'
+#' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
+#' @importFrom magrittr %>%
+#' @importFrom AnnotationDbi columns
+#' @importFrom dplyr filter
+#' @importFrom clusterProfiler enrichGO filter
+#' @importFrom stats na.omit
+#' @importFrom utils write.table
+#' @importFrom enrichplot dotplot
+#' @importFrom grDevices pdf dev.off
+#' @import ggplot2
+#' @importFrom stringr str_wrap
+#' @importFrom patchwork wrap_plots
+#' @export
+#'
+ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "ENSEMBL",
+                     go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
+                     padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
+                     show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9),
+                     save = FALSE, out.folder = NULL) {
+  # check parameter
+  gene.type <- match.arg(arg = gene.type)
+  go.type <- match.arg(arg = go.type)
+  padj.method <- match.arg(arg = padj.method)
+  # module-gene dataframe
+  module.gene.df <- wgcna.res$module.gene.df
+  all.modules <- unique(module.gene.df$Module)
+  # filter module
+  if (!is.null(module.vec)) {
+    valid.modules <- intersect(module.vec, all.modules)
+    if (length(valid.modules) > 0) {
+      message("Detect valid modules: ", paste0(valid.modules, collapse = ", "))
+      sub.module.df <- module.gene.df[module.gene.df$Module %in% valid.modules, ]
+      module.genes.list <- split(sub.module.df$Gene, sub.module.df$Module)
+    } else {
+      stop("Invalid modules: ", paste0(module.vec, collapse = ", "), ". Available modules: ", paste0(all.modules, collapse = ", "))
+    }
+  } else {
+    message("Perform GO enrichment analysis on all modules: ", paste0(all.modules, collapse = ", "))
+    module.genes.list <- split(module.gene.df$Gene, module.gene.df$Module)
+  }
+  # set output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  # functional enrichment
+  if (save) {
+    module.fe.list <- lapply(names(module.genes.list), function(x) {
+      x.out.folder <- file.path(out.folder, x)
+      dir.create(x.out.folder, recursive = TRUE, showWarnings = FALSE)
+      SingleFE(module.genes.list[[x]],
+        out.folder = x.out.folder, regulation = x, org.anno.list = org.anno.list,
+        gene.type = gene.type, enrich.type = "GO", go.type = go.type,
+        enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method,
+        show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+        plot.size = plot.size, save = save
+      )
+    })
+    return(NULL)
+  } else {
+    module.fe.list <- lapply(names(module.genes.list), function(x) {
+      x.go <- SingleFE(module.genes.list[[x]],
+        out.folder = NULL, regulation = x, org.anno.list = org.anno.list,
+        gene.type = gene.type, enrich.type = "GO", go.type = go.type,
+        enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method,
+        show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+        plot.size = plot.size, save = save
+      )
+      return(x.go$GO)
+    })
+    names(module.fe.list) <- names(module.genes.list)
+    return(module.fe.list)
+  }
+}
