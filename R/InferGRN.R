@@ -1191,3 +1191,114 @@ JaccardSimilarity <- function(gene.vec1, gene.vec2) {
   jaccard.similarity <- common / union
   return(round(jaccard.similarity, 4))
 }
+
+#' Module Eigengene Expression Plot.
+#'
+#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param trait.df Dataframe contains sample trait information.
+#' @param trait.col Column in \code{trait.df} that represents sample trait information.
+#' @param module.vec Vector contains modules to plot. Default: NULL (all modules).
+#' @param type Plot type, chosen from boxplot, violin, ridge. Default: boxplot.
+#' @param fill.color.vec Color to fill the plot, the length should be the same as the length of the value of \code{trait.df$trait.col}.
+#' Default: NULL.
+#' @param scale Logical value, whether to scale the MEs. Default: TRUE.
+#'
+#' @return A ggplot object.
+#' @import ggplot2
+#' @importFrom scales rescale
+#' @importFrom reshape2 melt
+#' @importFrom ggridges geom_density_ridges position_points_jitter
+#' @export
+#'
+MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
+                   type = c("boxplot", "violin", "ridge"), fill.color.vec = NULL, scale = TRUE) {
+  # check parameter
+  type <- match.arg(arg = type)
+  # check columns
+  if (!trait.col %in% colnames(trait.df)) {
+    stop(trait.col, " does not exist. Available columns: ", paste(colnames(trait.df), collapse = ", "))
+  }
+  # MEs
+  mes <- wgcna.res$net$MEs
+  if (scale) {
+    mes <- apply(mes, 2, scales::rescale)
+  }
+  # check samples
+  valid.samples <- rownames(mes)
+  check.samples <- intersect(valid.samples, rownames(trait.df))
+  if (length(check.samples) != length(valid.samples)) {
+    stop(
+      "trait.df (rownames) may have lost some samples：",
+      paste0(setdiff(valid.samples, check.samples), collapse = ", ")
+    )
+  }
+  trait.df <- trait.df[valid.samples, trait.col, drop = FALSE]
+  colnames(trait.df) <- c("Condition")
+  # merge
+  trait.me <- merge(trait.df, mes, by = 0, all = TRUE)
+  colnames(trait.me) <- gsub(pattern = "Row.names", replacement = "Sample", x = colnames(trait.me))
+  # long data
+  trait.me.long <- reshape2::melt(trait.me,
+    id.vars = c("Sample", trait.col),
+    variable.name = "Module", value.name = "ME"
+  )
+  all.modules <- unique(trait.me.long$Module)
+  # filter module
+  if (!is.null(module.vec)) {
+    valid.modules <- intersect(module.vec, all.modules)
+    if (length(valid.modules) > 0) {
+      message("Detect valid modules: ", paste0(valid.modules, collapse = ", "))
+      trait.me.used <- trait.me.long[trait.me.long$Module %in% valid.modules, ]
+    } else {
+      stop("Invalid modules: ", paste0(module.vec, collapse = ", "), ". Available modules: ", paste0(all.modules, collapse = ", "))
+    }
+  } else {
+    trait.me.used <- trait.me.long
+  }
+  # plot
+  if (type == "boxplot") {
+    trait.me.plot <-
+      ggplot(trait.me.used, aes(x = Module, y = ME, fill = Condition)) +
+      geom_boxplot() +
+      theme_classic() +
+      theme(legend.position = "bottom") +
+      guides(fill = guide_legend(title = trait.col))
+  } else if (type == "violin") {
+    trait.me.plot <-
+      ggplot(trait.me.used, aes(x = Module, y = ME, fill = Condition)) +
+      geom_violin() +
+      theme_classic() +
+      theme(legend.position = "bottom") +
+      guides(fill = guide_legend(title = trait.col))
+  } else if (type == "ridge") {
+    trait.me.plot <-
+      ggplot(trait.me.used, aes(x = ME, y = Module, color = Condition, point_color = Condition, fill = Condition)) +
+      ggridges::geom_density_ridges(
+        jittered_points = TRUE, scale = .95, rel_min_height = .01, point_shape = "|", point_size = 3,
+        position = ggridges::position_points_jitter(height = 0), alpha = 0.75
+      ) +
+      coord_cartesian(clip = "off") +
+      labs(y = "") +
+      theme_ridges(center = TRUE) +
+      theme(legend.position = "bottom") +
+      guides(fill = guide_legend(title = trait.col, override.aes = list(color = NA, point_color = NA)))
+  }
+  # prepare color
+  if (!is.null(fill.color.vec)) {
+    if (length(fill.color.vec) != length(unique(trait.me.used$Condition))) {
+      warning("The length of fill.color.vec: ", length(fill.color.vec), " is different from the value length of trait.col: ", length(unique(trait.me.used$Condition)), ", use default colors.")
+      trait.me.plot <- trait.me.plot
+    } else {
+      if (type %in% c("boxplot", "violin")) {
+        trait.me.plot <- trait.me.plot + scale_fill_manual(values = fill.color.vec)
+      } else {
+        trait.me.plot <- trait.me.plot + scale_fill_manual(values = fill.color.vec) +
+          scale_color_manual(values = fill.color.vec, guide = "none") +
+          scale_discrete_manual("point_color", values = fill.color.vec, guide = "none")
+      }
+    }
+  } else {
+    trait.me.plot <- trait.me.plot
+  }
+  return(trait.me.plot)
+}

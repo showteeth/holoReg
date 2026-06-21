@@ -1,7 +1,7 @@
 # DEbPeak 2.0.1
 ## New features
 * Added `RunBETA` to integrate RNA-seq and ChIP-seq with BETA2.
-* Added `RunWGCNA`, `ExportWGCNANetwork`, `ModuleCompare`.
+* Added `RunWGCNA`, `ExportWGCNANetwork`, `ModuleCompare`, `MEPlot`.
 
 -------------
 
