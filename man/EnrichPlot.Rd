@@ -12,8 +12,8 @@ EnrichPlot(
   fill.color = "red",
   str.width = 30,
   plot.type = c("bar", "dot"),
-  plot.size = c(7, 9),
-  save = FALSE
+  save = FALSE,
+  plot.size = c(7, 9)
 )
 }
 \arguments{
@@ -34,9 +34,9 @@ Used when \code{signif} is not NULL. Default: c("grey", "red").}
 
 \item{plot.type}{The type of the plot, choose from bar and dot. Default: bar.}
 
-\item{plot.size}{Vector contains width (first element) and height (second element). Default: c(7, 9).}
-
 \item{save}{Logical value, whether to save all results. Default: FALSE.}
+
+\item{plot.size}{Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).}
 }
 \value{
 If \code{save} is TRUE, return NULL, else return a ggplot2 object.

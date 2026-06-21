@@ -615,10 +615,9 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
-#' @param plot.resolution Resolution of plot. Default: 300.
-#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
 #' @param save Logical value, whether to save all results. Default: FALSE.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom tibble rownames_to_column
@@ -658,7 +657,7 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                       padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                      show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9), save = FALSE, out.folder = NULL) {
+                      show.term = 15, str.width = 30, save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameter
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
@@ -689,14 +688,14 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
     SingleFE(
       genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     # for negative
     SingleFE(
       genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     return(NULL)
@@ -706,14 +705,14 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
     loading.positive.go <- SingleFE(
       genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     # for negative
     loading.negative.go <- SingleFE(
       genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     loading.go.results[["Positive"]] <- loading.positive.go$GO

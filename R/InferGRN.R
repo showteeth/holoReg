@@ -1316,10 +1316,9 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
-#' @param plot.resolution Resolution of plot. Default: 300.
-#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
 #' @param save Logical value, whether to save all results. Default: TRUE.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom magrittr %>%
@@ -1338,8 +1337,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "ENSEMBL",
                      go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                      padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                     show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9),
-                     save = FALSE, out.folder = NULL) {
+                     show.term = 15, str.width = 30, save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameter
   gene.type <- match.arg(arg = gene.type)
   go.type <- match.arg(arg = go.type)
@@ -1374,8 +1372,7 @@ ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "E
         out.folder = x.out.folder, regulation = x, org.anno.list = org.anno.list,
         gene.type = gene.type, enrich.type = "GO", go.type = go.type,
         enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-        padj.method = padj.method,
-        show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
         plot.size = plot.size, save = save
       )
     })
@@ -1386,8 +1383,7 @@ ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "E
         out.folder = NULL, regulation = x, org.anno.list = org.anno.list,
         gene.type = gene.type, enrich.type = "GO", go.type = go.type,
         enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-        padj.method = padj.method,
-        show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
         plot.size = plot.size, save = save
       )
       return(x.go$GO)

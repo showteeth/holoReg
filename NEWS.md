@@ -3,6 +3,9 @@
 * Added `RunBETA` to integrate RNA-seq and ChIP-seq with BETA2.
 * Added `RunWGCNA`, `ExportWGCNANetwork`, `ModuleCompare`, `MEPlot`, `ModuleFE`.
 
+## Minor changes
+* Changed `VisGSEA` to `GSEAPlot`.
+
 -------------
 
 # DEbPeak 2.0.0

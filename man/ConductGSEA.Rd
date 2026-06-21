@@ -41,7 +41,7 @@ If provided, use this instead of \code{gmt.file}. Default: NULL.}
 
 \item{save}{Logical value, whether to save results. Default: FALSE.}
 
-\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
+\item{out.folder}{Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).}
 
 \item{...}{Parameters for \code{\link{GSEA}}. For example, add "seed = TRUE" to make result reproducible.}
 }

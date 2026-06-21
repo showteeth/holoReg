@@ -16,8 +16,8 @@ ConductFE(
   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
   show.term = 15,
   str.width = 30,
-  plot.size = c(7, 9),
   save = FALSE,
+  plot.size = c(7, 9),
   out.folder = NULL
 )
 }
@@ -48,11 +48,11 @@ Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG, Default: ENSEMBL.}
 
 \item{str.width}{Length of enrichment term in plot. Default: 30.}
 
-\item{plot.size}{Vector contains width (first element) and height (second element). Default: c(7, 9).}
-
 \item{save}{Logical value, whether to save all results. Default: FALSE.}
 
-\item{out.folder}{Folder to save enrichment results. Default: NULL (current wording directory).}
+\item{plot.size}{Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).}
+
+\item{out.folder}{Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).}
 }
 \value{
 If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.

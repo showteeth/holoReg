@@ -45,7 +45,7 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
                      enrich.type = c("ALL", "GO", "KEGG"), go.type = c("ALL", "BP", "MF", "CC"),
                      enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                      padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                     show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9), save = FALSE) {
+                     show.term = 15, str.width = 30, plot.size = c(7, 9), save = FALSE) {
   # remove ENS gene version information
   if (all(grepl("^ENS", genes))) {
     genes <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = genes)
@@ -398,9 +398,9 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
-#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
 #' @param save Logical value, whether to save all results. Default: FALSE.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 #' @importFrom magrittr %>%
@@ -453,7 +453,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
                       enrich.type = c("ALL", "GO", "KEGG"), go.type = c("ALL", "BP", "MF", "CC"),
                       enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                       padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                      show.term = 15, str.width = 30, plot.size = c(7, 9), save = FALSE, out.folder = NULL) {
+                      show.term = 15, str.width = 30, save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameter
   enrich.type <- match.arg(arg = enrich.type)
   go.type <- match.arg(arg = go.type)
@@ -565,7 +565,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
     SingleFE(
       genes = up.degs, out.folder = out.folder, regulation = "Up", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
 
@@ -573,7 +573,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
     SingleFE(
       genes = down.degs, out.folder = out.folder, regulation = "Down", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
 
@@ -584,14 +584,14 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
     up.go.results <- SingleFE(
       genes = up.degs, out.folder = out.folder, regulation = "Up", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     # conduct GO and KEGG analysis for DOWN regulated genes
     down.go.results <- SingleFE(
       genes = down.degs, out.folder = out.folder, regulation = "Down", org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = enrich.type, go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     go.results[["Up"]] <- up.go.results
@@ -612,8 +612,8 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' @param fill.color Color used to color the geom when \code{signif} is NULL. Default: "red".
 #' @param str.width Length of enrichment term in plot. If NULL, use raw length. Default: 30.
 #' @param plot.type The type of the plot, choose from bar and dot. Default: bar.
-#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
 #' @param save Logical value, whether to save all results. Default: FALSE.
+#' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
 #'
 #' @return If \code{save} is TRUE, return NULL, else return a ggplot2 object.
 #' @importFrom magrittr %>%
@@ -660,7 +660,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' EnrichPlot(fe.res = fe.res$Up$GO$table, signif = NULL, fill.color = "red", plot.type = "dot")
 EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec = c("grey", "red"),
                        fill.color = "red", str.width = 30, plot.type = c("bar", "dot"),
-                       plot.size = c(7, 9), save = FALSE) {
+                       save = FALSE, plot.size = c(7, 9)) {
   # check parameters
   plot.type <- match.arg(arg = plot.type)
   # create dataframe
@@ -771,7 +771,7 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #' @param pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param save Logical value, whether to save results. Default: FALSE.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #' @param ... Parameters for \code{\link{GSEA}}. For example, add "seed = TRUE" to make result reproducible.
 #'
 #' @return NULL or list contains GSEA object ('gsea'), GSEA table (table), sorted genes for GSEA (geneSorted) (\code{save} is FALSE)
@@ -954,8 +954,8 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
 #'   pvalue = 0.05, save = FALSE, seed = TRUE
 #' )
 #' # visualize the results
-#' VisGSEA(gsea.res = gsea.results$gsea, gs.id = c("GOBP_RESPONSE_TO_CHEMOKINE", "GOBP_EPITHELIAL_CELL_PROLIFERATION"))
-VisGSEA <- function(gsea.res, gs.id = NULL, ...) {
+#' GSEAPlot(gsea.res = gsea.results$gsea, gs.id = c("GOBP_RESPONSE_TO_CHEMOKINE", "GOBP_EPITHELIAL_CELL_PROLIFERATION"))
+GSEAPlot <- function(gsea.res, gs.id = NULL, ...) {
   # check results
   if (is.null(gs.id)) {
     stop("Please provide gene set id with gs.id!")

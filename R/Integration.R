@@ -886,10 +886,9 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
-#' @param plot.resolution Resolution of plot. Default: 300.
-#' @param plot.size Vector contains width (first element) and height (second element). Default: c(7, 9).
 #' @param save Logical value, whether to save all results. Default: TRUE.
-#' @param out.folder Folder to save enrichment results. Default: NULL (current wording directory).
+#' @param plot.size Vector contains the width (first element) and height (second element) of saved plots. Used when \code{save} is TRUE. Default: c(7, 9).
+#' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #'
 #' @return If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return result dataframe.
 #' @importFrom magrittr %>%
@@ -918,8 +917,7 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 InteFE <- function(inte.res, fe.key, org.anno.list, gene.key = NULL, gene.type = "ENSEMBL",
                    go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                    padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
-                   show.term = 15, str.width = 30, plot.resolution = 300, plot.size = c(7, 9),
-                   save = FALSE, out.folder = NULL) {
+                   show.term = 15, str.width = 30, save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameter
   go.type <- match.arg(arg = go.type)
   padj.method <- match.arg(arg = padj.method)
@@ -955,7 +953,7 @@ InteFE <- function(inte.res, fe.key, org.anno.list, gene.key = NULL, gene.type =
     SingleFE(
       genes = inte.genes, out.folder = out.folder, regulation = fe.key, org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     return(NULL)
@@ -963,7 +961,7 @@ InteFE <- function(inte.res, fe.key, org.anno.list, gene.key = NULL, gene.type =
     inte.go.results <- SingleFE(
       genes = inte.genes, out.folder = out.folder, regulation = fe.key, org.anno.list = org.anno.list, gene.type = gene.type,
       enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width, plot.resolution = plot.resolution,
+      padj.method = padj.method, show.term = show.term, str.width = str.width,
       plot.size = plot.size, save = save
     )
     return(inte.go.results$GO)
