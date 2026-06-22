@@ -135,8 +135,8 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     )
     # quality control
     message("Conduct quality control on count matrix!")
-    cpm.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
-    saturation.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = gene.count.filter)
+    cpm.plot <- CountQC(daobj = raw.dds, group.key = group.key, type = "cpm")
+    saturation.plot <- CountQC(daobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = gene.count.filter)
 
     # filter with counts and save results to dds
     gc.keep.genes <- rowSums(DESeq2::counts(raw.dds, normalized = FALSE)) >= gene.count.filter
@@ -144,15 +144,15 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     message("Remove ", nrow(raw.dds) - nrow(dds), " genes with total counts smaller than: ", gene.count.filter, ". Remain ", nrow(dds), " genes.")
 
     message("Conduct quality control on samples!")
-    sample.correlation.plot <- SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
+    sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, anno.key = group.key)
 
     message("Conduct PCA analysis!")
     pca.results <- QCPCA(
-      deobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method,
-      batch = batch, raw.deobj = raw.dds, min.count = gene.count.filter,
+      daobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method,
+      batch = batch, raw.daobj = raw.dds, min.count = gene.count.filter,
       outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
     )
-    dds <- pca.results$deobj
+    dds <- pca.results$daobj
     pca.plot <- pca.results$plot
 
     # filter gene by fraction

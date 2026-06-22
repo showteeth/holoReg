@@ -1,9 +1,9 @@
 #' Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 #'
 #' @param genome Genome FASTA files (suitable for both HOMER and STREME) or pre-build genome info (e.g. mm10, suitable for HOMER).
-#' @param peak.df Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{AnnoPeak$df}.
+#' @param peak.df Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{PeakAnno$df}.
 #' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
-#' @param diff.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param diff.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
 #' @param inte.res Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbCA}.
@@ -218,7 +218,7 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
     stop("Please provide one of peak.df, diff.list and inte.res!")
   }
   if (!is.null(peak.df)) {
-    message("Run motif discovery on consensus peaks (output by GetConsensusPeak/AnnoPeak$df)!")
+    message("Run motif discovery on consensus peaks (output by GetConsensusPeak/PeakAnno$df)!")
     # check peak.df
     valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(peak.df))
     if (length(valid.chr) == 0) {

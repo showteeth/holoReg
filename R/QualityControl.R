@@ -59,7 +59,7 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 
 #' Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param type QC plot type, chosen from saturation and cpm. Default: saturation.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 0. . This parameter is used by type "saturation".
@@ -91,23 +91,23 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
 #' )
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
-CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.count = 0, ndepth = 10,
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
+CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.count = 0, ndepth = 10,
                     cat.colors = NULL, ...) {
   # check parameters, default：saturation
   type <- match.arg(arg = type)
 
   # identify analysis method
-  if (class(deobj) == "DGEList") {
-    message("The deobj is from edgeR (DGEList)!")
-    counts.matrix <- deobj$counts
-    metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList)!")
+    counts.matrix <- daobj$counts
+    metadata <- as.data.frame(daobj$samples) %>% tibble::rownames_to_column(var = "Sample")
     group.key <- "group"
-  } else if (class(deobj) == "DESeqDataSet") {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
-    counts.matrix <- DESeq2::counts(deobj, normalized = FALSE)
-    metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+  } else if (class(daobj) == "DESeqDataSet") {
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
+    counts.matrix <- DESeq2::counts(daobj, normalized = FALSE)
+    metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
@@ -222,21 +222,21 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
   }
 }
 
-# CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.count = 0, ndepth = 10,
+# CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.count = 0, ndepth = 10,
 #                     cat.colors = NULL, legend.col = NULL, legend.inset = -0.2, ...) {
 #   # check parameters, default：saturation
 #   type <- match.arg(arg = type)
 #
 #   # identify analysis method
-#   if (class(deobj) == "DGEList") {
+#   if (class(daobj) == "DGEList") {
 #     message("Differential expression analysis with edgeR!")
-#     counts.matrix <- deobj$counts
-#     metadata <- as.data.frame(deobj$samples) %>% tibble::rownames_to_column(var = "Sample")
+#     counts.matrix <- daobj$counts
+#     metadata <- as.data.frame(daobj$samples) %>% tibble::rownames_to_column(var = "Sample")
 #     group.key <- "group"
-#   } else if (class(deobj) == "DESeqDataSet") {
+#   } else if (class(daobj) == "DESeqDataSet") {
 #     message("Differential expression analysis with DESeq2!")
-#     counts.matrix <- DESeq2::counts(deobj, normalized = FALSE)
-#     metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+#     counts.matrix <- DESeq2::counts(daobj, normalized = FALSE)
+#     metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
 #   } else {
 #     stop("Input object is either DESeq2 or edgeR results!")
 #   }
@@ -269,7 +269,7 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 
 #' Quality Control on Samples based on Euclidean Distance and Pearson Correlation Coefficient.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param used.gene Gene(s) used. Default: NULL.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -300,31 +300,31 @@ CountQC <- function(deobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' )
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
-SampleQC <- function(deobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC <- function(daobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                      anno.key = NULL, ...) {
   # check parameter
   transform.method <- match.arg(arg = transform.method)
 
   # identify analysis method
-  if (class(deobj) == "DGEList") {
-    message("The deobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
     # convert to DESeqDataSet
-    deobj <- DEFormats::as.DESeqDataSet(deobj)
-  } else if (class(deobj) == "DESeqDataSet") {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    daobj <- DEFormats::as.DESeqDataSet(daobj)
+  } else if (class(daobj) == "DESeqDataSet") {
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
   # remove sample
   if (!is.null(remove.sample)) {
-    valid.sample <- setdiff(colnames(deobj), remove.sample)
-    deobj <- deobj[, valid.sample]
+    valid.sample <- setdiff(colnames(daobj), remove.sample)
+    daobj <- daobj[, valid.sample]
   }
   # get metadata
-  metadata <- as.data.frame(SummarizedExperiment::colData(deobj))
+  metadata <- as.data.frame(SummarizedExperiment::colData(daobj))
   # get transformed data
-  transform.data <- DataTrans(deobj, transform.method)
+  transform.data <- DataTrans(daobj, transform.method)
   trans.data <- SummarizedExperiment::assay(transform.data)
   # select genes data
   if (!is.null(used.gene)) {

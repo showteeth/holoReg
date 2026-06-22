@@ -137,8 +137,8 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   qc.out.folder <- file.path(out.folder, "1.QualityControl")
   dir.create(qc.out.folder, showWarnings = FALSE, recursive = TRUE)
   message("Conduct Quality Control on Count Matrix!")
-  cpm.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "cpm")
-  saturation.plot <- CountQC(deobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = min.count)
+  cpm.plot <- CountQC(daobj = raw.dds, group.key = group.key, type = "cpm")
+  saturation.plot <- CountQC(daobj = raw.dds, group.key = group.key, type = "saturation", ndepth = 6, min.count = min.count)
   grDevices::pdf(file.path(qc.out.folder, "CountQC_CPM.pdf"), width = 10, height = 6)
   print(cpm.plot)
   grDevices::dev.off()
@@ -154,7 +154,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 
   # quality control on samples (filtered dds)
   message("Conduct Quality Control on Samples!")
-  sample.correlation.plot <- SampleQC(deobj = dds, transform.method = transform.method, anno.key = group.key)
+  sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, anno.key = group.key)
   grDevices::pdf(file.path(qc.out.folder, "SampleQC_ED_PCC.pdf"), width = 20, height = 10)
   print(sample.correlation.plot)
   grDevices::dev.off()
@@ -162,10 +162,10 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   # conduct PCA analysis
   message("Conduct PCA analysis (you can explore the PCA results with function PCABasic, LoadingPlot, and PCA3D)!")
   pca.results <- QCPCA(
-    deobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method, batch = batch, raw.deobj = raw.dds, min.count = min.count,
+    daobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
     outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
   )
-  dds <- pca.results$deobj
+  dds <- pca.results$daobj
   pca.out.folder <- file.path(out.folder, "2.PCA")
   dir.create(pca.out.folder, showWarnings = FALSE, recursive = TRUE)
   grDevices::pdf(file.path(qc.out.folder, "SampleQC_PCA.pdf"), width = 20, height = 15)
@@ -223,11 +223,11 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 
   message("Conduct Differential Analysis (you can explore the DA results with function VolcanoPlot, ScatterPlot, MAPlot, RankPlot, GenePlot, and DEHeatmap.)!")
   da.list <- ConductDA(
-    deobj = dds, group.key = group.key, ref.group = ref.group, min.count = min.count, data.type = data.type,
+    daobj = dds, group.key = group.key, ref.group = ref.group, min.count = min.count, data.type = data.type,
     org.anno.list = org.anno.list, gene.type = gene.type, target.gene.type = target.gene.type,
     peak.anno.key = peak.anno.key, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold
   )
-  dds <- da.list$deobj
+  dds <- da.list$daobj
   groups <- unique(as.character(dds@colData[, group.key]))
   treat.group <- setdiff(groups, ref.group)
   # create output folder
@@ -254,7 +254,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   )
   # save normalized counts
   message("Export Log2 DESeq2 Normalized Count Matrix (you can change the normalization method (DESeq2, TMM, CPM, RPKM, TPM) via function NormalizedCount)!")
-  normalized.counts <- NormalizedCount(deobj = dds, org.anno.list = org.anno.list, norm.type = "DESeq2")
+  normalized.counts <- NormalizedCount(daobj = dds, org.anno.list = org.anno.list, norm.type = "DESeq2")
   normalized.counts <- as.matrix(log2(normalized.counts + 1))
   utils::write.csv(as.data.frame(normalized.counts),
     file = file.path(deg.results.folder, "normalized_counts.csv")
@@ -274,7 +274,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   return(list(
     QC = qc.li, PCA = list(PCAInfo = pca.info, PCLoadingGene = pc.loading.gene.df),
     DA = list(
-      rawdeobj = raw.dds, deobj = dds, AllResults = da.list$AllResults, SigResults = da.list$SigResults,
+      rawdaobj = raw.dds, daobj = dds, AllResults = da.list$AllResults, SigResults = da.list$SigResults,
       UpSig = da.list$UpSigResults, DownSig = da.list$DownSigResults, NormCounts = normalized.counts, da.list = da.list
     )
   ))
@@ -456,13 +456,13 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 
 #' Conduct Differential Analysis with DESeq2.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{deobj}).
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{daobj}).
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param data.type Input data type. Chosen from RNA, ChIP, ATAC. Default: RNA.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used for gene ID conversion. Default: NULL (skip gene ID conversion).
-#' @param gene.type The gene name type of count matrix in \code{deobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' @param gene.type The gene name type of count matrix in \code{daobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
@@ -472,7 +472,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
 #'
-#' @return List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
+#' @return List contains daobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
 #' @importFrom magrittr %>%
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom DESeq2 counts DESeq results
@@ -494,17 +494,17 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -517,7 +517,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' da.list$UpSigResults
 #' # down-regulated results
 #' da.list$DownSigResults
-ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10, data.type = c("RNA", "ChIP", "ATAC"),
+ConductDA <- function(daobj, group.key = NULL, ref.group = NULL, min.count = 10, data.type = c("RNA", "ChIP", "ATAC"),
                       org.anno.list = NULL, gene.type = "ENSEMBL", target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
@@ -526,32 +526,32 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
   peak.anno.key <- match.arg(arg = peak.anno.key)
 
   # identify analysis method
-  if (class(deobj) == "DGEList") {
-    message("The deobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
     # convert to DESeqDataSet
-    deobj <- DEFormats::as.DESeqDataSet(deobj)
-  } else if (class(deobj) == "DESeqDataSet") {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    daobj <- DEFormats::as.DESeqDataSet(daobj)
+  } else if (class(daobj) == "DESeqDataSet") {
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
 
   # filter with counts and save results to dds
-  message("Raw gene number: ", nrow(deobj))
-  keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
-  deobj <- deobj[keep.genes, ]
-  message("Gene number after filtered with counts bigger than ", min.count, " : ", nrow(deobj))
+  message("Raw gene number: ", nrow(daobj))
+  keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
+  daobj <- daobj[keep.genes, ]
+  message("Gene number after filtered with counts bigger than ", min.count, " : ", nrow(daobj))
 
   # get metadata
-  meta.info <- deobj@colData %>% as.data.frame()
+  meta.info <- daobj@colData %>% as.data.frame()
   # get group key
   if (is.null(group.key)) {
-    dsg.vec <- deobj@design %>% as.character()
+    dsg.vec <- daobj@design %>% as.character()
     dsg <- setdiff(dsg.vec, "~")[1]
     if (!(dsg %in% colnames(meta.info))) {
-      stop("group.key is NULL and the inferred group.key from design of deobj is invalid: ", dsg)
+      stop("group.key is NULL and the inferred group.key from design of daobj is invalid: ", dsg)
     } else {
-      message("group.key is NULL, infer from design of deobj: ", dsg)
+      message("group.key is NULL, infer from design of daobj: ", dsg)
       group.key <- dsg
     }
   }
@@ -563,9 +563,9 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
   }
   treat.group <- setdiff(groups, ref.group)
   # conduct differential expression analysis
-  deobj <- DESeq2::DESeq(deobj)
+  daobj <- DESeq2::DESeq(daobj)
   # extract results
-  dds.results <- DESeq2::results(deobj, contrast = c(group.key, treat.group, ref.group))
+  dds.results <- DESeq2::results(daobj, contrast = c(group.key, treat.group, ref.group))
   dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
 
   # gene ID conversion
@@ -621,7 +621,7 @@ ConductDA <- function(deobj, group.key = NULL, ref.group = NULL, min.count = 10,
 
   # return
   return(list(
-    deobj = deobj, AllResults = dds.results.ordered, SigResults = dds.results.sig,
+    daobj = daobj, AllResults = dds.results.ordered, SigResults = dds.results.sig,
     UpSigResults = dds.results.upsig, DownSigResults = dds.results.downsig, paras = para.list
   ))
 }

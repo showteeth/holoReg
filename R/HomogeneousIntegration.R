@@ -1,8 +1,8 @@
 #' Integrate Two Differential Expression Analysis Results of RNA-seq.
 #'
-#' @param rna1.list The first differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' @param rna1.list The first differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
-#' @param rna2.list The second differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' @param rna2.list The second differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #'
 #' @return Dataframe contains integration results, the 'Type' column contains "Down_Up", "Up_Up", "Down_Down", "Up_Down",
@@ -88,9 +88,9 @@ CheckColumns <- function(df, columns) {
 
 #' Integrate Two Peak Annotation/Differential Analysis Results.
 #'
-#' @param peak1.res The first peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{AnnoPeak$df}) or
+#' @param peak1.res The first peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{PeakAnno$df}) or
 #' differential analysis results (\code{peak.mode} is diff, can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}).
-#' @param peak2.res The second peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{AnnoPeak$df}) or
+#' @param peak2.res The second peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{PeakAnno$df}) or
 #' differential analysis results (\code{peak.mode} is diff, can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}).
 #' @param peak.mode The source of peak-related results, chosen from consensus (peak annotation) and diff (differential analysis).
 #' Default: consensus.
@@ -112,14 +112,14 @@ CheckColumns <- function(df, columns) {
 #' # ChIP-seq data
 #' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
-#' chip.anno <- AnnoPeak(
+#' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
 #' # ATAC-seq data
 #' atac.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
 #' atac.df <- GetConsensusPeak(peak.file = atac.file)
-#' atac.anno <- AnnoPeak(
+#' atac.anno <- PeakAnno(
 #'   peak.df = atac.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )

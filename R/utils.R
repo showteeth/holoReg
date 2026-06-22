@@ -192,7 +192,7 @@ RPKM2TPM <- function(RPKM) {
 
 #' Perform Counts Normalization.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.
 #' @param gene.length.file Gene length file, tab-separated, should contains "Gene" and "Length" columns.
@@ -223,60 +223,60 @@ RPKM2TPM <- function(RPKM) {
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' cpm.normalized.counts <- NormalizedCount(da.list$deobj, norm.type = "CPM")
-NormalizedCount <- function(deobj, org.anno.list = NULL, gene.length.file = NULL,
+#' cpm.normalized.counts <- NormalizedCount(da.list$daobj, norm.type = "CPM")
+NormalizedCount <- function(daobj, org.anno.list = NULL, gene.length.file = NULL,
                             norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM")) {
   # check parameters
   norm.type <- match.arg(arg = norm.type)
 
   # identify analysis method
-  if (class(deobj) == "DGEList") {
+  if (class(daobj) == "DGEList") {
     if (norm.type == "DESeq2") {
       # convert to DESeqDataSet
-      deobj <- DEFormats::as.DESeqDataSet(deobj)
-      if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-        deobj <- DESeq2::estimateSizeFactors(deobj)
+      daobj <- DEFormats::as.DESeqDataSet(daobj)
+      if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+        daobj <- DESeq2::estimateSizeFactors(daobj)
       }
-      normalized.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+      normalized.matrix <- DESeq2::counts(daobj, normalized = TRUE)
       return(normalized.matrix)
     }
-  } else if (class(deobj) == "DESeqDataSet") {
+  } else if (class(daobj) == "DESeqDataSet") {
     if (norm.type == "DESeq2") {
-      if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-        deobj <- DESeq2::estimateSizeFactors(deobj)
+      if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+        daobj <- DESeq2::estimateSizeFactors(daobj)
       }
-      normalized.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+      normalized.matrix <- DESeq2::counts(daobj, normalized = TRUE)
       return(normalized.matrix)
     } else {
       # convert to DGEList
-      deobj <- DEFormats::as.DGEList(deobj)
+      daobj <- DEFormats::as.DGEList(daobj)
     }
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
   # use edgeR to calculate TMM, CPM, TPM and RPKM
   if (norm.type == "TMM") {
-    if (all(deobj$samples$norm.factors == 1)) {
-      deobj <- edgeR::calcNormFactors(deobj)
+    if (all(daobj$samples$norm.factors == 1)) {
+      daobj <- edgeR::calcNormFactors(daobj)
     }
-    normalized.matrix <- edgeR::cpm(deobj, normalized.lib.sizes = TRUE)
+    normalized.matrix <- edgeR::cpm(daobj, normalized.lib.sizes = TRUE)
   } else if (norm.type == "CPM") {
-    normalized.matrix <- edgeR::cpm(deobj$counts)
+    normalized.matrix <- edgeR::cpm(daobj$counts)
   } else if (norm.type %in% c("RPKM", "TPM")) {
     if (!is.null(org.anno.list)) {
       gene.length <- GetGeneLength(org.anno.list = org.anno.list)
@@ -288,7 +288,7 @@ NormalizedCount <- function(deobj, org.anno.list = NULL, gene.length.file = NULL
     } else {
       stop("Calculate RPKM/TPM needs org.anno.list (use PrepareOrgAnno to generate org.anno.list) or gene length file!")
     }
-    raw.counts <- deobj$counts %>%
+    raw.counts <- daobj$counts %>%
       as.data.frame() %>%
       tibble::rownames_to_column(var = "Gene")
     # remove ENS gene version information

@@ -1,8 +1,8 @@
 #' Integrate Differential Expression Results with Peak Annotation/Differential Expression Results.
 #'
-#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
-#' @param peak.res Peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{AnnoPeak$df}) or
+#' @param peak.res Peak-related results contains all peak annotations (\code{peak.mode} is consensus, can be obtained through \code{PeakAnno$df}) or
 #' differential analysis results (\code{peak.mode} is diff, can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}).
 #' @param peak.mode The source of peak-related results, chosen from consensus (peak annotation) and diff (differential analysis).
 #' Default: consensus.
@@ -42,7 +42,7 @@
 #' # ChIP-seq
 #' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
-#' chip.anno <- AnnoPeak(
+#' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
@@ -341,7 +341,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 
 #' Get Genes Near Differential Peaks.
 #'
-#' @param peak.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param peak.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param gene.key Column name in \code{peak.list$AllResults} to keep. Default: NULL.
@@ -374,18 +374,18 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = enhancer.dds, group.key = "Condition", type = "cpm")
-#' CountQC(deobj = enhancer.dds, group.key = "Condition", type = "saturation")
+#' CountQC(daobj = enhancer.dds, group.key = "Condition", type = "cpm")
+#' CountQC(daobj = enhancer.dds, group.key = "Condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = enhancer.dds, transform.method = "rlog", anno.key = "Condition")
+#' SampleQC(daobj = enhancer.dds, transform.method = "rlog", anno.key = "Condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = enhancer.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = enhancer.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "Condition"
 #' )
 #' # differential analysis
 #' peak.list <-
-#'   ConductDA(pca.list$deobj,
+#'   ConductDA(pca.list$daobj,
 #'     group.key = "Condition", ref.group = "SHAM", min.count = 0,
 #'     data.type = "ATAC", peak.anno.key = "All",
 #'     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",
@@ -491,7 +491,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 
 #' Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq.
 #'
-#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param chip.peak.res Dataframe contains peak annotation results of ChIP-seq data.
 #' @param atac.peak.res Dataframe contains peak annotation results of ATAC-seq data.
@@ -525,7 +525,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' # ChIP-seq
 #' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
-#' chip.anno <- AnnoPeak(
+#' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
@@ -546,7 +546,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' # ATAC-seq data
 #' atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
 #' atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
-#' atac.peak.anno <- AnnoPeak(
+#' atac.peak.anno <- PeakAnno(
 #'   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
@@ -760,11 +760,11 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
 
 #' Integrate RNA-seq and ChIP-seq with BETA2.
 #'
-#' @param rna.list Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param peak.res Dataframe contains peaks. When \code{use.peak.cols} is 3, the first three columns should be "chrom", "chromStart", "chromEnd".
 #' When \code{use.peak.cols} is 5, the first five columns should be chrom", "chromStart", "chromEnd", "name", "score".
-#' Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{AnnoPeak$df} (\code{use.peak.cols} is 3).
+#' Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{PeakAnno$df} (\code{use.peak.cols} is 3).
 #' @param gene.key Column name in \code{rna.list$AllResults} to use, should match #name or name2 (add \code{--gname2} in \code{beta.paras}) of corresponding \code{genome} file.
 #' For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (ENSEMBl or ENTREZID), should set \code{gene.key} to "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
 #' For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to NULL and add \code{--gname2} in \code{beta.paras}. Default: NULL.

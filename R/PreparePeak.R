@@ -115,7 +115,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   colnames(peak.df) <- c("chr", "start", "stop")
   peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$stop, sep = "-"), sep = ":")
   # peak annotation
-  peak.anno <- AnnoPeak(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
+  peak.anno <- PeakAnno(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
   peak.anno.df <- peak.anno$df
   # change anno type
   peak.anno.df <- peak.anno.df %>%

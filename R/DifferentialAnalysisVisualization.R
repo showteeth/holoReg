@@ -1,6 +1,6 @@
 #' Extract Differential Analysis Results (change the signif, signif.threshold, l2fc.threshold).
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ConductDESeq2$DA$da.list}.
 #' @param signif Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
 #' For edgeR results, can be chosen from FDR, PValue. Default: padj.
@@ -26,17 +26,17 @@
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -82,7 +82,7 @@ ExtractDA <- function(da.list, signif = "padj", signif.threshold = 0.05, l2fc.th
   }
   # extract the results
   if ("FDR" %in% colnames(deres)) {
-    message("The deobj is from edgeR (DGEList)!")
+    message("The daobj is from edgeR (DGEList)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -103,7 +103,7 @@ ExtractDA <- function(da.list, signif = "padj", signif.threshold = 0.05, l2fc.th
       tidyr::drop_na(regulation)
     de.df[[signif]] <- -log10(de.df[[signif]])
   } else if ("padj" %in% colnames(deres)) {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -160,7 +160,7 @@ CheckDataParas <- function(da.list, rd, rp, name = "da.list") {
 PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1, label.key = NULL) {
   deres <- as.data.frame(deres)
   if ("FDR" %in% colnames(deres)) {
-    message("The deobj is from edgeR (DGEList)!")
+    message("The daobj is from edgeR (DGEList)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -177,7 +177,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
         purrr::set_names(c("Gene", "log2FoldChange", "abundance", "signif", label.key))
     }
   } else if ("padj" %in% colnames(deres)) {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
     if (!signif %in% colnames(deres)) {
       stop(paste0(signif, " is not valid!"))
     }
@@ -218,7 +218,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 
 #' Volcano Plot for Differential Analysis Results.
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param point.alpha Transparency of points. Default: 0.6.
@@ -258,17 +258,17 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -420,7 +420,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 
 #' Scatter Plot for Differential Analysis Results.
 #'
-#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param base The base of logarithms. Default: 10.
@@ -458,17 +458,17 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -481,11 +481,11 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
   # check required data and paras
   CheckDataParas(
-    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    da.list = da.list, rd = c("daobj", "AllResults", "paras"),
     rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
   )
   # prepare the input
-  deobj <- da.list$deobj
+  daobj <- da.list$daobj
   deres <- da.list$AllResults %>% as.data.frame()
   group.key <- da.list$paras$group.key
   ref.group <- da.list$paras$ref.group
@@ -493,11 +493,11 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
   signif.threshold <- da.list$paras$signif.threshold
   l2fc.threshold <- da.list$paras$l2fc.threshold
   # get count matrix and metadata
-  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-    deobj <- DESeq2::estimateSizeFactors(deobj)
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+    daobj <- DESeq2::estimateSizeFactors(daobj)
   }
-  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
-  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+  counts.matrix <- DESeq2::counts(daobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref condition
   groups <- unique(as.character(metadata[, group.key]))
   # get mean matrix
@@ -639,7 +639,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 
 #' MA Plot for Differential Analysis Results.
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param point.alpha Transparency of points. Default: 0.6.
@@ -674,17 +674,17 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -826,7 +826,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 
 #' Rank Plot for Differential Analysis Results.
 #'
-#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param point.alpha Transparency of points. Default: 0.6.
@@ -860,17 +860,17 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -1006,7 +1006,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 
 #' Gene Expression or Peak Accessibility/Binding Plot.
 #'
-#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param feature.df Dataframe contains genes/peaks (should be in the Gene column) to show.
@@ -1043,17 +1043,17 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -1067,11 +1067,11 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
                            plot.col = 2, scales = "free", legend.pos = "top") {
   # check required data and paras
   CheckDataParas(
-    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    da.list = da.list, rd = c("daobj", "AllResults", "paras"),
     rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
   )
   # prepare the input
-  deobj <- da.list$deobj
+  daobj <- da.list$daobj
   deres <- da.list$AllResults %>% as.data.frame()
   group.key <- da.list$paras$group.key
   ref.group <- da.list$paras$ref.group
@@ -1079,11 +1079,11 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
   signif.threshold <- da.list$paras$signif.threshold
   l2fc.threshold <- da.list$paras$l2fc.threshold
   # get count matrix and metadata
-  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-    deobj <- DESeq2::estimateSizeFactors(deobj)
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+    daobj <- DESeq2::estimateSizeFactors(daobj)
   }
-  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
-  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+  counts.matrix <- DESeq2::counts(daobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref and treat condition
   groups <- unique(as.character(metadata[, group.key]))
   treat.group <- setdiff(groups, ref.group)
@@ -1159,7 +1159,7 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 
 #' Heatmap for Differential Analysis Results.
 #'
-#' @param da.list List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param label.df Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).
@@ -1197,17 +1197,17 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -1220,11 +1220,11 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
                       col.gap = 2, legend.height = 5, link.height = 4) {
   # check required data and paras
   CheckDataParas(
-    da.list = da.list, rd = c("deobj", "AllResults", "paras"),
+    da.list = da.list, rd = c("daobj", "AllResults", "paras"),
     rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
   )
   # prepare the input
-  deobj <- da.list$deobj
+  daobj <- da.list$daobj
   deres <- da.list$AllResults %>% as.data.frame()
   group.key <- da.list$paras$group.key
   ref.group <- da.list$paras$ref.group
@@ -1232,10 +1232,10 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
   signif.threshold <- da.list$paras$signif.threshold
   l2fc.threshold <- da.list$paras$l2fc.threshold
   # get count matrix and metadata
-  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(deobj))) {
-    deobj <- DESeq2::estimateSizeFactors(deobj)
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+    daobj <- DESeq2::estimateSizeFactors(daobj)
   }
-  counts.matrix <- DESeq2::counts(deobj, normalized = TRUE)
+  counts.matrix <- DESeq2::counts(daobj, normalized = TRUE)
   counts.matrix <- counts.matrix %>%
     as.data.frame() %>%
     tibble::rownames_to_column(var = "Gene") %>%
@@ -1244,7 +1244,7 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
   if (all(grepl("^ENS", counts.matrix$Gene))) {
     counts.matrix$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = counts.matrix$Gene)
   }
-  metadata <- as.data.frame(SummarizedExperiment::colData(deobj)) %>% tibble::rownames_to_column(var = "Sample")
+  metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
   # get ref and treat condition
   groups <- unique(as.character(metadata[, group.key]))
   treat.group <- setdiff(groups, ref.group)
@@ -1390,7 +1390,7 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
 
 #' Stat Genomic Regions of Differential Peaks with Pie Plot.
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required).
 #' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #'

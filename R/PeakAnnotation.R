@@ -143,13 +143,13 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
-#' peak.anno <- AnnoPeak(
+#' peak.anno <- PeakAnno(
 #'   peak.df = peak.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
 #' # gene ID conversion
 #' peak.anno.df <- IDConversion(df = peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
-AnnoPeak <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...) {
+PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...) {
   # prepare org.db and txdb
   org.anno.names <- names(org.anno.list)
   if (!"TxDb" %in% org.anno.names) {
@@ -214,7 +214,7 @@ AnnoPeak <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
 
 #' Visualize Peak Annotation Results with Pie Plot.
 #'
-#' @param peak.obj Peak annotation object. Can be obtained through \code{AnnoPeak}.
+#' @param peak.obj Peak annotation object. Can be obtained through \code{PeakAnno}.
 #' @param ... Parameters for \code{\link{ggpie}}.
 #'
 #' @return A ggplot2 object.
@@ -228,7 +228,7 @@ AnnoPeak <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
-#' peak.anno <- AnnoPeak(
+#' peak.anno <- PeakAnno(
 #'   peak.df = peak.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )

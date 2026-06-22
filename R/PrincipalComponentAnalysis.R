@@ -10,25 +10,25 @@ DataTrans <- function(obj, transform.method) {
   return(trans.data)
 }
 
-PreparePCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
+PreparePCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
   # identify analysis method
-  if (class(deobj) == "DGEList") {
+  if (class(daobj) == "DGEList") {
     message("Differential expression analysis with edgeR!")
     # convert to DESeqDataSet
-    deobj <- DEFormats::as.DESeqDataSet(deobj)
-  } else if (class(deobj) == "DESeqDataSet") {
+    daobj <- DEFormats::as.DESeqDataSet(daobj)
+  } else if (class(daobj) == "DESeqDataSet") {
     message("Differential expression analysis with DESeq2!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
   # remove sample
   if (!is.null(remove.sample)) {
-    valid.sample <- setdiff(colnames(deobj), remove.sample)
-    deobj <- deobj[, valid.sample]
+    valid.sample <- setdiff(colnames(daobj), remove.sample)
+    daobj <- daobj[, valid.sample]
   }
-  transform.data <- DataTrans(deobj, transform.method)
+  transform.data <- DataTrans(daobj, transform.method)
   # prepare metadata
-  metadata <- SummarizedExperiment::colData(deobj)
+  metadata <- SummarizedExperiment::colData(daobj)
   # prepare data for PCA
   trans.data <- SummarizedExperiment::assay(transform.data)
   td.rv <- matrixStats::rowVars(trans.data)
@@ -48,7 +48,7 @@ PreparePCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.
 
 #' Calculate PCA.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default value is NULL, using all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -72,12 +72,12 @@ PreparePCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.
 #' )
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
-#' pca.res <- PCA(deobj = snon.dds, transform.method = "rlog")
-PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
+#' pca.res <- PCA(daobj = snon.dds, transform.method = "rlog")
+PCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
   # check parameters, default：rlog
   transform.method <- match.arg(arg = transform.method)
   # calculate PCA
-  prepare.list <- PreparePCA(deobj = deobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  prepare.list <- PreparePCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
   trans.data.used <- prepare.list[["td"]]
   metadata <- prepare.list[["metadata"]]
   pca <- stats::prcomp(trans.data.used)
@@ -102,7 +102,7 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 
 #' Detect Outlier with Robust PCA
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -131,17 +131,17 @@ PCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' )
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
-#' outlier.res <- OutlierDetection(deobj = snon.dds, var.genes = NULL, transform.method = "rlog")
+#' outlier.res <- OutlierDetection(daobj = snon.dds, var.genes = NULL, transform.method = "rlog")
 #' outlier.res$outlier
 #' outlier.res$plot
-OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                              rpca.method = c("PcaGrid", "PcaHubert"), k = 2, ...) {
   # check parameters, default：rlog
   transform.method <- match.arg(arg = transform.method)
   # check rPCA method used
   rpca.method <- match.arg(arg = rpca.method)
   # prepare PCA
-  prepare.list <- PreparePCA(deobj = deobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  prepare.list <- PreparePCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
   trans.data.used <- prepare.list[["td"]]
   # run PCA
   if (rpca.method == "PcaGrid") {
@@ -178,12 +178,12 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 
 #' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
-#' @param deobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
 #' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
-#' @param raw.deobj Object created by DESeq2 or edgeR before filtering with counts. Default: NULL.
+#' @param raw.daobj Object created by DESeq2 or edgeR before filtering with counts. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
 #' @param colby Group information to color samples. Default: NULL.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: bottom.
@@ -192,7 +192,7 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 #' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
-#' @return List contains all plots, final PCA results, final deobj.
+#' @return List contains all plots, final PCA results, final daobj.
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
@@ -216,17 +216,17 @@ OutlierDetection <- function(deobj, var.genes = NULL, remove.sample = NULL, tran
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # for batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition",
-#'   batch = "XXXXX", raw.deobj = snon.dds # unfiltered deobj
+#'   batch = "XXXXX", raw.daobj = snon.dds # unfiltered daobj
 #' )
-QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                  batch = NULL, raw.deobj = NULL, min.count = 10, colby = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
+QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+                  batch = NULL, raw.daobj = NULL, min.count = 10, colby = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
                   outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2, ...) {
   # check parameters
   transform.method <- match.arg(arg = transform.method)
@@ -234,12 +234,12 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   rpca.method <- match.arg(arg = rpca.method)
 
   # filter dds
-  keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
-  deobj <- deobj[keep.genes, ]
+  keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
+  daobj <- daobj[keep.genes, ]
 
   message("Conduct PCA analysis!")
   plot.list <- list()
-  raw.pca <- PCA(deobj = deobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  raw.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
   metadata <- raw.pca$metadata
   raw.pca.plot <- PCAtools::biplot(raw.pca, colby = colby, legendPosition = legend.pos)
   raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
@@ -247,38 +247,38 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   plot.list[["raw"]] <- raw.pca.plot
   pca.res <- raw.pca
   if (!is.null(batch)) {
-    if (is.null(raw.deobj)) {
+    if (is.null(raw.daobj)) {
       stop("Batch correction needs dds before filtering!")
     }
     if (batch %in% colnames(raw.pca$metadata)) {
       message("Conduct batch correction!")
       # identify analysis method
-      if (class(raw.deobj) == "DGEList") {
+      if (class(raw.daobj) == "DGEList") {
         # convert to DESeqDataSet
-        raw.deobj <- DEFormats::as.DESeqDataSet(raw.deobj)
-      } else if (class(raw.deobj) != "DESeqDataSet") {
+        raw.daobj <- DEFormats::as.DESeqDataSet(raw.daobj)
+      } else if (class(raw.daobj) != "DESeqDataSet") {
         stop("Input object is either DESeq2 or edgeR results!")
       }
       # remove sample
       if (!is.null(remove.sample)) {
-        valid.sample <- setdiff(colnames(raw.deobj), remove.sample)
-        raw.deobj <- raw.deobj[, valid.sample]
+        valid.sample <- setdiff(colnames(raw.daobj), remove.sample)
+        raw.daobj <- raw.daobj[, valid.sample]
       }
       # get raw counts for batch correction
-      raw.counts <- DESeq2::counts(raw.deobj, normalized = FALSE)
-      design <- raw.deobj@design
+      raw.counts <- DESeq2::counts(raw.daobj, normalized = FALSE)
+      design <- raw.daobj@design
       adjusted.count <- sva::ComBat_seq(as.matrix(raw.counts), batch = as.character(metadata[, batch]), group = NULL)
       # create dds with corrected counts
-      deobj <- DESeq2::DESeqDataSetFromMatrix(
+      daobj <- DESeq2::DESeqDataSetFromMatrix(
         countData = adjusted.count,
         colData = metadata,
         design = design
       )
       # filter dds
-      keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
-      deobj <- deobj[keep.genes, ]
+      keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
+      daobj <- daobj[keep.genes, ]
       # after batch correction
-      batch.pca <- PCA(deobj = deobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+      batch.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
       batch.pca.plot <- PCAtools::biplot(batch.pca, colby = colby, legendPosition = legend.pos)
       batch.pca.plot <- batch.pca.plot + labs(title = "PCA after batch correction") +
         theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
@@ -291,29 +291,29 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
   if (outlier.detection) {
     message("Conduct outlier detection!")
     outlier.res <- OutlierDetection(
-      deobj = deobj, var.genes = var.genes, remove.sample = remove.sample,
+      daobj = daobj, var.genes = var.genes, remove.sample = remove.sample,
       rpca.method = rpca.method, transform.method = transform.method, k = k, ...
     )
     samples.to.remove <- outlier.res$outlier
     outlier.plot <- outlier.res$plot + theme(legend.position = legend.pos)
     plot.list[["rPCA"]] <- outlier.plot
     # after outliter removal
-    outlier.pca <- PCA(deobj = deobj, var.genes = var.genes, remove.sample = samples.to.remove, transform.method = transform.method)
+    outlier.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = samples.to.remove, transform.method = transform.method)
     outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = colby, legendPosition = legend.pos)
     outlier.pca.plot <- outlier.pca.plot + labs(title = "PCA after outliter removal") +
       theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
     plot.list[["outlier"]] <- outlier.pca.plot
     pca.res <- outlier.pca
     # get dds
-    valid.sample <- setdiff(colnames(deobj), samples.to.remove)
-    deobj <- deobj[, valid.sample]
+    valid.sample <- setdiff(colnames(daobj), samples.to.remove)
+    daobj <- daobj[, valid.sample]
     # filter dds
-    keep.genes <- rowSums(DESeq2::counts(deobj, normalized = FALSE)) >= min.count
-    deobj <- deobj[keep.genes, ]
+    keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
+    daobj <- daobj[keep.genes, ]
   }
   # final plot
   final.pca.plot <- patchwork::wrap_plots(plot.list)
-  final.res <- list(plot = final.pca.plot, deobj = deobj, pca = pca.res)
+  final.res <- list(plot = final.pca.plot, daobj = daobj, pca = pca.res)
   return(final.res)
 }
 
@@ -345,7 +345,7 @@ QCPCA <- function(deobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' PCABasic(pca.list$pca, colby = "condition")
@@ -398,7 +398,7 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
@@ -484,26 +484,26 @@ LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
 }
 
 # heatmap for loadding
-LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
+LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                         pc = 1:5, gene.num = 10, ncol = 2) {
   # identify analysis method
-  if (class(deobj) == "DGEList") {
-    message("The deobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
     # convert to DESeqDataSet
-    deobj <- DEFormats::as.DESeqDataSet(deobj)
-  } else if (class(deobj) == "DESeqDataSet") {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    daobj <- DEFormats::as.DESeqDataSet(daobj)
+  } else if (class(daobj) == "DESeqDataSet") {
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
   # size factor or not
-  metadata <- SummarizedExperiment::colData(deobj)
+  metadata <- SummarizedExperiment::colData(daobj)
   if (!"sizeFactor" %in% colnames(metadata)) {
-    deobj <- DESeq2::estimateSizeFactors(deobj)
+    daobj <- DESeq2::estimateSizeFactors(daobj)
   }
   # get normalized data
-  normalized.counts <- DESeq2::counts(deobj, normalized = TRUE)
+  normalized.counts <- DESeq2::counts(daobj, normalized = TRUE)
   norm.matrix <- t(as.matrix(log2(normalized.counts + 1)))
 
   loading.info <- ExportPCGenes(
@@ -532,7 +532,7 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' PCA Loading Plot.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
-#' @param deobj Object created by DESeq2 or edgeR.
+#' @param daobj Object created by DESeq2 or edgeR.
 #' @param type loading plot type, chosen from bar, heat. Default: bar.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
@@ -567,12 +567,12 @@ LoadingHeat <- function(deobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' LoadingPlot(pca = pca.list$pca, type = "bar")
-#' LoadingPlot(pca = pca.list$pca, deobj = dds, type = "heat")
-LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
+#' LoadingPlot(pca = pca.list$pca, daobj = dds, type = "heat")
+LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
                         data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                         pc = 1:5, gene.num = 10, ncol = 2) {
@@ -582,11 +582,11 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
   peak.anno.key <- match.arg(arg = peak.anno.key)
 
   if (type == "heat") {
-    if (is.null(deobj)) {
-      stop("Please provide deobj when create loading heatmap!")
+    if (is.null(daobj)) {
+      stop("Please provide daobj when create loading heatmap!")
     } else {
       loading.plot <- LoadingHeat(
-        deobj = deobj, pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
+        daobj = daobj, pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
         pc = pc, gene.num = gene.num, ncol = ncol
       )
     }
@@ -649,7 +649,7 @@ LoadingPlot <- function(pca, deobj = NULL, type = c("bar", "heat"),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
@@ -776,7 +776,7 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' PCA3D(pca = pca.list$pca, color.key = "condition", main = "3D PCA")

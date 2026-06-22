@@ -383,7 +383,7 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 
 #' Conduct Functional Enrichment Analysis.
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param org.anno.list List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.
 #' @param gene.key Column name in \code{da.list$AllResults} to conduct analysis. For KEGG enrichment, you'd better check the gene ID type stored in KEGG.
@@ -431,17 +431,17 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -637,17 +637,17 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -769,7 +769,7 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 
 #' Conduct Gene Set Enrichment Analysis (GSEA).
 #'
-#' @param da.list List contains deobj, all differential analysis results (required), significant differential analysis results,
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
 #' up-regulated results, down-regulated results, and parameter list. Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 #' @param gene.key Column name in \code{da.list$AllResults} to conduct analysis. Before running, you'd better check the consistency between \code{gene.key} and
 #' the gene column in \code{gene.sets} or \code{gmt.file}, make sure they are in same gene ID type.
@@ -807,17 +807,17 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
@@ -847,14 +847,14 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
   }
   all_results <- list()
   if ("FDR" %in% colnames(deres)) {
-    message("The deobj is from edgeR (DGEList)!")
+    message("The daobj is from edgeR (DGEList)!")
     # modify edgeR results
     de.df <- deres %>%
       tibble::rownames_to_column(var = "Gene") %>%
       dplyr::select(c(`gene.key`, "logFC")) %>%
       purrr::set_names(c(gene.key, "log2FoldChange"))
   } else if ("padj" %in% colnames(deres)) {
-    message("The deobj is from DESeq2 (DESeqDataSet)!")
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
     de.df <- deres %>%
       tibble::rownames_to_column(var = "Gene") %>%
       dplyr::select(c(`gene.key`, "log2FoldChange")) %>%
@@ -947,17 +947,17 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' # quality control on count matrix
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-#' CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
 #' )
 #' # differential analysis
-#' da.list <- ConductDA(pca.list$deobj,
+#' da.list <- ConductDA(pca.list$daobj,
 #'   ref.group = "WT", min.count = 10,
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3

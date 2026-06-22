@@ -112,7 +112,7 @@ CreateOrgDb <- function(ah.orgdb.df = NULL, emapper.out = NULL, gene.map = NULL,
       # check common genes
       gene.map.genes <- gene.map[, 1]
       common.genes <- intersect(gene.map.genes, emapper.gene$GID)
-      # check valid columns: used in AnnoPeak
+      # check valid columns: used in PeakAnno
       valid.columns <- c("ENTREZID", "ENSEMBL", "SYMBOL", "GENENAME")
       common.columns <- intersect(valid.columns, colnames(gene.map)[2:ncol(gene.map)])
       if (length(common.genes) == 0 || length(common.columns) == 0) {

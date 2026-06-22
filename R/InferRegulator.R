@@ -291,9 +291,9 @@ RunTFEA <- function(genes, control.genes) {
 #' # library(DEbPeak)
 #' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
 #' #                            method = "ChEA3", species = "Human")
-#' # infer.plot = VizRegulator(infer.res = infer.res, method = "ChEA3")
-VizRegulator <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP"), label.gene = NULL,
-                         point.alpha = 0.5, label.color = "red") {
+#' # infer.plot = RegulatorPlot(infer.res = infer.res, method = "ChEA3")
+RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP"), label.gene = NULL,
+                          point.alpha = 0.5, label.color = "red") {
   # check parameters
   method <- match.arg(arg = method)
   # prepare data and mapping
