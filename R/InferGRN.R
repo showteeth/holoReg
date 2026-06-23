@@ -856,20 +856,23 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 #' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
 #' @param module.vec Vector contains modules to export. Default: NULL (all modules).
 #' @param mode Export mode, chosen from separate (export edge and node files for every module) and merge (export single edge/node file). Default: separate.
-#' @param out.folder Output folder to save exported results. Default: NULL (current wording directory).
+#' @param out.to Export the network to which tools, chosen from cytoscape and igraph. Default: cytoscape.
+#' @param out.folder Output folder to save exported results. Used when \code{out.to} is cytoscape. Default: NULL (current wording directory).
 #' @param threshold Threshold for including edges in the output. Because we use TOM instead of the adjacency matrix, \code{threshold} should be smaller than that used for the adjacency matrix.
 #' Default: 0.02.
 #'
-#' @return List contains TOM matrix and data for Cytoscape.
+#' @return List contains TOM matrix and data for Cytoscape/igraph.
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom WGCNA TOMsimilarityFromExpr exportNetworkToCytoscape
+#' @importFrom igraph .igraph.status graph_from_adjacency_matrix subgraph.edges delete.vertices E degree V
 #' @export
 #'
 ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate", "merge"),
-                               out.folder = NULL, threshold = 0.02) {
+                               out.to = c("cytoscape", "igraph"), out.folder = NULL, threshold = 0.02) {
   # check parameter
   mode <- match.arg(arg = mode)
+  out.to <- match.arg(arg = out.to)
   # get used count matrix
   count.mat <- t(wgcna.res$count.mat.used)
   # get args for RunWGCNA
@@ -923,7 +926,7 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
   }
   # determine mode
   if (mode == "separate") {
-    message("Draw networks for each module!")
+    message("Export networks for each module!")
     module.genes.list <- split(sub.module.df$Gene, sub.module.df$Module)
     module.tom.list <- lapply(module.genes.list, function(x) {
       x.mat <- count.mat[, x]
@@ -940,23 +943,47 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
       colnames(x.tom) <- colnames(x.mat)
       x.tom
     })
-    tom.out <- lapply(names(module.tom.list), function(x) {
-      x.tom <- module.tom.list[[x]]
-      # export
-      x.edge.file <- file.path(out.folder, paste(x, "edges4cytoscape.txt", sep = "_"))
-      x.node.file <- file.path(out.folder, paste(x, "nodes4cytoscape.txt", sep = "_"))
-      x.node.color <- rep(gsub(pattern = "^ME", replacement = "", x = x), ncol(x.tom))
-      WGCNA::exportNetworkToCytoscape(x.tom,
-        edgeFile = x.edge.file,
-        nodeFile = x.node.file, weighted = TRUE,
-        threshold = threshold,
-        nodeAttr = x.node.color
-      )
-    })
+    # export
+    if (out.to == "cytoscape") {
+      tom.out <- lapply(names(module.tom.list), function(x) {
+        x.tom <- module.tom.list[[x]]
+        x.edge.file <- file.path(out.folder, paste(x, "edges4cytoscape.txt", sep = "_"))
+        x.node.file <- file.path(out.folder, paste(x, "nodes4cytoscape.txt", sep = "_"))
+        x.node.color <- rep(gsub(pattern = "^ME", replacement = "", x = x), ncol(x.tom))
+        WGCNA::exportNetworkToCytoscape(x.tom,
+          edgeFile = x.edge.file,
+          nodeFile = x.node.file, weighted = TRUE,
+          threshold = threshold,
+          nodeAttr = x.node.color
+        )
+      })
+    } else {
+      tom.out <- lapply(names(module.tom.list), function(x) {
+        x.tom <- module.tom.list[[x]]
+        set.seed(123)
+        x.inet <- igraph::graph_from_adjacency_matrix(
+          x.tom,
+          mode = "upper", weighted = TRUE, diag = FALSE
+        )
+        # filter edges
+        x.inet.filtered <- igraph::subgraph.edges(
+          x.inet,
+          which(igraph::E(x.inet)$weight > threshold)
+        )
+        # remove zero degree node
+        x.inet.final <- igraph::delete.vertices(
+          x.inet.filtered,
+          which(igraph::degree(x.inet.filtered) == 0)
+        )
+        # change node color
+        igraph::V(x.inet.final)$color <- gsub(pattern = "^ME", replacement = "", x = x)
+        return(x.inet.final)
+      })
+    }
     names(tom.out) <- names(module.tom.list)
-    return(list(TOM = module.tom.list, CytoscapeData = tom.out))
+    return(list(TOM = module.tom.list, OutData = tom.out))
   } else if (mode == "merge") {
-    message("Draw networks for selected modules!")
+    message("Export networks for selected modules!")
     count.mat.used <- count.mat[, sub.module.df$Gene]
     tom <- WGCNA::TOMsimilarityFromExpr(
       datExpr = count.mat.used, weights = weights, corType = cor.method, networkType = net.type,
@@ -969,19 +996,41 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
     )
     rownames(tom) <- colnames(count.mat.used)
     colnames(tom) <- colnames(count.mat.used)
-    # export
-    edge.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "edges4cytoscape.txt", sep = "_"))
-    node.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "nodes4cytoscape.txt", sep = "_"))
+    # get node color
     sub.module.vec <- sub.module.df$Module
     names(sub.module.vec) <- sub.module.df$Gene
     node.color <- gsub(pattern = "^ME", replacement = "", x = sub.module.vec[colnames(count.mat.used)])
-    tom.out <- WGCNA::exportNetworkToCytoscape(tom,
-      edgeFile = edge.file,
-      nodeFile = node.file, weighted = TRUE,
-      threshold = threshold,
-      nodeAttr = node.color
-    )
-    return(list(TOM = tom, CytoscapeData = tom.out))
+    # export
+    if (out.to == "cytoscape") {
+      edge.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "edges4cytoscape.txt", sep = "_"))
+      node.file <- file.path(out.folder, paste(paste0(unique(sub.module.df$Module), collapse = "_"), "nodes4cytoscape.txt", sep = "_"))
+      tom.out <- WGCNA::exportNetworkToCytoscape(tom,
+        edgeFile = edge.file,
+        nodeFile = node.file, weighted = TRUE,
+        threshold = threshold,
+        nodeAttr = node.color
+      )
+      return(list(TOM = tom, OutData = tom.out))
+    } else {
+      set.seed(123)
+      inet <- igraph::graph_from_adjacency_matrix(
+        tom,
+        mode = "upper", weighted = TRUE, diag = FALSE
+      )
+      # filter edges
+      inet.filtered <- igraph::subgraph.edges(
+        inet,
+        which(igraph::E(inet)$weight > threshold)
+      )
+      # remove zero degree node
+      inet.final <- igraph::delete.vertices(
+        inet.filtered,
+        which(igraph::degree(inet.filtered) == 0)
+      )
+      # change node color
+      igraph::V(inet.final)$color <- node.color[igraph::V(inet.final)$name]
+      return(list(TOM = tom, OutData = inet.final))
+    }
   }
 }
 
