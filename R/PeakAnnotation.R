@@ -38,7 +38,7 @@ GetSpeciesAnno <- function(species) {
 #' \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: NULL.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
-#' @param color The color used for heatmap. Parameter of \code{\link{peakHeatmap}}. Default: red.
+#' @param color The color/palette used for heatmap. Parameter of \code{\link{peakHeatmap}}. Default: red.
 #' @param conf The confidence interval. Parameter of \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: 0.95.
 #' @param up.rel The percentage of total length of body regions used as upstream distance from the TSS.
 #' Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{up.dist}. Default: 0.2.
@@ -52,6 +52,8 @@ GetSpeciesAnno <- function(species) {
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom ggplotify as.ggplot
 #' @importFrom ChIPseeker peakHeatmap plotAvgProf2 plotPeakProf2
+#' @importFrom methods formalArgs
+#' @importFrom ggplot2 ggplot theme_void geom_text aes xlab
 #' @export
 #'
 #' @examples
@@ -83,13 +85,33 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
   )
 
   # create heatmap plot
-  peak.heatmap <- ggplotify::as.ggplot(function() {
-    ChIPseeker::peakHeatmap(
+  # check parameters for peakHeatmap
+  peakHeatmap.paras <- methods::formalArgs(ChIPseeker::peakHeatmap)
+  if (all(c("palette", "by", "type", "nbin") %in% peakHeatmap.paras)) {
+    peak.heatmap <- ChIPseeker::peakHeatmap(
       peak = peak.gr, weightCol = weight.col,
       TxDb = org.anno.list$TxDb, upstream = up.dist, downstream = down.dist,
-      title = "Heatmap of Peak binding to TSS regions", color = color
+      title = "Heatmap of Peak binding to TSS regions", palette = color,
+      by = by, type = region.type, nbin = nbin
     )
-  })
+  } else if ("color" %in% peakHeatmap.paras) {
+    # https://github.com/YuLab-SMU/ChIPseeker/commit/0f4acc78e8c72011745b2942eab66e3b7a3cb732
+    # by="gene", type="start_site"
+    peak.heatmap <- ggplotify::as.ggplot(function() {
+      ChIPseeker::peakHeatmap(
+        peak = peak.gr, weightCol = weight.col,
+        TxDb = org.anno.list$TxDb, upstream = up.dist, downstream = down.dist,
+        title = "Heatmap of Peak binding to TSS regions", color = color
+      )
+    })
+  } else {
+    warning("The color and palette/by/type are not valid parameters for ChIPseeker::peakHeatmap, skip creating heatmap!")
+    peak.heatmap <-
+      ggplot() +
+      theme_void() +
+      geom_text(aes(0, 0, label = "N/A")) +
+      xlab(NULL)
+  }
 
   # create Average Profile
   avg.profile.plot <- ChIPseeker::plotAvgProf2(peak.gr,
