@@ -116,7 +116,7 @@ PCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' @importFrom matrixStats rowVars
 #' @importFrom DESeq2 rlog vst normTransform
 #' @importFrom rrcov PcaGrid PcaHubert
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
@@ -201,7 +201,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text coord_fixed margin
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom patchwork wrap_plots
 #' @export
@@ -546,7 +546,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' @importFrom purrr set_names
 #' @importFrom dplyr filter group_by top_n mutate arrange desc select
 #' @importFrom magrittr %>%
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_bar theme_bw theme element_text labs
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom DESeq2 counts estimateSizeFactors
@@ -627,7 +627,7 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 #' @importFrom magrittr %>%
 #' @importFrom clusterProfiler enrichGO filter
 #' @importFrom enrichplot dotplot
-#' @import ggplot2
+#' @importFrom ggplot2 scale_y_discrete theme element_text ggplot theme_void geom_text aes xlab ggsave
 #' @importFrom stringr str_wrap
 #' @importFrom tidyr separate
 #' @importFrom AnnotationDbi columns

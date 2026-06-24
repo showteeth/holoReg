@@ -27,7 +27,7 @@ PrepareVenn <- function(key, named.vec) {
 #' @importFrom dplyr distinct filter
 #' @importFrom rlang .data
 #' @importFrom tidyr separate_rows
-#' @import ggvenn
+#' @importFrom ggvenn ggvenn
 #' @export
 #'
 #' @examples
@@ -246,7 +246,7 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom rlang .data
 #' @importFrom tidyr separate_rows
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot geom_point aes_string scale_color_manual geom_vline geom_hline theme_classic theme scale_y_continuous scale_x_continuous expansion
 #' @export
 #'
 #' @examples

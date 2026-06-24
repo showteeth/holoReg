@@ -68,7 +68,7 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 #' @param ... Parameters for \code{\link{dat}}.
 #'
 #' @return A ggplot2 object.
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_continuous scale_color_manual labs geom_bar geom_hline scale_fill_manual geom_text
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom reshape2 melt

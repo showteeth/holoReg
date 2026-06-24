@@ -42,7 +42,7 @@
 #' @importFrom data.table fread
 #' @importFrom stats as.formula dist cor prcomp na.omit
 #' @importFrom tibble rownames_to_column column_to_rownames deframe
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_discrete theme_void xlab ggsave scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
 #' @importFrom scales comma

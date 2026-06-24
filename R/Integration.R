@@ -899,7 +899,7 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @importFrom utils write.table
 #' @importFrom enrichplot dotplot
 #' @importFrom grDevices pdf dev.off
-#' @import ggplot2
+#' @importFrom ggplot2 scale_y_discrete theme element_text ggplot theme_void geom_text aes xlab ggsave
 #' @importFrom stringr str_wrap
 #' @importFrom patchwork wrap_plots
 #' @importFrom tidyr separate_rows

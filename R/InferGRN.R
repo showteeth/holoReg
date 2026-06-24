@@ -34,7 +34,7 @@
 #' @importFrom data.table fread
 #' @importFrom DESeq2 DESeqDataSetFromMatrix DESeqDataSetFromHTSeqCount counts rlog vst normTransform
 #' @importFrom tibble rownames_to_column column_to_rownames
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
 #' @importFrom dplyr arrange select
@@ -435,7 +435,7 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
 #' @importFrom magrittr %>%
 #' @importFrom dplyr filter arrange desc group_by top_n top_frac
 #' @importFrom rlang .data
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot geom_text aes_string theme_classic theme element_text labs geom_hline aes geom_bar scale_y_continuous expansion coord_flip
 #' @importFrom patchwork wrap_plots
 #' @importFrom tibble rownames_to_column column_to_rownames
 #' @importFrom purrr set_names
@@ -1050,7 +1050,7 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
 #' @importFrom tidyr spread
 #' @importFrom ComplexHeatmap pheatmap
 #' @importFrom WGCNA modulePreservation
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_point scale_fill_manual theme_classic theme labs element_text geom_hline
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom patchwork wrap_plots
 #' @export
@@ -1205,22 +1205,18 @@ ModuleCompare <- function(wgcna.list, method = c("Similarity", "Preservation"), 
       geom_point(color = "black", pch = 21) +
       scale_fill_manual(values = mp.used.data$ModuleColors) +
       ggrepel::geom_text_repel(color = "black") +
-      xlab("Module Size") +
-      ylab("Median Rank") +
       theme_classic() +
       theme(legend.position = "none") +
-      labs(title = "Preservation Median Rank") +
+      labs(x = "Module Size", y = "Median Rank", title = "Preservation Median Rank") +
       theme(plot.title = element_text(hjust = 0.5))
     zsummary.plot <-
       ggplot(mp.used.data, aes(x = ModuleSizes, y = Zsummary, label = Module, fill = Module)) +
       geom_point(color = "black", pch = 21) +
       scale_fill_manual(values = mp.used.data$ModuleColors) +
       ggrepel::geom_text_repel(color = "black") +
-      xlab("Module Size") +
-      ylab("Zsummary") +
       theme_classic() +
       theme(legend.position = "none") +
-      labs(title = "Preservation Zsummary") +
+      labs(x = "Module Size", y = "Zsummary", title = "Preservation Zsummary") +
       theme(plot.title = element_text(hjust = 0.5)) +
       geom_hline(yintercept = 2, linetype = "dashed", color = "red") + # Threshold line
       geom_hline(yintercept = 10, linetype = "dashed", color = "blue") # Strong preservation line
@@ -1253,10 +1249,10 @@ JaccardSimilarity <- function(gene.vec1, gene.vec2) {
 #' @param scale Logical value, whether to scale the MEs. Default: TRUE.
 #'
 #' @return A ggplot object.
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_boxplot theme_classic theme guides guide_legend geom_violin coord_cartesian labs element_blank scale_fill_manual scale_color_manual scale_discrete_manual
 #' @importFrom scales rescale
 #' @importFrom reshape2 melt
-#' @importFrom ggridges geom_density_ridges position_points_jitter
+#' @importFrom ggridges geom_density_ridges position_points_jitter theme_ridges
 #' @export
 #'
 MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
@@ -1327,9 +1323,11 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
         position = ggridges::position_points_jitter(height = 0), alpha = 0.75
       ) +
       coord_cartesian(clip = "off") +
-      labs(y = "") +
-      theme_ridges(center = TRUE) +
-      theme(legend.position = "bottom") +
+      ggridges::theme_ridges(center = TRUE) +
+      theme(
+        legend.position = "bottom",
+        axis.title.y = element_blank()
+      ) +
       guides(fill = guide_legend(title = trait.col, override.aes = list(color = NA, point_color = NA)))
   }
   # prepare color
@@ -1378,7 +1376,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 #' @importFrom utils write.table
 #' @importFrom enrichplot dotplot
 #' @importFrom grDevices pdf dev.off
-#' @import ggplot2
+#' @importFrom ggplot2 scale_y_discrete theme element_text ggplot theme_void geom_text aes xlab ggsave
 #' @importFrom stringr str_wrap
 #' @importFrom patchwork wrap_plots
 #' @export

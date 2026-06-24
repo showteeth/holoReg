@@ -155,7 +155,6 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
-#' @import ggupset
 #' @export
 #'
 #' @examples

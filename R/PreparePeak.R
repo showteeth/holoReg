@@ -36,7 +36,6 @@
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @importFrom pkgcond suppress_messages suppress_warnings
-#' @import ggupset
 #' @import DiffBind
 #' @import parallel
 #'

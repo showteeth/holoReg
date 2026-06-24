@@ -243,7 +243,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' @importFrom dplyr select mutate case_when mutate_at filter top_n vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual geom_vline geom_hline theme_classic theme labs scale_y_continuous expansion
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
@@ -444,6 +444,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' @importFrom purrr set_names
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual theme_classic theme element_rect annotation_logticks labs geom_abline
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
@@ -660,6 +661,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #' @importFrom dplyr select mutate case_when mutate_at filter top_n vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
+#' @importFrom ggplot2 ggplot aes scale_color_manual geom_hline theme_classic theme labs element_rect geom_point
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
@@ -846,6 +848,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #' @importFrom dplyr select mutate case_when mutate_at filter arrange desc top_n vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual theme_classic theme labs element_rect
 #' @importFrom ggrepel geom_text_repel
 #' @export
 #'
@@ -1029,7 +1032,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
 #' @importFrom reshape2 melt
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot aes geom_boxplot theme_classic theme element_rect element_blank scale_fill_manual labs facet_wrap
 #' @export
 #'
 #' @examples

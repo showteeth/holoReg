@@ -410,7 +410,7 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 #' @importFrom purrr set_names
 #' @importFrom clusterProfiler download_KEGG enrichGO enrichKEGG setReadable filter
 #' @importFrom enrichplot dotplot
-#' @import ggplot2
+#' @importFrom ggplot2 scale_y_discrete theme element_text ggplot theme_void geom_text aes xlab ggsave
 #' @importFrom stringr str_wrap
 #' @importFrom patchwork wrap_plots
 #' @importFrom stats na.omit
@@ -621,7 +621,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' @return If \code{save} is TRUE, return NULL, else return a ggplot2 object.
 #' @importFrom magrittr %>%
 #' @importFrom dplyr arrange desc select
-#' @import ggplot2
+#' @importFrom ggplot2 ggplot geom_bar aes_string labs geom_point scale_fill_gradient scale_y_discrete theme_classic theme element_text element_rect ggsave theme_void geom_text aes xlab scale_color_gradient
 #' @importFrom stringr str_wrap
 #' @importFrom grDevices pdf dev.off
 #' @export
