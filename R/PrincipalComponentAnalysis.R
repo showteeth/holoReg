@@ -185,7 +185,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
 #' @param raw.daobj Object created by DESeq2 or edgeR before filtering with counts. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
-#' @param colby Group information to color samples. Default: NULL.
+#' @param group.key Group information to color samples. Default: NULL.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: bottom.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA. Default: TRUE.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
@@ -217,16 +217,16 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # for batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition",
 #'   batch = "XXXXX", raw.daobj = snon.dds # unfiltered daobj
 #' )
 QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                  batch = NULL, raw.daobj = NULL, min.count = 10, colby = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
+                  batch = NULL, raw.daobj = NULL, min.count = 10, group.key = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
                   outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2, ...) {
   # check parameters
   transform.method <- match.arg(arg = transform.method)
@@ -241,7 +241,7 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
   plot.list <- list()
   raw.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
   metadata <- raw.pca$metadata
-  raw.pca.plot <- PCAtools::biplot(raw.pca, colby = colby, legendPosition = legend.pos)
+  raw.pca.plot <- PCAtools::biplot(raw.pca, colby = group.key, legendPosition = legend.pos)
   raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
     theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
   plot.list[["raw"]] <- raw.pca.plot
@@ -279,7 +279,7 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
       daobj <- daobj[keep.genes, ]
       # after batch correction
       batch.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
-      batch.pca.plot <- PCAtools::biplot(batch.pca, colby = colby, legendPosition = legend.pos)
+      batch.pca.plot <- PCAtools::biplot(batch.pca, colby = group.key, legendPosition = legend.pos)
       batch.pca.plot <- batch.pca.plot + labs(title = "PCA after batch correction") +
         theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
       plot.list[["batch"]] <- batch.pca.plot
@@ -299,7 +299,7 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
     plot.list[["rPCA"]] <- outlier.plot
     # after outliter removal
     outlier.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = samples.to.remove, transform.method = transform.method)
-    outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = colby, legendPosition = legend.pos)
+    outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = group.key, legendPosition = legend.pos)
     outlier.pca.plot <- outlier.pca.plot + labs(title = "PCA after outliter removal") +
       theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
     plot.list[["outlier"]] <- outlier.pca.plot
@@ -326,7 +326,7 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' @param loading.num Select loading gene number based on absolute ordered variable loading for each PC in the biplot. Default: 5.
 #' @param loading.label.size Size of loading label. Default: 3.
 #' @param loading.label.color Color of loading label. Default: red.
-#' @param colby Group information to color samples. Default: NULL.
+#' @param group.key Group information to color samples. Default: NULL.
 #' @param pair.pc The principal components to be included in the plot. Default: 5.
 #' @param pair.label.size Size of p rincipal component label. Default: 14.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.
@@ -346,11 +346,11 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
-#' PCABasic(pca.list$pca, colby = "condition")
+#' PCABasic(pca.list$pca, group.key = "condition")
 PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
-                     colby = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
+                     group.key = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
   # check parameters
   legend.pos <- match.arg(arg = legend.pos)
 
@@ -360,13 +360,13 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
   plot.list[["scree"]] <- scree.plot
   # biplot
   bi.plot <- PCAtools::biplot(pca,
-    x = x, y = y, colby = colby, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,
+    x = x, y = y, colby = group.key, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,
     sizeLoadingsNames = loading.label.size, colLoadingsNames = loading.label.color
   )
   plot.list[["biplot"]] <- bi.plot
   # pair plot
   pair_components <- paste0("PC", 1:pair.pc)
-  pair.plot <- PCAtools::pairsplot(pca, colby = colby, trianglelabSize = pair.label.size, components = pair_components)
+  pair.plot <- PCAtools::pairsplot(pca, colby = group.key, trianglelabSize = pair.label.size, components = pair_components)
   plot.list[["pairs"]] <- pair.plot
   return(plot.list)
 }
@@ -399,7 +399,7 @@ PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
 ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
@@ -568,7 +568,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' LoadingPlot(pca = pca.list$pca, type = "bar")
 #' LoadingPlot(pca = pca.list$pca, daobj = dds, type = "heat")
@@ -650,7 +650,7 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
 LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "ENSEMBL", data.type = c("RNA", "ChIP", "ATAC"),
@@ -731,7 +731,7 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
 #' @param x The principal component to display on the x axis. Default: PC1.
 #' @param y The principal component to display on the y axis. Default: PC2.
 #' @param z The principal component to display on the z axis. Default: PC3.
-#' @param color.key Group to color the points. When set NULL, select first column of metadata. Default: NULL.
+#' @param group.key Group information to color the points. When set NULL, select first column of metadata. Default: NULL.
 #' @param color Colors used. When set NULL, select color from Set1 of \code{RColorBrewer} package. Default: NULL.
 #' @param cex Point size. Default: 1.5.
 #' @param col Point edge color. Default: black.
@@ -777,10 +777,10 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
 #' )
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
-#' PCA3D(pca = pca.list$pca, color.key = "condition", main = "3D PCA")
-PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", color.key = NULL,
+#' PCA3D(pca = pca.list$pca, group.key = "condition", main = "3D PCA")
+PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
                   color = NULL, cex = 1.5, col = "black", ticktype = "detailed", bty = "g",
                   box = TRUE, theta = 140, phi = 20, d = 3, colkey = FALSE, label.size = 0.5,
                   legend.pos = "bottom", legend.horiz = TRUE, legend.inset = -0.1,
@@ -788,24 +788,24 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", color.key = NULL,
   # get plot info and meta info
   pca.rotated <- pca$rotated
   pca.meta <- pca$metadata
-  if (is.null(color.key)) {
-    color.key <- colnames(pca.meta)[1]
-  } else if (!color.key %in% colnames(pca.meta)) {
-    stop("color.key you provided is not in ", colnames(pca.meta))
+  if (is.null(group.key)) {
+    group.key <- colnames(pca.meta)[1]
+  } else if (!group.key %in% colnames(pca.meta)) {
+    stop("group.key you provided is not in ", colnames(pca.meta))
   }
   # get plot colors
   if (is.null(color)) {
     getPalette <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))
-    color.len <- length(unique(as.character(pca.meta[, color.key])))
+    color.len <- length(unique(as.character(pca.meta[, group.key])))
     color.used <- getPalette(color.len)
-    point.colors <- color.used[as.integer(as.factor(pca.meta[, color.key]))]
+    point.colors <- color.used[as.integer(as.factor(pca.meta[, group.key]))]
   } else {
-    color.len <- length(unique(as.character(pca.meta[, color.key])))
+    color.len <- length(unique(as.character(pca.meta[, group.key])))
     if (color.len != length(color)) {
-      stop("Color provided does not match ", color.key)
+      stop("Color provided does not match ", group.key)
     }
     color.used <- color
-    point.colors <- color.used[as.integer(as.factor(pca.meta[, color.key]))]
+    point.colors <- color.used[as.integer(as.factor(pca.meta[, group.key]))]
   }
   # create 3D plot
   plot3D::scatter3D(
@@ -821,13 +821,13 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", color.key = NULL,
   )
   if (is.null(legend.ncol)) {
     graphics::legend(
-      x = legend.pos, legend = levels(as.factor(pca.meta[, color.key])), pch = 21,
+      x = legend.pos, legend = levels(as.factor(pca.meta[, group.key])), pch = 21,
       pt.bg = color.used, bg = legend.bg, bty = legend.bty,
       inset = legend.inset, xpd = TRUE, horiz = legend.horiz
     )
   } else {
     graphics::legend(
-      x = legend.pos, legend = levels(as.factor(pca.meta[, color.key])), pch = 21,
+      x = legend.pos, legend = levels(as.factor(pca.meta[, group.key])), pch = 21,
       pt.bg = color.used, bg = legend.bg, bty = legend.bty,
       inset = legend.inset, xpd = TRUE, ncol = legend.ncol
     )

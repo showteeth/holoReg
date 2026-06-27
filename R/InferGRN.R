@@ -144,11 +144,11 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     message("Remove ", nrow(raw.dds) - nrow(dds), " genes with total counts smaller than: ", gene.count.filter, ". Remain ", nrow(dds), " genes.")
 
     message("Conduct quality control on samples!")
-    sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, anno.key = group.key)
+    sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, group.key = group.key)
 
     message("Conduct PCA analysis!")
     pca.results <- QCPCA(
-      daobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method,
+      daobj = dds, var.genes = NULL, group.key = group.key, transform.method = transform.method,
       batch = batch, raw.daobj = raw.dds, min.count = gene.count.filter,
       outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
     )

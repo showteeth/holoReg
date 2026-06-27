@@ -226,11 +226,11 @@ RPKM2TPM <- function(RPKM) {
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,

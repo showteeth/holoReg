@@ -64,7 +64,7 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 #' @param type QC plot type, chosen from saturation and cpm. Default: saturation.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 0. . This parameter is used by type "saturation".
 #' @param ndepth Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".
-#' @param cat.colors Color used for different CPM threshold groups or samples. Default: NULL (auto-selection).
+#' @param cat.colors Color used for different CPM threshold groups (\code{type} is cpm) or samples (\code{type} is saturation). Default: NULL (auto-selection).
 #' @param ... Parameters for \code{\link{dat}}.
 #'
 #' @return A ggplot2 object.
@@ -273,7 +273,7 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' @param used.gene Gene(s) used. Default: NULL.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
-#' @param anno.key Group to annotate samples. When set NULL, select first column of metadata. Default: NULL.
+#' @param group.key Group information to annotate samples. When set NULL, select first column of metadata. Default: NULL.
 #' @param ... Parameters for \code{\link{pheatmap}}.
 #'
 #' @return A ggplot2 object (converted with ggplotify).
@@ -300,9 +300,9 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' )
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 SampleQC <- function(daobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                     anno.key = NULL, ...) {
+                     group.key = NULL, ...) {
   # check parameter
   transform.method <- match.arg(arg = transform.method)
 
@@ -334,16 +334,16 @@ SampleQC <- function(daobj, used.gene = NULL, remove.sample = NULL, transform.me
   sample.dist <- stats::dist(t(trans.data))
   sample.cor <- stats::cor(trans.data, method = "pearson")
   # create annotation dataframe
-  if (is.null(anno.key)) {
-    anno.key <- colnames(metadata)[1]
-  } else if (!anno.key %in% colnames(metadata)) {
-    stop("anno.key you provided is not valid, valid values: ", paste(colnames(metadata), collapse = ", "))
+  if (is.null(group.key)) {
+    group.key <- colnames(metadata)[1]
+  } else if (!group.key %in% colnames(metadata)) {
+    stop("group.key you provided is not valid, valid values: ", paste(colnames(metadata), collapse = ", "))
   }
-  anno.col <- metadata[anno.key]
+  anno.col <- metadata[group.key]
   anno.color.list <- list()
   anno.color.vec <- c("red", "blue")
-  names(anno.color.vec) <- as.character(unique(metadata[, anno.key]))
-  anno.color.list[[anno.key]] <- anno.color.vec
+  names(anno.color.vec) <- as.character(unique(metadata[, group.key]))
+  anno.color.list[[group.key]] <- anno.color.vec
   # sample dist heatmap
   plot.list <- list()
   sample.dist.plot <- ComplexHeatmap::pheatmap(as.matrix(sample.dist),

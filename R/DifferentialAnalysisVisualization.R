@@ -29,11 +29,11 @@
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -261,11 +261,11 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -462,11 +462,11 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -679,11 +679,11 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -866,11 +866,11 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -1049,11 +1049,11 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
@@ -1203,11 +1203,11 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,

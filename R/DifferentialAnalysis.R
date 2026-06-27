@@ -87,7 +87,7 @@
 #' #                          out.folder = "./ConductDESeq2",
 #' #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
 #' # # explore the results --- PCA
-#' # pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
+#' # pca.plots=PCABasic(snon.res$PCA$PCAInfo, group.key="condition", legend.pos = "right")
 #' # # distribution of explained variance across principal components
 #' # pca.plots$scree
 #' # # PC vs PC plot
@@ -154,7 +154,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 
   # quality control on samples (filtered dds)
   message("Conduct Quality Control on Samples!")
-  sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, anno.key = group.key)
+  sample.correlation.plot <- SampleQC(daobj = dds, transform.method = transform.method, group.key = group.key)
   grDevices::pdf(file.path(qc.out.folder, "SampleQC_ED_PCC.pdf"), width = 20, height = 10)
   print(sample.correlation.plot)
   grDevices::dev.off()
@@ -162,7 +162,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   # conduct PCA analysis
   message("Conduct PCA analysis (you can explore the PCA results with function PCABasic, LoadingPlot, and PCA3D)!")
   pca.results <- QCPCA(
-    daobj = dds, var.genes = NULL, colby = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
+    daobj = dds, var.genes = NULL, group.key = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
     outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
   )
   dds <- pca.results$daobj
@@ -497,11 +497,11 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
 #' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 #' # quality control on sample
-#' SampleQC(daobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-#'   outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
 #' da.list <- ConductDA(pca.list$daobj,
