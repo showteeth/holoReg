@@ -317,7 +317,7 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
   return(final.res)
 }
 
-#' Generated PCA Basic Plots (SCREE plot, biplot, and pairwise biplot).
+#' Visualize PCA Results (SCREE plot, biplot, and pairwise biplot).
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
@@ -348,9 +348,9 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
-#' PCABasic(pca.list$pca, group.key = "condition")
-PCABasic <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
-                     group.key = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
+#' PCAPlot(pca.list$pca, group.key = "condition")
+PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
+                    group.key = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
   # check parameters
   legend.pos <- match.arg(arg = legend.pos)
 

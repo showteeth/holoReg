@@ -87,7 +87,7 @@
 #' #                          out.folder = "./ConductDESeq2",
 #' #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
 #' # # explore the results --- PCA
-#' # pca.plots=PCABasic(snon.res$PCA$PCAInfo, group.key="condition", legend.pos = "right")
+#' # pca.plots=PCAPlot(snon.res$PCA$PCAInfo, group.key="condition", legend.pos = "right")
 #' # # distribution of explained variance across principal components
 #' # pca.plots$scree
 #' # # PC vs PC plot
@@ -160,7 +160,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   grDevices::dev.off()
 
   # conduct PCA analysis
-  message("Conduct PCA analysis (you can explore the PCA results with function PCABasic, LoadingPlot, and PCA3D)!")
+  message("Conduct PCA analysis (you can explore the PCA results with function PCAPlot, LoadingPlot, and PCA3D)!")
   pca.results <- QCPCA(
     daobj = dds, var.genes = NULL, group.key = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
     outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
