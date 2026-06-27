@@ -25,7 +25,7 @@
 #' @param transform.method Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
-#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
+#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
 #' @param enrich.loading.pc Specify PC to conduct enrichment analysis. Default: 1:5.
 #' @param enrich.loading.gene Specify gene number of PC to conduct enrichment analysis. Default: 200.
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
@@ -108,7 +108,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           transform.method = c("rlog", "vst", "ntd"),
-                          outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2,
+                          outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2,
                           enrich.loading.pc = 1:5, enrich.loading.gene = 200,
                           target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
                           signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
@@ -162,8 +162,8 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   # conduct PCA analysis
   message("Conduct PCA analysis (you can explore the PCA results with function PCAPlot, LoadingPlot, and PCA3D)!")
   pca.results <- QCPCA(
-    daobj = dds, var.genes = NULL, group.key = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
-    outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
+    daobj = dds, var.feature.num = NULL, group.key = group.key, transform.method = transform.method, batch = batch, raw.daobj = raw.dds, min.count = min.count,
+    outlier.detection = outlier.detection, rpca.method = rpca.method, rpca.pc.num = rpca.pc.num
   )
   dds <- pca.results$daobj
   pca.out.folder <- file.path(out.folder, "2.PCA")
@@ -500,7 +500,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis

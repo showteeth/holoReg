@@ -148,9 +148,9 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
 
     message("Conduct PCA analysis!")
     pca.results <- QCPCA(
-      daobj = dds, var.genes = NULL, group.key = group.key, transform.method = transform.method,
+      daobj = dds, var.feature.num = NULL, group.key = group.key, transform.method = transform.method,
       batch = batch, raw.daobj = raw.dds, min.count = gene.count.filter,
-      outlier.detection = outlier.detection, rpca.method = rpca.method, k = k
+      outlier.detection = outlier.detection, rpca.method = rpca.method, rpca.pc.num = rpca.pc.num
     )
     dds <- pca.results$daobj
     pca.plot <- pca.results$plot

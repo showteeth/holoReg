@@ -380,7 +380,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #' SampleQC(daobj = enhancer.dds, transform.method = "rlog", group.key = "Condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = enhancer.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = enhancer.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "Condition"
 #' )
 #' # differential analysis

@@ -270,7 +270,7 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' Quality Control on Samples based on Euclidean Distance and Pearson Correlation Coefficient.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param used.gene Gene(s) used. Default: NULL.
+#' @param used.feature Features (genes/peaks) used. Default: NULL.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param group.key Group information to annotate samples. When set NULL, select first column of metadata. Default: NULL.
@@ -301,7 +301,7 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
-SampleQC <- function(daobj, used.gene = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+SampleQC <- function(daobj, used.feature = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                      group.key = NULL, ...) {
   # check parameter
   transform.method <- match.arg(arg = transform.method)
@@ -327,8 +327,8 @@ SampleQC <- function(daobj, used.gene = NULL, remove.sample = NULL, transform.me
   transform.data <- DataTrans(daobj, transform.method)
   trans.data <- SummarizedExperiment::assay(transform.data)
   # select genes data
-  if (!is.null(used.gene)) {
-    trans.data <- trans.data[used.gene, ]
+  if (!is.null(used.feature)) {
+    trans.data <- trans.data[used.feature, ]
   }
   # sample dist and sample correlation
   sample.dist <- stats::dist(t(trans.data))

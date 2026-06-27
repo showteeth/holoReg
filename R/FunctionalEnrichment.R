@@ -437,7 +437,7 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -643,7 +643,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -813,7 +813,7 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -953,7 +953,7 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis

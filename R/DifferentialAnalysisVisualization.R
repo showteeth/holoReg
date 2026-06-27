@@ -32,7 +32,7 @@
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -264,7 +264,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -465,7 +465,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -682,7 +682,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -869,7 +869,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -1052,7 +1052,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis
@@ -1206,7 +1206,7 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 #' # PCA, outlier detection, and batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # differential analysis

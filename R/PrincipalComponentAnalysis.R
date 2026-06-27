@@ -10,7 +10,7 @@ DataTrans <- function(obj, transform.method) {
   return(trans.data)
 }
 
-PreparePCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
+PreparePCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
   # identify analysis method
   if (class(daobj) == "DGEList") {
     message("Differential expression analysis with edgeR!")
@@ -32,13 +32,13 @@ PreparePCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.
   # prepare data for PCA
   trans.data <- SummarizedExperiment::assay(transform.data)
   td.rv <- matrixStats::rowVars(trans.data)
-  if (is.null(var.genes)) {
-    message("Use all genes for PCA!")
+  if (is.null(var.feature.num)) {
+    message("Use all features for PCA!")
     select <- order(td.rv, decreasing = TRUE)
   } else {
-    message("Use Top: ", var.genes, " genes for PCA!")
-    var.genes <- as.integer(var.genes)
-    select <- order(td.rv, decreasing = TRUE)[seq_len(min(var.genes, length(td.rv)))]
+    message("Use Top: ", var.feature.num, " features for PCA!")
+    var.feature.num <- as.integer(var.feature.num)
+    select <- order(td.rv, decreasing = TRUE)[seq_len(min(var.feature.num, length(td.rv)))]
   }
   # get final transformed data
   trans.data.used <- t(trans.data[select, ])
@@ -49,7 +49,7 @@ PreparePCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.
 #' Calculate PCA.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.genes Select genes with larger variance for PCA analysis. Default value is NULL, using all genes.
+#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #'
@@ -73,11 +73,11 @@ PreparePCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
 #' pca.res <- PCA(daobj = snon.dds, transform.method = "rlog")
-PCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
+PCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd")) {
   # check parameters, default：rlog
   transform.method <- match.arg(arg = transform.method)
   # calculate PCA
-  prepare.list <- PreparePCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  prepare.list <- PreparePCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
   trans.data.used <- prepare.list[["td"]]
   metadata <- prepare.list[["metadata"]]
   pca <- stats::prcomp(trans.data.used)
@@ -100,14 +100,14 @@ PCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method 
   return(pcaobj)
 }
 
-#' Detect Outlier with Robust PCA
+#' Detect Outlier with Robust PCA.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
+#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
-#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
+#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
 #' @return List contains detected outliers and a ggplot2 object.
@@ -131,23 +131,23 @@ PCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method 
 #' )
 #' keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 #' snon.dds <- snon.dds[keep.genes, ]
-#' outlier.res <- OutlierDetection(daobj = snon.dds, var.genes = NULL, transform.method = "rlog")
+#' outlier.res <- OutlierDetection(daobj = snon.dds, var.feature.num = NULL, transform.method = "rlog")
 #' outlier.res$outlier
 #' outlier.res$plot
-OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                             rpca.method = c("PcaGrid", "PcaHubert"), k = 2, ...) {
+OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+                             rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2, ...) {
   # check parameters, default：rlog
   transform.method <- match.arg(arg = transform.method)
   # check rPCA method used
   rpca.method <- match.arg(arg = rpca.method)
   # prepare PCA
-  prepare.list <- PreparePCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  prepare.list <- PreparePCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
   trans.data.used <- prepare.list[["td"]]
   # run PCA
   if (rpca.method == "PcaGrid") {
-    pca <- rrcov::PcaGrid(trans.data.used, k = k, ...)
+    pca <- rrcov::PcaGrid(trans.data.used, k = rpca.pc.num, ...)
   } else if (rpca.method == "PcaHubert") {
-    pca <- rrcov::PcaHubert(trans.data.used, k = k, ...)
+    pca <- rrcov::PcaHubert(trans.data.used, k = rpca.pc.num, ...)
   }
   # get outiler
   outliers.flag <- pca@flag
@@ -168,7 +168,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
     geom_hline(yintercept = pca@cutoff.od, color = "red") +
     geom_vline(xintercept = pca@cutoff.sd, color = "red") +
     theme_bw() +
-    geom_text_repel(aes(label = SampleName), show.legend = FALSE) +
+    ggrepel::geom_text_repel(aes(label = SampleName), show.legend = FALSE) +
     labs(x = "Score distance", y = "Orthogonal distance", title = paste0("Outlier detection with ", rpca.method)) +
     theme(plot.title = element_text(hjust = 0.5))
   rpca.res <- list(outlier = outliers, plot = rpca.plot)
@@ -179,7 +179,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.genes Select genes with larger variance for PCA analysis. Default: all genes.
+#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
@@ -189,7 +189,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: bottom.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA. Default: TRUE.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
-#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
+#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
 #' @return List contains all plots, final PCA results, final daobj.
@@ -201,7 +201,7 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
-#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text coord_fixed margin
+#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text margin
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom patchwork wrap_plots
 #' @export
@@ -216,18 +216,18 @@ OutlierDetection <- function(daobj, var.genes = NULL, remove.sample = NULL, tran
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' # for batch correction
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition",
 #'   batch = "XXXXX", raw.daobj = snon.dds # unfiltered daobj
 #' )
-QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
+QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
                   batch = NULL, raw.daobj = NULL, min.count = 10, group.key = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
-                  outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2, ...) {
+                  outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2, ...) {
   # check parameters
   transform.method <- match.arg(arg = transform.method)
   legend.pos <- match.arg(arg = legend.pos)
@@ -239,11 +239,11 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 
   message("Conduct PCA analysis!")
   plot.list <- list()
-  raw.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+  raw.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
   metadata <- raw.pca$metadata
   raw.pca.plot <- PCAtools::biplot(raw.pca, colby = group.key, legendPosition = legend.pos)
   raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
-    theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
+    theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
   plot.list[["raw"]] <- raw.pca.plot
   pca.res <- raw.pca
   if (!is.null(batch)) {
@@ -278,10 +278,10 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
       keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
       daobj <- daobj[keep.genes, ]
       # after batch correction
-      batch.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = remove.sample, transform.method = transform.method)
+      batch.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
       batch.pca.plot <- PCAtools::biplot(batch.pca, colby = group.key, legendPosition = legend.pos)
       batch.pca.plot <- batch.pca.plot + labs(title = "PCA after batch correction") +
-        theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
+        theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
       plot.list[["batch"]] <- batch.pca.plot
       pca.res <- batch.pca
     } else {
@@ -291,17 +291,17 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
   if (outlier.detection) {
     message("Conduct outlier detection!")
     outlier.res <- OutlierDetection(
-      daobj = daobj, var.genes = var.genes, remove.sample = remove.sample,
-      rpca.method = rpca.method, transform.method = transform.method, k = k, ...
+      daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample,
+      rpca.method = rpca.method, transform.method = transform.method, rpca.pc.num = rpca.pc.num, ...
     )
     samples.to.remove <- outlier.res$outlier
     outlier.plot <- outlier.res$plot + theme(legend.position = legend.pos)
     plot.list[["rPCA"]] <- outlier.plot
     # after outliter removal
-    outlier.pca <- PCA(daobj = daobj, var.genes = var.genes, remove.sample = samples.to.remove, transform.method = transform.method)
+    outlier.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = samples.to.remove, transform.method = transform.method)
     outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = group.key, legendPosition = legend.pos)
     outlier.pca.plot <- outlier.pca.plot + labs(title = "PCA after outliter removal") +
-      theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0))) + coord_fixed(ratio = 1)
+      theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
     plot.list[["outlier"]] <- outlier.pca.plot
     pca.res <- outlier.pca
     # get dds
@@ -327,12 +327,13 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #' @param loading.label.size Size of loading label. Default: 3.
 #' @param loading.label.color Color of loading label. Default: red.
 #' @param group.key Group information to color samples. Default: NULL.
-#' @param pair.pc The principal components to be included in the plot. Default: 5.
+#' @param pair.pc Vector contains PCs for pairs plot. Default: 1:5.
 #' @param pair.label.size Size of p rincipal component label. Default: 14.
 #' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.
 #'
 #' @return List of ggplot2 objects.
 #' @importFrom PCAtools screeplot biplot pairsplot
+#' @importFrom ggplot2 theme
 #' @export
 #'
 #' @examples
@@ -345,27 +346,27 @@ QCPCA <- function(daobj, var.genes = NULL, remove.sample = NULL, transform.metho
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' PCAPlot(pca.list$pca, group.key = "condition")
 PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
-                    group.key = NULL, pair.pc = 5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
+                    group.key = NULL, pair.pc = 1:5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
   # check parameters
   legend.pos <- match.arg(arg = legend.pos)
 
   plot.list <- list()
-  # screen plot
+  # scree plot
   scree.plot <- PCAtools::screeplot(pca, hline = explain.threshold)
   plot.list[["scree"]] <- scree.plot
   # biplot
   bi.plot <- PCAtools::biplot(pca,
     x = x, y = y, colby = group.key, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,
     sizeLoadingsNames = loading.label.size, colLoadingsNames = loading.label.color
-  )
+  ) + theme(aspect.ratio = 1)
   plot.list[["biplot"]] <- bi.plot
   # pair plot
-  pair_components <- paste0("PC", 1:pair.pc)
+  pair_components <- paste0("PC", pair.pc)
   pair.plot <- PCAtools::pairsplot(pca, colby = group.key, trianglelabSize = pair.label.size, components = pair_components)
   plot.list[["pairs"]] <- pair.plot
   return(plot.list)
@@ -376,7 +377,7 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
-#' @param pc Specify PC to export genes. Default: 1:5.
+#' @param pc Vector contains PCs for exporting genes. Default: 1:5.
 #' @param gene.num Gene number to export for every PC. Default: 10.
 #'
 #' @return Dataframe contains PC, Gene and Type (Positive or Negative).
@@ -398,7 +399,7 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
@@ -461,7 +462,7 @@ ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
 # bar plot for loading information
 LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
                        peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                       pc = 1:5, gene.num = 10, ncol = 2) {
+                       pc = 1:5, gene.num = 10, plot.col = 2) {
   loading.info <- ExportPCGenes(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
     pc = pc, gene.num = gene.num
@@ -479,14 +480,14 @@ LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
       labs(title = paste0("Lodding info of ", pcu)) +
       theme(plot.title = element_text(hjust = 0.5))
   }
-  loading.bar.plot <- patchwork::wrap_plots(plot.list, ncol = ncol)
+  loading.bar.plot <- patchwork::wrap_plots(plot.list, ncol = plot.col)
   return(loading.bar.plot)
 }
 
 # heatmap for loadding
 LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                        pc = 1:5, gene.num = 10, ncol = 2) {
+                        pc = 1:5, gene.num = 10, plot.col = 2) {
   # identify analysis method
   if (class(daobj) == "DGEList") {
     message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
@@ -525,7 +526,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
     )
     plot.list[[pcu]] <- ggplotify::as.ggplot(grid::grid.grabExpr(ComplexHeatmap::draw(pcu.heat)))
   }
-  loading.heat.plot <- patchwork::wrap_plots(plot.list, ncol = ncol)
+  loading.heat.plot <- patchwork::wrap_plots(plot.list, ncol = plot.col)
   return(loading.heat.plot)
 }
 
@@ -533,12 +534,12 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param daobj Object created by DESeq2 or edgeR.
-#' @param type loading plot type, chosen from bar, heat. Default: bar.
+#' @param type Loading plot type, chosen from bar, heat. Default: bar.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
 #' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
-#' @param pc Specify PC to export genes. Default: 1:5.
-#' @param gene.num Gene number to export for every PC. Default: 10.
-#' @param ncol Column of final plots. Default: 2.
+#' @param pc Vector contains PCs for plotting. Default: 1:5.
+#' @param gene.num Gene number of every PC to plot. Default: 10.
+#' @param plot.col Column of final plots. Default: 2.
 #'
 #' @return Loading plot.
 #' @importFrom tibble rownames_to_column
@@ -567,7 +568,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' LoadingPlot(pca = pca.list$pca, type = "bar")
@@ -575,7 +576,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
                         data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                        pc = 1:5, gene.num = 10, ncol = 2) {
+                        pc = 1:5, gene.num = 10, plot.col = 2) {
   # check plot type
   type <- match.arg(arg = type)
   data.type <- match.arg(arg = data.type)
@@ -587,13 +588,13 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
     } else {
       loading.plot <- LoadingHeat(
         daobj = daobj, pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-        pc = pc, gene.num = gene.num, ncol = ncol
+        pc = pc, gene.num = gene.num, plot.col = plot.col
       )
     }
   } else if (type == "bar") {
     loading.plot <- LoadingBar(
       pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-      pc = pc, gene.num = gene.num, ncol = ncol
+      pc = pc, gene.num = gene.num, plot.col = plot.col
     )
   }
   return(loading.plot)
@@ -604,7 +605,7 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param pc Selected PC. Default: 1.
-#' @param gene.num Gene number to export for every PC. Default: 200.
+#' @param gene.num Gene number of every PC to perform enrichment analysis. Default: 200.
 #' @param gene.type Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
@@ -649,7 +650,7 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
@@ -776,7 +777,7 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
 #'   count.folder = NULL, return.dds = TRUE
 #' )
 #' pca.list <- QCPCA(
-#'   daobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' PCA3D(pca = pca.list$pca, group.key = "condition", main = "3D PCA")
