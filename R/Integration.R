@@ -12,12 +12,12 @@
 #' Before running, you'd better check the consistency between \code{rna.merge.key} and
 #' \code{peak.merge.key}, make sure they are in same gene ID type. Not required when \code{enhancer} is TRUE.
 #' Default: NULL (use geneId when \code{peak.mode} is consensus, use rownames of \code{peak.res$AllResults} when \code{peak.mode} is diff).
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
-#' Not required when \code{enhancer} is TRUE. Default: "Promoter".
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Not required when \code{enhancer} is TRUE. Default: Promoter.
 #' @param enhancer Logical value. Whether the data is enhancer-related data. Default: FALSE.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}. Used when \code{enhancer} is TRUE. Default: NULL.
 #' @param dis.threshold Distance threshold to identify nearby gene. Used when \code{enhancer} is TRUE. Default: 250000.
-#' @param n.cores The number of cores to be used. Used when \code{enhancer} is TRUE. Default:1.
+#' @param n.cores The number of cores to be used. Used when \code{enhancer} is TRUE. Default: 1.
 #'
 #' @return Dataframe contains integration results. The results will contain five categories: UPbPeak, DOWNbPeak, UP, DOWN, Peak when \code{peak.mode} is consensus
 #' and Down_Up, Up_Up, Down_Down, Up_Down when \code{peak.mode} is diff or \code{enhancer} is TRUE. RNA in front.
@@ -403,7 +403,7 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
   # prepare org.db and txdb
   org.anno.names <- names(org.anno.list)
   if (!"TxDb" %in% org.anno.names) {
-    stop("The required OrgDB is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
+    stop("The required TxDb is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
   txdb.obj <- org.anno.list$TxDb
   # get diff enhancer
@@ -501,7 +501,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
 #' @param atac.merge.key Column name in \code{atac.peak.res} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key},
 #' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All. Default: Promoter.
 #'
 #' @return Dataframe contains integrated results. The results will contain eleven categories: UP, DOWN, ChIP, ATAC, UPbChIP, DOWNbChIP
 #' UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.
@@ -883,7 +883,7 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
 #' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
-#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param padj.method One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
 #' @param save Logical value, whether to save all results. Default: TRUE.

@@ -44,9 +44,9 @@ GetSpeciesAnno <- function(species) {
 #' Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{up.dist}. Default: 0.2.
 #' @param down.rel The percentage of total length of body regions used as downstream distance from the TSS.
 #' Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{down.dist}. Default: 0.2.
-#' @param by One of 'gene', 'transcript', 'exon', 'intron' , '3UTR' , '5UTR'. Parameter of \code{\link{plotPeakProf2}}. Default: 'gene'.
-#' @param region.type One of "start_site", "end_site", "body". Parameter of \code{\link{plotPeakProf2}}. Default: 'start_site'.
-#' @param nbin The amount of nbines. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.
+#' @param by One of gene, transcript, exon, intron , 3UTR , 5UTR. Parameter of \code{\link{plotPeakProf2}}. Default: gene.
+#' @param region.type One of start_site, end_site, body. Parameter of \code{\link{plotPeakProf2}}. Default: start_site.
+#' @param nbin The bin number. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.
 #'
 #' @return List contains all profile plots.
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
@@ -269,11 +269,9 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #' Generate Reads Profile with deepTools.
 #'
 #' @param bw.folder Folder contains bigWig files.
+#' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
-#' @param species Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-#' "Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".
-#' @param gtf.file GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.
 #' @param compute.matrix.paras Parameters for deepTools \code{computeMatrix}. Default: "-p 2".
 #' @param plot.heatmap.paras Parameters for deepTools \code{plotHeatmap}. Default: "--whatToShow 'heatmap and colorbar'".
 #' @param deeptools.path Path contains \code{computeMatrix} and \code{plotHeatmap}. Default: NULL (conduct automatic detection).

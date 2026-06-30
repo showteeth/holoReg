@@ -264,13 +264,13 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
 #'     ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ] # hs.anno.list$TxDb has multiple rows
 #'   )
 #' # create from eggNOG-mapper results (OrgDB) and GTF file (TxDb)
-#' emapper.file <- "F:/dev/DEbPeak/inst/extdata/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular"
-#' gtf.file <- "F:/dev/DEbPeak/inst/extdata/C_glabrata_CBS138_current_features.gff"
+#' emapper.file <- "/path/to/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular"
+#' gtf.file <- "/path/to/C_glabrata_CBS138_current_features.gff"
 #' denovo.list <-
 #'   PrepareOrgAnno(
-#'     organism.code = "ko", # for species not in https://www.genome.jp/kegg/tables/br08606.html, use "ko"
+#'     organism.code = "ko", # to use KEGG information in emapper.out, set organism.code to "ko"
 #'     emapper.out = emapper.file, tax.id = 5478, species = "Candida glabrata",
-#'     out.folder = "F:/dev/DEbPeak_related/CreateDB/tmp",
+#'     out.folder = "/path/to/CreateDB/tmp",
 #'     gtf.file = gtf.file
 #'   )
 PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL, gene.map = NULL,

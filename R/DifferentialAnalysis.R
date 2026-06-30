@@ -20,8 +20,8 @@
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param out.folder Folder to save all results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
-#' Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when \code{data.type} is ChIP, ATAC. Default: Promoter.
 #' @param transform.method Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
@@ -74,7 +74,6 @@
 #' @export
 #'
 #' @examples
-#' # library(DESeq2)
 #' # library(DEbPeak)
 #' # prepare annotation
 #' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
@@ -100,7 +99,7 @@
 #' # VolcanoPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
 #' # ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 #' # MAPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
-#' # RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, point.color.vec = c("purple", "green"))
+#' # RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 #' # FeatureBoxPlot(da.list = da.list, feature.df = label.df, feature.key = "SYMBOL")
 #' # DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
 ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group.key = NULL, ref.group = NULL, batch = NULL,
@@ -187,39 +186,17 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   }
   # PC loading gene enrichment analysis
   message("Conduct Functional Enrichment on PC Loading genes!")
-  pc.loading.gene.df <- ExportPCGenes(pca.info,
+  pc.loading.gene.df <- ExportPCFeatures(pca.info,
     data.type = data.type, peak.anno.key = peak.anno.key,
-    pc = enrich.loading.pc, gene.num = enrich.loading.gene
+    pc = enrich.loading.pc, feature.num = enrich.loading.gene
   )
-  # prepare genes for ChIP-seq and ATAC-seq
-  if (data.type != "RNA") {
-    pc.loading.gene.df$Gene <- gsub(pattern = ".*\\|(.*)\\|.*", replacement = "\\1", x = pc.loading.gene.df$Gene)
-  }
-  for (pc in paste0("PC", enrich.loading.pc)) {
-    pc.gene.df <- pc.loading.gene.df[pc.loading.gene.df["PC"] == pc, ]
-    # on PC positive genes
-    pc.positive.genes <- pc.gene.df[pc.gene.df["Type"] == "Positive", "Gene"]
-    pc.positive.folder <- file.path(pca.out.folder, pc, "Positive")
-    dir.create(pc.positive.folder, showWarnings = FALSE, recursive = TRUE)
-    SingleFE(
-      genes = pc.positive.genes, out.folder = pc.positive.folder, regulation = paste0(pc, "_Positive"),
-      org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
-      padj.method = "BH", show.term = 15, str.width = 30, plot.resolution = 300,
-      plot.size = c(7, 9), save = TRUE
-    )
-    # on PC negative genes
-    pc.negative.genes <- pc.gene.df[pc.gene.df["Type"] == "Negative", "Gene"]
-    pc.negative.folder <- file.path(pca.out.folder, pc, "Negative")
-    dir.create(pc.negative.folder, showWarnings = FALSE, recursive = TRUE)
-    SingleFE(
-      genes = pc.negative.genes, out.folder = pc.negative.folder, regulation = paste0(pc, "_Negative"),
-      org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
-      padj.method = "BH", show.term = 15, str.width = 30, plot.resolution = 300,
-      plot.size = c(7, 9), save = TRUE
-    )
-  }
+  pc.loading.go <- LoadingGO(
+    pca = pca.info, org.anno.list = org.anno.list, pc = enrich.loading.pc, feature.num = enrich.loading.gene,
+    gene.type = gene.type, data.type = data.type, peak.anno.key = peak.anno.key,
+    go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
+    padj.method = "BH", show.term = 15, str.width = 30,
+    save = TRUE, plot.size = c(7, 9), out.folder = pca.out.folder
+  )
 
   message("Conduct Differential Analysis (you can explore the DA results with function VolcanoPlot, ScatterPlot, MAPlot, RankPlot, GenePlot, and DEHeatmap.)!")
   da.list <- ConductDA(
@@ -272,7 +249,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 
   message("All Analysis Done!")
   return(list(
-    QC = qc.li, PCA = list(PCAInfo = pca.info, PCLoadingGene = pc.loading.gene.df),
+    QC = qc.li, PCA = list(PCAInfo = pca.info, PCLoadingFeature = pc.loading.gene.df),
     DA = list(
       rawdaobj = raw.dds, daobj = dds, AllResults = da.list$AllResults, SigResults = da.list$SigResults,
       UpSig = da.list$UpSigResults, DownSig = da.list$DownSigResults, NormCounts = normalized.counts, da.list = da.list
@@ -287,7 +264,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 #' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 #' (for count matrix file from featureCounts, delete the command line starting with #).
 #' If provided, use this instead of \code{count.folder}. Default: NULL.
-#' @param count.folder Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+#' @param count.folder Folder contains count matrix file of every sample. The names of count matrix file should be consistent with rownames of \code{meta.file}.
 #' Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.
 #' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.
 #' @param count.col The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
@@ -466,8 +443,8 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
-#' Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when \code{data.type} is ChIP, ATAC. Default: Promoter.
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
 #' @param l2fc.threshold Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.
@@ -607,7 +584,7 @@ ConductDA <- function(daobj, group.key = NULL, ref.group = NULL, min.count = 10,
   # remove na value in selected columns
   dds.results.selected <- dds.results.selected[!is.na(dds.results.selected[signif]), ]
   dds.results.selected <- dds.results.selected[!is.na(dds.results.selected["log2FoldChange"]), ]
-  dds.results.sig <- dds.results.selected[dds.results.selected[signif] <= signif.threshold & abs(dds.results.selected["log2FoldChange"]) >= l2fc.threshold, ]
+  dds.results.sig <- dds.results.selected[dds.results.selected[signif] < signif.threshold & abs(dds.results.selected["log2FoldChange"]) > l2fc.threshold, ]
   # distinguish up and down regulated genes
   dds.results.upsig <- dds.results.sig[dds.results.sig$log2FoldChange > 0, ]
   dds.results.downsig <- dds.results.sig[dds.results.sig$log2FoldChange < 0, ]

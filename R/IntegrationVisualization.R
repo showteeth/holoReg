@@ -405,13 +405,13 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
 #' @param labels Genes/Peaks used to label on the plot. Default: NULL.
 #' @param show.all.labels Logical value, whether to show all labels, useful when extracting subset of the whole network. Default: FALSE.
 #' @param edge.width The width of the edge. Default: 0.6.
-#' @param edge.color The color of the edge. Default: "black".
+#' @param edge.color The color of the edge. Default: black.
 #' @param edge.alpha The alpha of the edge. Default: 0.8.
 #' @param node.size The size of the node. Default: 3.
 #' @param node.color The color vector for enhancer and gene. Default: c("red", "blue").
 #' @param node.alpha The alpha of the node color. Default: 0.6.
 #' @param node.label.size The size of the node label. Default: 2.5.
-#' @param node.label.color The color of the node label. Default: "navy".
+#' @param node.label.color The color of the node label. Default: navy.
 #' @param node.label.len The line length of the node label. Default: 0.5.
 #'
 #' @return A ggplot2 object.

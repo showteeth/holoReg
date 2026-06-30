@@ -395,7 +395,7 @@ SingleFE <- function(genes, out.folder, regulation, org.anno.list, gene.type,
 #' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
 #' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
-#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param padj.method One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
 #' @param save Logical value, whether to save all results. Default: FALSE.
@@ -780,7 +780,7 @@ EnrichPlot <- function(fe.res, signif = "p.adjust", show.num = 10, grad.col.vec 
 #' @param minGSSize Minimal size of each geneSet for analyzing. Default: 10.
 #' @param maxGSSize Maximal size of genes annotated for testing. Default: 500.
 #' @param pvalue Cutoff value of pvalue. Default: 0.05.
-#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param padj.method One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.
 #' @param save Logical value, whether to save results. Default: FALSE.
 #' @param out.folder Folder to save enrichment results. Used when \code{save} is TRUE. Default: NULL (current wording directory).
 #' @param ... Parameters for \code{\link{GSEA}}. For example, add "seed = TRUE" to make result reproducible.

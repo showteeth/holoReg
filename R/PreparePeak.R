@@ -2,7 +2,7 @@
 #'
 #' @param meta.file Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
 #' peak count matrix file. Should be tab-separated.
-#' @param org.anno.list List contains TxDb, OrgDB. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
+#' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix. Default: 2.
 #' Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE.

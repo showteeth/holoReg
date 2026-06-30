@@ -49,7 +49,7 @@ PreparePCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, tran
 #' Calculate PCA.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
+#' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #'
@@ -103,7 +103,7 @@ PCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.m
 #' Detect Outlier with Robust PCA.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
+#' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
@@ -179,17 +179,17 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 #' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
-#' @param var.feature.num The number of features with larger variance for PCA. Default value is NULL (all features).
+#' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
-#' @param batch Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.
-#' @param raw.daobj Object created by DESeq2 or edgeR before filtering with counts. Default: NULL.
+#' @param batch Batch column to conduct batch correction. Default: NULL (skip batch correction) .
+#' @param raw.daobj Object created by DESeq2 or edgeR before filtering with counts. Required when \code{batch} is not NULL. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
 #' @param group.key Group information to color samples. Default: NULL.
-#' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: bottom.
+#' @param legend.pos Position of legend (top, bottom, left, right, none). Default: bottom.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA. Default: TRUE.
-#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.
-#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.
+#' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
+#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
 #' @param ... Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.
 #'
 #' @return List contains all plots, final PCA results, final daobj.
@@ -232,15 +232,16 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
   transform.method <- match.arg(arg = transform.method)
   legend.pos <- match.arg(arg = legend.pos)
   rpca.method <- match.arg(arg = rpca.method)
-
   # filter dds
   keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
   daobj <- daobj[keep.genes, ]
-
   message("Conduct PCA analysis!")
   plot.list <- list()
   raw.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
   metadata <- raw.pca$metadata
+  if ((!is.null(group.key)) && (!group.key %in% colnames(metadata))) {
+    stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(metadata), collapse = ", "))
+  }
   raw.pca.plot <- PCAtools::biplot(raw.pca, colby = group.key, legendPosition = legend.pos)
   raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
     theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
@@ -284,6 +285,7 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
         theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
       plot.list[["batch"]] <- batch.pca.plot
       pca.res <- batch.pca
+      plot.col <- 2
     } else {
       stop("batch you provided is not in ", colnames(raw.pca$metadata))
     }
@@ -310,9 +312,10 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
     # filter dds
     keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
     daobj <- daobj[keep.genes, ]
+    plot.col <- 2
   }
   # final plot
-  final.pca.plot <- patchwork::wrap_plots(plot.list)
+  final.pca.plot <- patchwork::wrap_plots(plot.list, ncol = plot.col)
   final.res <- list(plot = final.pca.plot, daobj = daobj, pca = pca.res)
   return(final.res)
 }
@@ -322,14 +325,14 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
 #' @param y The principal component to display on the y axis. Default: PC2.
-#' @param explain.threshold The threshold of explained variance. Default: 90.
-#' @param loading.num Select loading gene number based on absolute ordered variable loading for each PC in the biplot. Default: 5.
+#' @param explain.threshold The threshold of cumulative explained variance (control the horizontal line). Default: 90.
+#' @param loading.num Select loading feature (gene/peak) number based on absolute ordered variable loading for each PC in the biplot. Default: 5.
 #' @param loading.label.size Size of loading label. Default: 3.
 #' @param loading.label.color Color of loading label. Default: red.
 #' @param group.key Group information to color samples. Default: NULL.
 #' @param pair.pc Vector contains PCs for pairs plot. Default: 1:5.
-#' @param pair.label.size Size of p rincipal component label. Default: 14.
-#' @param legend.pos Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: right.
+#' @param pair.label.size Size of principal component label. Default: 14.
+#' @param legend.pos Position of legend (top, bottom, left, right, none). Default: right.
 #'
 #' @return List of ggplot2 objects.
 #' @importFrom PCAtools screeplot biplot pairsplot
@@ -360,27 +363,37 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
   scree.plot <- PCAtools::screeplot(pca, hline = explain.threshold)
   plot.list[["scree"]] <- scree.plot
   # biplot
+  if (!all(c(x, y) %in% pca$components)) {
+    stop("The x: ", x, " and/or y: ", y, " are/is not valid, valid values: ", paste(pca$components, collapse = ", "))
+  }
+  if ((!is.null(group.key)) && (!group.key %in% colnames(pca$metadata))) {
+    stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(pca$metadata), collapse = ", "))
+  }
   bi.plot <- PCAtools::biplot(pca,
     x = x, y = y, colby = group.key, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,
     sizeLoadingsNames = loading.label.size, colLoadingsNames = loading.label.color
   ) + theme(aspect.ratio = 1)
   plot.list[["biplot"]] <- bi.plot
   # pair plot
-  pair_components <- paste0("PC", pair.pc)
-  pair.plot <- PCAtools::pairsplot(pca, colby = group.key, trianglelabSize = pair.label.size, components = pair_components)
+  pair.components <- paste0("PC", pair.pc)
+  if (!all(pair.components %in% pca$components)) {
+    stop("The pair.pc: ", pair.pc, " (", paste(pair.components, collapse = ", "), ") is not valid, valid values: ", paste(pca$components, collapse = ", "))
+  }
+  pair.plot <- PCAtools::pairsplot(pca, colby = group.key, trianglelabSize = pair.label.size, components = pair.components)
   plot.list[["pairs"]] <- pair.plot
   return(plot.list)
 }
 
-#' Export Selected PC Genes.
+#' Export Features with Larger Loading (Feature's Contribution) on Given PCs.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
-#' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
-#' @param pc Vector contains PCs for exporting genes. Default: 1:5.
-#' @param gene.num Gene number to export for every PC. Default: 10.
+#' @param data.type Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when  \code{data.type} is not RNA. Default: Promoter.
+#' @param pc Vector contains PCs for exporting features (genes/peaks). Default: 1:5.
+#' @param feature.num Feature (gene/peak) number to export for every PC. Default: 10.
 #'
-#' @return Dataframe contains PC, Gene and Type (Positive or Negative).
+#' @return Dataframe contains PC, Gene/Peak and Type (Positive or Negative).
 #' @importFrom tibble rownames_to_column
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
@@ -402,10 +415,10 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 #'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
-#' ExportPCGenes(pca = pca.list$pca, pc = 1:2, gene.num = 200)
-ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
-                          peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                          pc = 1:5, gene.num = 10) {
+#' ExportPCFeatures(pca = pca.list$pca, pc = 1:2, feature.num = 200)
+ExportPCFeatures <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
+                             peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
+                             pc = 1:5, feature.num = 10) {
   # check parameters
   data.type <- match.arg(arg = data.type)
   peak.anno.key <- match.arg(arg = peak.anno.key)
@@ -431,10 +444,11 @@ ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
     pca.loading <- as.data.frame(pca$loadings)
   }
 
-  # # get pca loading info
-  # pca.loading <- as.data.frame(pca$loadings)
   # get used PC
   pc.use <- paste0("PC", pc)
+  if (!all(pc.use %in% pca$components)) {
+    stop("The pc: ", pc, " (", paste(pc.use, collapse = ", "), ") is not valid, valid values: ", paste(pca$components, collapse = ", "))
+  }
   pca.loading.used <- pca.loading[pc.use] %>%
     tibble::rownames_to_column(var = "Gene") %>%
     reshape2::melt(id = "Gene") %>%
@@ -442,13 +456,13 @@ ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
   pc_positive_top <- pca.loading.used %>%
     dplyr::filter(Loadding > 0) %>%
     dplyr::group_by(PC) %>%
-    dplyr::top_n(gene.num) %>%
+    dplyr::top_n(feature.num) %>%
     dplyr::mutate(Type = "Positive") %>%
     dplyr::arrange(PC, dplyr::desc(Loadding))
   pc_negative_top <- pca.loading.used %>%
     dplyr::filter(Loadding < 0) %>%
     dplyr::group_by(PC) %>%
-    dplyr::top_n(-gene.num) %>%
+    dplyr::top_n(-feature.num) %>%
     dplyr::mutate(Type = "Negative") %>%
     dplyr::arrange(PC, Loadding)
   # combine pos and neg values
@@ -456,24 +470,32 @@ ExportPCGenes <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
     as.data.frame() %>%
     dplyr::arrange(PC) %>%
     dplyr::select(c(PC, Gene, Loadding, Type))
+  if (data.type != "RNA") {
+    colnames(pc_top_gene) <- gsub(pattern = "^Gene$", replacement = "Peak", x = colnames(pc_top_gene))
+  }
   return(pc_top_gene)
 }
 
 # bar plot for loading information
 LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
                        peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                       pc = 1:5, gene.num = 10, plot.col = 2) {
-  loading.info <- ExportPCGenes(
+                       pc = 1:5, feature.num = 10, plot.col = 2) {
+  loading.info <- ExportPCFeatures(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-    pc = pc, gene.num = gene.num
+    pc = pc, feature.num = feature.num
   )
+  if (data.type != "RNA") {
+    x.name <- "Peak"
+  } else {
+    x.name <- "Gene"
+  }
   # get used PC
   pc.use <- paste0("PC", pc)
   plot.list <- list()
   for (pcu in pc.use) {
     pcu.loadding <- loading.info[loading.info$PC == pcu, ] %>% dplyr::arrange(dplyr::desc(Loadding))
-    pcu.loadding$Gene <- factor(pcu.loadding$Gene, levels = unique(pcu.loadding$Gene))
-    plot.list[[pcu]] <- ggplot(pcu.loadding, aes(x = Gene, y = Loadding, fill = Type)) +
+    pcu.loadding[, x.name] <- factor(pcu.loadding[, x.name], levels = unique(pcu.loadding[, x.name]))
+    plot.list[[pcu]] <- ggplot(pcu.loadding, aes_string(x = x.name, y = "Loadding", fill = "Type")) +
       geom_bar(stat = "identity", show.legend = FALSE) +
       theme_bw() +
       theme(axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1)) +
@@ -487,7 +509,7 @@ LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
 # heatmap for loadding
 LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                        pc = 1:5, gene.num = 10, plot.col = 2) {
+                        pc = 1:5, feature.num = 10, plot.col = 2) {
   # identify analysis method
   if (class(daobj) == "DGEList") {
     message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
@@ -507,9 +529,9 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
   normalized.counts <- DESeq2::counts(daobj, normalized = TRUE)
   norm.matrix <- t(as.matrix(log2(normalized.counts + 1)))
 
-  loading.info <- ExportPCGenes(
+  loading.info <- ExportPCFeatures(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-    pc = pc, gene.num = gene.num
+    pc = pc, feature.num = feature.num
   )
   # get used PC
   pc.use <- paste0("PC", pc)
@@ -530,15 +552,16 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
   return(loading.heat.plot)
 }
 
-#' PCA Loading Plot.
+#' Visualize Features with Larger Loading (Feature's Contribution) on Given PCs.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
-#' @param daobj Object created by DESeq2 or edgeR.
 #' @param type Loading plot type, chosen from bar, heat. Default: bar.
-#' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
+#' @param daobj Object created by DESeq2 or edgeR. Required when \code{type} is heat. Default: NULL.
+#' @param data.type Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when  \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for plotting. Default: 1:5.
-#' @param gene.num Gene number of every PC to plot. Default: 10.
+#' @param feature.num Feature (gene/peak) number of every PC to plot. Default: 10.
 #' @param plot.col Column of final plots. Default: 2.
 #'
 #' @return Loading plot.
@@ -547,7 +570,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' @importFrom purrr set_names
 #' @importFrom dplyr filter group_by top_n mutate arrange desc select
 #' @importFrom magrittr %>%
-#' @importFrom ggplot2 ggplot aes geom_bar theme_bw theme element_text labs
+#' @importFrom ggplot2 ggplot aes_string geom_bar theme_bw theme element_text labs
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom DESeq2 counts estimateSizeFactors
@@ -572,11 +595,11 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' LoadingPlot(pca = pca.list$pca, type = "bar")
-#' LoadingPlot(pca = pca.list$pca, daobj = dds, type = "heat")
-LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
+#' LoadingPlot(pca = pca.list$pca, type = "heat", daobj = dds)
+LoadingPlot <- function(pca, type = c("bar", "heat"), daobj = NULL,
                         data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                        pc = 1:5, gene.num = 10, plot.col = 2) {
+                        pc = 1:5, feature.num = 10, plot.col = 2) {
   # check plot type
   type <- match.arg(arg = type)
   data.type <- match.arg(arg = data.type)
@@ -584,36 +607,37 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 
   if (type == "heat") {
     if (is.null(daobj)) {
-      stop("Please provide daobj when create loading heatmap!")
+      stop("Please provide daobj when creating loading heatmap!")
     } else {
       loading.plot <- LoadingHeat(
         daobj = daobj, pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-        pc = pc, gene.num = gene.num, plot.col = plot.col
+        pc = pc, feature.num = feature.num, plot.col = plot.col
       )
     }
   } else if (type == "bar") {
     loading.plot <- LoadingBar(
       pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-      pc = pc, gene.num = gene.num, plot.col = plot.col
+      pc = pc, feature.num = feature.num, plot.col = plot.col
     )
   }
   return(loading.plot)
 }
 
-#' GO Enrichment on PC Loading Genes.
+#' GO Enrichment on Features with Larger Loading (Feature's Contribution) on Given PCs.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
-#' @param pc Selected PC. Default: 1.
-#' @param gene.num Gene number of every PC to perform enrichment analysis. Default: 200.
+#' @param pc Vector contains PCs for enrichment analysis. Default: 1:5.
+#' @param feature.num Feature (gene/peak) number of every PC to perform enrichment analysis. Default: 200.
 #' @param gene.type Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
-#' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".
+#' @param data.type Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.
+#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when  \code{data.type} is not RNA. Default: Promoter.
 #' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
 #' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.
-#' @param padj.method One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.
+#' @param padj.method One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.
 #' @param show.term Number of enrichment term to show. Default: 15.
 #' @param str.width Length of enrichment term in plot. Default: 30.
 #' @param save Logical value, whether to save all results. Default: FALSE.
@@ -654,7 +678,7 @@ LoadingPlot <- function(pca, daobj = NULL, type = c("bar", "heat"),
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
-LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "ENSEMBL", data.type = c("RNA", "ChIP", "ATAC"),
+LoadingGO <- function(pca, org.anno.list, pc = 1:5, feature.num = 200, gene.type = "ENSEMBL", data.type = c("RNA", "ChIP", "ATAC"),
                       peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                       go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                       padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
@@ -665,16 +689,14 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
   go.type <- match.arg(arg = go.type)
   padj.method <- match.arg(arg = padj.method)
   # get positive and negative genes
-  pc.loading.genes <- ExportPCGenes(
+  pc.loading.genes <- ExportPCFeatures(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
-    pc = pc, gene.num = gene.num
+    pc = pc, feature.num = feature.num
   )
   # prepare genes for ChIP-seq and ATAC-seq
   if (data.type != "RNA") {
-    pc.loading.genes$Gene <- gsub(pattern = ".*\\|(.*)\\|.*", replacement = "\\1", x = pc.loading.genes$Gene)
+    pc.loading.genes$Gene <- gsub(pattern = ".*\\|(.*)\\|.*", replacement = "\\1", x = pc.loading.genes$Peak)
   }
-  pc.loading.genes.positive <- pc.loading.genes[pc.loading.genes$Type == "Positive", "Gene"]
-  pc.loading.genes.negative <- pc.loading.genes[pc.loading.genes$Type == "Negative", "Gene"]
   # prepare org db
   org.anno.names <- names(org.anno.list)
   if (!"OrgDB" %in% org.anno.names) {
@@ -689,39 +711,57 @@ LoadingGO <- function(pca, org.anno.list, pc = 1, gene.num = 200, gene.type = "E
       message(out.folder, " does not exist, create automatically!")
       dir.create(out.folder, recursive = TRUE)
     }
-    # for positive
-    SingleFE(
-      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width,
-      plot.size = plot.size, save = save
-    )
-    # for negative
-    SingleFE(
-      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width,
-      plot.size = plot.size, save = save
-    )
+    for (pce in paste0("PC", pc)) {
+      pc.gene.df <- pc.loading.genes[pc.loading.genes$PC == pce, ]
+      # on PC positive genes
+      pc.positive.genes <- pc.gene.df[pc.gene.df$Type == "Positive", "Gene"] %>% unique()
+      pc.positive.folder <- file.path(out.folder, pce, "Positive")
+      dir.create(pc.positive.folder, showWarnings = FALSE, recursive = TRUE)
+      SingleFE(
+        genes = pc.positive.genes, out.folder = pc.positive.folder, regulation = paste0(pce, "_Positive"),
+        org.anno.list = org.anno.list, gene.type = gene.type,
+        enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
+        plot.size = plot.size, save = save
+      )
+      # on PC negative genes
+      pc.negative.genes <- pc.gene.df[pc.gene.df$Type == "Negative", "Gene"] %>% unique()
+      pc.negative.folder <- file.path(out.folder, pce, "Negative")
+      dir.create(pc.negative.folder, showWarnings = FALSE, recursive = TRUE)
+      SingleFE(
+        genes = pc.negative.genes, out.folder = pc.negative.folder, regulation = paste0(pce, "_Negative"),
+        org.anno.list = org.anno.list, gene.type = gene.type,
+        enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
+        plot.size = plot.size, save = save
+      )
+    }
     return(NULL)
   } else {
     loading.go.results <- list()
-    # for positive
-    loading.positive.go <- SingleFE(
-      genes = pc.loading.genes.positive, out.folder = out.folder, regulation = "Positive", org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width,
-      plot.size = plot.size, save = save
-    )
-    # for negative
-    loading.negative.go <- SingleFE(
-      genes = pc.loading.genes.negative, out.folder = out.folder, regulation = "Negative", org.anno.list = org.anno.list, gene.type = gene.type,
-      enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
-      padj.method = padj.method, show.term = show.term, str.width = str.width,
-      plot.size = plot.size, save = save
-    )
-    loading.go.results[["Positive"]] <- loading.positive.go$GO
-    loading.go.results[["Negative"]] <- loading.negative.go$GO
+    for (pce in paste0("PC", pc)) {
+      pc.gene.df <- pc.loading.genes[pc.loading.genes$PC == pce, ]
+      # on PC positive genes
+      pc.positive.genes <- pc.gene.df[pc.gene.df$Type == "Positive", "Gene"] %>% unique()
+      pc.positive.go <- SingleFE(
+        genes = pc.positive.genes, out.folder = NULL, regulation = paste0(pce, "_Positive"),
+        org.anno.list = org.anno.list, gene.type = gene.type,
+        enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
+        plot.size = plot.size, save = save
+      )
+      # on PC negative genes
+      pc.negative.genes <- pc.gene.df[pc.gene.df$Type == "Negative", "Gene"] %>% unique()
+      pc.negative.go <- SingleFE(
+        genes = pc.negative.genes, out.folder = NULL, regulation = paste0(pce, "_Negative"),
+        org.anno.list = org.anno.list, gene.type = gene.type,
+        enrich.type = "GO", go.type = go.type, enrich.pvalue = enrich.pvalue, enrich.qvalue = enrich.qvalue,
+        padj.method = padj.method, show.term = show.term, str.width = str.width,
+        plot.size = plot.size, save = save
+      )
+      pc.go.results <- list(Positive = pc.positive.go$GO, Negative = pc.negative.go$GO)
+      loading.go.results[[pce]] <- pc.go.results
+    }
     return(loading.go.results)
   }
 }
@@ -792,7 +832,10 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
   if (is.null(group.key)) {
     group.key <- colnames(pca.meta)[1]
   } else if (!group.key %in% colnames(pca.meta)) {
-    stop("group.key you provided is not in ", colnames(pca.meta))
+    stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(pca.meta), collapse = ", "))
+  }
+  if (!all(c(x, y, z) %in% pca$components)) {
+    stop("The x: ", x, ", y: ", y, ", and/or z: ", z, " are/is not valid, valid values: ", paste(pca$components, collapse = ", "))
   }
   # get plot colors
   if (is.null(color)) {
