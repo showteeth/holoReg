@@ -475,7 +475,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
   # check gene.key
   if (!is.null(gene.key)) {
     if (!gene.key %in% colnames(deres)) {
-      stop("The gene.key you provided: ", gene.key, "is not valid, valid values: ", paste(colnames(deres), collapse = ","))
+      stop("The gene.key you provided: ", gene.key, " is not valid, valid values: ", paste(colnames(deres), collapse = ", "))
     }
   }
 

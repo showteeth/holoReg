@@ -388,8 +388,8 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param data.type Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
-#' Used when  \code{data.type} is not RNA. Default: Promoter.
+#' @param peak.anno.key Peak location used to filter peak (do not affect \code{feature.num}), chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for exporting features (genes/peaks). Default: 1:5.
 #' @param feature.num Feature (gene/peak) number to export for every PC. Default: 10.
 #'
@@ -628,12 +628,13 @@ LoadingPlot <- function(pca, type = c("bar", "heat"), daobj = NULL,
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param pc Vector contains PCs for enrichment analysis. Default: 1:5.
-#' @param feature.num Feature (gene/peak) number of every PC to perform enrichment analysis. Default: 200.
-#' @param gene.type Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' @param feature.num Feature (gene/peak, order by loading) number of every PC to perform enrichment analysis. Default: 200.
+#' @param gene.type Gene name type. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+#' Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
 #' @param data.type Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
-#' Used when  \code{data.type} is not RNA. Default: Promoter.
+#' @param peak.anno.key Peak location used to filter peak (do not affect \code{feature.num}), chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' Used when \code{data.type} is not RNA. Default: Promoter.
 #' @param go.type GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.
 #' @param enrich.pvalue Cutoff value of pvalue. Default: 0.05.
 #' @param enrich.qvalue Cutoff value of qvalue. Default: 0.05.

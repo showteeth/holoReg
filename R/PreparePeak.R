@@ -1,27 +1,27 @@
 #' Prepare Count Matrix and Sample Metadata for Peak-related data.
 #'
-#' @param meta.file Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
-#' peak count matrix file. Should be tab-separated.
+#' @param meta.file Sample metadata contains peak related information (\code{count.matrix} is FALSE, e.g.: sample, peakPath, bamPath, condition) or
+#' peak count matrix file (\code{count.matrix} is TRUE). Should be tab-separated.
 #' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
-#' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix. Default: 2.
-#' Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE.
+#' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
+#' Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE. Default: 2.
 #' @param summits If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
 #' with the value of summits indicating how many base pairs to include upstream and downstream of the
 #' summit (so all consensus peaks will be of the same width, namely \code{2 * summits + 1}).
-#' Default: 200. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.
+#' Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: 200.
 #' @param use.summarizeOverlaps Logical value, indicating that \code{\link{summarizeOverlaps}} should be used for counting
-#' instead of the built-in counting code. Default: TRUE. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.
-#' @param filter Filter intervals with low read counts based on RPKM values. Default: 1.
-#' Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.
-#' @param blacklist Species-specific abnormal regions to be removed. Choose from "DBA_BLACKLIST_HG19", "DBA_BLACKLIST_HG38", "DBA_BLACKLIST_GRCH37",
-#' "DBA_BLACKLIST_GRCH38", "DBA_BLACKLIST_MM9", "DBA_BLACKLIST_MM10", "DBA_BLACKLIST_CE10", "DBA_BLACKLIST_CE11", "DBA_BLACKLIST_DM3", "DBA_BLACKLIST_DM6",
-#' TRUE (auto-detection genome), a GRanges object containing the blacklisted regions. Default:TRUE.
-#' Parameter of \code{\link{dba.blacklist}}. Used when \code{count.matrix} is FALSE.
+#' instead of the built-in counting code. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: TRUE.
+#' @param filter Filter intervals with low read counts based on RPKM values.
+#' Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: 1.
+#' @param blacklist Species-specific abnormal regions to be removed. If TRUE, automatically detect the genome based on bam files and apply a available blacklist
+#' (DBA_BLACKLIST_HG19, DBA_BLACKLIST_HG38, DBA_BLACKLIST_GRCH37, DBA_BLACKLIST_GRCH38, DBA_BLACKLIST_MM9, DBA_BLACKLIST_MM10, DBA_BLACKLIST_CE10, DBA_BLACKLIST_CE11, DBA_BLACKLIST_DM3, DBA_BLACKLIST_DM6).
+#' \code{blacklist} can also be a GRanges object containing the blacklisted regions or one of the above available blacklists (e.g. `blacklist = DiffBind::DBA_BLACKLIST_CE10`). If NULL, skip removing.
+#' Parameter of \code{\link{dba.blacklist}}. Used when \code{count.matrix} is FALSE. Default: TRUE.
 #' @param sub.control Logical value, whether Control read counts are subtracted for each site in each sample.
-#' Default: TRUE. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.
+#' Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: TRUE.
 #' @param used.cols Used columns used to create sample metadata. If specified, sampleID should be placed first.
-#' Default: c("SampleID", "Condition"). Used when \code{count.matrix} is FALSE.
+#' Used when \code{count.matrix} is FALSE. Default: c("SampleID", "Condition").
 #' @param out.folder Output folder to save created count matrix and sample metadata. Default: NULL (current working directory).
 #' @param up.dist The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.
@@ -36,8 +36,7 @@
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @importFrom pkgcond suppress_messages suppress_warnings
-#' @import DiffBind
-#' @import parallel
+#' @importFrom DiffBind dba dba.count dba.blacklist DBA_SCORE_READS_MINUS DBA_SCORE_READS dba.peakset DBA_DATA_FRAME
 #'
 #' @export
 #'
@@ -79,35 +78,25 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
     )
     # remove blacklist region
     if (!is.null(blacklist)) {
-      if (isTRUE(blacklist)) {
-        dbaObj <- DiffBind::dba.blacklist(dbaObj, blacklist = blacklist, greylist = FALSE)
-      } else if (blacklist %in% c(
-        "DBA_BLACKLIST_HG19", "DBA_BLACKLIST_HG38", "DBA_BLACKLIST_GRCH37",
-        "DBA_BLACKLIST_GRCH38", "DBA_BLACKLIST_MM9", "DBA_BLACKLIST_MM10",
-        "DBA_BLACKLIST_CE10", "DBA_BLACKLIST_CE11", "DBA_BLACKLIST_DM3", "DBA_BLACKLIST_DM6"
-      )) {
-        dbaObj <- DiffBind::dba.blacklist(dbaObj, blacklist = get(blacklist), greylist = FALSE)
-      } else {
-        stop("Please provide valid blacklist!")
-      }
+      dbaObj <- DiffBind::dba.blacklist(dbaObj, blacklist = blacklist, greylist = FALSE)
     }
     # extract count
     if (sub.control) {
       dbaObj <- DiffBind::dba.count(dbaObj,
         peaks = NULL,
-        score = DBA_SCORE_READS_MINUS,
+        score = DiffBind::DBA_SCORE_READS_MINUS,
         minOverlap = min.overlap, filter = filter,
         bUseSummarizeOverlaps = use.summarizeOverlaps, summits = summits
       )
     } else {
       dbaObj <- DiffBind::dba.count(dbaObj,
         peaks = NULL,
-        score = DBA_SCORE_READS,
+        score = DiffBind::DBA_SCORE_READS,
         minOverlap = min.overlap, filter = filter,
         bUseSummarizeOverlaps = use.summarizeOverlaps, summits = summits
       )
     }
-    count.df <- DiffBind::dba.peakset(dbaObj, bRetrieve = TRUE, minOverlap = min.overlap, DataType = DBA_DATA_FRAME)
+    count.df <- DiffBind::dba.peakset(dbaObj, bRetrieve = TRUE, minOverlap = min.overlap, DataType = DiffBind::DBA_DATA_FRAME)
   }
   # prepare peak dataframe for peak annotation
   peak.df <- count.df[c("CHR", "START", "END")]

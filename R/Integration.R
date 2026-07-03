@@ -12,7 +12,7 @@
 #' Before running, you'd better check the consistency between \code{rna.merge.key} and
 #' \code{peak.merge.key}, make sure they are in same gene ID type. Not required when \code{enhancer} is TRUE.
 #' Default: NULL (use geneId when \code{peak.mode} is consensus, use rownames of \code{peak.res$AllResults} when \code{peak.mode} is diff).
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' @param peak.anno.key Peak location used to filter peaks, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Not required when \code{enhancer} is TRUE. Default: Promoter.
 #' @param enhancer Logical value. Whether the data is enhancer-related data. Default: FALSE.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}. Used when \code{enhancer} is TRUE. Default: NULL.
@@ -501,7 +501,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
 #' @param atac.merge.key Column name in \code{atac.peak.res} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key},
 #' \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All. Default: Promoter.
+#' @param peak.anno.key Peak location used to filter peaks, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All. Default: Promoter.
 #'
 #' @return Dataframe contains integrated results. The results will contain eleven categories: UP, DOWN, ChIP, ATAC, UPbChIP, DOWNbChIP
 #' UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.

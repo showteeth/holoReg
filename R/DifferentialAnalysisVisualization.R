@@ -375,7 +375,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
         aes(log2FoldChange, signif),
         size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(log2FoldChange, signif),
         label = label.data[, label.key]
@@ -387,7 +387,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
         aes(log2FoldChange, signif),
         color = label.color, size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(log2FoldChange, signif),
         label = label.data[, label.key]
@@ -399,7 +399,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
         aes(log2FoldChange, signif),
         color = label.color[1], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.up,
         aes(log2FoldChange, signif),
         label = label.data.up[, label.key]
@@ -409,7 +409,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
         aes(log2FoldChange, signif),
         color = label.color[2], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.down,
         aes(log2FoldChange, signif),
         label = label.data.down[, label.key]
@@ -595,7 +595,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
         aes(Group1, Group2),
         size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(Group1, Group2),
         label = label.data[, label.key]
@@ -607,7 +607,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
         aes(Group1, Group2),
         color = label.color, size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(Group1, Group2),
         label = label.data[, label.key]
@@ -619,7 +619,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
         aes(Group1, Group2),
         color = label.color[1], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.up,
         aes(Group1, Group2),
         label = label.data.up[, label.key]
@@ -629,7 +629,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
         aes(Group1, Group2),
         color = label.color[2], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.down,
         aes(Group1, Group2),
         label = label.data.down[, label.key]
@@ -783,7 +783,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
         aes(abundance, log2FoldChange),
         size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(abundance, log2FoldChange),
         label = label.data[, label.key]
@@ -795,7 +795,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
         aes(abundance, log2FoldChange),
         color = label.color, size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(abundance, log2FoldChange),
         label = label.data[, label.key]
@@ -807,7 +807,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
         aes(abundance, log2FoldChange),
         color = label.color[1], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.up,
         aes(abundance, log2FoldChange),
         label = label.data.up[, label.key]
@@ -817,7 +817,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
         aes(abundance, log2FoldChange),
         color = label.color[2], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.down,
         aes(abundance, log2FoldChange),
         label = label.data.down[, label.key]
@@ -964,7 +964,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
         aes(Order, log2FoldChange),
         size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(Order, log2FoldChange),
         label = label.data[, label.key]
@@ -976,7 +976,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
         aes(Order, log2FoldChange),
         color = label.color, size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
         aes(Order, log2FoldChange),
         label = label.data[, label.key]
@@ -988,7 +988,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
         aes(Order, log2FoldChange),
         color = label.color[1], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.up,
         aes(Order, log2FoldChange),
         label = label.data.up[, label.key]
@@ -998,7 +998,7 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
         aes(Order, log2FoldChange),
         color = label.color[2], size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data.down,
         aes(Order, log2FoldChange),
         label = label.data.down[, label.key]
@@ -1368,7 +1368,7 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
   } else {
     # mark gene position and annotation
     mark.pos <- match(mark.genes, rownames(plot.matrix))
-    row.anno <- ComplexHeatmap::rowAnnotation(link = anno_mark(
+    row.anno <- ComplexHeatmap::rowAnnotation(link = ComplexHeatmap::anno_mark(
       at = mark.pos,
       labels = mark.genes,
       link_height = unit(link.height, "mm")

@@ -94,7 +94,7 @@ CheckColumns <- function(df, columns) {
 #' differential analysis results (\code{peak.mode} is diff, can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}).
 #' @param peak.mode The source of peak-related results, chosen from consensus (peak annotation) and diff (differential analysis).
 #' Default: consensus.
-#' @param peak.anno.key Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
+#' @param peak.anno.key Peak location used to filter peaks, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
 #' Default: "Promoter".
 #' @return Dataframe contains integration results. When \code{peak.mode} is 'diff', the 'Type' column contains "Down_Up", "Up_Up", "Down_Down", "Up_Down", "Peak1_Up", "Peak1_Down", "Peak2_Up", "Peak2_Down".
 #' When \code{peak.mode} is 'consensus', the 'Type' column contains "Common", "Peak1", "Peak2".

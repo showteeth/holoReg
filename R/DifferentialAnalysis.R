@@ -2,7 +2,8 @@
 #'
 #' @param meta.file File contains sample metadata (rownames: sample).
 #' @param org.anno.list List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.
-#' @param gene.type The gene name type of count matrix. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' @param gene.type The gene name type of count matrix. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+#' Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG enrichment, if gene ID type stored in KEGG is different from \code{gene.type}, skip KEGG.
 #' Default: ENSEMBL.
 #' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
@@ -20,14 +21,15 @@
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param out.folder Folder to save all results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' @param peak.anno.key Peak location used to filter the peak (do not affect \code{enrich.loading.gene}) and differential analysis results,
+#' chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when \code{data.type} is ChIP, ATAC. Default: Promoter.
 #' @param transform.method Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
 #' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
 #' @param enrich.loading.pc Specify PC to conduct enrichment analysis. Default: 1:5.
-#' @param enrich.loading.gene Specify gene number of PC to conduct enrichment analysis. Default: 200.
+#' @param enrich.loading.gene Specify gene (order by loading) number of PC to conduct enrichment analysis. Default: 200.
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
@@ -439,11 +441,12 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param data.type Input data type. Chosen from RNA, ChIP, ATAC. Default: RNA.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used for gene ID conversion. Default: NULL (skip gene ID conversion).
-#' @param gene.type The gene name type of count matrix in \code{daobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+#' @param gene.type The gene name type of count matrix in \code{daobj}. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+#' Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
-#' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+#' @param peak.anno.key Peak location used to filter the differential analysis results, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when \code{data.type} is ChIP, ATAC. Default: Promoter.
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.
