@@ -1,15 +1,16 @@
-#' Extract Existing Annotations of Non-model Organism from AnnotationHub.
+#' Extract Existing Organism Annotations (OrgDB, TxDb, BSgenome) from AnnotationHub/Bioconductor.
 #'
 #' @param species Scientific name (case-insensitive). For example, the scientific name of Human is Homo sapiens. Default: NULL.
 #' @param tax.id Taxonomy ID. For example, the taxonomy ID of Homo sapiens is 9606.
 #' When \code{species} and \code{tax.id} are NULL, output all available annotation resources. Default: NULL.
 #' @param BioC.maintain Logical value, whether to remove non-Bioconductor-maintained annotation resources. Default: TRUE.
 #'
-#' @return List contains OrgDB and TxDb.
+#' @return List contains OrgDB, TxDb, and BSgenome.
 #' @importFrom magrittr %>%
 #' @importFrom AnnotationHub AnnotationHub mcols query
 #' @importFrom tibble rownames_to_column
 #' @importFrom dplyr filter
+#' @importFrom BSgenome available.genomes
 #' @export
 #'
 #' @examples
@@ -28,8 +29,10 @@ ExistOrgAnno <- function(species = NULL, tax.id = NULL, BioC.maintain = TRUE) {
   txdb.db.df <- AnnotationHub::mcols(txdb.db) %>%
     as.data.frame() %>%
     tibble::rownames_to_column(var = "ah_id")
+  bsgenome.df <- BSgenome::available.genomes(splitNameParts = TRUE) %>%
+    as.data.frame()
   if (isTRUE(BioC.maintain)) {
-    message("BioC.maintain is TRUE, only keep annotation resources maintained by Bioconductor.")
+    message("BioC.maintain is TRUE, only keep annotation resources maintained by Bioconductor (BSgenome does not support filtering).")
     org.db.df <- org.db.df %>%
       dplyr::filter(grepl(pattern = "maintainer@bioconductor.org", x = maintainer))
     txdb.db.df <- txdb.db.df %>%
@@ -37,7 +40,7 @@ ExistOrgAnno <- function(species = NULL, tax.id = NULL, BioC.maintain = TRUE) {
   }
   if (is.null(species) && is.null(tax.id)) {
     message("Both species and tax.id are NULL, return all available annotation resources.")
-    return(list(OrgDB = org.db.df, TxDb = txdb.db.df))
+    return(list(OrgDB = org.db.df, TxDb = txdb.db.df, BSgenome = bsgenome.df))
   } else {
     if (is.null(tax.id)) {
       org.valid.idx <- grepl(pattern = species, x = org.db.df$species, ignore.case = TRUE)
@@ -58,7 +61,8 @@ ExistOrgAnno <- function(species = NULL, tax.id = NULL, BioC.maintain = TRUE) {
     } else if (nrow(txdb.db.used) > 1) {
       message("There are more than one TxDb for species: ", species, ". Please select one!")
     }
-    return(list(OrgDB = org.db.used, TxDb = txdb.db.used))
+    message("BSgenome does not support filtering based on species or tax.id!")
+    return(list(OrgDB = org.db.used, TxDb = txdb.db.used, BSgenome = bsgenome.df))
   }
 }
 
@@ -214,7 +218,7 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
 }
 
 
-#' Prepare Organism Annotation from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb).
+#' Prepare Organism Annotations from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb)/FASTA file (BSgenome).
 #'
 #' @param organism.code Organism code used for KEGG. Available species and codes: https://www.genome.jp/kegg/tables/br08606.html.
 #' For species not available, use "ko" (get KEGG information from \code{emapper.out}).
@@ -235,6 +239,11 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
 #' @param gtf.file The GTF/GFF file used to create TxDb. Default: NULL.
 #' @param txdb The name of existing TxDb from Bioconductor. Available resources: https://bioconductor.org/packages/devel/BiocViews.html#___AnnotationData.
 #' \code{ah.txdb.df}, \code{gtf.file}, \code{txdb} are three methods to load/create TxDb, they cannot be NULL at the same time. Default: NULL.
+#' @param bsgenome.df Selected dataframe contains existing BSgenome from Bioconductor. For \code{nrow(bsgenome.df)} > 1, only use the first row.
+#' Can be obtained through \code{ExistOrgAnno}. Default: NULL.
+#' @param bsgenome The name of existing BSgenome from Bioconductor. Available resources: https://bioconductor.org/packages/release/BiocViews.html#___BSgenome.
+#' \code{bsgenome.df}/\code{bsgenome}, \code{fa.file} are two methods to load/create BSgenome, they cannot be NULL at the same time. Default: NULL.
+#' @param fa.file The FASTA file used to create BSgenome. Default: NULL.
 #'
 #' @return List contains OrgDB and TxDb.
 #' @importFrom magrittr %>%
@@ -247,45 +256,56 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
 #' @importFrom BiocManager version install
 #' @importFrom txdbmaker makeTxDbFromGFF
 #' @importFrom GenomicFeatures makeTxDbFromGFF
+#' @importFrom Biostrings readDNAStringSet
 #' @export
 #'
 #' @examples
 #' # load from Bioconductor
-#' bioc.list <- PrepareOrgAnno(organism.code = "hsa", org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene")
+#' bioc.list <- PrepareOrgAnno(organism.code = "hsa", org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", bsgenome = "BSgenome.Hsapiens.UCSC.hg38")
 #' bioc.list$OrgDB
 #' bioc.list$TxDb
+#' bioc.list$BSgenome
 #' bioc.list$Code
-#' # load from AnnotationHub
+#' # load from AnnotationHub/Bioconductor
 #' hs.anno.list <- ExistOrgAnno(species = "homo sapiens")
 #' ah.list <-
 #'   PrepareOrgAnno(
 #'     organism.code = "hsa",
 #'     ah.orgdb.df = hs.anno.list$OrgDB, # hs.anno.list$OrgDB only has one row
-#'     ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ] # hs.anno.list$TxDb has multiple rows
+#'     ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ], # hs.anno.list$TxDb has multiple rows
+#'     bsgenome.df = hs.anno.list$BSgenome[hs.anno.list$BSgenome$pkgname == "BSgenome.Hsapiens.UCSC.hg38", ]
 #'   )
-#' # create from eggNOG-mapper results (OrgDB) and GTF file (TxDb)
+#' # create from eggNOG-mapper results (OrgDB), GTF file (TxDb), and FASTA file (BSgenome)
 #' emapper.file <- "/path/to/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular"
 #' gtf.file <- "/path/to/C_glabrata_CBS138_current_features.gff"
+#' fa.file <- "/path/to/C_glabrata_CBS138_current_chromosomes.fasta"
 #' denovo.list <-
 #'   PrepareOrgAnno(
 #'     organism.code = "ko", # to use KEGG information in emapper.out, set organism.code to "ko"
 #'     emapper.out = emapper.file, tax.id = 5478, species = "Candida glabrata",
 #'     out.folder = "/path/to/CreateDB/tmp",
-#'     gtf.file = gtf.file
+#'     gtf.file = gtf.file,
+#'     fa.file = fa.file
 #'   )
 PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL, gene.map = NULL,
                            tax.id = NULL, species = NULL, out.folder = NULL, org.db = NULL,
-                           ah.txdb.df = NULL, gtf.file = NULL, txdb = NULL) {
+                           ah.txdb.df = NULL, gtf.file = NULL, txdb = NULL,
+                           bsgenome.df = NULL, bsgenome = NULL, fa.file = NULL) {
   orgdb.flag <- TRUE
   txdb.flag <- TRUE
+  bsgenome.flag <- TRUE
   # check required parameters
   if (is.null(ah.orgdb.df) && is.null(emapper.out) && is.null(org.db)) {
-    warning("ah.orgdb.df, emapper.out, org.db are NULL, only load/create TxDb!")
+    warning("The ah.orgdb.df, emapper.out, org.db are NULL, skip loading/creating OrgDB!")
     orgdb.flag <- FALSE
   }
   if (is.null(ah.txdb.df) && is.null(gtf.file) && is.null(txdb)) {
-    warning("ah.txdb.df, gtf.file, txdb are NULL, only load/create OrgDB!")
+    warning("The ah.txdb.df, gtf.file, txdb are NULL, skip loading/creating TxDb!")
     txdb.flag <- FALSE
+  }
+  if (is.null(bsgenome.df) && is.null(bsgenome) && is.null(fa.file)) {
+    warning("The bsgenome.df, bsgenome, fa.file are NULL, skip loading/creating BSgenome!")
+    bsgenome.flag <- FALSE
   }
   if (orgdb.flag) {
     # get OrgDB
@@ -327,5 +347,28 @@ PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL
   } else {
     txdb.obj <- NULL
   }
-  return(list(OrgDB = org.db.obj, TxDb = txdb.obj, Code = organism.code))
+  if (bsgenome.flag) {
+    # get BSgenome
+    if ((!is.null(bsgenome)) || (!is.null(bsgenome.df))) {
+      if (is.null(bsgenome) && (!is.null(bsgenome.df))) {
+        if (nrow(bsgenome.df) > 1) {
+          message("The bsgenome.df contains more than one BSgenome, use the first one.")
+        }
+        bsgenome <- bsgenome.df[1, 1]
+      }
+      message("Load existing BSgenome from Bioconductor.")
+      if (!require(bsgenome, quietly = TRUE, character.only = TRUE)) {
+        message("Install BSgenome: ", bsgenome)
+        BiocManager::install(bsgenome)
+      }
+      suppressWarnings(suppressMessages(library(bsgenome, character.only = TRUE)))
+      bsgenome.obj <- get(bsgenome)
+    } else {
+      message("Create BSgenome with FASTA file.")
+      bsgenome.obj <- Biostrings::readDNAStringSet(fa.file)
+    }
+  } else {
+    bsgenome.obj <- NULL
+  }
+  return(list(OrgDB = org.db.obj, TxDb = txdb.obj, BSgenome = bsgenome.obj, Code = organism.code))
 }
