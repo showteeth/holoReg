@@ -21,15 +21,15 @@
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param out.folder Folder to save all results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
-#' @param peak.anno.key Peak location used to filter the peak (do not affect \code{enrich.loading.gene}) and differential analysis results,
+#' @param peak.anno.key Peak location used to filter the peak (do not affect \code{enrich.loading.feature}) and differential analysis results,
 #' chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when \code{data.type} is ChIP, ATAC. Default: Promoter.
 #' @param transform.method Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
 #' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
-#' @param enrich.loading.pc Specify PC to conduct enrichment analysis. Default: 1:5.
-#' @param enrich.loading.gene Specify gene (order by loading) number of PC to conduct enrichment analysis. Default: 200.
+#' @param enrich.loading.pc Specify PCs to conduct enrichment analysis. Default: 1:5.
+#' @param enrich.loading.feature Specify feature (gene/peak, order by loading) number of PC to conduct enrichment analysis. Default: 200.
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
@@ -110,7 +110,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                           transform.method = c("rlog", "vst", "ntd"),
                           outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2,
-                          enrich.loading.pc = 1:5, enrich.loading.gene = 200,
+                          enrich.loading.pc = 1:5, enrich.loading.feature = 200,
                           target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
                           signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1) {
   # check parameters
@@ -190,10 +190,10 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   message("Conduct Functional Enrichment on PC Loading genes!")
   pc.loading.gene.df <- ExportPCFeatures(pca.info,
     data.type = data.type, peak.anno.key = peak.anno.key,
-    pc = enrich.loading.pc, feature.num = enrich.loading.gene
+    pc = enrich.loading.pc, feature.num = enrich.loading.feature
   )
   pc.loading.go <- LoadingGO(
-    pca = pca.info, org.anno.list = org.anno.list, pc = enrich.loading.pc, feature.num = enrich.loading.gene,
+    pca = pca.info, org.anno.list = org.anno.list, pc = enrich.loading.pc, feature.num = enrich.loading.feature,
     gene.type = gene.type, data.type = data.type, peak.anno.key = peak.anno.key,
     go.type = "ALL", enrich.pvalue = 0.05, enrich.qvalue = 0.2,
     padj.method = "BH", show.term = 15, str.width = 30,

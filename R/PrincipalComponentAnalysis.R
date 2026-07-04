@@ -360,7 +360,7 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 
   plot.list <- list()
   # scree plot
-  scree.plot <- PCAtools::screeplot(pca, hline = explain.threshold)
+  scree.plot <- Screeplot(pca = pca, explain.threshold = explain.threshold)
   plot.list[["scree"]] <- scree.plot
   # biplot
   if (!all(c(x, y) %in% pca$components)) {
@@ -384,6 +384,37 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
   return(plot.list)
 }
 
+# modified from https://github.com/kevinblighe/PCAtools/blob/devel/R/screeplot.R
+Screeplot <- function(pca, explain.threshold) {
+  # create a plot object (2-col df) of PC names and explained variance of each
+  plot.df <- data.frame(pca$components, pca$variance[pca$components])
+  colnames(plot.df) <- c("PC", "Variance")
+  plot.df$PC <- factor(plot.df$PC,
+    levels = plot.df$PC[seq_along(plot.df$PC)]
+  )
+  scree.plot <- ggplot(plot.df, aes(x = PC)) +
+    geom_bar(aes(y = Variance),
+      fill = "dodgerblue",
+      width = 0.8, stat = "identity", show.legend = FALSE
+    ) +
+    theme_bw() +
+    geom_line(aes(y = cumsum(Variance), group = 1),
+      color = "red", size = 1, show.legend = FALSE
+    ) +
+    geom_point(aes(y = cumsum(Variance)),
+      color = "red", size = 2, show.legend = FALSE
+    ) +
+    labs(x = "Principal component", y = "Explained variation (%)", title = "SCREE plot") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
+    geom_hline(
+      yintercept = explain.threshold,
+      linetype = "dashed", colour = "black", size = 1
+    )
+  return(scree.plot)
+}
+
+
 #' Export Features with Larger Loading (Feature's Contribution) on Given PCs.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
@@ -391,7 +422,7 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
 #' @param peak.anno.key Peak location used to filter peak (do not affect \code{feature.num}), chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for exporting features (genes/peaks). Default: 1:5.
-#' @param feature.num Feature (gene/peak) number to export for every PC. Default: 10.
+#' @param feature.num Feature (gene/peak) number to export for every PC (\code{feature.num} for positive and negative separately). Default: 10.
 #'
 #' @return Dataframe contains PC, Gene/Peak and Type (Positive or Negative).
 #' @importFrom tibble rownames_to_column
@@ -561,7 +592,7 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when  \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for plotting. Default: 1:5.
-#' @param feature.num Feature (gene/peak) number of every PC to plot. Default: 10.
+#' @param feature.num Feature (gene/peak) number of every PC to plot (\code{feature.num} for positive and negative separately). Default: 10.
 #' @param plot.col Column of final plots. Default: 2.
 #'
 #' @return Loading plot.
@@ -628,7 +659,7 @@ LoadingPlot <- function(pca, type = c("bar", "heat"), daobj = NULL,
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param pc Vector contains PCs for enrichment analysis. Default: 1:5.
-#' @param feature.num Feature (gene/peak, order by loading) number of every PC to perform enrichment analysis. Default: 200.
+#' @param feature.num Feature (gene/peak, order by loading) number of every PC to perform enrichment analysis (\code{feature.num} for positive and negative separately). Default: 200.
 #' @param gene.type Gene name type. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
 #' Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.
