@@ -53,7 +53,7 @@ PreparePCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, tran
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
 #'
-#' @return List suitable for PCAtools.
+#' @return List contains rotated, loadings, variance, sdev, metadata, xvars, yvars, components.
 #' @importFrom DEFormats as.DESeqDataSet
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
@@ -82,7 +82,6 @@ PCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.m
   metadata <- prepare.list[["metadata"]]
   pca <- stats::prcomp(trans.data.used)
   percentVar <- pca$sdev^2 / sum(pca$sdev^2) * 100
-  # preapre results suitable for PCAtools
   # modified from https://github.com/kevinblighe/PCAtools/blob/master/R/pca.R
   pcaobj <- list(
     rotated = data.frame(pca$x),
@@ -164,7 +163,7 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
   plot.df$Type <- as.character(plot.df$Type)
   plot.df$Type <- ifelse(is.na(plot.df$Type), "normal", plot.df$Type)
   rpca.plot <- ggplot(data = plot.df, aes(x = score_distance, y = orthogonal_distance, color = Type)) +
-    geom_point() +
+    geom_point(size = 2) +
     geom_hline(yintercept = pca@cutoff.od, color = "red") +
     geom_vline(xintercept = pca@cutoff.sd, color = "red") +
     theme_bw() +
@@ -174,7 +173,6 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
   rpca.res <- list(outlier = outliers, plot = rpca.plot)
   return(rpca.res)
 }
-
 
 #' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
@@ -186,7 +184,6 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 #' @param raw.daobj Object created by DESeq2 or edgeR before filtering with counts. Required when \code{batch} is not NULL. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.
 #' @param group.key Group information to color samples. Default: NULL.
-#' @param legend.pos Position of legend (top, bottom, left, right, none). Default: bottom.
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA. Default: TRUE.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
 #' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
@@ -198,10 +195,9 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 #' @importFrom matrixStats rowVars
 #' @importFrom DESeq2 rlog vst normTransform counts DESeqDataSetFromMatrix
 #' @importFrom stats prcomp
-#' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
-#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text margin
+#' @importFrom ggplot2 ggplot aes geom_point geom_hline geom_vline theme_bw labs theme element_text margin geom_segment arrow alpha
 #' @importFrom ggrepel geom_text_repel
 #' @importFrom patchwork wrap_plots
 #' @export
@@ -226,11 +222,10 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 #'   batch = "XXXXX", raw.daobj = snon.dds # unfiltered daobj
 #' )
 QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.method = c("rlog", "vst", "ntd"),
-                  batch = NULL, raw.daobj = NULL, min.count = 10, group.key = NULL, legend.pos = c("bottom", "top", "left", "right", "none"),
+                  batch = NULL, raw.daobj = NULL, min.count = 10, group.key = NULL,
                   outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2, ...) {
   # check parameters
   transform.method <- match.arg(arg = transform.method)
-  legend.pos <- match.arg(arg = legend.pos)
   rpca.method <- match.arg(arg = rpca.method)
   # filter dds
   keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
@@ -242,9 +237,13 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
   if ((!is.null(group.key)) && (!group.key %in% colnames(metadata))) {
     stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(metadata), collapse = ", "))
   }
-  raw.pca.plot <- PCAtools::biplot(raw.pca, colby = group.key, legendPosition = legend.pos)
-  raw.pca.plot <- raw.pca.plot + labs(title = "PCA before processing") +
-    theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
+  raw.pca.plot <- Biplot(pca = raw.pca, x = "PC1", y = "PC2", group.key = group.key, feature.vec = NULL, feature.num = 0, show.sample = TRUE) +
+    labs(title = "PCA before processing") +
+    theme(
+      plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)),
+      aspect.ratio = 1,
+      legend.position = "bottom"
+    )
   plot.list[["raw"]] <- raw.pca.plot
   pca.res <- raw.pca
   if (!is.null(batch)) {
@@ -280,9 +279,13 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
       daobj <- daobj[keep.genes, ]
       # after batch correction
       batch.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = remove.sample, transform.method = transform.method)
-      batch.pca.plot <- PCAtools::biplot(batch.pca, colby = group.key, legendPosition = legend.pos)
-      batch.pca.plot <- batch.pca.plot + labs(title = "PCA after batch correction") +
-        theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
+      batch.pca.plot <- Biplot(pca = batch.pca, x = "PC1", y = "PC2", group.key = group.key, feature.vec = NULL, feature.num = 0, show.sample = TRUE) +
+        labs(title = "PCA after batch correction") +
+        theme(
+          plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)),
+          aspect.ratio = 1,
+          legend.position = "bottom"
+        )
       plot.list[["batch"]] <- batch.pca.plot
       pca.res <- batch.pca
       plot.col <- 2
@@ -297,13 +300,22 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
       rpca.method = rpca.method, transform.method = transform.method, rpca.pc.num = rpca.pc.num, ...
     )
     samples.to.remove <- outlier.res$outlier
-    outlier.plot <- outlier.res$plot + theme(legend.position = legend.pos)
+    outlier.plot <- outlier.res$plot +
+      theme(
+        plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)),
+        aspect.ratio = 1,
+        legend.position = "bottom"
+      )
     plot.list[["rPCA"]] <- outlier.plot
     # after outliter removal
     outlier.pca <- PCA(daobj = daobj, var.feature.num = var.feature.num, remove.sample = samples.to.remove, transform.method = transform.method)
-    outlier.pca.plot <- PCAtools::biplot(outlier.pca, colby = group.key, legendPosition = legend.pos)
-    outlier.pca.plot <- outlier.pca.plot + labs(title = "PCA after outliter removal") +
-      theme(plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)), aspect.ratio = 1)
+    outlier.pca.plot <- Biplot(pca = outlier.pca, x = "PC1", y = "PC2", group.key = group.key, feature.vec = NULL, feature.num = 0, show.sample = TRUE) +
+      labs(title = "PCA after outliter removal") +
+      theme(
+        plot.title = element_text(hjust = 0.5, margin = margin(0, 0, 0, 0)),
+        aspect.ratio = 1,
+        legend.position = "bottom"
+      )
     plot.list[["outlier"]] <- outlier.pca.plot
     pca.res <- outlier.pca
     # get dds
@@ -323,20 +335,25 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
 #' Visualize PCA Results (SCREE plot, biplot, and pairwise biplot).
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
-#' @param x The principal component to display on the x axis. Default: PC1.
-#' @param y The principal component to display on the y axis. Default: PC2.
-#' @param explain.threshold The threshold of cumulative explained variance (control the horizontal line). Default: 90.
-#' @param loading.num Select loading feature (gene/peak) number based on absolute ordered variable loading for each PC in the biplot. Default: 5.
-#' @param loading.label.size Size of loading label. Default: 3.
-#' @param loading.label.color Color of loading label. Default: red.
-#' @param group.key Group information to color samples. Default: NULL.
-#' @param pair.pc Vector contains PCs for pairs plot. Default: 1:5.
-#' @param pair.label.size Size of principal component label. Default: 14.
-#' @param legend.pos Position of legend (top, bottom, left, right, none). Default: right.
+#' @param explain.threshold The threshold of cumulative explained variance (control the horizontal line). Used in SCREE plot. Default: 90.
+#' @param line.size The line size for line plot of cumulative explained variance. Used in SCREE plot. Default: 1.
+#' @param point.size The point size for point plot of cumulative explained variance, biplot, pairwise biplot. Default: 2.
+#' @param x The principal component to display on the x axis. Used in biplot. Default: PC1.
+#' @param y The principal component to display on the y axis. Used in biplot. Default: PC2.
+#' @param group.key Group information to color samples. Used in biplot and pairwise biplot. Default: NULL.
+#' @param label.size The label size for sample name of biplot. Used in biplot. Default: 3.
+#' @param feature.vec Vector contains features (genes/peaks, with their influence on PC \code{x} and \code{y}) to show. Used in biplot. Default: NULL.
+#' @param feature.num Top feature (gene/peak, descending order according to absolute value of loading, with their influence on PC \code{x} and \code{y}) number to show.
+#' Used in biplot. Default: 2.
+#' @param pair.pc Vector contains PCs for pairwise biplot. Default: 1:5.
+#' @param pair.label.size The label size of principal component represented by each row. Used in pairwise biplot. Default: 4.
+#' @param show.sub.labs Logical value, whether to show the x axis and y axis title of every subplot. Used in pairwise biplot. Default: FALSE.
 #'
 #' @return List of ggplot2 objects.
-#' @importFrom PCAtools screeplot biplot pairsplot
-#' @importFrom ggplot2 theme
+#' @importFrom ggplot2 ggplot aes geom_bar theme_bw geom_line geom_point labs theme element_text scale_y_continuous expansion geom_hline geom_segment arrow unit alpha annotate theme_void element_blank
+#' @importFrom magrittr %>%
+#' @importFrom patchwork wrap_plots
+#' @importFrom ggrepel geom_label_repel
 #' @export
 #'
 #' @examples
@@ -353,14 +370,12 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
 #'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 #' )
 #' PCAPlot(pca.list$pca, group.key = "condition")
-PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.num = 5, loading.label.size = 3, loading.label.color = "red",
-                    group.key = NULL, pair.pc = 1:5, pair.label.size = 14, legend.pos = c("right", "bottom", "top", "left", "none")) {
-  # check parameters
-  legend.pos <- match.arg(arg = legend.pos)
-
+PCAPlot <- function(pca, explain.threshold = 90, line.size = 1, point.size = 2,
+                    x = "PC1", y = "PC2", group.key = NULL, label.size = 3, feature.vec = NULL, feature.num = 2,
+                    pair.pc = 1:5, pair.label.size = 4, show.sub.labs = FALSE) {
   plot.list <- list()
   # scree plot
-  scree.plot <- Screeplot(pca = pca, explain.threshold = explain.threshold)
+  scree.plot <- Screeplot(pca = pca, explain.threshold = explain.threshold, point.size = point.size, line.size = line.size)
   plot.list[["scree"]] <- scree.plot
   # biplot
   if (!all(c(x, y) %in% pca$components)) {
@@ -369,23 +384,27 @@ PCAPlot <- function(pca, x = "PC1", y = "PC2", explain.threshold = 90, loading.n
   if ((!is.null(group.key)) && (!group.key %in% colnames(pca$metadata))) {
     stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(pca$metadata), collapse = ", "))
   }
-  bi.plot <- PCAtools::biplot(pca,
-    x = x, y = y, colby = group.key, legendPosition = legend.pos, showLoadings = TRUE, ntopLoadings = loading.num,
-    sizeLoadingsNames = loading.label.size, colLoadingsNames = loading.label.color
-  ) + theme(aspect.ratio = 1)
+  bi.plot <- Biplot(
+    pca = pca, x = x, y = y, group.key = group.key, feature.vec = feature.vec, feature.num = feature.num,
+    show.sample = TRUE, point.size = point.size, label.size = label.size
+  ) +
+    theme(aspect.ratio = 1)
   plot.list[["biplot"]] <- bi.plot
   # pair plot
   pair.components <- paste0("PC", pair.pc)
   if (!all(pair.components %in% pca$components)) {
     stop("The pair.pc: ", pair.pc, " (", paste(pair.components, collapse = ", "), ") is not valid, valid values: ", paste(pca$components, collapse = ", "))
   }
-  pair.plot <- PCAtools::pairsplot(pca, colby = group.key, trianglelabSize = pair.label.size, components = pair.components)
+  pair.plot <- Pairplot(
+    pca = pca, components = pair.components, group.key = group.key, pair.label.size = pair.label.size,
+    point.size = point.size, show.sub.labs = show.sub.labs
+  )
   plot.list[["pairs"]] <- pair.plot
   return(plot.list)
 }
 
 # modified from https://github.com/kevinblighe/PCAtools/blob/devel/R/screeplot.R
-Screeplot <- function(pca, explain.threshold) {
+Screeplot <- function(pca, explain.threshold, point.size = 2, line.size = 1) {
   # create a plot object (2-col df) of PC names and explained variance of each
   plot.df <- data.frame(pca$components, pca$variance[pca$components])
   colnames(plot.df) <- c("PC", "Variance")
@@ -399,21 +418,185 @@ Screeplot <- function(pca, explain.threshold) {
     ) +
     theme_bw() +
     geom_line(aes(y = cumsum(Variance), group = 1),
-      color = "red", size = 1, show.legend = FALSE
+      color = "red", size = line.size, show.legend = FALSE
     ) +
     geom_point(aes(y = cumsum(Variance)),
-      color = "red", size = 2, show.legend = FALSE
+      color = "red", size = point.size, show.legend = FALSE
     ) +
     labs(x = "Principal component", y = "Explained variation (%)", title = "SCREE plot") +
     theme(plot.title = element_text(hjust = 0.5)) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.05))) +
     geom_hline(
       yintercept = explain.threshold,
-      linetype = "dashed", colour = "black", size = 1
+      linetype = "dashed", colour = "black", size = line.size
     )
   return(scree.plot)
 }
 
+# modified from https://github.com/kevinblighe/PCAtools/blob/devel/R/biplot.R
+Biplot <- function(pca, x, y, group.key = "condition", feature.vec = NULL, feature.num = 5, show.sample = TRUE,
+                   point.size = 2, label.size = 3) {
+  plot.df <- data.frame(x = pca$rotated[, x], y = pca$rotated[, y])
+  if (is.null(group.key)) {
+    plot.df$group <- pca$yvars
+    biplot <- ggplot(plot.df, aes(x = x, y = y)) +
+      geom_point(aes(color = group), size = point.size, show.legend = FALSE) +
+      labs(
+        x = paste0(x, ", ", round(pca$variance[x], digits = 2), "% variation"),
+        y = paste0(y, ", ", round(pca$variance[y], digits = 2), "% variation")
+      )
+  } else {
+    plot.df$group <- pca$metadata[, group.key]
+    biplot <- ggplot(plot.df, aes(x = x, y = y)) +
+      geom_point(aes(color = group), size = point.size) +
+      labs(
+        x = paste0(x, ", ", round(pca$variance[x], digits = 2), "% variation"),
+        y = paste0(y, ", ", round(pca$variance[y], digits = 2), "% variation"), color = group.key
+      )
+  }
+  # get top feature.num to display, or use user-supplied feature.vec
+  if (!is.null(feature.vec)) {
+    # remove ENS gene version information
+    if (all(grepl("^ENS", rownames(pca$loadings)))) {
+      rownames(pca$loadings) <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = rownames(pca$loadings))
+    }
+    if (all(grepl("^ENS", feature.vec))) {
+      feature.vec <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = feature.vec)
+    }
+    # validate provided names exist in loadings
+    invalid.features <- setdiff(feature.vec, rownames(pca$loadings))
+    if (length(invalid.features) > 0) {
+      stop("The following features are not present in pca$loadings: ", paste(invalid.features, collapse = ", "))
+    }
+    valid.features <- intersect(feature.vec, rownames(pca$loadings)) %>% unique()
+  } else if (feature.num > 0) {
+    xidx <- order(abs(pca$loadings[, x]), decreasing = TRUE)
+    yidx <- order(abs(pca$loadings[, y]), decreasing = TRUE)
+    valid.features <- unique(c(
+      rownames(pca$loadings)[xidx][seq_len(feature.num)],
+      rownames(pca$loadings)[yidx][seq_len(feature.num)]
+    ))
+  } else {
+    valid.features <- character()
+  }
+  if (length(valid.features) > 0) {
+    # get scaling parameter to match between variable loadings and rotated loadings
+    r <- min(
+      (max(pca$rotated[, x]) - min(pca$rotated[, x]) /
+        (max(pca$loadings[, x]) - min(pca$loadings[, x]))),
+      (max(pca$rotated[, y]) - min(pca$rotated[, y]) /
+        (max(pca$loadings[, y]) - min(pca$loadings[, y])))
+    )
+    biplot <- biplot +
+      geom_segment(
+        data = pca$loadings[valid.features, ],
+        aes(
+          x = 0, y = 0,
+          xend = pca$loadings[valid.features, x] * r * 1.5,
+          yend = pca$loadings[valid.features, y] * r * 1.5
+        ),
+        arrow = arrow(length = unit(1 / 2, "picas"), ends = "last"),
+        show.legend = NA
+      ) +
+      ggrepel::geom_label_repel(
+        data = pca$loadings[valid.features, ],
+        aes(
+          label = valid.features,
+          x = pca$loadings[valid.features, x] * r * 1.5,
+          y = pca$loadings[valid.features, y] * r * 1.5
+        ),
+        xlim = c(NA, NA), ylim = c(NA, NA),
+        color = "red", size = label.size, fill = alpha("white", 1 / 4),
+        segment.color = "grey50", segment.size = 0.5,
+        direction = "both", max.overlaps = 15,
+        min.segment.length = 0
+      )
+  }
+  if (show.sample) {
+    biplot <- biplot + ggrepel::geom_text_repel(
+      data = plot.df,
+      aes(label = rownames(pca$metadata)),
+      xlim = c(NA, NA), ylim = c(NA, NA),
+      size = label.size, segment.color = "grey50", segment.size = 0.5,
+      direction = "both", max.overlaps = 15, min.segment.length = 0
+    )
+  }
+  biplot <- biplot +
+    theme_bw()
+  return(biplot)
+}
+
+# modified from https://github.com/kevinblighe/PCAtools/blob/devel/R/pairsplot.R
+Pairplot <- function(pca, components, group.key, pair.label.size = 4, point.size = 2, show.sub.labs = FALSE) {
+  biplots <- list()
+  nplots <- 0
+  for (i in seq_along(components)) {
+    nplots <- nplots + 1
+    biplots[[nplots]] <- ggplot() +
+      annotate("text",
+        fontface = "bold",
+        x = 1, y = 1, size = pair.label.size,
+        label = paste0(components[i], "\n", round(pca$variance[components[i]], digits = 2), "% variation")
+      ) +
+      theme_void() +
+      theme(aspect.ratio = 1)
+    names(biplots)[nplots] <- "Label"
+    for (j in seq_along(components)) {
+      if (i != j && i < j) {
+        nplots <- nplots + 1
+        x <- components[i]
+        y <- components[j]
+        biplots[[nplots]] <- Biplot(
+          pca = pca, x = x, y = y,
+          group.key = group.key, feature.vec = NULL, feature.num = 0, show.sample = FALSE,
+          point.size = point.size, label.size = 3
+        ) +
+          theme(
+            legend.position = "none",
+            aspect.ratio = 1
+          )
+        if (isFALSE(show.sub.labs)) {
+          biplots[[nplots]] <- biplots[[nplots]] +
+            theme(
+              axis.title.x = element_blank(),
+              axis.title.y = element_blank()
+            )
+        }
+        names(biplots)[nplots] <- paste(components[i], "Vs", components[j])
+      }
+    }
+  }
+  # assemble plots
+  ncol <- nrow <- length(components)
+  biplots.final <- list()
+  nplots.final <- 0
+  nplots.original <- 0
+  l <- 0
+  for (k in seq_along(components)) {
+    numplot <- length(grep(paste0("^", components[k]), names(biplots))) + 1
+    l <- numplot
+    while (l < length(components)) {
+      nplots.final <- nplots.final + 1
+      biplots.final[[nplots.final]] <- ggplot() +
+        theme_void()
+      l <- l + 1
+    }
+    for (m in seq_len(numplot)) {
+      nplots.final <- nplots.final + 1
+      nplots.original <- nplots.original + 1
+      biplots.final[[nplots.final]] <- biplots[[nplots.original]]
+    }
+  }
+  margin <- theme(
+    plot.margin = unit(c(0.1, 0.1, 0.1, 0.1), "cm"),
+    plot.title = element_blank(),
+    plot.subtitle = element_blank(),
+    plot.caption = element_blank()
+  )
+  biplots.final <- lapply(biplots.final, "+", margin)
+  final.plot <- patchwork::wrap_plots(biplots.final, ncol = ncol, nrow = nrow)
+  return(final.plot)
+}
 
 #' Export Features with Larger Loading (Feature's Contribution) on Given PCs.
 #'
@@ -422,7 +605,8 @@ Screeplot <- function(pca, explain.threshold) {
 #' @param peak.anno.key Peak location used to filter peak (do not affect \code{feature.num}), chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for exporting features (genes/peaks). Default: 1:5.
-#' @param feature.num Feature (gene/peak) number to export for every PC (\code{feature.num} for positive and negative separately). Default: 10.
+#' @param feature.num Top feature (gene/peak, descending order according to absolute value of loading) number to export for every PC (\code{feature.num} for positive and negative separately).
+#' Default: 10.
 #'
 #' @return Dataframe contains PC, Gene/Peak and Type (Positive or Negative).
 #' @importFrom tibble rownames_to_column
@@ -592,7 +776,8 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #' @param peak.anno.key Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Used when  \code{data.type} is not RNA. Default: Promoter.
 #' @param pc Vector contains PCs for plotting. Default: 1:5.
-#' @param feature.num Feature (gene/peak) number of every PC to plot (\code{feature.num} for positive and negative separately). Default: 10.
+#' @param feature.num Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to plot (\code{feature.num} for positive and negative separately).
+#' Default: 10.
 #' @param plot.col Column of final plots. Default: 2.
 #'
 #' @return Loading plot.
@@ -659,7 +844,8 @@ LoadingPlot <- function(pca, type = c("bar", "heat"), daobj = NULL,
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param pc Vector contains PCs for enrichment analysis. Default: 1:5.
-#' @param feature.num Feature (gene/peak, order by loading) number of every PC to perform enrichment analysis (\code{feature.num} for positive and negative separately). Default: 200.
+#' @param feature.num Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to perform enrichment analysis (\code{feature.num} for positive and negative separately).
+#' Default: 200.
 #' @param gene.type Gene name type. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
 #' Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.

@@ -34,7 +34,7 @@
 #' @importFrom data.table fread
 #' @importFrom DESeq2 DESeqDataSetFromMatrix DESeqDataSetFromHTSeqCount counts rlog vst normTransform
 #' @importFrom tibble rownames_to_column column_to_rownames
-#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin
+#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin arrow alpha
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
 #' @importFrom dplyr arrange select
@@ -49,7 +49,6 @@
 #' @importFrom ggplotify as.ggplot
 #' @importFrom grid grid.grabExpr
 #' @importFrom matrixStats rowVars
-#' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
 #' @importFrom ggrepel geom_text_repel

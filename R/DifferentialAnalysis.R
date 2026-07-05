@@ -28,8 +28,9 @@
 #' @param outlier.detection Logical value. If TRUE, conduct outlier detection with robust PCA.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.
 #' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.
-#' @param enrich.loading.pc Specify PCs to conduct enrichment analysis. Default: 1:5.
-#' @param enrich.loading.feature Specify feature (gene/peak, order by loading) number of PC to conduct enrichment analysis. Default: 200.
+#' @param enrich.loading.pc Vector contains PCs to conduct enrichment analysis. Default: 1:5.
+#' @param enrich.loading.feature Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to conduct enrichment analysis (\code{enrich.loading.feature} for positive and negative separately).
+#' Default: 200.
 #' @param target.gene.type Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 #' Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").
 #' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
@@ -44,7 +45,7 @@
 #' @importFrom data.table fread
 #' @importFrom stats as.formula dist cor prcomp na.omit
 #' @importFrom tibble rownames_to_column column_to_rownames deframe
-#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_discrete theme_void xlab ggsave scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin
+#' @importFrom ggplot2 ggplot aes geom_line aes_string geom_point theme_classic theme element_line element_blank geom_segment scale_y_discrete theme_void xlab ggsave scale_y_continuous scale_color_manual labs geom_bar geom_hline geom_vline scale_fill_manual geom_text theme_bw element_text coord_fixed margin arrow alpha
 #' @importFrom reshape2 melt
 #' @importFrom purrr set_names
 #' @importFrom scales comma
@@ -57,7 +58,6 @@
 #' @importFrom SummarizedExperiment colData assay
 #' @importFrom matrixStats rowVars
 #' @importFrom DESeq2 rlog vst normTransform counts DESeqDataSetFromMatrix DESeq results DESeqDataSetFromHTSeqCount estimateSizeFactors
-#' @importFrom PCAtools biplot
 #' @importFrom sva ComBat_seq
 #' @importFrom rrcov PcaGrid PcaHubert
 #' @importFrom ggrepel geom_text_repel
