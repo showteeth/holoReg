@@ -6,8 +6,9 @@
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
 #' Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE. Default: 2.
-#' @param summits If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
-#' with the value of summits indicating how many base pairs to include upstream and downstream of the
+#' @param summits If the value of \code{summits} is TRUE (or 0), the summits will be calculated but the peaksets will be unaffected.
+#' If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
+#' with the value of \code{summits} indicating how many base pairs to include upstream and downstream of the
 #' summit (so all consensus peaks will be of the same width, namely \code{2 * summits + 1}).
 #' Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: 200.
 #' @param use.summarizeOverlaps Logical value, indicating that \code{\link{summarizeOverlaps}} should be used for counting

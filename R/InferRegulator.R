@@ -321,6 +321,263 @@ RunTFEA <- function(genes, control.genes) {
   return(TF.ranking)
 }
 
+#' Prepare Motifs for chromVAR.
+#'
+#' @param source The source of motifs. Chosen from chromVARmotifs and JASPAR. Default: chromVARmotifs.
+#' @param name The name of the motif set. Valid values: human_pwms_v1 (curated collection of human motifs from cisBP database),
+#' mouse_pwms_v1 (curated collection of mouse motifs from cisBP database), human_pwms_v2 (filtered collection of human motifs from cisBP database),
+#' mouse_pwms_v2 (filtered collection of mouse motifs from cisBP database), homer_pwms (motifs from HOMER), encode_pwms (motifs from ENCODE).
+#' Required when \code{source}) is chromVARmotifs. Default: NULL.
+#' @param JASPAR.db The used JASPAR database, e.g. JASPAR2020::JASPAR2020. Can be a string or object. Required when \code{source}) is JASPAR. Default: NULL.
+#' @param species The species to get motifs, e.g. "Homo sapiens" or 9606 (TaxId). Used when \code{source}) is JASPAR. Default: NULL (all available motifs).
+#' @param collection The motif collection. Valid values: CORE, CNE, PHYLOFACTS, SPLICE, POLII, FAM, PBM, PBM_HOMEO, PBM_HLH, UNVALIDATED. Default: CORE.
+#'
+#' @return A PWMatrixList.
+#' @importFrom chromVARmotifs human_pwms_v1 mouse_pwms_v1 human_pwms_v2 mouse_pwms_v2 homer_pwms encode_pwms
+#' @importFrom chromVAR getJasparMotifs
+#' @export
+#'
+#' @examples
+#' PrepareMotif(source = "chromVARmotifs", name = "mouse_pwms_v1")
+#' PrepareMotif(source = "JASPAR", JASPAR.db = JASPAR2020::JASPAR2020)
+#' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020")
+#' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", species = "Homo sapiens")
+#' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", species = 9606)
+PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), name = NULL, JASPAR.db = NULL, species = NULL, collection = "CORE") {
+  # check parameters
+  source <- match.arg(arg = source)
+  # get motifs
+  if (source == "chromVARmotifs") {
+    valid.name <- c("human_pwms_v1", "mouse_pwms_v1", "human_pwms_v2", "mouse_pwms_v2", "homer_pwms", "encode_pwms")
+    if (is.null(name)) {
+      stop("Please provide name, valid values: ", paste(valid.name, collapse = ", "))
+    } else {
+      if (name %in% valid.name) {
+        var.env <- new.env()
+        data(list = name, package = "chromVARmotifs", envir = var.env)
+        motifs <- get(name, envir = var.env)
+      } else {
+        stop("The provided name: ", name, " is not valid, valid values: ", paste(valid.name, collapse = ", "))
+      }
+    }
+  } else {
+    if (is.null(JASPAR.db)) {
+      stop("Please provide JASPAR.db, e.g. JASPAR2020::JASPAR2020.")
+    } else {
+      if (class(JASPAR.db) == "character") {
+        JASPAR.db <- eval(parse(text = JASPAR.db))
+      }
+      motifs <- chromVAR::getJasparMotifs(jaspar_db = JASPAR.db, species = species, collection = collection)
+      if (length(motifs) == 0) {
+        stop("There is no valid motif, please check species and collection.")
+      }
+    }
+  }
+  return(motifs)
+}
+
+#' Run chromVAR to Identify Motifs Associated with Variability in Chromatin Accessibility.
+#'
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' Rownames should be chr:start-end|geneId|annoType (the count matrix can be obtained through \code{PeakMatrix}).
+#' @param org.anno.list List contains BSgenome. Can be obtained through \code{PrepareOrgAnno}.
+#' @param motif A PWMatrixList. Can be obtained through \code{PrepareMotif}.
+#' @param min.count A peak is considered to be detected if the corresponding number of read counts is >= \code{min.count}. Default: 1.
+#' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{daobj}).
+#' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
+#' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
+#' @param signif.threshold Significance threshold to get motifs with differential deviations. Default: 0.05.
+#'
+#' @return List contains chromVARDeviations object, deviation Z-scores, bias corrected deviations, variability of motif sets across samples,
+#' differential analysis of deviations between groups (all results, significant results, up/down results).
+#' @importFrom DESeq2 counts
+#' @importFrom magrittr %>%
+#' @importFrom dplyr mutate arrange select filter if_any everything n
+#' @importFrom tidyr separate
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom SummarizedExperiment SummarizedExperiment rowData
+#' @importFrom chromVAR addGCBias filterPeaks computeDeviations deviationScores deviations computeVariability differentialDeviations
+#' @importFrom motifmatchr matchMotifs
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotations
+#' mmu.anno.list <- PrepareOrgAnno(
+#'   org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene",
+#'   organism.code = "mmu", bsgenome = "BSgenome.Mmusculus.UCSC.mm10"
+#' )
+#' # metadata contains sample group information
+#' atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+#' # processed peak count matrix, the feature is consist of peak region, gene, and annotated region.
+#' atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+#' dds.atac <- Load2DDS(
+#'   meta.file = atac.meta.file, # sample metadata
+#'   group.key = "condition", # column in meta.file contains sample group information
+#'   count.file = atac.counts.file, # single file contains count matrix of all samples
+#'   count.folder = NULL, # folder contains count matrix file of every sample
+#'   return.dds = TRUE
+#' )
+#' # prepare motif
+#' motif <- PrepareMotif(source = "chromVARmotifs", name = "homer_pwms")
+#' # run chromVAR
+#' chromvar.list <- RunchromVAR(
+#'   daobj = dds.atac, org.anno.list = mmu.anno.list, motif = motif,
+#'   group.key = "condition", ref.group = "WT"
+#' )
+RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = NULL, ref.group = NULL,
+                        signif = "padj", signif.threshold = 0.05) {
+  # identify analysis method
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList)!")
+    count.df <- daobj$counts
+  } else if (class(daobj) == "DESeqDataSet") {
+    count.df <- DESeq2::counts(daobj, normalized = FALSE)
+  } else {
+    stop("Input object is either DESeq2 or edgeR results!")
+  }
+  # prepare annotations
+  org.anno.names <- names(org.anno.list)
+  if (!"BSgenome" %in% org.anno.names) {
+    stop("The required BSgenome is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
+  }
+  bsgenome.obj <- org.anno.list$BSgenome
+  # prepare peaks
+  peaks.df <- data.frame(Peak = rownames(count.df), order = 1:nrow(count.df)) %>%
+    dplyr::mutate(name = Peak) %>%
+    tidyr::separate(col = Peak, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
+    dplyr::arrange(order) %>%
+    dplyr::select(c(Peak, name)) %>%
+    tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
+    tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+    dplyr::select(c("seqnames", "start", "end", "name"))
+  peaks.df <- peaks.df %>% dplyr::filter(!dplyr::if_any(dplyr::everything(), is.na))
+  if (nrow(peaks.df) == 0) {
+    stop("There is no valid peaks, please check the rownames of daobj (chr:start-end|geneId|annoType). You can use PeakMatrix to generate the count matrix!")
+  }
+  # check chromosome
+  if (class(bsgenome.obj) == "BSgenome") {
+    bsgenome.chrs <- rownames(as.data.frame(bsgenome.obj@seqinfo)) %>% unique()
+  } else if (class(bsgenome.obj) == "DNAStringSet") {
+    bsgenome.chrs <- names(bsgenome.obj) %>% unique()
+  }
+  peak.chrs <- peaks.df$seqnames %>% unique()
+  valid.chrs <- intersect(peak.chrs, bsgenome.chrs)
+  peak.uniq.chrs <- setdiff(peak.chrs, valid.chrs)
+  if (length(valid.chrs) == 0) {
+    stop(
+      "The chromosomes between org.anno.list$BSgenome and rownames of daobj (chr:start-end|geneId|annoType) differ.",
+      " Chromosomes in org.anno.list$BSgenome: ", paste(bsgenome.chrs, collapse = ", "),
+      ". Chromosomes in rownames of daobj: ", paste(peak.chrs, collapse = ", "), ". Please use the valid org.anno.list$BSgenome!"
+    )
+  } else if (length(peak.uniq.chrs) > 0) {
+    message("Remove peaks with chr(s): ", paste(peak.uniq.chrs, collapse = ", "))
+    peaks.df <- peaks.df[peaks.df$seqnames %in% valid.chrs, ]
+  }
+  peaks.gr <- GenomicRanges::makeGRangesFromDataFrame(
+    df = peaks.df, keep.extra.columns = TRUE, ignore.strand = TRUE,
+    seqnames.field = "seqnames", start.field = "start", end.field = "end",
+    starts.in.df.are.0based = TRUE
+  )
+  # prepare count matrix
+  rownames(count.df) <- NULL
+  count.mat <- as.matrix(count.df)
+  # prepare sample annotation
+  metadata <- daobj@colData %>%
+    as.data.frame() %>%
+    tibble::rownames_to_column(var = "sample") %>%
+    dplyr::mutate(order = 1:n())
+  sample.depth <- data.frame(depth = apply(count.df, 2, sum)) %>% tibble::rownames_to_column(var = "sample")
+  sample.anno <- merge(metadata, sample.depth, by = "sample") %>%
+    tibble::column_to_rownames(var = "sample") %>%
+    dplyr::arrange(order) %>%
+    dplyr::select(-order)
+  # create object
+  range.obj <- SummarizedExperiment::SummarizedExperiment(
+    assays = list(counts = count.mat),
+    rowRanges = peaks.gr,
+    colData = sample.anno
+  )
+  # run chromVAR
+  set.seed(1234)
+  range.obj <- chromVAR::addGCBias(range.obj, genome = bsgenome.obj)
+  range.filtered <- chromVAR::filterPeaks(range.obj, min_fragments_per_peak = min.count)
+  motif.ix <- motifmatchr::matchMotifs(motif, range.filtered, genome = bsgenome.obj)
+  dev <- chromVAR::computeDeviations(object = range.filtered, annotations = motif.ix)
+  z.scores <- chromVAR::deviationScores(dev)
+  dev.scores <- chromVAR::deviations(dev)
+  variability <- chromVAR::computeVariability(dev)
+  # get metadata
+  meta.info <- dev@colData %>% as.data.frame()
+  # get group key
+  if (is.null(group.key)) {
+    dsg.vec <- daobj@design %>% as.character()
+    dsg <- setdiff(dsg.vec, "~")[1]
+    if (!(dsg %in% colnames(meta.info))) {
+      stop("The group.key is NULL and the inferred group.key from design of daobj is invalid: ", dsg, ". Valid values: ", paste(setdiff(colnames(meta.info), "depth"), collapse = ", "))
+    } else {
+      message("The group.key is NULL, infer from design of daobj: ", dsg)
+      group.key <- dsg
+    }
+  }
+  groups <- unique(as.character(meta.info[, group.key]))
+  if (length(groups) > 2) {
+    stop("The group.key: ", group.key, " contains more than two categories: ", paste(groups, collapse = ", "), ". Please modify meta.file and re-run Load2DDS!")
+  }
+  # differential analysis: modified from https://github.com/GreenleafLab/ChrAccR/blob/43d010896dc95cedac3a8ea69aae3f67b2ced910/R/report_atac_differential.R#L312
+  diff.dev <- chromVAR::differentialDeviations(dev, groups = group.key, alternative = "two.sided", parametric = TRUE)
+  # prepare differential result table
+  diff.df <- data.frame(
+    motif = rownames(z.scores),
+    name = SummarizedExperiment::rowData(dev)$name,
+    stringsAsFactors = FALSE
+  )
+  rownames(diff.df) <- NULL
+  # prepare ref group and treat group
+  if (is.null(ref.group)) {
+    ref.group <- groups[1]
+  } else if (!ref.group %in% groups) {
+    stop("The ref.group you provided is not in ", paste(groups, collapse = ", "))
+  }
+  treat.group <- setdiff(groups, ref.group)
+  # get ref and treat samples
+  ref.samples <- meta.info[meta.info[, group.key] == ref.group, ] %>% rownames()
+  treat.samples <- meta.info[meta.info[, group.key] == treat.group, ] %>% rownames()
+  # get mean Deviation Z-Score
+  ref.zscores <- z.scores[, ref.samples, drop = FALSE]
+  treat.zscores <- z.scores[, treat.samples, drop = FALSE]
+  ref.zscores.col <- paste0("meanDeviationZScore_", ref.group)
+  treat.zscores.col <- paste0("meanDeviationZScore_", treat.group)
+  diff.df[, ref.zscores.col] <- rowMeans(ref.zscores, na.rm = TRUE)
+  diff.df[, treat.zscores.col] <- rowMeans(treat.zscores, na.rm = TRUE)
+  diff.df[, "meanDeviationZScoreDiff"] <- diff.df[, treat.zscores.col] - diff.df[, ref.zscores.col]
+  # get mean Deviation
+  ref.dev <- dev.scores[, ref.samples, drop = FALSE]
+  treat.dev <- dev.scores[, treat.samples, drop = FALSE]
+  ref.dev.col <- paste0("meanDeviation_", ref.group)
+  treat.dev.col <- paste0("meanDeviation_", treat.group)
+  diff.df[, ref.dev.col] <- rowMeans(ref.dev, na.rm = TRUE)
+  diff.df[, treat.dev.col] <- rowMeans(treat.dev, na.rm = TRUE)
+  diff.df[, "meanDeviationDiff"] <- diff.df[, treat.dev.col] - diff.df[, ref.dev.col]
+  # get p value
+  diff.df[, "pvalue"] <- diff.dev[, "p_value"]
+  diff.df[, "padj"] <- diff.dev[, "p_value_adjusted"]
+  diff.df <- diff.df[order(abs(diff.df$meanDeviationZScoreDiff), decreasing = T), ]
+  rownames(diff.df) <- diff.df$motif
+  diff.df$motif <- NULL
+  diff.sig <- diff.df[diff.df[signif] < signif.threshold, ]
+  # distinguish up and down
+  diff.upsig <- diff.sig[diff.sig$meanDeviationZScoreDiff > 0, ]
+  diff.downsig <- diff.sig[diff.sig$meanDeviationZScoreDiff < 0, ]
+
+  return(list(
+    devobj = dev, DeviationZScore = z.scores, Deviation = dev.scores, Variability = variability,
+    DiffDeviationAll = diff.df, SigResults = diff.sig,
+    UpSigResults = diff.upsig, DownSigResults = diff.downsig
+  ))
+}
+
 #' Visualize the Identified TFs.
 #'
 #' @param infer.res The identidied result dataframe, can be the output of \code{\link{InferRegulator}}.

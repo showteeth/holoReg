@@ -472,7 +472,7 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
 # get near gene of peak
 Region2Gene <- function(x.df, gene.gr, dis.threshold) {
   # convert df to granges
-  x.gr <- GenomicRanges::makeGRangesFromDataFrame(x.df)
+  x.gr <- GenomicRanges::makeGRangesFromDataFrame(x.df, starts.in.df.are.0based = TRUE)
   # distance
   dis <- IRanges::distance(x.gr, gene.gr)
   valid.dis <- which(dis < dis.threshold)

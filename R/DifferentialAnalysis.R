@@ -529,17 +529,20 @@ ConductDA <- function(daobj, group.key = NULL, ref.group = NULL, min.count = 10,
     dsg.vec <- daobj@design %>% as.character()
     dsg <- setdiff(dsg.vec, "~")[1]
     if (!(dsg %in% colnames(meta.info))) {
-      stop("group.key is NULL and the inferred group.key from design of daobj is invalid: ", dsg)
+      stop("The group.key is NULL and the inferred group.key from design of daobj is invalid: ", dsg, ". Valid values: ", paste(colnames(meta.info), collapse = ", "))
     } else {
-      message("group.key is NULL, infer from design of daobj: ", dsg)
+      message("The group.key is NULL, infer from design of daobj: ", dsg)
       group.key <- dsg
     }
   }
   groups <- unique(as.character(meta.info[, group.key]))
+  if (length(groups) > 2) {
+    stop("The group.key: ", group.key, " contains more than two categories: ", paste(groups, collapse = ", "), ". Please modify meta.file and re-run Load2DDS!")
+  }
   if (is.null(ref.group)) {
     ref.group <- groups[1]
   } else if (!ref.group %in% groups) {
-    stop(paste0("ref.group you provided is not in ", groups))
+    stop("The ref.group you provided is not in ", paste(groups, collapse = ", "))
   }
   treat.group <- setdiff(groups, ref.group)
   # conduct differential expression analysis
@@ -550,7 +553,7 @@ ConductDA <- function(daobj, group.key = NULL, ref.group = NULL, min.count = 10,
 
   # gene ID conversion
   if (is.null(org.anno.list)) {
-    message("org.anno.list is NULL, skip gene ID conversion!")
+    message("The org.anno.list is NULL, skip gene ID conversion!")
   } else {
     org.anno.names <- names(org.anno.list)
     common.anno.names <- intersect(org.anno.names, c("OrgDB"))

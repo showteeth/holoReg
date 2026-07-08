@@ -227,7 +227,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
 #' @importFrom data.table fread
 #' @export
 #'
-runARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100,
+RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100,
                         consolidate.pvalue = "0.05", consolidate.correction = TRUE, threads = 4) {
   # prepare regulator
   if (is.null(regulators)) {
@@ -355,7 +355,7 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
     if (is.null(java.path)) {
       stop("Run ARACNe-AP requires java.path, please set!")
     }
-    reg.df <- runARACNeAP(
+    reg.df <- RunARACNeAP(
       count.mat = count.mat, regulators = regulators, java.path = java.path, out.folder = out.folder,
       mi.pvalue = mi.pvalue, bootstrap.num = bootstrap.num,
       consolidate.pvalue = consolidate.pvalue, consolidate.correction = consolidate.correction, threads = threads
