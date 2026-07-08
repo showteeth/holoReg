@@ -333,7 +333,6 @@ RunTFEA <- function(genes, control.genes) {
 #' @param collection The motif collection. Valid values: CORE, CNE, PHYLOFACTS, SPLICE, POLII, FAM, PBM, PBM_HOMEO, PBM_HLH, UNVALIDATED. Default: CORE.
 #'
 #' @return A PWMatrixList.
-#' @importFrom chromVARmotifs human_pwms_v1 mouse_pwms_v1 human_pwms_v2 mouse_pwms_v2 homer_pwms encode_pwms
 #' @importFrom chromVAR getJasparMotifs
 #' @export
 #'
@@ -348,6 +347,12 @@ PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), name = NULL, JA
   source <- match.arg(arg = source)
   # get motifs
   if (source == "chromVARmotifs") {
+    if (!requireNamespace("chromVARmotifs", quietly = TRUE)) {
+      stop(
+        "Package 'chromVARmotifs' is required for source = 'chromVARmotifs'. ",
+        "Please install it with: devtools::install_github('GreenleafLab/chromVARmotifs')."
+      )
+    }
     valid.name <- c("human_pwms_v1", "mouse_pwms_v1", "human_pwms_v2", "mouse_pwms_v2", "homer_pwms", "encode_pwms")
     if (is.null(name)) {
       stop("Please provide name, valid values: ", paste(valid.name, collapse = ", "))
