@@ -1,7 +1,7 @@
 #' Prepare Count Matrix and Sample Metadata for Peak-related data.
 #'
-#' @param meta.file Sample metadata contains peak related information (\code{count.matrix} is FALSE, e.g.: sample, peakPath, bamPath, condition) or
-#' peak count matrix file (\code{count.matrix} is TRUE, should contain columns: CHR/START/END). Should be tab-separated.
+#' @param meta.file Sample metadata contains peak-related information (\code{count.matrix} is FALSE, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller) or
+#' peak count matrix file (\code{count.matrix} is TRUE, should contain columns representing chr, start, end, sample1.count, samplexxx.count). Should be tab-separated.
 #' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
@@ -36,7 +36,6 @@
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
-#' @importFrom pkgcond suppress_messages suppress_warnings
 #' @importFrom DiffBind dba dba.count dba.blacklist DBA_SCORE_READS_MINUS DBA_SCORE_READS dba.peakset DBA_DATA_FRAME
 #'
 #' @export
@@ -58,12 +57,6 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
   if (count.matrix) {
     # check columns
-    required.cols <- c("CHR", "START", "END")
-    if (!all(intersect(colnames(sample.info), required.cols) == required.cols)) {
-      stop("The metadata (count matrix) should contain columns: CHR, START, END!")
-    }
-    count.df <- sample.info
-
     valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(sample.info))
     if (length(valid.chr) == 0) {
       stop("The sample.info does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
