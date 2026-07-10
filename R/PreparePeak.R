@@ -1,7 +1,7 @@
 #' Prepare Count Matrix and Sample Metadata for Peak-related data.
 #'
 #' @param meta.file Sample metadata contains peak related information (\code{count.matrix} is FALSE, e.g.: sample, peakPath, bamPath, condition) or
-#' peak count matrix file (\code{count.matrix} is TRUE). Should be tab-separated.
+#' peak count matrix file (\code{count.matrix} is TRUE, should contain columns: CHR/START/END). Should be tab-separated.
 #' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param count.matrix Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
@@ -60,9 +60,30 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
     # check columns
     required.cols <- c("CHR", "START", "END")
     if (!all(intersect(colnames(sample.info), required.cols) == required.cols)) {
-      stop("The metadata (count matrix) should contain CHR, START, and END columns!")
+      stop("The metadata (count matrix) should contain columns: CHR, START, END!")
     }
     count.df <- sample.info
+
+    valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(sample.info))
+    if (length(valid.chr) == 0) {
+      stop("The sample.info does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+    }
+    valid.start <- intersect(c("start"), colnames(sample.info))
+    if (length(valid.start) == 0) {
+      stop("The sample.info does not contain start column.")
+    }
+    valid.end <- intersect(c("end", "stop"), colnames(sample.info))
+    if (length(valid.end) == 0) {
+      stop("The sample.info does not contain end column, valid colnames: end, stop.")
+    }
+    count.df <- sample.info
+    # prepare peak dataframe for peak annotation
+    peak.df <- count.df[, c(valid.chr[1], valid.start, valid.end[1])]
+    # merge count columns
+    count.df$name <- paste(count.df[, valid.chr[1]], paste(count.df[, valid.start], count.df[, valid.end[1]], sep = "-"), sep = ":")
+    count.df[, valid.chr[1]] <- NULL
+    count.df[, valid.start] <- NULL
+    count.df[, valid.end[1]] <- NULL
   } else {
     # check columns
     required.cols <- c("SampleID", "bamReads", "bamControl", "Peaks", "PeakCaller")
@@ -98,11 +119,15 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
       )
     }
     count.df <- DiffBind::dba.peakset(dbaObj, bRetrieve = TRUE, minOverlap = min.overlap, DataType = DiffBind::DBA_DATA_FRAME)
+    # prepare peak dataframe for peak annotation
+    peak.df <- count.df[c("CHR", "START", "END")]
+    # merge count columns
+    count.df <- count.df %>%
+      dplyr::mutate(name = paste(CHR, paste(START, END, sep = "-"), sep = ":")) %>%
+      dplyr::select(-c(CHR, START, END))
   }
-  # prepare peak dataframe for peak annotation
-  peak.df <- count.df[c("CHR", "START", "END")]
-  colnames(peak.df) <- c("chr", "start", "stop")
-  peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$stop, sep = "-"), sep = ":")
+  colnames(peak.df) <- c("chr", "start", "end")
+  peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$end, sep = "-"), sep = ":")
   # peak annotation
   peak.anno <- PeakAnno(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
   peak.anno.df <- peak.anno$df
@@ -119,10 +144,6 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
     )) %>%
     dplyr::mutate(FullName = paste(name, geneId, AnnoType, sep = "|")) %>%
     dplyr::select(c("name", "FullName"))
-  # merge count columns
-  count.df <- count.df %>%
-    dplyr::mutate(name = paste(CHR, paste(START, END, sep = "-"), sep = ":")) %>%
-    dplyr::select(-c(CHR, START, END))
   # merge paek annotation and count
   count.df <- merge(count.df, peak.anno.df, by = "name", all.x = TRUE)
   # filter no peak annotation info, usually abnormal chromosome, eg: chr1_GL456211_random
@@ -172,7 +193,6 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   }
 }
 
-
 #' Get Consensus Peak with MSPC.
 #'
 #' @param peak.file Peak files (two or more file: get consensus peak; one file: read directly)
@@ -216,7 +236,7 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     # read file directly, do not get consensus peaks
     consensus.peak.df <- read.table(file = peak.file, sep = "\t", header = FALSE)
     consensus.peak.df <- consensus.peak.df[, 1:5]
-    colnames(consensus.peak.df) <- c("chr", "start", "stop", "name", "score")
+    colnames(consensus.peak.df) <- c("chr", "start", "end", "name", "score")
   } else {
     # peak file para
     input.para <- paste0("-i ", paste(peak.file, collapse = " -i "))
@@ -258,7 +278,7 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     }
     consensus.peak.file <- file.path(out.folder, "ConsensusPeaks.bed")
     consensus.peak.df <- read.table(file = consensus.peak.file, sep = "\t", header = TRUE)
-    colnames(consensus.peak.df) <- c("chr", "start", "stop", "name", "score")
+    colnames(consensus.peak.df) <- c("chr", "start", "end", "name", "score")
   }
   return(consensus.peak.df)
 }

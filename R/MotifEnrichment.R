@@ -233,9 +233,9 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
       stop("The peak.df does not contain end column, valid colnames: end, stop.")
     }
     peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
-    colnames(peak.df) <- c("chr", "start", "stop")
+    colnames(peak.df) <- c("chr", "start", "end")
     used.peak <- peak.df %>%
-      dplyr::mutate(Peak = paste(chr, paste(start, stop, sep = "-"), sep = ":")) %>%
+      dplyr::mutate(Peak = paste(chr, paste(start, end, sep = "-"), sep = ":")) %>%
       dplyr::select(Peak) %>%
       dplyr::distinct()
     name.tag <- "consensus"

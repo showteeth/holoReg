@@ -448,6 +448,11 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
     stop("The required BSgenome is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
   }
   bsgenome.obj <- org.anno.list$BSgenome
+  # check motif
+  valid.motif.class <- c("PFMatrix", "PFMatrixList", "PWMatrix", "PWMatrixList")
+  if (!(class(motif) %in% valid.motif.class)) {
+    stop("The motif is not valid, valid classes of motif are: ", paste(valid.motif.class, collapse = ", "))
+  }
   # prepare peaks
   peaks.df <- data.frame(Peak = rownames(count.df), order = 1:nrow(count.df)) %>%
     dplyr::mutate(name = Peak) %>%

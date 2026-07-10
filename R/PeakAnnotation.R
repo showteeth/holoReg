@@ -32,7 +32,7 @@ GetSpeciesAnno <- function(species) {
 
 #' Visualize Peak Binding Profile.
 #'
-#' @param peak.df Dataframe contains all consensus peaks.
+#' @param peak.df Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param weight.col The column name of weight. Parameter of \code{\link{peakHeatmap}},
 #' \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: NULL.
@@ -44,7 +44,7 @@ GetSpeciesAnno <- function(species) {
 #' Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{up.dist}. Default: 0.2.
 #' @param down.rel The percentage of total length of body regions used as downstream distance from the TSS.
 #' Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{down.dist}. Default: 0.2.
-#' @param by One of gene, transcript, exon, intron , 3UTR , 5UTR. Parameter of \code{\link{plotPeakProf2}}. Default: gene.
+#' @param by One of gene, transcript, exon, intron, 3UTR, 5UTR. Parameter of \code{\link{plotPeakProf2}}. Default: gene.
 #' @param region.type One of start_site, end_site, body. Parameter of \code{\link{plotPeakProf2}}. Default: start_site.
 #' @param nbin The bin number. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.
 #'
@@ -80,7 +80,7 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
   # notice that the output file of MSPC is in bed format
   peak.gr <- GenomicRanges::makeGRangesFromDataFrame(
     df = peak.df, keep.extra.columns = TRUE, ignore.strand = TRUE,
-    seqnames.field = "chr", start.field = "start", end.field = "stop",
+    # seqnames.field = "chr", start.field = "start", end.field = "stop",
     starts.in.df.are.0based = TRUE
   )
 
@@ -145,7 +145,7 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 
 #' Peak Annotation.
 #'
-#' @param peak.df Dataframe contains all consensus peaks.
+#' @param peak.df Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
@@ -204,7 +204,7 @@ PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
   # notice that the output file of MSPC is in bed format
   peak.gr <- GenomicRanges::makeGRangesFromDataFrame(
     df = peak.df, keep.extra.columns = TRUE, ignore.strand = TRUE,
-    seqnames.field = "chr", start.field = "start", end.field = "stop",
+    # seqnames.field = "chr", start.field = "start", end.field = "stop",
     starts.in.df.are.0based = TRUE
   )
   peak.anno <- ChIPseeker::annotatePeak(peak.gr,
