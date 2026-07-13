@@ -360,9 +360,10 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
       }
     }
     if (nrow(label.data) == 0) {
+      i.len <- ifelse(length(inte.res[, gene.key]) > 5, 5, length(inte.res[, gene.key]))
       label.len <- ifelse(nrow(label.df) > 5, 5, nrow(label.df))
       stop(
-        "There is no overlap between inte.res (", paste(inte.res[, gene.key][1:5], collapse = ", "), ") and label.df (", paste(label.df$Gene[1:label.len], collapse = ", "),
+        "There is no overlap between inte.res (", paste(inte.res[, gene.key][1:i.len], collapse = ", "), ") and label.df (", paste(label.df$Gene[1:label.len], collapse = ", "),
         "). Please set the proper gene.key and label.df, or check the data!"
       )
     }

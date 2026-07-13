@@ -195,8 +195,11 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
     peak.genes <- peak.df[, peak.merge.key]
     valid.genes <- intersect(rna.degs, peak.genes)
     if (length(valid.genes) == 0) {
+      r.len <- ifelse(length(rna.degs) > 5, 5, length(rna.degs))
+      p.len <- ifelse(length(peak.genes) > 5, 5, length(peak.genes))
       stop(
-        "There is no overlap between RNA-seq differentially expressed genes (", paste(rna.degs[1:5], collapse = ", "), ") and peak-related genes (", paste(peak.genes[1:5], collapse = ", "),
+        "There is no overlap between RNA-seq differentially expressed genes (", paste(rna.degs[1:r.len], collapse = ", "), ") and peak-related genes (",
+        paste(peak.genes[1:p.len], collapse = ", "),
         "). Please set the proper rna.merge.key and peak.merge.key or check the data!"
       )
     }
@@ -609,8 +612,11 @@ RNAbCA <- function(rna.list, chip.peak.res, atac.peak.res,
   # check the merge key
   valid.genes <- intersect(debchip.genes, peak.genes)
   if (length(valid.genes) == 0) {
+    d.len <- ifelse(length(debchip.genes) > 5, 5, length(debchip.genes))
+    p.len <- ifelse(length(peak.genes) > 5, 5, length(peak.genes))
     stop(
-      "There is no overlap between genes of RNA-seq and ChIP-seq integration results (", paste(debchip.genes[1:5], collapse = ", "), ") and ATAC-seq peak-related genes (", paste(peak.genes[1:5], collapse = ", "),
+      "There is no overlap between genes of RNA-seq and ChIP-seq integration results (", paste(debchip.genes[1:d.len], collapse = ", "), ") and ATAC-seq peak-related genes (",
+      paste(peak.genes[1:p.len], collapse = ", "),
       "). Please set the proper rna.merge.key, chip.merge.key, and atac.merge.key or check the data!"
     )
   }

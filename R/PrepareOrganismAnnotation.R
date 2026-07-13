@@ -366,6 +366,8 @@ PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL
     } else {
       message("Create BSgenome with FASTA file.")
       bsgenome.obj <- Biostrings::readDNAStringSet(fa.file)
+      # remove possible chromosome length information
+      names(bsgenome.obj) <- gsub(pattern = "(\\S*)\\s*.*", replacement = "\\1", x = names(bsgenome.obj))
     }
   } else {
     bsgenome.obj <- NULL

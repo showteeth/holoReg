@@ -324,25 +324,32 @@ RunTFEA <- function(genes, control.genes) {
 #' Prepare Motifs for chromVAR.
 #'
 #' @param source The source of motifs. Chosen from chromVARmotifs and JASPAR. Default: chromVARmotifs.
-#' @param name The name of the motif set. Valid values: human_pwms_v1 (curated collection of human motifs from cisBP database),
+#' @param set.name The name of the motif set. Valid values: human_pwms_v1 (curated collection of human motifs from cisBP database),
 #' mouse_pwms_v1 (curated collection of mouse motifs from cisBP database), human_pwms_v2 (filtered collection of human motifs from cisBP database),
 #' mouse_pwms_v2 (filtered collection of mouse motifs from cisBP database), homer_pwms (motifs from HOMER), encode_pwms (motifs from ENCODE).
 #' Required when \code{source}) is chromVARmotifs. Default: NULL.
 #' @param JASPAR.db The used JASPAR database, e.g. JASPAR2020::JASPAR2020. Can be a string or object. Required when \code{source}) is JASPAR. Default: NULL.
+#' @param motif.id The motif ID (Matrix ID), e.g. MA0373.1. If provided, ignore \code{species} and \code{collection}. Default: NULL.
 #' @param species The species to get motifs, e.g. "Homo sapiens" or 9606 (TaxId). Used when \code{source}) is JASPAR. Default: NULL (all available motifs).
 #' @param collection The motif collection. Valid values: CORE, CNE, PHYLOFACTS, SPLICE, POLII, FAM, PBM, PBM_HOMEO, PBM_HLH, UNVALIDATED. Default: CORE.
 #'
 #' @return A PWMatrixList.
 #' @importFrom chromVAR getJasparMotifs
+#' @importFrom TFBSTools getMatrixByID PFMatrixList
 #' @export
 #'
 #' @examples
+#' # motif set from chromVARmotifs
 #' PrepareMotif(source = "chromVARmotifs", name = "mouse_pwms_v1")
+#' # motif set from JASPAR2020 R package
 #' PrepareMotif(source = "JASPAR", JASPAR.db = JASPAR2020::JASPAR2020)
 #' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020")
 #' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", species = "Homo sapiens")
 #' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", species = 9606)
-PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), name = NULL, JASPAR.db = NULL, species = NULL, collection = "CORE") {
+#' # specific motifs
+#' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", motif.id = "MA0373.1")
+PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), set.name = NULL, JASPAR.db = NULL,
+                         motif.id = NULL, species = NULL, collection = "CORE") {
   # check parameters
   source <- match.arg(arg = source)
   # get motifs
@@ -354,15 +361,15 @@ PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), name = NULL, JA
       )
     }
     valid.name <- c("human_pwms_v1", "mouse_pwms_v1", "human_pwms_v2", "mouse_pwms_v2", "homer_pwms", "encode_pwms")
-    if (is.null(name)) {
-      stop("Please provide name, valid values: ", paste(valid.name, collapse = ", "))
+    if (is.null(set.name)) {
+      stop("Please provide set.name, valid values: ", paste(valid.name, collapse = ", "))
     } else {
-      if (name %in% valid.name) {
+      if (set.name %in% valid.name) {
         var.env <- new.env()
-        data(list = name, package = "chromVARmotifs", envir = var.env)
-        motifs <- get(name, envir = var.env)
+        data(list = set.name, package = "chromVARmotifs", envir = var.env)
+        motifs <- get(set.name, envir = var.env)
       } else {
-        stop("The provided name: ", name, " is not valid, valid values: ", paste(valid.name, collapse = ", "))
+        stop("The provided set.name: ", set.name, " is not valid, valid values: ", paste(valid.name, collapse = ", "))
       }
     }
   } else {
@@ -372,9 +379,17 @@ PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), name = NULL, JA
       if (class(JASPAR.db) == "character") {
         JASPAR.db <- eval(parse(text = JASPAR.db))
       }
-      motifs <- chromVAR::getJasparMotifs(jaspar_db = JASPAR.db, species = species, collection = collection)
-      if (length(motifs) == 0) {
-        stop("There is no valid motif, please check species and collection.")
+      if (is.null(motif.id)) {
+        motifs <- chromVAR::getJasparMotifs(jaspar_db = JASPAR.db, species = species, collection = collection)
+        if (length(motifs) == 0) {
+          stop("There is no valid motif, please check species and collection.")
+        }
+      } else {
+        motifs <- TFBSTools::getMatrixByID(JASPAR.db, ID = motif.id)
+        if (length(motif.id) == 1) {
+          motifs <- TFBSTools::PFMatrixList(motifs)
+          names(motifs) <- motif.id
+        }
       }
     }
   }

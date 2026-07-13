@@ -545,9 +545,11 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
     all.sig.genes <- c(up.degs, down.degs)
     valid.sig.genes <- intersect(kegg.valid.id, all.sig.genes)
     if (length(valid.sig.genes) == 0) {
+      sig.len <- ifelse(length(all.sig.genes) > 5, 5, length(all.sig.genes))
+      kid.len <- ifelse(length(kegg.valid.id) > 5, 5, length(kegg.valid.id))
       warning(
-        "No valid gene detected for KEGG analysis, KEGG needs genes like: ", paste(kegg.valid.id[1:5], collapse = ", "), ". The genes you provided are like: ",
-        paste(all.sig.genes[1:5], collapse = ", "), ". You can check the genes in deres and set gene.key to the correct genes!"
+        "No valid gene detected for KEGG analysis, KEGG needs genes like: ", paste(kegg.valid.id[1:kid.len], collapse = ", "), ". The genes you provided are like: ",
+        paste(all.sig.genes[1:sig.len], collapse = ", "), ". You can check the genes in deres and set gene.key to the correct genes!"
       )
       if (enrich.type == "ALL") {
         enrich.type <- "GO"
@@ -890,9 +892,11 @@ ConductGSEA <- function(da.list, gene.key = NULL, gene.sets = NULL, gmt.file = N
   # check genes
   valid.genes <- intersect(gmt.info$gene, de.df[, gene.key])
   if (length(valid.genes) == 0) {
+    d.len <- ifelse(length(de.df[, gene.key]) > 5, 5, length(de.df[, gene.key]))
+    g.len <- ifelse(length(gmt.info$gene) > 5, 5, length(gmt.info$gene))
     stop(
-      "There is no common genes between deres[, gene.key] (", paste(de.df[, gene.key][1:5], collapse = ", "), ") and gmt.file/gene.sets (",
-      paste(gmt.info$gene[1:5], collapse = ", "), "). Please check!"
+      "There is no common genes between deres[, gene.key] (", paste(de.df[, gene.key][1:d.len], collapse = ", "), ") and gmt.file/gene.sets (",
+      paste(gmt.info$gene[1:g.len], collapse = ", "), "). Please check!"
     )
   }
   # conduct GSEA analysis
