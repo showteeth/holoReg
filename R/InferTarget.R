@@ -1,14 +1,18 @@
 #' Identify Peaks with Given Motif.
 #'
-#' @param peak.df Dataframe contains peaks. Can be obtained through \code{GetConsensusPeak}.
-#' @param motif A PWMatrixList. Can be obtained through \code{PrepareMotif}.
+#' @param motif A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
 #' @param org.anno.list List contains BSgenome. Can be obtained through \code{PrepareOrgAnno}.
+#' @param peak.vec Vector contains peaks (chr:start-end|geneId|annoType).
+#' Can be the Peak column of differential analysis results of peak-related data, e.g. \code{ConductDA$UpSigResults$Peak}.
+#' \code{peak.vec} and \code{peak.df} cannot be NULL at the same time. Default: NULL.
+#' @param peak.df Dataframe contains peaks (require columns: chr/seqnames, start, end/stop).
+#' Can be obtained through \code{GetConsensusPeak}. \code{peak.vec} and \code{peak.df} cannot be NULL at the same time. Default: NULL.
 #' @param pvalue Cutoff value of pvalue. Parameter of \code{\link{matchMotifs}}. Default: 5e-05.
 #' @param ... Parameters for \code{\link{matchMotifs}}.
 #'
 #' @return A dataframe contains motifs and corresponding genes.
 #' @importFrom magrittr %>%
-#' @importFrom dplyr mutate select
+#' @importFrom dplyr mutate select filter if_any everything
 #' @importFrom tidyr separate
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom motifmatchr matchMotifs motifMatches
@@ -16,23 +20,40 @@
 #' @importFrom IRanges mergeByOverlaps
 #' @export
 #'
-MapPeak2Motif <- function(peak.df, motif, org.anno.list, pvalue = 5e-05, ...) {
-  # check peak.df
-  valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(peak.df))
-  if (length(valid.chr) == 0) {
-    stop("The peak.df does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+MapPeak2Motif <- function(motif, org.anno.list, peak.vec = NULL, peak.df = NULL, pvalue = 5e-05, ...) {
+  if (is.null(peak.vec) && is.null(peak.df)) {
+    stop("Please provide one of peak.vec (can be the Peak column of differential analysis results of peak-related data, e.g. ConductDA$UpSigResults$Peak) and peak.df (can be the output of GetConsensusPeak)!")
+  } else if (is.null(peak.vec)) {
+    # check peak.df
+    valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(peak.df))
+    if (length(valid.chr) == 0) {
+      stop("The peak.df does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+    }
+    valid.start <- intersect(c("start"), colnames(peak.df))
+    if (length(valid.start) == 0) {
+      stop("The peak.df does not contain start column.")
+    }
+    valid.end <- intersect(c("end", "stop"), colnames(peak.df))
+    if (length(valid.end) == 0) {
+      stop("The peak.df does not contain end column, valid colnames: end, stop.")
+    }
+    peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
+    colnames(peak.df) <- c("chr", "start", "end")
+    peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$end, sep = "-"), sep = ":")
+  } else if (is.null(peak.df)) {
+    peak.df <- data.frame(name = unique(peak.vec))
+    peak.df <- peak.df %>%
+      dplyr::mutate(Peak = name) %>%
+      tidyr::separate(col = Peak, into = c("Peak", "Peak_Gene", "Peak_Type"), sep = "\\|") %>%
+      dplyr::select(c(Peak, name)) %>%
+      tidyr::separate(col = Peak, into = c("chr", "region"), sep = ":") %>%
+      tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+      dplyr::select(c("chr", "start", "end", "name"))
+    peak.df <- peak.df %>% dplyr::filter(!dplyr::if_any(dplyr::everything(), is.na))
+    if (nrow(peak.df) == 0) {
+      stop("There is no valid peaks, please check peak.vec (chr:start-end|geneId|annoType). You can use PeakMatrix to generate the count matrix!")
+    }
   }
-  valid.start <- intersect(c("start"), colnames(peak.df))
-  if (length(valid.start) == 0) {
-    stop("The peak.df does not contain start column.")
-  }
-  valid.end <- intersect(c("end", "stop"), colnames(peak.df))
-  if (length(valid.end) == 0) {
-    stop("The peak.df does not contain end column, valid colnames: end, stop.")
-  }
-  peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
-  colnames(peak.df) <- c("chr", "start", "end")
-  peak.df$name <- paste(peak.df$chr, paste(peak.df$start, peak.df$end, sep = "-"), sep = ":")
   # prepare annotations
   org.anno.names <- names(org.anno.list)
   if (!"BSgenome" %in% org.anno.names) {
@@ -56,14 +77,14 @@ MapPeak2Motif <- function(peak.df, motif, org.anno.list, pvalue = 5e-05, ...) {
     )
   } else if (length(peak.uniq.chrs) > 0) {
     message("Remove peaks with chr(s): ", paste(peak.uniq.chrs, collapse = ", "))
-    peak.df <- peak.df[peak.df$seqnames %in% valid.chrs, ]
+    peak.df <- peak.df[peak.df$chr %in% valid.chrs, ]
   }
   peaks.gr <- GenomicRanges::makeGRangesFromDataFrame(
     df = peak.df, keep.extra.columns = TRUE, ignore.strand = TRUE,
     starts.in.df.are.0based = TRUE
   )
   # check motif
-  valid.motif.class <- c("PFMatrix", "PFMatrixList", "PWMatrix", "PWMatrixList")
+  valid.motif.class <- c("PFMatrixList", "PWMatrixList") # require names
   if (!(class(motif) %in% valid.motif.class)) {
     stop("The motif is not valid, valid classes of motif are: ", paste(valid.motif.class, collapse = ", "))
   }
@@ -129,7 +150,7 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 #'
 #' @param gene Vector contains genes (the gene ID type should match that in \code{org.anno.list$TxDb}, otherwise, perform \code{IDConversion} first),
 #' can be a set of differentially expressed genes.
-#' @param motif A PWMatrixList. Can be obtained through \code{PrepareMotif}.
+#' @param motif A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
 #' @param org.anno.list List contains BSgenome and TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS, used to extract promoter. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS, used to extract promoter. Default: 3000bp.
@@ -139,7 +160,7 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 #' @return A dataframe contains motifs and corresponding genes.
 #' @importFrom magrittr %>%
 #' @importFrom GenomicFeatures promoters
-#' @importFrom dplyr filter mutate select
+#' @importFrom dplyr mutate select filter if_any everything
 #' @importFrom tidyr separate
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom motifmatchr matchMotifs motifMatches
