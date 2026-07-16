@@ -1,6 +1,6 @@
-#' Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
+#' Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 #'
-#' @param genome Genome FASTA files (suitable for both HOMER and STREME) or pre-build genome info (e.g. mm10, suitable for HOMER).
+#' @param genome Genome FASTA files (suitable for both HOMER and MEMEChIP) or pre-build genome info (e.g. mm10, suitable for HOMER).
 #' @param peak.df Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{PeakAnno$df}.
 #' \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.
 #' @param diff.list List contains daobj, all differential analysis results (required), significant differential analysis results,
@@ -16,15 +16,17 @@
 #' Used when \code{inte.res} is not NULL and \code{rnabca} is FALSE. Default: consensus.
 #' @param peak.col The peak column used. Used when \code{inte.res} is not NULL and \code{rnabca}/\code{peakbpeak} is TRUE. For \code{rnabca} is TRUE, valid values: Peak_ChIP, Peak_ATAC.
 #' For \code{peakbpeak} is TRUE, valid values when \code{peak.mode} is "consensus": Peak1, Peak2, valid values when \code{peak.mode} is "diff": Peak1_Peak, Peak2_Peak. Default: NULL.
-#' @param method Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and STREME (\code{streme}). Default: HOMER.
-#' @param method.path Path to \code{findMotifsGenome.pl} or \code{streme}. Default: NULL (conduct automatic detection).
-#' @param method.paras Parameters for \code{STAR} or \code{cellranger}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
-#' "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center" for \code{streme}.
-#' @param samtools.path Path to samtools (the version should >=1.9), required when \code{method} is STREME. Default: NULL (conduct automatic detection).
+#' @param method Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and MEMEChIP (\code{meme-chip}). Default: HOMER.
+#' @param method.path Path to \code{findMotifsGenome.pl} or \code{meme-chip}. Default: NULL (conduct automatic detection).
+#' @param method.paras Parameters for \code{findMotifsGenome.pl} or \code{meme-chip}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
+#' "-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.
+#' @param motif.db Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
+#' Default: NULL (skip mapping).
+#' @param samtools.path Path to samtools (the version should >=1.9), required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).
 #' @param out.folder Folder to save motif discovery results. Default: NULL (current wording directory).
 #' @param show.html Logical value, whether to show the results with pop-up window. Default: TRUE.
 #'
-#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is STREME).
+#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is MEMEChIP).
 #' @importFrom dplyr mutate select filter distinct case_when mutate_at vars
 #' @importFrom tidyr separate drop_na
 #' @importFrom utils write.table
@@ -36,8 +38,8 @@
 #' @export
 #'
 MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
-                           peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "STREME"),
-                           method.path = NULL, method.paras = NULL, samtools.path = NULL,
+                           peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "MEMEChIP"),
+                           method.path = NULL, method.paras = NULL, motif.db = NULL, samtools.path = NULL,
                            out.folder = NULL, show.html = TRUE) {
   # check prameters
   peak.mode <- match.arg(arg = peak.mode)
@@ -51,10 +53,10 @@ MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = 
       homer.path = method.path, homer.paras = method.paras, out.folder = out.folder, show.html = show.html
     )
   } else {
-    motif.df <- RunSTREME(
+    motif.df <- RunMEMEChIP(
       genome = genome, peak.df = peak.df, diff.list = diff.list, inte.res = inte.res,
       motif.key = motif.key, peakbpeak = peakbpeak, rnabca = rnabca, peak.mode = peak.mode, peak.col = peak.col,
-      streme.path = method.path, streme.paras = method.paras, samtools.path = samtools.path,
+      meme.chip.path = method.path, meme.chip.paras = method.paras, motif.db = motif.db, samtools.path = samtools.path,
       out.folder = out.folder, show.html = show.html
     )
   }
@@ -130,7 +132,6 @@ RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   return(peak.known.motif)
 }
 
-# read the output file
 RunSTREME <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
                       motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
                       streme.path = NULL, streme.paras = "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center", samtools.path = NULL,
@@ -207,6 +208,96 @@ RunSTREME <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   if (show.html) {
     # open result html
     browseURL(file.path(out.folder, paste0("STREME_", name), "streme.html"))
+  }
+  return(NULL)
+}
+
+# run meme-chip
+RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
+                        motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
+                        meme.chip.path = NULL, meme.chip.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4", motif.db = NULL, samtools.path = NULL,
+                        out.folder = NULL, show.html = TRUE) {
+  # check prameters
+  peak.mode <- match.arg(arg = peak.mode)
+  # prepare output folder
+  if (is.null(out.folder)) {
+    out.folder <- getwd()
+  }
+  if (!dir.exists(out.folder)) {
+    message(out.folder, " does not exist, create automatically!")
+    dir.create(out.folder, recursive = TRUE)
+  }
+  # prepare software path
+  # get samtools path
+  if (is.null(samtools.path)) {
+    # detect samtools path
+    samtools.path <- Sys.which("samtools")
+    if (samtools.path == "") {
+      stop("Can not find samtools automatically, please specify the path!")
+    }
+  } else {
+    samtools.path <- samtools.path
+  }
+  # check samtools version
+  samtools.faidx.run <- system(paste0(samtools.path, " faidx -h"), intern = TRUE)
+  samtools.faidx.run.code <- attr(samtools.faidx.run, "status")
+  if (!is.null(samtools.faidx.run.code)) {
+    stop("Run samtools version error!")
+  }
+  if (!grepl(pattern = "region-file", x = paste0(samtools.faidx.run, collapse = " "))) {
+    stop("Please update you samtools to support --region-file parameter (faidx)!")
+  }
+  # get meme-chip path
+  if (is.null(meme.chip.path)) {
+    # detect meme-chip path
+    meme.chip.path <- Sys.which("meme-chip")
+    if (meme.chip.path == "") {
+      stop("Can not find meme-chip automatically, please specify the path!")
+    }
+  } else {
+    meme.chip.path <- meme.chip.path
+  }
+  # prepare input
+  peak.ls <- PrepareMotifPeak(
+    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
+    peakbpeak = peakbpeak, rnabca = rnabca,
+    peak.mode = peak.mode, peak.col = peak.col
+  )
+  used.peak <- peak.ls$peak
+  name <- peak.ls$name
+  # write region file
+  peak.region.file <- file.path(out.folder, paste0("MEMEChIP_", name, ".txt"))
+  write.table(x = used.peak, file = peak.region.file, quote = FALSE, col.names = FALSE, row.names = FALSE)
+  # extract region fasta
+  peak.fasta.file <- file.path(out.folder, paste0("MEMEChIP_", name, ".fa"))
+  # run samtools command
+  samtools.faidx.cmd <- paste(samtools.path, "faidx", genome, "--region-file", peak.region.file, ">", peak.fasta.file)
+  message(paste("Calling samtools on", name, ":", samtools.faidx.cmd))
+  samtools.faidx.cmd.status <- system(samtools.faidx.cmd, intern = TRUE)
+  samtools.faidx.cmd.status.code <- attr(samtools.faidx.cmd.status, "status")
+  if (!is.null(samtools.faidx.cmd.status.code)) {
+    stop("Run samtools faidx error!")
+  }
+  # run meme-chip
+  meme.chip.cmd <- paste(meme.chip.path, "-oc", file.path(out.folder, paste0("MEMEChIP_", name)), meme.chip.paras)
+  if (is.null(motif.db) && (!grepl(pattern = "-db", x = meme.chip.paras))) {
+    warning("The motif.db is NULL and meme.chip.paras does not contain -db, mapping motifs against a known motif database will not be performed!")
+  } else if (!grepl(pattern = "-db", x = meme.chip.paras)) {
+    meme.chip.cmd <- paste(meme.chip.cmd, "-db", motif.db)
+  }
+  if (!grepl(pattern = "-dna", x = meme.chip.paras)) {
+    meme.chip.cmd <- paste(meme.chip.cmd, "-dna")
+  }
+  meme.chip.cmd <- paste(meme.chip.cmd, peak.fasta.file)
+  message(paste("Calling meme-chip on", name, ":", meme.chip.cmd))
+  meme.chip.cmd.status <- system(meme.chip.cmd, intern = TRUE)
+  meme.chip.cmd.status.code <- attr(meme.chip.cmd.status, "status")
+  if (!is.null(meme.chip.cmd.status.code)) {
+    stop("Run meme-chip error!")
+  }
+  if (show.html) {
+    # open result html
+    browseURL(file.path(out.folder, paste0("MEMEChIP_", name), "meme-chip.html"))
   }
   return(NULL)
 }
