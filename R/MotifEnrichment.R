@@ -22,11 +22,12 @@
 #' "-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.
 #' @param motif.db Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
 #' Default: NULL (skip mapping).
-#' @param samtools.path Path to samtools (the version should >=1.9), required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).
+#' @param bedtools.path Path to bedtools, required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).
+#' @param perl.lib.path Path to Perl modules (\code{PERL5LIB}), used when \code{method} is MEMEChIP. Default: NULL.
 #' @param out.folder Folder to save motif discovery results. Default: NULL (current wording directory).
 #' @param show.html Logical value, whether to show the results with pop-up window. Default: TRUE.
 #'
-#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is MEMEChIP).
+#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or motif discovery results (\code{method} is MEMEChIP).
 #' @importFrom dplyr mutate select filter distinct case_when mutate_at vars
 #' @importFrom tidyr separate drop_na
 #' @importFrom utils write.table
@@ -39,35 +40,50 @@
 #'
 MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
                            peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "MEMEChIP"),
-                           method.path = NULL, method.paras = NULL, motif.db = NULL, samtools.path = NULL,
+                           method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
                            out.folder = NULL, show.html = TRUE) {
   # check prameters
   peak.mode <- match.arg(arg = peak.mode)
   method <- match.arg(arg = method)
 
+  # prepare peak
+  # prepare input
+  peak.ls <- PrepareMotifPeak(
+    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
+    peakbpeak = peakbpeak, rnabca = rnabca,
+    peak.mode = peak.mode, peak.col = peak.col
+  )
+  used.peak <- peak.ls$peak
+  name <- peak.ls$name
+
+  # prepare input
+  peak.ls <- PrepareMotifPeak(
+    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
+    peakbpeak = peakbpeak, rnabca = rnabca,
+    peak.mode = peak.mode, peak.col = peak.col
+  )
+  used.peak <- peak.ls$peak
+  name <- peak.ls$name
   # prepare tools path
   if (method == "HOMER") {
     motif.df <- RunHOMER(
-      genome = genome, peak.df = peak.df, diff.list = diff.list, inte.res = inte.res,
-      motif.key = motif.key, peakbpeak = peakbpeak, rnabca = rnabca, peak.mode = peak.mode, peak.col = peak.col,
+      genome = genome, used.peak = used.peak, name = name,
       homer.path = method.path, homer.paras = method.paras, out.folder = out.folder, show.html = show.html
     )
   } else {
     motif.df <- RunMEMEChIP(
-      genome = genome, peak.df = peak.df, diff.list = diff.list, inte.res = inte.res,
-      motif.key = motif.key, peakbpeak = peakbpeak, rnabca = rnabca, peak.mode = peak.mode, peak.col = peak.col,
-      meme.chip.path = method.path, meme.chip.paras = method.paras, motif.db = motif.db, samtools.path = samtools.path,
+      genome = genome, used.peak = used.peak, name = name,
+      meme.chip.path = method.path, meme.chip.paras = method.paras, motif.db = motif.db,
+      bedtools.path = bedtools.path, perl.lib.path = perl.lib.path,
       out.folder = out.folder, show.html = show.html
     )
   }
   return(motif.df)
 }
 
-RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
-                     motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
+# run HOMER
+RunHOMER <- function(genome, used.peak, name,
                      homer.path = NULL, homer.paras = "-len 8,10,12 -size -100,50 -S 25", out.folder = NULL, show.html = TRUE) {
-  # check prameters
-  peak.mode <- match.arg(arg = peak.mode)
   # prepare output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -87,26 +103,10 @@ RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
     homer.path <- homer.path
   }
   export.path <- paste0('export PATH="$PATH:', dirname(homer.path), '";')
-  # prepare input
-  peak.ls <- PrepareMotifPeak(
-    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
-    peakbpeak = peakbpeak, rnabca = rnabca,
-    peak.mode = peak.mode, peak.col = peak.col
-  )
-  used.peak <- peak.ls$peak
-  name <- peak.ls$name
-  # split
-  used.peak.final <- used.peak %>%
-    dplyr::mutate(name = Peak) %>%
-    tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
-    tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
-    dplyr::select(c("seqnames", "start", "end", "name"))
-  used.peak.final$score <- 1
-  used.peak.final$strand <- "+"
   # write bed
   peak.bed.file <- file.path(out.folder, paste0("HOMER_", name, ".txt"))
   write.table(
-    x = used.peak.final, file = peak.bed.file, quote = FALSE, sep = "\t",
+    x = used.peak, file = peak.bed.file, quote = FALSE, sep = "\t",
     col.names = FALSE, row.names = FALSE
   )
   # command used
@@ -114,7 +114,6 @@ RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   peak.homer.motif.cmd <- paste(homer.path, peak.bed.file, genome, peak.out.folder, homer.paras)
   # add path
   peak.homer.motif.cmd <- paste0(export.path, peak.homer.motif.cmd)
-
   # run command
   message(paste("Calling findMotifsGenome.pl on", name, ":", peak.homer.motif.cmd))
   peak.homer.motif.status <- system(peak.homer.motif.cmd, intern = TRUE)
@@ -132,93 +131,11 @@ RunHOMER <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
   return(peak.known.motif)
 }
 
-RunSTREME <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
-                      motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
-                      streme.path = NULL, streme.paras = "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center", samtools.path = NULL,
-                      out.folder = NULL, show.html = TRUE) {
-  # check prameters
-  peak.mode <- match.arg(arg = peak.mode)
-  # prepare output folder
-  if (is.null(out.folder)) {
-    out.folder <- getwd()
-  }
-  if (!dir.exists(out.folder)) {
-    message(out.folder, " does not exist, create automatically!")
-    dir.create(out.folder, recursive = TRUE)
-  }
-  # prepare software path
-  # get samtools path
-  if (is.null(samtools.path)) {
-    # detect samtools path
-    samtools.path <- Sys.which("samtools")
-    if (samtools.path == "") {
-      stop("Can not find samtools automatically, please specify the path!")
-    }
-  } else {
-    samtools.path <- samtools.path
-  }
-  # check samtools version
-  samtools.faidx.run <- system(paste0(samtools.path, " faidx -h"), intern = TRUE)
-  samtools.faidx.run.code <- attr(samtools.faidx.run, "status")
-  if (!is.null(samtools.faidx.run.code)) {
-    stop("Run samtools version error!")
-  }
-  if (!grepl(pattern = "region-file", x = paste0(samtools.faidx.run, collapse = " "))) {
-    stop("Please update you samtools to support --region-file parameter (faidx)!")
-  }
-  # get streme path
-  if (is.null(streme.path)) {
-    # detect streme path
-    streme.path <- Sys.which("streme")
-    if (streme.path == "") {
-      stop("Can not find streme automatically, please specify the path!")
-    }
-  } else {
-    streme.path <- streme.path
-  }
-  # prepare input
-  peak.ls <- PrepareMotifPeak(
-    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
-    peakbpeak = peakbpeak, rnabca = rnabca,
-    peak.mode = peak.mode, peak.col = peak.col
-  )
-  used.peak <- peak.ls$peak
-  name <- peak.ls$name
-  # write region file
-  peak.region.file <- file.path(out.folder, paste0("STREME_", name, ".txt"))
-  write.table(x = used.peak, file = peak.region.file, quote = FALSE, col.names = FALSE, row.names = FALSE)
-  # extract region fasta
-  peak.fasta.file <- file.path(out.folder, paste0("STREME_", name, ".fa"))
-  # run samtools command
-  samtools.faidx.cmd <- paste(samtools.path, "faidx", genome, "--region-file", peak.region.file, ">", peak.fasta.file)
-  message(paste("Calling samtools on", name, ":", samtools.faidx.cmd))
-  samtools.faidx.cmd.status <- system(samtools.faidx.cmd, intern = TRUE)
-  samtools.faidx.cmd.status.code <- attr(samtools.faidx.cmd.status, "status")
-  if (!is.null(samtools.faidx.cmd.status.code)) {
-    stop("Run samtools faidx error!")
-  }
-  # run streme
-  streme.cmd <- paste(streme.path, "--p", peak.fasta.file, "--dna --oc", file.path(out.folder, paste0("STREME_", name)), streme.paras)
-  message(paste("Calling streme on", name, ":", streme.cmd))
-  streme.cmd.status <- system(streme.cmd, intern = TRUE)
-  streme.cmd.status.code <- attr(streme.cmd.status, "status")
-  if (!is.null(streme.cmd.status.code)) {
-    stop("Run streme error!")
-  }
-  if (show.html) {
-    # open result html
-    browseURL(file.path(out.folder, paste0("STREME_", name), "streme.html"))
-  }
-  return(NULL)
-}
-
 # run meme-chip
-RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL,
-                        motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE, peak.mode = c("consensus", "diff"), peak.col = NULL,
-                        meme.chip.path = NULL, meme.chip.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4", motif.db = NULL, samtools.path = NULL,
+RunMEMEChIP <- function(genome, used.peak, name,
+                        meme.chip.path = NULL, meme.chip.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4", motif.db = NULL,
+                        bedtools.path = NULL, perl.lib.path = NULL,
                         out.folder = NULL, show.html = TRUE) {
-  # check prameters
-  peak.mode <- match.arg(arg = peak.mode)
   # prepare output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -228,24 +145,15 @@ RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NUL
     dir.create(out.folder, recursive = TRUE)
   }
   # prepare software path
-  # get samtools path
-  if (is.null(samtools.path)) {
-    # detect samtools path
-    samtools.path <- Sys.which("samtools")
-    if (samtools.path == "") {
-      stop("Can not find samtools automatically, please specify the path!")
+  # get bedtools path
+  if (is.null(bedtools.path)) {
+    # detect bedtools path
+    bedtools.path <- Sys.which("bedtools")
+    if (bedtools.path == "") {
+      stop("Can not find bedtools automatically, please specify the path!")
     }
   } else {
-    samtools.path <- samtools.path
-  }
-  # check samtools version
-  samtools.faidx.run <- system(paste0(samtools.path, " faidx -h"), intern = TRUE)
-  samtools.faidx.run.code <- attr(samtools.faidx.run, "status")
-  if (!is.null(samtools.faidx.run.code)) {
-    stop("Run samtools version error!")
-  }
-  if (!grepl(pattern = "region-file", x = paste0(samtools.faidx.run, collapse = " "))) {
-    stop("Please update you samtools to support --region-file parameter (faidx)!")
+    bedtools.path <- bedtools.path
   }
   # get meme-chip path
   if (is.null(meme.chip.path)) {
@@ -257,28 +165,26 @@ RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NUL
   } else {
     meme.chip.path <- meme.chip.path
   }
-  # prepare input
-  peak.ls <- PrepareMotifPeak(
-    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
-    peakbpeak = peakbpeak, rnabca = rnabca,
-    peak.mode = peak.mode, peak.col = peak.col
-  )
-  used.peak <- peak.ls$peak
-  name <- peak.ls$name
+  export.path <- paste0('export PATH="', dirname(meme.chip.path), ':$PATH";')
+  if (is.null(perl.lib.path)) {
+    warning("The perl.lib.path is NULL, if an error related to loading Perl modules occurred, you can set this.")
+  } else {
+    export.path <- paste0(export.path, 'export PERL5LIB="', perl.lib.path, ':$PERL5LIB";')
+  }
   # write region file
   peak.region.file <- file.path(out.folder, paste0("MEMEChIP_", name, ".txt"))
-  write.table(x = used.peak, file = peak.region.file, quote = FALSE, col.names = FALSE, row.names = FALSE)
+  write.table(x = used.peak, file = peak.region.file, quote = FALSE, sep = "\t", col.names = FALSE, row.names = FALSE)
   # extract region fasta
   peak.fasta.file <- file.path(out.folder, paste0("MEMEChIP_", name, ".fa"))
-  # run samtools command
-  samtools.faidx.cmd <- paste(samtools.path, "faidx", genome, "--region-file", peak.region.file, ">", peak.fasta.file)
-  message(paste("Calling samtools on", name, ":", samtools.faidx.cmd))
-  samtools.faidx.cmd.status <- system(samtools.faidx.cmd, intern = TRUE)
-  samtools.faidx.cmd.status.code <- attr(samtools.faidx.cmd.status, "status")
-  if (!is.null(samtools.faidx.cmd.status.code)) {
-    stop("Run samtools faidx error!")
+  # run bedtools command
+  bedtools.cmd <- paste(bedtools.path, "getfasta -fi", genome, "-bed", peak.region.file, ">", peak.fasta.file)
+  message(paste("Calling bedtools on", name, ":", bedtools.cmd))
+  bedtools.cmd.status <- system(bedtools.cmd, intern = TRUE)
+  bedtools.cmd.status.code <- attr(bedtools.cmd.status, "status")
+  if (!is.null(bedtools.cmd.status.code)) {
+    stop("Run bedtools faidx error!")
   }
-  # run meme-chip
+  # command used
   meme.chip.cmd <- paste(meme.chip.path, "-oc", file.path(out.folder, paste0("MEMEChIP_", name)), meme.chip.paras)
   if (is.null(motif.db) && (!grepl(pattern = "-db", x = meme.chip.paras))) {
     warning("The motif.db is NULL and meme.chip.paras does not contain -db, mapping motifs against a known motif database will not be performed!")
@@ -289,6 +195,9 @@ RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NUL
     meme.chip.cmd <- paste(meme.chip.cmd, "-dna")
   }
   meme.chip.cmd <- paste(meme.chip.cmd, peak.fasta.file)
+  # add path
+  meme.chip.cmd <- paste0(export.path, meme.chip.cmd)
+  # run meme-chip
   message(paste("Calling meme-chip on", name, ":", meme.chip.cmd))
   meme.chip.cmd.status <- system(meme.chip.cmd, intern = TRUE)
   meme.chip.cmd.status.code <- attr(meme.chip.cmd.status, "status")
@@ -299,7 +208,16 @@ RunMEMEChIP <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NUL
     # open result html
     browseURL(file.path(out.folder, paste0("MEMEChIP_", name), "meme-chip.html"))
   }
-  return(NULL)
+  # read peak motif
+  motif.summary.file <- file.path(out.folder, paste0("MEMEChIP_", name), "summary.tsv")
+  if (file.exists(motif.summary.file)) {
+    motif.df <- suppressWarnings(data.table::fread(file = motif.summary.file, sep = "\t")) %>%
+      as.data.frame()
+    return(motif.df)
+  } else {
+    warning(motif.summary.file, " is not available, return NULL.")
+    return(NULL)
+  }
 }
 
 PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
@@ -434,28 +352,29 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
       name.tag <- paste("RNAbPeak", peak.mode, motif.key, sep = "_")
     }
   }
-  return(list(peak = used.peak, name = name.tag))
+  used.peak.final <- used.peak %>%
+    dplyr::mutate(name = Peak) %>%
+    tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
+    tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+    dplyr::select(c("seqnames", "start", "end", "name"))
+  return(list(peak = used.peak.final, name = name.tag))
 }
 
-#' Map Motifs against a Motif Database.
+#' Compare a Motif Set with another Motif Set.
 #'
-#' @param motif.folder Folder contains motif discovery results. Can be obtained through \code{MotifDiscovery} (\code{method} is STREME).
-#' @param known.motif Motif database, should be in meme format.
-#' @param tomtom.path The path to MEME's tomtom. Default: NULL (conduct automatic detection).
-#' @param tomtom.paras Parameter for MEME's tomtom. Default: "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0".
+#' @param source.motif Motif file (source) in meme format.
+#' @param target.motif Motif file (target) in meme format.
+#' @param tomtom.path The path to MEME's \code{tomtom}. Default: NULL (conduct automatic detection).
+#' @param tomtom.paras Parameter for MEME's \code{tomtom}. Default: "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0".
 #' @param out.folder Output folder. Default: NULL (current working directory).
 #' @param show.html Logical value, whether to show the results with pop-up window. Default: TRUE.
 #'
 #' @return Dataframe contains motif mapping results.
 #' @export
 #'
-#' @examples
-#' # library(DEbPeak)
-#' # motif.cmp = MotifCompare(motif.folder = "/path/to/streme/out", known.motif = "/path/to/database.meme",
-#' #                          tomtom.path = '/path/to/tomtom', out.folder = "/path/to/output")
-MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
-                         tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
-                         out.folder = NULL, show.html = TRUE) {
+MotifComparison <- function(source.motif, target.motif, tomtom.path = NULL,
+                            tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
+                            out.folder = NULL, show.html = TRUE) {
   # get tomtom path
   if (is.null(tomtom.path)) {
     # detect tomtom path
@@ -466,12 +385,6 @@ MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
   } else {
     tomtom.path <- tomtom.path
   }
-  # detect motif files
-  if (file.exists(file.path(motif.folder, "streme.txt"))) {
-    motif.file <- file.path(motif.folder, "streme.txt")
-  } else {
-    stop("There is no streme.txt detected!")
-  }
   # prepare output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -481,7 +394,7 @@ MotifCompare <- function(motif.folder, known.motif, tomtom.path = NULL,
     dir.create(out.folder, recursive = TRUE)
   }
   # run tomtom
-  tomtom.cmd <- paste(tomtom.path, "-oc", file.path(out.folder, "tomtom"), tomtom.paras, motif.file, known.motif)
+  tomtom.cmd <- paste(tomtom.path, "-oc", file.path(out.folder, "tomtom"), tomtom.paras, source.motif, target.motif)
   message(paste("Calling tomtom:", tomtom.cmd))
   tomtom.cmd.status <- system(tomtom.cmd, intern = TRUE)
   tomtom.cmd.status.code <- attr(tomtom.cmd.status, "status")

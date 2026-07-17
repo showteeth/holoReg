@@ -1054,7 +1054,7 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
 #' @importFrom patchwork wrap_plots
 #' @export
 #'
-ModuleCompare <- function(wgcna.list, method = c("Similarity", "Preservation"), ref.net = 1, ...) {
+ModuleComparison <- function(wgcna.list, method = c("Similarity", "Preservation"), ref.net = 1, ...) {
   # check parameter
   method <- match.arg(arg = method)
   # prepare net.list
