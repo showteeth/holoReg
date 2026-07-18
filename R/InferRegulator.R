@@ -321,6 +321,61 @@ RunTFEA <- function(genes, control.genes) {
   return(TF.ranking)
 }
 
+#' Motif Discovery for RNA-seq.
+#'
+#' @param genes Input genes, can be a set of differentially expressed genes.
+#' @param org.anno.list List contains BSgenome and TxDb. Can be obtained through \code{PrepareOrgAnno}.
+#' @param genome Genome FASTA files (suitable for both HOMER and MEMEChIP) or pre-build genome info (e.g. mm10, suitable for HOMER).
+#' @param up.dist The upstream distance from the TSS, used to extract promoter. Default: 3000bp.
+#' @param down.dist The downstream distance from the TSS, used to extract promoter. Default: 3000bp.
+#' @param method Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and MEMEChIP (\code{meme-chip}). Default: HOMER.
+#' @param method.path Path to \code{findMotifsGenome.pl} or \code{meme-chip}. Default: NULL (conduct automatic detection).
+#' @param method.paras Parameters for \code{findMotifsGenome.pl} or \code{meme-chip}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
+#' "-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.
+#' @param motif.db Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
+#' Default: NULL (skip mapping).
+#' @param bedtools.path Path to bedtools, required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).
+#' @param perl.lib.path Path to Perl modules (\code{PERL5LIB}), used when \code{method} is MEMEChIP. Default: NULL.
+#' @param out.folder Folder to save motif discovery results. Default: NULL (current wording directory).
+#' @param show.html Logical value, whether to show the results with pop-up window. Default: TRUE.
+#'
+#' @return Dataframe contains known motif enrichment results (\code{method} is HOMER) or motif discovery results (\code{method} is MEMEChIP).
+#' @importFrom rlang .data
+#' @importFrom magrittr %>%
+#' @importFrom GenomicFeatures promoters
+#' @importFrom tidyr separate_rows
+#' @importFrom dplyr filter
+#' @importFrom GenomeInfoDb seqlengths
+#' @importFrom data.table fread
+#' @export
+#'
+MA4RNA <- function(genes, org.anno.list, genome, up.dist = 3000, down.dist = 3000, method = c("HOMER", "MEMEChIP"),
+                   method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
+                   out.folder = NULL, show.html = TRUE) {
+  # check parameters
+  method <- match.arg(arg = method)
+  # extract promoter
+  valid.pro.df <- ExtractPromoter(genes = genes, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist)
+  valid.pro.df$name <- paste(valid.pro.df$gene_id, valid.pro.df$name, sep = "|")
+  valid.pro.df$gene_id <- NULL
+  name <- "RNA"
+  # run
+  if (method == "HOMER") {
+    motif.df <- RunHOMER(
+      genome = genome, used.peak = valid.pro.df, name = name,
+      homer.path = method.path, homer.paras = method.paras, out.folder = out.folder, show.html = show.html
+    )
+  } else {
+    motif.df <- RunMEMEChIP(
+      genome = genome, used.peak = valid.pro.df, name = name,
+      meme.chip.path = method.path, meme.chip.paras = method.paras, motif.db = motif.db,
+      bedtools.path = bedtools.path, perl.lib.path = perl.lib.path,
+      out.folder = out.folder, show.html = show.html
+    )
+  }
+  return(motif.df)
+}
+
 #' Prepare Motifs for chromVAR.
 #'
 #' @param source The source of motifs. Chosen from chromVARmotifs and JASPAR. Default: chromVARmotifs.

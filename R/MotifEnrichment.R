@@ -42,12 +42,11 @@ MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = 
                            peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "MEMEChIP"),
                            method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
                            out.folder = NULL, show.html = TRUE) {
-  # check prameters
+  # check parameters
   peak.mode <- match.arg(arg = peak.mode)
   method <- match.arg(arg = method)
 
   # prepare peak
-  # prepare input
   peak.ls <- PrepareMotifPeak(
     peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
     peakbpeak = peakbpeak, rnabca = rnabca,
@@ -55,16 +54,7 @@ MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = 
   )
   used.peak <- peak.ls$peak
   name <- peak.ls$name
-
-  # prepare input
-  peak.ls <- PrepareMotifPeak(
-    peak.df = peak.df, diff.list = diff.list, inte.res = inte.res, motif.key = motif.key,
-    peakbpeak = peakbpeak, rnabca = rnabca,
-    peak.mode = peak.mode, peak.col = peak.col
-  )
-  used.peak <- peak.ls$peak
-  name <- peak.ls$name
-  # prepare tools path
+  # run
   if (method == "HOMER") {
     motif.df <- RunHOMER(
       genome = genome, used.peak = used.peak, name = name,

@@ -232,7 +232,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
       peak.deg.df <- peak.deg.df %>% tibble::rownames_to_column(var = "Peak")
       # seperate Near_gene and distance
       peak.deg.df <- suppressWarnings(peak.deg.df %>%
-        tidyr::separate_rows(Near_Gene, sep = ", ") %>%
+        tidyr::separate_rows(Near_Gene, sep = ",,") %>%
         tidyr::separate(col = Near_Gene, into = c("Near_Gene", "Near_Distance"), sep = "\\|") %>%
         as.data.frame())
       # select used columns
@@ -485,7 +485,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
     x.dis <- gene.df[valid.dis, ]
     x.dis$dist <- dis[valid.dis]
     x.dis$gene_id <- paste(x.dis$gene_id, x.dis$dist, sep = "|")
-    x.df$Near_Gene <- paste0(x.dis$gene_id, collapse = ", ")
+    x.df$Near_Gene <- paste0(x.dis$gene_id, collapse = ",,")
   } else {
     x.df$Near_Gene <- ""
   }

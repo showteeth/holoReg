@@ -1,6 +1,6 @@
 #' Identify Peaks with Given Motif.
 #'
-#' @param motif A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
+#' @param motif.list A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
 #' @param org.anno.list List contains BSgenome. Can be obtained through \code{PrepareOrgAnno}.
 #' @param peak.vec Vector contains peaks (chr:start-end|geneId|annoType).
 #' Can be the Peak column of differential analysis results of peak-related data, e.g. \code{ConductDA$UpSigResults$Peak}.
@@ -20,7 +20,7 @@
 #' @importFrom IRanges mergeByOverlaps
 #' @export
 #'
-MapPeak2Motif <- function(motif, org.anno.list, peak.vec = NULL, peak.df = NULL, pvalue = 5e-05, ...) {
+MapPeak2Motif <- function(motif.list, org.anno.list, peak.vec = NULL, peak.df = NULL, pvalue = 5e-05, ...) {
   if (is.null(peak.vec) && is.null(peak.df)) {
     stop("Please provide one of peak.vec (can be the Peak column of differential analysis results of peak-related data, e.g. ConductDA$UpSigResults$Peak) and peak.df (can be the output of GetConsensusPeak)!")
   } else if (is.null(peak.vec)) {
@@ -85,12 +85,12 @@ MapPeak2Motif <- function(motif, org.anno.list, peak.vec = NULL, peak.df = NULL,
   )
   # check motif
   valid.motif.class <- c("PFMatrixList", "PWMatrixList") # require names
-  if (!(class(motif) %in% valid.motif.class)) {
-    stop("The motif is not valid, valid classes of motif are: ", paste(valid.motif.class, collapse = ", "))
+  if (!(class(motif.list) %in% valid.motif.class)) {
+    stop("The motif.list is not valid, valid classes of motif.list are: ", paste(valid.motif.class, collapse = ", "))
   }
   # motif match
-  # motif.ix <- motifmatchr::matchMotifs(motif, peaks.gr, genome = bsgenome.obj, out = "scores", p.cutoff = pvalue, ...)
-  motif.ix <- motifmatchr::matchMotifs(motif, peaks.gr, genome = bsgenome.obj, out = "positions", p.cutoff = pvalue, ...)
+  # motif.ix <- motifmatchr::matchMotifs(motif.list, peaks.gr, genome = bsgenome.obj, out = "scores", p.cutoff = pvalue, ...)
+  motif.ix <- motifmatchr::matchMotifs(motif.list, peaks.gr, genome = bsgenome.obj, out = "positions", p.cutoff = pvalue, ...)
   # peak.motif.df = Match2Motif(match.res = motif.ix, name = peaks.gr$name)
   peak.motif.df <- Match2MotifPosition(match.res = motif.ix, genome = bsgenome.obj, peaks.gr = peaks.gr)
   return(peak.motif.df)
@@ -148,9 +148,9 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 
 #' Identify Genes with Given Motif in Their Promoter Regions.
 #'
-#' @param gene Vector contains genes (the gene ID type should match that in \code{org.anno.list$TxDb}, otherwise, perform \code{IDConversion} first),
+#' @param genes Vector contains genes (the gene ID type should match that in \code{org.anno.list$TxDb}, otherwise, perform \code{IDConversion} first),
 #' can be a set of differentially expressed genes.
-#' @param motif A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
+#' @param motif.list A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
 #' @param org.anno.list List contains BSgenome and TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS, used to extract promoter. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS, used to extract promoter. Default: 3000bp.
@@ -161,14 +161,32 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 #' @importFrom magrittr %>%
 #' @importFrom GenomicFeatures promoters
 #' @importFrom dplyr mutate select filter if_any everything
-#' @importFrom tidyr separate
+#' @importFrom tidyr separate separate_rows
 #' @importFrom GenomicRanges makeGRangesFromDataFrame
 #' @importFrom motifmatchr matchMotifs motifMatches
 #' @importFrom Biostrings getSeq
 #' @importFrom IRanges mergeByOverlaps
+#' @importFrom rlang .data
+#' @importFrom GenomeInfoDb seqlengths
 #' @export
 #'
-MapGene2Motif <- function(gene, motif, org.anno.list, up.dist = 3000, down.dist = 3000, pvalue = 5e-05, ...) {
+MapGene2Motif <- function(genes, motif.list, org.anno.list, up.dist = 3000, down.dist = 3000, pvalue = 5e-05, ...) {
+  # extract promoter
+  valid.pro.df <- ExtractPromoter(genes = genes, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist)
+  # motif
+  peak.motif.df <- MapPeak2Motif(peak.df = valid.pro.df, motif.list = motif.list, org.anno.list = org.anno.list, pvalue = pvalue, ...)
+  if (nrow(peak.motif.df) > 0) {
+    # add gene
+    peak.motif.final <- merge(peak.motif.df, valid.pro.df[, c("name", "gene_id")], by = "name")
+    return(peak.motif.final)
+  } else {
+    message("There is no genes with given motif in their promoter regions!")
+    return(NULL)
+  }
+}
+
+# extract promoter
+ExtractPromoter <- function(genes, org.anno.list, up.dist = 3000, down.dist = 3000) {
   # check annotations
   org.anno.names <- names(org.anno.list)
   common.anno.names <- intersect(org.anno.names, c("TxDb", "BSgenome"))
@@ -182,14 +200,17 @@ MapGene2Motif <- function(gene, motif, org.anno.list, up.dist = 3000, down.dist 
   pro.gr <- GenomicFeatures::promoters(txdb.obj, upstream = up.dist, downstream = down.dist, use.names = FALSE, columns = c("tx_id", "tx_name", "gene_id"))
   pro.df <- as.data.frame(pro.gr)
   pro.df$gene_id <- sapply(pro.df$gene_id, function(x) {
-    paste(x, collapse = ", ")
+    paste(x, collapse = ",,")
   })
+  pro.df <- pro.df %>%
+    tidyr::separate_rows(.data[["gene_id"]], sep = ",,") %>%
+    as.data.frame()
   # check genes
-  valid.genes <- intersect(unique(pro.df$gene_id), unique(gene))
+  valid.genes <- intersect(unique(pro.df$gene_id), unique(genes))
   if (length(valid.genes) == 0) {
-    g.len <- ifelse(length(gene) > 5, 5, length(gene))
+    g.len <- ifelse(length(genes) > 5, 5, length(genes))
     stop(
-      "There is no overlap between gene_id in org.anno.list$TxDb (", paste(unique(pro.df$gene_id)[1:5], collapse = ", "), ") and gene (", paste(gene[1:g.len], collapse = ", "),
+      "There is no overlap between gene_id in org.anno.list$TxDb (", paste(unique(pro.df$gene_id)[1:5], collapse = ", "), ") and genes (", paste(genes[1:g.len], collapse = ", "),
       "). Please check the gene ID type and perform IDConversion!"
     )
   }
@@ -205,14 +226,5 @@ MapGene2Motif <- function(gene, motif, org.anno.list, up.dist = 3000, down.dist 
   valid.pro.df$end <- ifelse(valid.pro.df$end < valid.pro.df$Len, valid.pro.df$end, valid.pro.df$Len)
   valid.pro.df$Len <- NULL
   valid.pro.df$name <- paste(valid.pro.df$seqnames, paste(valid.pro.df$start, valid.pro.df$end, sep = "-"), sep = ":")
-  # motif
-  peak.motif.df <- MapPeak2Motif(peak.df = valid.pro.df, motif = motif, org.anno.list = org.anno.list, pvalue = pvalue, ...)
-  if (nrow(peak.motif.df) > 0) {
-    # add gene
-    peak.motif.final <- merge(peak.motif.df, valid.pro.df[, c("name", "gene_id")], by = "name")
-    return(peak.motif.final)
-  } else {
-    message("There is no genes with given motif in their promoter regions!")
-    return(NULL)
-  }
+  return(valid.pro.df)
 }
