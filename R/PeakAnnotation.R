@@ -280,6 +280,7 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #'
 #' @return NULL.
 #' @importFrom GenomicFeatures transcripts
+#' @importFrom GenomicRanges resize
 #' @importFrom magrittr %>%
 #' @importFrom dplyr arrange
 #' @importFrom utils write.table
@@ -316,24 +317,30 @@ ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 30
   }
   txdb.obj <- org.anno.list$TxDb
 
-  # extract all transcripts
-  tx.gr <- GenomicFeatures::transcripts(txdb.obj, columns = c("tx_id", "tx_name", "gene_id"), filter = NULL, use.names = FALSE)
-  tx.df <- as.data.frame(tx.gr)
-  # extract tss region
-  plus.tx.df <- tx.df[tx.df$strand == "+", ]
-  minus.tx.df <- tx.df[tx.df$strand == "-", ]
-  plus.tx.df$end <- plus.tx.df$start
-  # convert to 0-based
-  plus.tx.df$start <- plus.tx.df$start - 1
-  minus.tx.df$start <- minus.tx.df$end
-  # convert to 0-based
-  minus.tx.df$start <- minus.tx.df$start - 1
-  # tss dataframe
-  tss.df <- rbind(plus.tx.df, minus.tx.df) %>%
+  # # extract all transcripts
+  # tx.gr <- GenomicFeatures::transcripts(txdb.obj, columns = c("tx_id", "tx_name", "gene_id"), filter = NULL, use.names = FALSE)
+  # tx.df <- as.data.frame(tx.gr)
+  # # extract tss region
+  # plus.tx.df <- tx.df[tx.df$strand == "+", ]
+  # minus.tx.df <- tx.df[tx.df$strand == "-", ]
+  # plus.tx.df$end <- plus.tx.df$start
+  # # convert to 0-based
+  # plus.tx.df$start <- plus.tx.df$start - 1
+  # minus.tx.df$start <- minus.tx.df$end
+  # # convert to 0-based
+  # minus.tx.df$start <- minus.tx.df$start - 1
+  # # tss dataframe
+  # tss.df <- rbind(plus.tx.df, minus.tx.df) %>%
+  #   as.data.frame() %>%
+  #   dplyr::arrange(seqnames, start)
+  # tss.df$score <- "."
+  # tss.df <- tss.df[c(1, 2, 3, 7, 9, 5)]
+  tss.df <- GenomicRanges::resize(GenomicFeatures::transcripts(txdb.obj, columns = c("tx_id", "tx_name", "gene_id"), filter = NULL, use.names = FALSE), width = 1, fix = "start") %>%
     as.data.frame() %>%
     dplyr::arrange(seqnames, start)
-  tss.df$name <- "."
-  tss.df <- tss.df[c(1, 2, 3, 8, 9, 5)]
+  tss.df$start <- tss.df$start - 1
+  tss.df$score <- "."
+  tss.df <- tss.df[c(1, 2, 3, 7, 9, 5)]
   # write to tmp file
   tss.file <- tempfile(pattern = "deeptools_tss_", tmpdir = tempdir(), fileext = ".bed")
   utils::write.table(x = tss.df, file = tss.file, quote = FALSE, row.names = FALSE, col.names = FALSE, sep = "\t")
