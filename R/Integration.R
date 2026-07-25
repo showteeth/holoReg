@@ -11,7 +11,8 @@
 #' @param peak.merge.key Column name in \code{peak.res} (\code{peak.mode} is consensus) or \code{peak.res$AllResults} (\code{peak.mode} is diff) to perform integration.
 #' Before running, you'd better check the consistency between \code{rna.merge.key} and
 #' \code{peak.merge.key}, make sure they are in same gene ID type. Not required when \code{enhancer} is TRUE.
-#' Default: NULL (use geneId when \code{peak.mode} is consensus, use rownames of \code{peak.res$AllResults} when \code{peak.mode} is diff).
+#' Default: NULL (use geneId when \code{peak.mode} is consensus; use rownames of \code{peak.res$AllResults} when \code{peak.mode} is diff,
+#' use gene ID in \code{org.anno.list$TxDb} when \code{enhancer} is TRUE).
 #' @param peak.anno.key Peak location used to filter peaks, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
 #' Not required when \code{enhancer} is TRUE. Default: Promoter.
 #' @param enhancer Logical value. Whether the data is enhancer-related data. Default: FALSE.
@@ -23,14 +24,14 @@
 #' and Down_Up, Up_Up, Down_Down, Up_Down when \code{peak.mode} is diff or \code{enhancer} is TRUE. RNA in front.
 #' @export
 #' @importFrom magrittr %>%
-#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all
+#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all summarise
 #' @importFrom purrr set_names
 #' @importFrom rlang .data
-#' @importFrom GenomicFeatures genes
+#' @importFrom GenomicFeatures transcripts
 #' @importFrom tibble rownames_to_column column_to_rownames
 #' @importFrom tidyr drop_na separate separate_rows
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
-#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom GenomicRanges makeGRangesFromDataFrame resize
 #' @importFrom IRanges distance
 #' @importFrom BiocParallel register MulticoreParam bplapply
 #'
@@ -353,16 +354,17 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #'
 #' @return Dataframe contains differential peaks and their near genes.
 #' @export
-#' @importFrom GenomicFeatures genes
+#' @importFrom GenomicFeatures transcripts
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column column_to_rownames
-#' @importFrom dplyr select mutate case_when mutate_at vars filter
+#' @importFrom dplyr select mutate case_when mutate_at vars filter group_by summarise
 #' @importFrom purrr set_names
-#' @importFrom tidyr drop_na separate
+#' @importFrom tidyr drop_na separate separate_rows
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
-#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom GenomicRanges makeGRangesFromDataFrame resize
 #' @importFrom IRanges distance
 #' @importFrom BiocParallel register MulticoreParam bplapply
+#' @importFrom rlang .data
 #'
 #' @examples
 #' library(DEbPeak)
@@ -403,12 +405,6 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
   signif <- peak.list$paras$signif
   signif.threshold <- peak.list$paras$signif.threshold
   l2fc.threshold <- peak.list$paras$l2fc.threshold
-  # prepare org.db and txdb
-  org.anno.names <- names(org.anno.list)
-  if (!"TxDb" %in% org.anno.names) {
-    stop("The required TxDb is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
-  }
-  txdb.obj <- org.anno.list$TxDb
   # get diff enhancer
   peak.de.df <- PrepareDEPlot(
     deres = peak.res, signif = signif, signif.threshold = signif.threshold,
@@ -418,13 +414,30 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
   diff.res <- peak.de.df %>%
     dplyr::filter(regulation != "Not_regulated") %>%
     dplyr::mutate(Range = gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = Gene))
+  diff.res.range.df <- Peak2NearbyGene(range.vec = diff.res$Range, org.anno.list = org.anno.list, dis.threshold = dis.threshold, n.cores = n.cores)
+  # get final results
+  diff.res.gene <- merge(diff.res, diff.res.range.df, by = "Range", all.x = TRUE) %>%
+    as.data.frame() %>%
+    dplyr::select(-Range) %>%
+    tibble::column_to_rownames(var = "Gene")
+  return(diff.res.gene)
+}
+
+# range.vec with no |
+Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.cores = 1) {
+  # prepare and txdb
+  org.anno.names <- names(org.anno.list)
+  if (!"TxDb" %in% org.anno.names) {
+    stop("The required TxDb is not in org.anno.list. You can use PrepareOrgAnno to generate org.anno.list!")
+  }
+  txdb.obj <- org.anno.list$TxDb
   # extract range
-  diff.res.range <- diff.res["Range"] %>%
+  range.df <- data.frame(Range = range.vec) %>%
     dplyr::mutate(SRange = Range) %>%
     tidyr::separate(col = SRange, into = c("chr", "region"), sep = ":") %>%
     tidyr::separate(col = region, into = c("start", "end"), sep = "-")
   # process sequence level: change seq levels
-  peak.seqs <- unique(as.character(diff.res.range$chr))
+  peak.seqs <- unique(as.character(range.df$chr))
   peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)[1]
   txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)[1]
   if (peak.seqstyle != txdb.seqstyle) {
@@ -437,7 +450,7 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
   peak.uniq.seqs <- setdiff(peak.seqs, common.seqs)
   if (length(peak.uniq.seqs) > 0) {
     message("Remove peaks in peak.list$AllResults with chr(s): ", paste(peak.uniq.seqs, collapse = ", "))
-    diff.res.range <- diff.res.range[diff.res.range$chr %in% common.seqs, ]
+    range.df <- range.df[range.df$chr %in% common.seqs, ]
   }
   txdb.uniq.seqs <- setdiff(txdb.seqs, common.seqs)
   if (length(txdb.uniq.seqs) > 0) {
@@ -445,34 +458,44 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
     txdb.obj <- keepSeqlevels(x = txdb.obj, value = common.seqs)
   }
   # get gene region
-  gene.gr <- GenomicFeatures::genes(txdb.obj)
-  gene.df <- as.data.frame(gene.gr)
+  # gene.gr <- GenomicFeatures::genes(txdb.obj)
+  # gene.df <- as.data.frame(gene.gr)
+  # use TSS, for multiple TSSs, the dist is the smallest distance
+  tss.df <- GenomicRanges::resize(GenomicFeatures::transcripts(txdb.obj, columns = c("tx_id", "tx_name", "gene_id"), filter = NULL, use.names = FALSE), width = 1, fix = "start") %>%
+    as.data.frame()
+  tss.df$gene_id <- sapply(tss.df$gene_id, function(x) {
+    paste(x, collapse = ",,")
+  })
+  tss.df <- tss.df %>%
+    tidyr::separate_rows(.data[["gene_id"]], sep = ",,") %>%
+    as.data.frame()
+  # remove transcripts without genes
+  tss.df.used <- tss.df[tss.df$gene_id != "", ]
+  # remove same tss
+  tss.df.final <- tss.df.used %>%
+    dplyr::distinct(gene_id, seqnames, start, end, strand)
+  gene.gr <- GenomicRanges::makeGRangesFromDataFrame(tss.df.final, keep.extra.columns = TRUE)
   # get near genes
   if (is.null(n.cores) || n.cores == 1) {
-    diff.res.range.list <- lapply(1:nrow(diff.res.range), function(x) {
-      Region2Gene(x.df = diff.res.range[x, ], gene.gr = gene.gr, dis.threshold = dis.threshold)
+    range.df.list <- lapply(1:nrow(range.df), function(x) {
+      Region2Gene(x.df = range.df[x, ], gene.gr = gene.gr, dis.threshold = dis.threshold)
     })
   } else {
     # register
     BiocParallel::register(BiocParallel::MulticoreParam(workers = n.cores), default = TRUE)
-    diff.res.range.sl <- split(diff.res.range, diff.res.range$Range)
-    diff.res.range.list <- BiocParallel::bplapply(diff.res.range.sl, BPPARAM = BiocParallel::MulticoreParam(), FUN = function(x) {
+    range.df.sl <- split(range.df, range.df$Range)
+    range.df.list <- BiocParallel::bplapply(range.df.sl, BPPARAM = BiocParallel::MulticoreParam(), FUN = function(x) {
       Region2Gene(x.df = x, gene.gr = gene.gr, dis.threshold = dis.threshold)
     })
   }
-  diff.res.range.df <- do.call(rbind, diff.res.range.list)
-  diff.res.range.df <- diff.res.range.df %>%
+  range.df.final <- do.call(rbind, range.df.list)
+  range.df.final <- range.df.final %>%
     dplyr::mutate(Range = paste(chr, paste(start, end, sep = "-"), sep = ":")) %>%
     dplyr::select(-c(chr, start, end))
-  # get final results
-  diff.res.gene <- merge(diff.res, diff.res.range.df, by = "Range", all.x = TRUE) %>%
-    as.data.frame() %>%
-    dplyr::select(-Range) %>%
-    tibble::column_to_rownames(var = "Gene")
-  return(diff.res.gene)
+  return(range.df.final)
 }
 
-# get near gene of peak
+# get nearby genes of a peak; distance to TSS, for mutiple TSSs of a gene, use the smallest
 Region2Gene <- function(x.df, gene.gr, dis.threshold) {
   # convert df to granges
   x.gr <- GenomicRanges::makeGRangesFromDataFrame(x.df, starts.in.df.are.0based = TRUE)
@@ -484,6 +507,10 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
   if (length(valid.dis) > 0) {
     x.dis <- gene.df[valid.dis, ]
     x.dis$dist <- dis[valid.dis]
+    # use the smallest distance
+    x.dis <- x.dis %>%
+      dplyr::group_by(gene_id) %>%
+      dplyr::summarise(dist = min(dist))
     x.dis$gene_id <- paste(x.dis$gene_id, x.dis$dist, sep = "|")
     x.df$Near_Gene <- paste0(x.dis$gene_id, collapse = ",,")
   } else {
@@ -510,14 +537,14 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.
 #' @export
 #' @importFrom magrittr %>%
-#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all
+#' @importFrom dplyr filter select distinct mutate case_when mutate_at vars arrange desc group_by summarise_all summarise
 #' @importFrom purrr set_names
 #' @importFrom rlang .data
-#' @importFrom GenomicFeatures genes
+#' @importFrom GenomicFeatures transcripts
 #' @importFrom tibble rownames_to_column column_to_rownames
 #' @importFrom tidyr drop_na separate separate_rows
 #' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
-#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom GenomicRanges makeGRangesFromDataFrame resize
 #' @importFrom IRanges distance
 #' @importFrom BiocParallel register MulticoreParam bplapply
 #'
