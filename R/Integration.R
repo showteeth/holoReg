@@ -350,7 +350,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param gene.key Column name in \code{peak.list$AllResults} to keep. Default: NULL.
 #' @param dis.threshold Distance threshold to identify nearby gene. Default: 250000.
-#' @param n.cores The number of cores to be used. Default:1.
+#' @param n.cores The number of cores to be used. Default: 1.
 #'
 #' @return Dataframe contains differential peaks and their near genes.
 #' @export
@@ -455,7 +455,7 @@ Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.
   txdb.uniq.seqs <- setdiff(txdb.seqs, common.seqs)
   if (length(txdb.uniq.seqs) > 0) {
     # to avoid Unable to find an inherited method for function 'NSBS' for signature '"SortedByQueryHits"'
-    txdb.obj <- keepSeqlevels(x = txdb.obj, value = common.seqs)
+    txdb.obj <- GenomeInfoDb::keepSeqlevels(x = txdb.obj, value = common.seqs)
   }
   # get gene region
   # gene.gr <- GenomicFeatures::genes(txdb.obj)
@@ -517,6 +517,238 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
     x.df$Near_Gene <- ""
   }
   return(x.df)
+}
+
+#' Gene-Peak Correlations based on Count Matrix.
+#'
+#' @param rna.list Differential expression analysis results of RNA-seq. List contains daobj (required), all differential expression analysis results, significant differential expression analysis results,
+#' up-regulated results, down-regulated results, and parameter list. Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param peak.list Differential binding/accessibility analysis results of ChIP-seq/ATAC-seq. List contains daobj (required), all differential analysis results, significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list. Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param org.anno.list List contains TxDb and BSgenome. Can be obtained through \code{PrepareOrgAnno}.
+#' The chromosome information of \code{org.anno.list$BSgenome} should match \code{peak.list$daobj}.
+#' @param cor.method The method used to calculate correlation, chosen from pearson and spearman. Default: pearson.
+#' @param dis.threshold Distance threshold to identify nearby gene. Default: 250000.
+#' @param bg.method The method used to generate background peaks for p-value calculation (permutation test).
+#' Chosen from random and chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}).
+#' Default: random.
+#' @param bg.num The number of background peaks used for permutation test. Default: 5000.
+#' @param n.cores The number of cores to be used. Default: 1.
+#' @param padj.method The method used to adjust p-value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
+#' Default: BH.
+#'
+#' @return Dataframe contains gene-peak correlations.
+#' @importFrom magrittr %>%
+#' @importFrom SummarizedExperiment colData
+#' @importFrom DESeq2 estimateSizeFactors counts
+#' @importFrom tibble rownames_to_column column_to_rownames
+#' @importFrom dplyr mutate distinct select group_by summarise filter
+#' @importFrom tidyr separate separate_rows
+#' @importFrom GenomeInfoDb seqlevelsStyle seqlevels keepSeqlevels
+#' @importFrom GenomicRanges resize makeGRangesFromDataFrame
+#' @importFrom GenomicFeatures transcripts
+#' @importFrom BiocParallel register MulticoreParam bplapply
+#' @importFrom IRanges distance
+#' @importFrom SummarizedExperiment SummarizedExperiment
+#' @importFrom chromVAR addGCBias getBackgroundPeaks
+#' @importFrom stats cor p.adjust
+#' @export
+#'
+GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pearson", "spearman"), dis.threshold = 250000,
+                        bg.method = c("random", "chromVAR"), bg.num = 5000, n.cores = 1,
+                        padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none")) {
+  # check parameters
+  cor.method <- match.arg(arg = cor.method)
+  bg.method <- match.arg(arg = bg.method)
+  padj.method <- match.arg(arg = padj.method)
+
+  # check required data
+  if (!("daobj" %in% names(rna.list))) {
+    stop("Require daobj in rna.list. You should run ConductDA first!")
+  }
+  if (!("daobj" %in% names(peak.list))) {
+    stop("Require daobj in peak.list/peak.res. You should run ConductDA first!")
+  }
+
+  # prepare annotations
+  org.anno.names <- names(org.anno.list)
+  common.anno.names <- intersect(org.anno.names, c("BSgenome", "TxDb"))
+  if (length(common.anno.names) != 2) {
+    lack.names <- setdiff(c("BSgenome", "TxDb"), org.anno.names)
+    stop("Require BSgenome and TxDb in org.anno.list, lack: ", paste(lack.names, collapse = ", "), ". You can use PrepareOrgAnno to generate org.anno.list!")
+  }
+
+  # extract count matrix
+  rna.mat <- ExtractCount(daobj = rna.list$daobj) %>% tibble::column_to_rownames(var = "Gene")
+  peak.mat <- ExtractCount(daobj = peak.list$daobj) %>% tibble::column_to_rownames(var = "Gene")
+  # valid sample
+  valid.samples <- intersect(colnames(rna.mat), colnames(peak.mat))
+  peak.uniq.sample <- setdiff(colnames(peak.mat), colnames(rna.mat))
+  rna.uniq.sample <- setdiff(colnames(rna.mat), colnames(peak.mat))
+  if (length(valid.samples) < 2) {
+    stop("There is no/one overlap between colnames(rna.list$daobj) and colnames(peak.list$daobj/peak.res$daobj), please check or set peak.mode to diff.")
+  } else if (length(valid.samples) < 30) {
+    warning(
+      "There are only ", length(valid.samples), " overlap samples between colnames(rna.list$daobj) and colnames(peak.list$daobj/peak.res$daobj), which is smaller than 30, ",
+      "it's better to choose strong correlation (r >= 0.50)!"
+    )
+  }
+  if (length(peak.uniq.sample) > 0) {
+    message("Remove sample(s) in peak.list only: ", paste(peak.uniq.sample, collapse = ", "))
+  }
+  if (length(rna.uniq.sample) > 0) {
+    message("Remove sample(s) in rna.list only: ", paste(rna.uniq.sample, collapse = ", "))
+  }
+  rna.mat.used <- rna.mat[, valid.samples]
+  peak.mat.used <- peak.mat[, valid.samples]
+  # peak information
+  peak.range.full <- rownames(peak.mat.used)
+  # get peak nearby genes
+  peak.range <- gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = peak.range.full)
+  names(peak.range.full) <- peak.range
+  peak.range.df <- Peak2NearbyGene(range.vec = peak.range, org.anno.list = org.anno.list, dis.threshold = dis.threshold, n.cores = n.cores)
+  # seperate
+  peak.range.df.full <- suppressWarnings(peak.range.df %>%
+    tidyr::separate_rows(Near_Gene, sep = ",,") %>%
+    tidyr::separate(col = Near_Gene, into = c("Near_Gene", "Near_Distance"), sep = "\\|") %>%
+    as.data.frame()) %>%
+    dplyr::filter(Near_Gene != "")
+  # get valid genes
+  nearby.genes <- peak.range.df.full$Near_Gene %>% unique()
+  valid.genes <- intersect(nearby.genes, rownames(rna.mat.used))
+  rna.mat.used <- rna.mat.used[valid.genes, ]
+  valid.peak <- unique(peak.range.df.full$Range)
+  peak.mat.used$Range <- gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = rownames(peak.mat.used))
+  peak.mat.used <- peak.mat.used[peak.mat.used$Range %in% valid.peak, ]
+  rownames(peak.mat.used) <- NULL
+  peak.mat.used <- peak.mat.used %>% tibble::column_to_rownames(var = "Range")
+
+  # prepare bg peaks
+  if (bg.method == "random") {
+    message("Generate background peaks via random selection!")
+    set.seed(123)
+    bg.peaks <- sample(names(peak.range.full), bg.num)
+  } else if (bg.method == "chromVAR") {
+    message("Generate background peaks via chromVAR!")
+    mat4var <- peak.mat[, valid.samples]
+    peak4var <- gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = rownames(mat4var)) %>% as.data.frame()
+    colnames(peak4var) <- "Peak"
+    peak4var <- peak4var %>%
+      dplyr::mutate(name = Peak) %>%
+      tidyr::separate(col = Peak, into = c("seqnames", "region"), sep = ":") %>%
+      tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+      as.data.frame()
+    peak4var.gr <- GenomicRanges::makeGRangesFromDataFrame(
+      df = peak4var, keep.extra.columns = TRUE, ignore.strand = TRUE,
+      seqnames.field = "seqnames", start.field = "start", end.field = "end",
+      starts.in.df.are.0based = TRUE
+    )
+    # prepare count matrix
+    rownames(mat4var) <- NULL
+    mat4var <- as.matrix(mat4var)
+    # create object
+    var.obj <- SummarizedExperiment::SummarizedExperiment(
+      assays = list(counts = mat4var),
+      rowRanges = peak4var.gr
+    )
+    # check chromosome
+    bsgenome.obj <- org.anno.list$BSgenome
+    if (class(bsgenome.obj) == "BSgenome") {
+      bsgenome.chrs <- rownames(as.data.frame(bsgenome.obj@seqinfo)) %>% unique()
+    } else if (class(bsgenome.obj) == "DNAStringSet") {
+      bsgenome.chrs <- names(bsgenome.obj) %>% unique()
+    }
+    peak.chrs <- unique(peak4var$seqnames)
+    valid.chrs <- intersect(peak.chrs, bsgenome.chrs)
+    peak.uniq.chrs <- setdiff(peak.chrs, valid.chrs)
+    if (length(valid.chrs) == 0) {
+      stop(
+        "The chromosomes between org.anno.list$BSgenome and rownames of peak.list$daobj/peak.res$daobj (chr:start-end|geneId|annoType) differ.",
+        " Chromosomes in org.anno.list$BSgenome: ", paste(bsgenome.chrs, collapse = ", "),
+        ". Chromosomes in rownames of peak.list$daobj/peak.res$daobj: ", paste(peak.chrs, collapse = ", "), ". Please use the valid org.anno.list$BSgenome or set bg.method = 'random'!"
+      )
+    }
+    # run chromVAR
+    set.seed(1234)
+    var.obj <- chromVAR::addGCBias(var.obj, genome = bsgenome.obj)
+    bg.peaks <- chromVAR::getBackgroundPeaks(var.obj, niterations = bg.num)
+    rownames(bg.peaks) <- var.obj@rowRanges$name
+  }
+  # calculate cor
+  g.cor.list <- lapply(valid.genes, function(x) {
+    g.dist.df <- peak.range.df.full[peak.range.df.full$Near_Gene == x, ]
+    g.df <- rna.mat.used[x, , drop = FALSE]
+    p.df <- peak.mat.used[g.dist.df$Range, , drop = FALSE]
+    g.mat <- as.matrix(g.df) %>% t()
+    p.mat <- as.matrix(p.df) %>% t()
+    cor.mat <- stats::cor(x = g.mat, y = p.mat, method = cor.method)
+    # extract cor
+    g.p.pair <- cbind(g.dist.df$Near_Gene, g.dist.df$Range)
+    g.dist.df$Correlation <- cor.mat[g.p.pair]
+    # permutation test
+    if (bg.method == "random") {
+      # remove peaks around the gene
+      valid.bg.peaks <- bg.peaks[!(bg.peaks %in% g.dist.df$Range)]
+      bg.mat <- peak.mat[peak.range.full[valid.bg.peaks], valid.samples, drop = FALSE] %>%
+        as.matrix() %>%
+        t()
+      bg.cor <- stats::cor(x = g.mat, y = bg.mat, method = cor.method)
+      # calculate pvalue (two-tailed)
+      g.dist.df$CorrelationPvalue <- sapply(g.dist.df$Correlation, function(x) {
+        mean(abs(bg.cor) >= abs(x))
+      })
+      # calculate pvalue (two-tailed, add 1 to avoid 0)
+      g.dist.df$CorrelationPvalue1 <- sapply(g.dist.df$Correlation, function(x) {
+        (sum(abs(bg.cor) >= abs(x)) + 1) / (length(bg.cor) + 1)
+      })
+    } else if (bg.method == "chromVAR") {
+      p.list <- lapply(1:nrow(g.dist.df), function(x) {
+        x.df <- g.dist.df[x, ]
+        x.range <- x.df$Range
+        x.bg <- rownames(bg.peaks)[bg.peaks[x.range, ]]
+        valid.x.bg <- x.bg[!(x.bg %in% g.dist.df$Range)]
+        x.bg.mat <- peak.mat[peak.range.full[valid.x.bg], valid.samples, drop = FALSE] %>%
+          as.matrix() %>%
+          t()
+        x.bg.cor <- stats::cor(x = g.mat, y = x.bg.mat, method = cor.method)
+        # calculate pvalue (two-tailed)
+        x.cor <- x.df$Correlation
+        x.df$CorrelationPvalue <- mean(abs(x.bg.cor) >= abs(x.cor))
+        # calculate pvalue (two-tailed, add 1 to avoid 0)
+        x.df$CorrelationPvalue1 <- (sum(abs(x.bg.cor) >= abs(x.cor)) + 1) / (length(x.bg.cor) + 1)
+        return(x.df)
+      })
+      g.dist.df <- do.call(rbind, p.list)
+    }
+    return(g.dist.df)
+  })
+  g.cor.df <- do.call(rbind, g.cor.list)
+  # adjust p value
+  g.cor.df$CorrelationPvalueAdj <- stats::p.adjust(g.cor.df$CorrelationPvalue, method = padj.method)
+  # adjust p value (add 1 to avoid 0)
+  g.cor.df$CorrelationPvalue1Adj <- stats::p.adjust(g.cor.df$CorrelationPvalue1, method = padj.method)
+  return(g.cor.df)
+}
+
+# extract count matrix from daobj
+ExtractCount <- function(daobj, normalized = TRUE) {
+  if (normalized) {
+    if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+      daobj <- DESeq2::estimateSizeFactors(daobj)
+    }
+    counts.matrix <- DESeq2::counts(daobj, normalized = TRUE)
+  } else {
+    counts.matrix <- DESeq2::counts(daobj, normalized = FALSE)
+  }
+  counts.matrix <- counts.matrix %>%
+    as.data.frame() %>%
+    tibble::rownames_to_column(var = "Gene") %>%
+    as.data.frame()
+  # remove ENS gene version information
+  if (all(grepl("^ENS", counts.matrix$Gene))) {
+    counts.matrix$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = counts.matrix$Gene)
+  }
+  return(counts.matrix)
 }
 
 #' Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq.
