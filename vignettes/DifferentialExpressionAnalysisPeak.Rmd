@@ -1,5 +1,5 @@
 ---
-title: "DifferentialExpressionAnalysisPeak"
+title: "Differential Accessibility/Binding Analysis for Peak-related Data"
 output: html_document
 ---
 
@@ -8,224 +8,234 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-Here, we will perform differential expression analysis based on `DESeq2` and `edgeR` to get differentially accessible (DA) peaks. Similar to those in [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html), `DEbPeak` provides **six differents charts** to visualize these DA peaks (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **GenePlot** and **DEHeatmap**).
+
+To perform differential accessibility/binding analysis for peak-related data, similar to differential expression analysis for [RNA-seq](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html), `DEbPeak` (based on `DESeq2`) provides:
+
+* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ConductDESeq2`: a wrapper function, contains **loading local files to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**, **quality control (count matrix, samples)**, **principal component analysis (export peaks according to loading (peak's contribution), visualize peaks with larger loading, GO enrichment on genes corresponding to peaks with larger loading)**, **differential analysis**, and **functional enrichment analysis**. Use the count matrix file(s) and sample metadata as input. **The output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ExtractDA`: **extract the differential analysis results** (e.g. divide the results into "Up_regulated"/"Down_regulated"/"Not_regulated") and **update/change the significance thresholds used in `ConductDA`/`ConductDESeq2`** (useful to skip re-running `ConductDA` and `ConductDESeq2`).
+
+After the analysis, `DEbPeak` provides `DiffPeakPie` to show genomic regions of differential peaks, and **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
 
 <hr />
 
 ## Example data
+
 The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
 
 * **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
 * **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
 
-### Count matrix
+The way to generate count matrix for peak-related data has been demonstrated in [Principal Component Analysis for Peak-related Data](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html).
 
-The raw data:
-
-```{r raw_atac_data}
-# read the raw data
-atac.counts <- utils::read.table(
-  file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
-  sep = "\t", header = T
-)
-head(atac.counts)
-```
-
-To perform analysis (including `Quality Control`), we need to preprocess the data (row: feature, column: sample):
-
-```{r preprocess_raw_atac_counts}
-# read the processed data, the feature is consist of peak region, gene symbol and annotated binding region.
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
-head(atac.counts)
-```
-
-<mark>If you have **raw bam files** of input/control and treatment samples and sample metadata, `DEbPeak` provides `PeakMatrix` to prepare the above count matrix.</mark>
-
-### Sample metadata
-
-And, we also need the sample metadata:
-```{r preprocess_raw_atac_meta}
-# read the processed data
-atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-atac.meta <- utils::read.table(file = atac.meta.file, sep = "\t", header = T)
-head(atac.meta)
-```
-
-### Create DESeqDataSet
-With above data, we can create `DESeqDataSet` object:
+Load the processed count matrix to `DESeqDataSet`:
 ```{r atac_create_dds}
-suppressWarnings(suppressMessages(library(DESeq2)))
-# create dds
-dds.atac <- DESeq2::DESeqDataSetFromMatrix(
-  countData = atac.counts, colData = atac.meta,
-  design = ~condition
+library(DESeq2)
+
+# metadata contains sample group information
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+# processed peak count matrix, the feature is consist of peak region, gene, and annotated region.
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+dds.atac <- Load2DDS(
+  meta.file = atac.meta.file, # sample metadata
+  group.key = "condition", # column in meta.file contains sample group information
+  count.file = atac.counts.file, # single file contains count matrix of all samples
+  count.folder = NULL, # folder contains count matrix file of every sample
+  return.dds = TRUE
 )
+dds.atac
 ```
 
 <hr />
 
-## Load packages
+## Differential Accessibility/Binding Analysis
 
-```{r atac_load_example}
-# library
-suppressWarnings(suppressMessages(library(DESeq2))) # Already loaded
-suppressWarnings(suppressMessages(library(edgeR)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
+<div class="alert alert-success" role="alert">
+Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are kept, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
+</div>
+
+
+### Perform differential analysis
+
+Use the above `dds.atac` as input:
+
+```{r atac_ConductDA}
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+
+atac.da.list <-
+  ConductDA(dds.atac,
+    group.key = "condition", # column in dds.atac@colData contains sample group information
+    ref.group = "WT", # control group
+    min.count = 0, # skip filter peaks with counts
+    data.type = "ATAC", peak.anno.key = "All", # skip filter with peak annotated region.
+    org.anno.list = mmu.anno.list, # species specific annotations
+    gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
+    signif = "padj", signif.threshold = 0.05, # adjusted pvalue < 0.05
+    l2fc.threshold = 0 # |log2 foldchange| > 0
+  )
+# check the parameter
+atac.da.list$paras$l2fc.threshold
 ```
 
 <hr />
 
-## Differential Expression Analysis
-To increase flexibility, `DEbPeak` is compatible with both `DESeq2` and `edgeR` results. We provides standard commands to get DA peaks with both `DESeq2` and `edgeR`. 
+### Extract results and change parameters
 
-### DESeq2
-```{r atac_depeaks_deseq2, warning=FALSE}
-# set control level
-dds.atac$condition <- relevel(dds.atac$condition, ref = "WT")
-# conduct differential expressed genes analysis
-dds.atac <- DESeq(dds.atac)
-# extract results
-dds.atac.results <- results(dds.atac, contrast = c("condition", "KO", "WT"))
-dds.atac.results.ordered <- dds.atac.results[order(dds.atac.results$log2FoldChange, decreasing = TRUE), ]
-head(dds.atac.results.ordered)
+Extract the differential analysis results and update/change the significance thresholds:
+```{r atac_ExtractDA}
+# without changing thresholds
+atac.da.extract <- ExtractDA(
+  da.list = atac.da.list, signif = "padj", signif.threshold = 0.05, # adjusted pvalue < 0.05
+  l2fc.threshold = 0 # |log2 foldchange| > 0
+)
+# the differential analysis results: "Up_regulated"/"Down_regulated"/"Not_regulated"
+head(atac.da.extract$da.df)
+# updated significance thresholds
+atac.da.extract$da.list$paras$l2fc.threshold
+```
+
+Besides, you can also manual change the parameters:
+
+```{r atac_changePara}
+atac.da.list$paras$peak.anno.key <- "All"
+atac.da.list$paras$peak.anno.key
+```
+
+<div class="alert alert-success" role="alert">
+The downstream visualization and analysis (e.g. functional enrichment analysis) rely on the parameters stored in `da.list$paras` (simplify parameters), you can change these parameters via `ExtractDA` or manually.
+</div>
+
+<hr />
+
+### All-in-one wrapper
+
+All-in-one analysis (from count matrix file to functional enrichment analysis):
+```{r atac_ConductDESeq2}
+atac.res <- ConductDESeq2(
+  meta.file = atac.meta.file, count.file = atac.counts.file,
+  data.type = "ATAC", peak.anno.key = "All", org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
+  outlier.detection = F, min.count = 0, group.key = "condition", ref.group = "WT",
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/ATACDE",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0
+)
+# returned list
+names(atac.res)
+```
+
+The structure of result folder:
+```{bash}
+tree /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/ATACDE
 ```
 
 <hr />
 
-### edgeR
-```{r atac_depeaks_edger, warning=FALSE}
-atac.edgeR <- DGEList(counts = atac.counts, group = atac.meta$condition)
-atac.edgeR <- calcNormFactors(atac.edgeR)
-atac.edgeR$samples$group <- relevel(atac.edgeR$samples$group, ref = "WT")
-design <- model.matrix(~ atac.edgeR$samples$group)
-atac.edgeR <- estimateDisp(atac.edgeR, design)
-fit <- glmQLFit(atac.edgeR, design)
-qlf <- glmQLFTest(fit, coef = 2)
-all.res <- topTags(qlf, n = nrow(atac.edgeR$counts))$table
-head(all.res)
-```
+## Summarize the genomic regions of differential peaks
 
-<hr />
-
-## Stat
 Here, we will stat the differential peaks with pie plot to show genomic regions of these differential peaks.
 
 ```{r atac_stat,warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
-# pie plot for DESeq2
-DiffPeakPie(deres = dds.atac.results.ordered, signif = "pvalue", l2fc.threshold = 0.3)
-
-# pie plot for edgeR
-DiffPeakPie(deres = all.res, signif = "PValue", l2fc.threshold = 0.3)
+DiffPeakPie(da.list = atac.da.list)
 ```
 
 <hr />
 
 ## Visualization
-### VolcanoPlot
-```{r atac_volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
-# VolcanoPlot for DESeq2
-VolcanoPlot(dds.atac.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL
-)
 
-# VolcanoPlot for edgeR
-VolcanoPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green"), tick.trans = NULL
+### VolcanoPlot
+
+A volcano plot shows statistical significance (P value or adjusted P value) versus magnitude of change (log2 transformed fold change). It enables quick visual identification of peaks with large fold changes that are also statistically significant. These may be the most biologically significant peaks. In the following volcano plot, the most up-regulated peaks are towards the right, the most down-regulated peaks are towards the left, the most statistically significant peaks are towards the top, the thresholds used to select significant peaks are represented by horizontal and vertical dashed lines.
+
+```{r atac_volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
+# prepare dataframe contains peaks to highlight, the first column must be Gene
+atac.label.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr19:29945732-29945891|77125|P", "chr11:54542520-54542632|192786|I", "chr14:20562133-20562240|75602|E"))
+
+VolcanoPlot(
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = atac.label.df, # highlight peaks
+  label.key = NULL, # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight peaks (up and down regulated)
 )
 ```
 
 <hr />
 
 ### ScatterPlot
+
+A scatter plot shows the normalized counts of peaks in control group versus the normalized counts of peaks in treatment group. Peaks falling along the diagonal indicate similar accessibility/binding levels from both groups. Peaks above or below the diagonal mean higher or lower accessibility/binding levels for the y-axis factor level relative to the x-axis factor level, respectively. When viewing the scatter plot overall, a closer clustering of all peaks along the diagonal indicate two groups have highly similar accessibility/binding patterns across all peaks, while more spread of peaks from the diagonal indicate less similar accessibility/binding levels.
+
 ```{r atac_ScatterPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# ScatterPlot for DESeq2
 ScatterPlot(
-  deobj = dds.atac, deres = dds.atac.results.ordered, group.key = "condition",
-  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# ScatterPlot for edgeR
-ScatterPlot(
-  deobj = atac.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = atac.label.df, # highlight peaks
+  label.key = NULL, # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight peaks (up and down regulated)
 )
 ```
 
 <hr />
 
 ### MAPlot
+
+A MA plot shows the relationship between log2 transformed fold change and mean average accessibility/binding across both groups. Peaks with extreme values along the y-axis represent the peaks have highly differential accessibility/binding levels (although, not necessarily differentially accessible/binding). Typically, lower mean accessibility/binding values have more variability (noise) in log2 transformed fold change than the higher accessibility/binding values. This results in the shape of a sideways trumpet or funnel. The thresholds used to select significant peaks are represented by horizontal dashed lines.
+
 ```{r atac_MAPlot,warning=FALSE ,fig.height = 6, fig.width = 8, fig.align = "center"}
-# MAPlot for DESeq2
-MAPlot(dds.atac.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# MAPlot for edgeR
-MAPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green")
+MAPlot(
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = atac.label.df, # highlight peaks
+  label.key = NULL, # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight peaks (up and down regulated)
 )
 ```
 
 <hr />
 
 ### RankPlot
+
+A scatter plot shows the order of significant peaks based on the log2 transformed fold change.
+
 ```{r atac_RankPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# RankPlot for DESeq2
-RankPlot(dds.atac.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# RankPlot for edgeR
-RankPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green")
+RankPlot(
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = atac.label.df, # highlight peaks
+  label.key = NULL, # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for up-regulated and down-regulated peaks
 )
 ```
 
 <hr />
 
-### GenePlot
-```{r atac_GenePlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# GenePlot for DESeq2
-GenePlot(
-  deobj = dds.atac, deres = dds.atac.results.ordered, group.key = "condition",
-  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
-  gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3
-)
-# GenePlot for edgeR
-GenePlot(
-  deobj = atac.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
-  gene.num = 2, signif = "PValue", l2fc.threshold = 0.3
-)
-```
+### FeatureBoxPlot
 
-<hr />
+A peak boxplot shows the peak accessibility/binding level in control and treatment groups.
 
-### DEHeatmap
-```{r atac_DEHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
-# DEHeatmap for DESeq2
-DEHeatmap(
-  deobj = dds.atac, deres = dds.atac.results.ordered, group.key = "condition",
-  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3
-)
-# DEHeatmap for edgeR
-DEHeatmap(
-  deobj = atac.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3
+```{r atac_FeatureBoxPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
+# prepare dataframe contains peaks to plot, the first column must be Gene
+atac.feature.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr19:29945732-29945891|77125|P", "chr11:54542520-54542632|192786|I", "chr14:20562133-20562240|75602|E"))
+
+FeatureBoxPlot(
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  feature.df = atac.feature.df, # peaks to plot
+  feature.key = NULL # column in da.list$AllResults or feature.df, use this instead of rownames(da.list$AllResults) as label
 )
 ```
 
 <hr />
 
-## Session info
-```{r session}
-sessionInfo()
+### DAHeatmap
+
+A Heatmap shows the overall accessibility/binding profile of differential peaks.
+
+```{r atac_DAHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
+DAHeatmap(
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = atac.label.df, # highlight peaks
+  label.key = NULL # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+)
 ```
 
 <hr />

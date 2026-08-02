@@ -5,24 +5,24 @@
 \title{Quality Control on Samples based on Euclidean Distance and Pearson Correlation Coefficient.}
 \usage{
 SampleQC(
-  deobj,
-  used.gene = NULL,
+  daobj,
+  used.feature = NULL,
   remove.sample = NULL,
   transform.method = c("rlog", "vst", "ntd"),
-  anno.key = NULL,
+  group.key = NULL,
   ...
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
-\item{used.gene}{Gene(s) used. Default: NULL.}
+\item{used.feature}{Features (genes/peaks) used. Default: NULL.}
 
 \item{remove.sample}{Sample(s) to remove. Default: NULL.}
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
 
-\item{anno.key}{Group to annotate samples. When set NULL, select first column of metadata. Default: NULL.}
+\item{group.key}{Group information to annotate samples. When set NULL, select first column of metadata. Default: NULL.}
 
 \item{...}{Parameters for \code{\link{pheatmap}}.}
 }
@@ -43,5 +43,5 @@ snon.dds <- Load2DDS(
 )
 keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 snon.dds <- snon.dds[keep.genes, ]
-SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 }

@@ -8,113 +8,54 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-After DE analysis, functional enrichment analysis is often performed to interpret the results. 
+
+After differential analysis, functional enrichment analysis is often performed to interpret the results. 
 
 `DEbPeak` provides two kinds of functional enrichment analysis based on `clusterProfiler` for peak-related data:
 
 * Gene ontology (GO) analysis with DA peak binding genes
 * Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway enrichment analysis with DA peak binding genes
 
-<mark>Gene Set Enrichment Analysis (GSEA) is not available for peak-related data.</mark>
-
-<hr />
-
-## Example data
-The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
-
-* **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
-* **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
-
-### Count matrix
-
-The raw data:
-
-```{r raw_atac_data}
-# read the raw data
-atac.counts <- utils::read.table(
-  file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
-  sep = "\t", header = T
-)
-head(atac.counts)
-```
-
-To perform analysis (including `Quality Control`), we need to preprocess the data (row: feature, column: sample):
-
-```{r preprocess_raw_atac_counts}
-# read the processed data, the feature is consist of peak region, gene symbol and annotated binding region.
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
-head(atac.counts)
-```
-
-<mark>If you have **raw bam files** of input/control and treatment samples and sample metadata, `DEbPeak` provides `PeakMatrix` to prepare the above count matrix.</mark>
-
-### Sample metadata
-
-And, we also need the sample metadata:
-```{r preprocess_raw_atac_meta}
-# read the processed data
-atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-atac.meta <- utils::read.table(file = atac.meta.file, sep = "\t", header = T)
-head(atac.meta)
-```
-
-### Create DESeqDataSet
-With above data, we can create `DESeqDataSet` object:
-```{r atac_create_dds}
-suppressWarnings(suppressMessages(library(DESeq2)))
-# create dds
-dds.atac <- DESeq2::DESeqDataSetFromMatrix(
-  countData = atac.counts, colData = atac.meta,
-  design = ~condition
-)
-```
-
-<hr />
-
-## Load packages
-
-```{r atac_load_example}
-# library
-suppressWarnings(suppressMessages(library(DESeq2))) # Already loaded
-suppressWarnings(suppressMessages(library(DEbPeak)))
-```
-
-<hr />
-
-## Differential Expression Analysis
-We will use `DESeq2` as example:
-```{r atac_depeaks_deseq2, warning=FALSE}
-# set control level
-dds.atac$condition <- relevel(dds.atac$condition, ref = "WT")
-# conduct differential expressed genes analysis
-dds.atac <- DESeq(dds.atac)
-# extract results
-dds.atac.results <- results(dds.atac, contrast = c("condition", "KO", "WT"))
-dds.atac.results.ordered <- dds.atac.results[order(dds.atac.results$log2FoldChange, decreasing = TRUE), ]
-head(dds.atac.results.ordered)
-```
+<div class="alert alert-success" role="alert">
+Gene Set Enrichment Analysis (GSEA) is not available for peak-related data.
+</div>
 
 <hr />
 
 ## GO enrichment
-Different from those in RNA-seq [Functional Enrichment Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak binding to which region are used for analysis, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
 
 ```{r atac_go, message=FALSE, warning=FALSE}
+# library
+library(DEbPeak)
+# load the results
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.example.RData")
+
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # save results to working directory
-# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
-#           gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "GO")
-# return list of results
-all.go.results <- ConductFE(
-  deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
-  gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "GO", str.width = 50, save = F
+# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+#           org.anno.list = mmu.anno.list, # species specific annotations
+#           gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+#           enrich.type = "GO", # enrichment type
+#           save = TRUE # save results
+# )
+# return list
+atac.go.results <- ConductFE(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  org.anno.list = mmu.anno.list, # species specific annotations
+  gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+  enrich.type = "GO" # enrichment type
 )
 ```
 
 ### Up regulated genes
+
 #### Overview
+
 ```{r atac_go_up_overview, warning=FALSE}
-up.go.res <- all.go.results[["UP"]][["GO"]]
+up.go.res <- atac.go.results[["Up"]][["GO"]]
 up.go.res.table <- up.go.res[["table"]]
 head(up.go.res.table)
 ```
@@ -122,16 +63,47 @@ head(up.go.res.table)
 <hr />
 
 #### Visualization
+
 ```{r atac_go_up_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
 up.go.res[["plot"]]
 ```
 
 <hr />
 
+#### Visualize selected terms
+
+Here, we can visualize selected terms with `EnrichPlot`.
+
+Extract results:
+```{r atac_go_up_select}
+# get all go results
+all.up.go.fe.res <- atac.go.results$Up$GO$table
+# extract MF
+up.go.mf.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "MF", ]
+# select terms to plot
+up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0008047", "GO:0005085", "GO:0005088", "GO:0051019", "GO:0031267"), ]
+```
+
+Create bar plot:
+```{r atac_go_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create bar plot
+EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), signif = "pvalue")
+```
+
+Create dot plot:
+```{r atac_go_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create dot plot
+EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), plot.type = "dot", signif = "pvalue")
+```
+
+<hr />
+
 ### Down regulated genes
+
 #### Overview
+
 ```{r atac_go_down_overview, warning=FALSE}
-down.go.res <- all.go.results[["DOWN"]][["GO"]]
+down.go.res <- atac.go.results[["Down"]][["GO"]]
 down.go.res.table <- down.go.res[["table"]]
 head(down.go.res.table)
 ```
@@ -139,27 +111,72 @@ head(down.go.res.table)
 <hr />
 
 #### Visualization
+
 ```{r atac_go_down_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
 down.go.res[["plot"]]
 ```
 
 <hr />
 
+#### Visualize selected terms
+
+Here, we can visualize selected terms with `EnrichPlot`.
+
+Extract results:
+```{r atac_go_down_select}
+# get all go results
+all.down.go.fe.res <- atac.go.results$Down$GO$table
+# extract MF
+down.go.cc.fe.res <- all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY == "CC", ]
+# select terms to plot
+down.go.cc.selected <- down.go.cc.fe.res[down.go.cc.fe.res$ID %in% c("GO:0015629", "GO:0030055", "GO:0043197", "GO:0032279", "GO:0098984"), ]
+```
+
+Create bar plot:
+```{r atac_go_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create bar plot
+EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), signif = "pvalue")
+```
+
+Create dot plot:
+```{r atac_go_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create dot plot
+EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.type = "dot", signif = "pvalue")
+```
+
+<hr />
+
 ## KEGG enrichment
+
+<div class="alert alert-success" role="alert">
+For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For example, the genes of [mouse-related terms](https://rest.kegg.jp/link/mmu/pathway) are ENTREZID, then you should set \code{gene.key} to ENTREZID (if not, skip KEGG).
+</div>
+
 ```{r atac_kegg, message=FALSE, warning=FALSE}
 # save results to working directory
-# ConductFE(deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
-#           gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0,enrich.type = "KEGG")
-all.kegg.results <- ConductFE(
-  deres = dds.atac.results.ordered, data.type = "ATAC", peak.anno.key = "All",
-  gene.type = "SYMBOL", signif = "padj", l2fc.threshold = 0, enrich.type = "KEGG", str.width = 50, save = F
+# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+#           org.anno.list = mmu.anno.list, # species specific annotations
+#           gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+#           enrich.type = "KEGG", # enrichment type
+#           save = TRUE # save results
+# )
+# return list
+atac.kegg.results <- ConductFE(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  org.anno.list = mmu.anno.list, # species specific annotations
+  gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+  enrich.type = "KEGG" # enrichment type
 )
 ```
 
 ### Up regulated genes
+
 #### Overview
+
 ```{r atac_kegg_up_overview, warning=FALSE}
-up.kegg.res <- all.kegg.results[["UP"]][["KEGG"]]
+up.kegg.res <- atac.kegg.results[["Up"]][["KEGG"]]
 up.kegg.res.table <- up.kegg.res[["table"]]
 head(up.kegg.res.table)
 ```
@@ -167,16 +184,45 @@ head(up.kegg.res.table)
 <hr />
 
 #### Visualization
+
 ```{r atac_kegg_up_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
 up.kegg.res[["plot"]]
 ```
 
 <hr />
 
+#### Visualize selected terms
+
+Here, we can visualize selected terms with `EnrichPlot`.
+
+Extract results:
+```{r atac_kegg_up_select}
+# get all kegg results
+all.up.kegg.fe.res <- atac.kegg.results$Up$KEGG$table
+# select terms to plot
+up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04660", "mmu04650", "mmu05235", "mmu04517", "mmu04810"), ]
+```
+
+Create bar plot:
+```{r atac_kegg_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create bar plot
+EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"))
+```
+
+Create dot plot:
+```{r atac_kegg_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create dot plot
+EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
+```
+
+<hr />
+
 ### Down regulated genes
+
 #### Overview
+
 ```{r atac_kegg_down_overview, warning=FALSE}
-down.kegg.res <- all.kegg.results[["DOWN"]][["KEGG"]]
+down.kegg.res <- atac.kegg.results[["Down"]][["KEGG"]]
 down.kegg.res.table <- down.kegg.res[["table"]]
 head(down.kegg.res.table)
 ```
@@ -184,15 +230,35 @@ head(down.kegg.res.table)
 <hr />
 
 #### Visualization
+
 ```{r atac_kegg_down_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
 down.kegg.res[["plot"]]
 ```
 
 <hr />
 
-## Session info
-```{r session}
-sessionInfo()
+#### Visualize selected terms
+
+Here, we can visualize selected terms with `EnrichPlot`.
+
+Extract results:
+```{r atac_kegg_down_select}
+# get all kegg results
+all.down.kegg.fe.res <- atac.kegg.results$Down$KEGG$table
+# select terms to plot
+down.kegg.selected <- all.down.kegg.fe.res[1:5, ]
+```
+
+Create bar plot:
+```{r atac_kegg_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create bar plot
+EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"))
+```
+
+Create dot plot:
+```{r atac_kegg_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
+# create dot plot
+EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />

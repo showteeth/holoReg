@@ -9,7 +9,7 @@ PCA3D(
   x = "PC1",
   y = "PC2",
   z = "PC3",
-  color.key = NULL,
+  group.key = NULL,
   color = NULL,
   cex = 1.5,
   col = "black",
@@ -40,7 +40,7 @@ PCA3D(
 
 \item{z}{The principal component to display on the z axis. Default: PC3.}
 
-\item{color.key}{Group to color the points. When set NULL, select first column of metadata. Default: NULL.}
+\item{group.key}{Group information to color the points. When set NULL, select first column of metadata. Default: NULL.}
 
 \item{color}{Colors used. When set NULL, select color from Set1 of \code{RColorBrewer} package. Default: NULL.}
 
@@ -104,8 +104,8 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
-PCA3D(pca = pca.list$pca, color.key = "condition", main = "3D PCA")
+PCA3D(pca = pca.list$pca, group.key = "condition", main = "3D PCA")
 }

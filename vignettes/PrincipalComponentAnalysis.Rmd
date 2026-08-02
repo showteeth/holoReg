@@ -1,5 +1,5 @@
 ---
-title: "PrincipalComponentAnalysis"
+title: "Principal Component Analysis"
 output: html_document
 ---
 
@@ -11,154 +11,161 @@ knitr::opts_chunk$set(echo = TRUE)
 Principal component analysis (PCA) is an unsupervised linear dimensionality reduction algorithm, and it can [retain most of the variation in the data set](https://www.nature.com/articles/nbt0308-303). Based on these properties, PCA has two main uses in RNA-seq analysis:
 
 * Quality control: 
-  - Evaluate sample similarity across different conditions
+  - Evaluate sample similarity
   - Check batch information
   - Detect outliers
 * Reveal biologically relevant information
   - Find gene expression signatures ([ref1](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5317117/), [ref2](https://link.springer.com/article/10.1007/s13238-019-0648-6), [ref3](https://www.biorxiv.org/content/10.1101/2020.10.26.355750v3.full))
   - Reveal underlying population heterogeneity, such as cell differentiation trajectory ([ref1](https://insight.jci.org/articles/view/159093), [ref2](https://www.pnas.org/doi/10.1073/pnas.1908180116)).
 
-For Quality Control, We have already covered in the previous vignette, here, we will focus on the "Reveal biologically relevant information"!
-
-<hr />
-
-## Example data
-This vignette follows the previous "Quality Control" vignette, so we will used the results output by "Quality Control" vignette.
-
-```{r load_example}
-# library
-suppressWarnings(suppressMessages(library(DEbPeak)))
-# load data
-load(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
-```
+For "Quality Control", we have already covered in the [previous vignette](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html), here, we will focus on the "Reveal biologically relevant information"!
 
 <hr />
 
 ## PCA
-We will perform PCA with `prcomp`, and remove outlier samples detected by previous `QCPCA`.
-```{r pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
+
+This vignette follows the previous "Quality Control" vignette, so we will used the results output by "Quality Control" vignette.
+
+`DEbPeak` performs PCA based on `prcomp`:
+```{r load_example}
+# library
+library(DEbPeak)
+# load data
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.example.RData")
 # conduct PCA
-pca.res <- PCA(deobj = dds, remove.sample = outlier.res$outlier, transform.method = "rlog")
-# get basic plots
-basic.plots <- PCABasic(pca.res, colby = "condition", legend.pos = "right")
+pca.res <- PCA(daobj = GSE120279.dds, transform.method = "rlog")
+```
+
+<hr />
+
+## Visualize PCA results
+
+```{r pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
+pca.plots <- PCAPlot(pca.res, group.key = "condition")
 ```
 
 ### Scree plot
-A Scree Plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to **determine the number of PCs to be explored for downstream analysis**. Here, we created a **cumulative scree plot** based on [PCAtools](https://github.com/kevinblighe/PCAtools), the red dashed line represents 90% explained variance.
+
+A scree plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to **determine the number of PCs to be explored for downstream analysis**. The following scree plot contains three elements:
+
+* the `bar` shows the explained variance of every PC.
+* the `line` shows the cumulative explained variance.
+* the horizontal dashed line represents the `explain.threshold`.
+
 ```{r pca_basic_screen, message=FALSE, warning=FALSE, fig.height = 5, fig.width = 6, fig.align = "center"}
-basic.plots[["screen"]]
+pca.plots$scree
 ```
 
 <hr />
 
 ### Biplot
-Biplot contains informations from [two aspects](https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/):
+
+A biplot contains information from [two aspects](https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/):
 
 * sample similarity (point)
-* how strongly each gene influences a principal component (vector)
-  - the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/gene and a principal component are positively correlated whereas negative values indicate a negative correlation.
-  - the angle between vectors indicates how vectors/genes correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/genes.
-  
-The biplot is created based on [PCAtools](https://github.com/kevinblighe/PCAtools):
+* how strongly each gene influences a PC (vector)
+  - the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/gene and a PC are positively correlated whereas negative values indicate a negative correlation.
+  - the angle between vectors indicates how vectors/genes correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/gene.
+
 ```{r pca_basic_biplot, message=FALSE, warning=FALSE, fig.height = 6, fig.width = 5, fig.align = "center"}
-basic.plots[["biplot"]]
+pca.plots$biplot
 ```
 
 <hr />
 
 ### PC pairs plot
-The PC pairs plot (based on [PCAtools](https://github.com/kevinblighe/PCAtools)) will show sample similarity across different PC combination:
+
+A PC pairs plot shows sample similarity across different PC combination:
+
 ```{r pca_basic_pairs, message=FALSE, warning=FALSE, fig.height = 8, fig.width = 8, fig.align = "center"}
-basic.plots[["pairs"]]
+pca.plots$pairs
 ```
 
 <hr />
   
-## Lodding-related analysis
-PCA loadings are the coefficients of the linear combination of the original variables from which the principal components (PCs) are constructed, which are simply the weights of the original variables. Here, lodding indicates how strongly each gene influences a principal component (Similar to vector in `Biplot`, but here we will evaluate each individual PC). Loadings range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a whether a gene and a principal component are positively or negatively correlated. 
+## Analyze genes with larger loading (gene's contribution)
 
-The lodding-related analysis in `DEbPeak` contains four aspects: 
+PCA loadings are the coefficients of the linear combination of the original variables from which the PCs are constructed, which are simply the weights of the original variables. Here, loading indicates how strongly each gene influences a PC (Similar to vector in `biplot`, but here we will evaluate each individual PC). The loading values range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a gene and a PC are positively or negatively correlated. 
 
-* **Loading bar plot**: Visualize the genes with top n positive or negative loaddings of PCs
-* **Loading heatmap**: Log2-normalized counts of the genes with top n positive or negative loaddings of PCs across samples
-* **Export genes**: Export the genes with top n positive or negative loaddings of PCs
-* **GO enrichment**: GO enrichment on the genes with top n positive or negative loaddings of PCs
+The loading-related analysis in `DEbPeak` contains four aspects: 
+
+* **Loading bar plot**: Visualize the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
+* **Loading heatmap**: Log2-normalized counts of the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs across samples.
+* **Export genes**: Export the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
+* **GO enrichment**: GO enrichment on the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
 
 ### Loading bar plot
+
 ```{r pca_loading_bar, message=FALSE, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading bar plot
-LoadingPlot(pca.res, type = "bar")
+LoadingPlot(pca = pca.res, type = "bar")
 ```
 
 <hr />
 
 ### Loading heatmap
+
 ```{r pca_loading_heatmap, message=FALSE, warning=FALSE,fig.height = 12, fig.width = 10, fig.align = "center"}
 # loading heatmap
-LoadingPlot(pca.res, deobj = dds, type = "heat")
+LoadingPlot(pca = pca.res, type = "heat", daobj = GSE120279.dds)
 ```
 
 <hr />
 
-### Export genes
+### Export genes with larger loadings
+
+Export genes with top/bottom 200 positive/negative loadings of PC1 and PC2:
 ```{r pca_loading_export, message=FALSE, warning=FALSE}
-# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes)
-loading.gene.df <- ExportPCGenes(pca = pca.res, pc = 1:2, gene.num = 200)
+loading.gene.df <- ExportPCFeatures(pca = pca.res, pc = 1:2, feature.num = 200)
 head(loading.gene.df)
 ```
 
 <hr />
 
 ### GO enrichment
+
+GO enrichment (**Biological Process**) on genes with top/bottom 200 positive/negative loadings of PC1, PC2, PC3, PC4, PC5:
 ```{r loading_go, message=FALSE, warning=FALSE}
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # save results to working folder
-# LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)
+# loading.go.list <- LoadingGO(pca.res, org.anno.list = mmu.anno.list, pc = 1:5, feature.num = 200, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = TRUE)
 # return list
-loading.go.results <- LoadingGO(pca.res, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", str.width = 50, save = F)
+loading.go.list <- LoadingGO(pca.res, org.anno.list = mmu.anno.list, pc = 1:5, feature.num = 200, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
 ```
 
 <hr />
 
-#### Genes with positive loaddings
+#### Genes with positive loadings
+
 ```{r loading_go_positive, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
-# positive loading genes
-positive_go_results <- loading.go.results[["Positive"]][["GO"]]
-head(positive_go_results[["table"]])
+pc1.positive.go <- loading.go.list[["PC1"]][["Positive"]]
+# genes with positive loadings
+head(pc1.positive.go[["table"]])
 
-positive_go_results[["plot"]]
+pc1.positive.go[["plot"]]
 ```
 
 <hr />
 
-#### Genes with negative loaddings
-```{r loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
-# negative loading genes
-negative_go_results <- loading.go.results[["Negative"]][["GO"]]
-head(negative_go_results[["table"]])
+#### Genes with negative loadings
 
-negative_go_results[["plot"]]
+```{r loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
+# genes with negative loadings
+pc1.negative.go <- loading.go.list[["PC1"]][["Negative"]]
+head(pc1.negative.go[["table"]])
+
+pc1.negative.go[["plot"]]
 ```
 
 <hr />
 
 ## 3D visualization
+
 To visualize three PCs simultaneously, `DEbPeak` provides `PCA3D` to create 3D PCA plot:
+
 ```{r pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
 PCA3D(pca = pca.res, color.key = "condition", main = "3D PCA")
 ```
 
 <hr />
-
-## Session info
-```{r session}
-sessionInfo()
-```
-
-<hr />
-
-
-
-
-
-
-

@@ -17,7 +17,7 @@ RankPlot(
 )
 }
 \arguments{
-\item{da.list}{List contains deobj (required), all differential analysis results (required), significant differential analysis results,
+\item{da.list}{List contains daobj (required), all differential analysis results (required), significant differential analysis results,
 up-regulated results, down-regulated results, and parameter list (required).
 Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
@@ -29,7 +29,7 @@ Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{Conduc
 
 \item{legend.pos}{Legend position. Valid values: bottom, top, left, right, none. Default: top.}
 
-\item{label.num}{Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)}.
+\item{label.num}{Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.}
 
 \item{label.df}{Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).}
@@ -56,22 +56,22 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 # quality control on count matrix
-CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 # quality control on sample
-SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 # PCA, outlier detection, and batch correction
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 # differential analysis
-da.list <- ConductDA(pca.list$deobj,
+da.list <- ConductDA(pca.list$daobj,
   ref.group = "WT", min.count = 10,
   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 )
 label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
 # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
-RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, point.color.vec = c("purple", "green"))
+RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 }

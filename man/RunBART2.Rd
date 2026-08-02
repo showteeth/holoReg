@@ -2,19 +2,14 @@
 % Please edit documentation in R/InferRegulator.R
 \name{RunBART2}
 \alias{RunBART2}
-\title{Identify TFs from Gene Expression Reults with BART2.}
+\title{Identify TFs from Gene Expression Results with BART2.}
 \usage{
-RunBART2(
-  genes,
-  species = c("Human", "Mouse"),
-  bart2.path = NULL,
-  projet.name = NULL
-)
+RunBART2(genes, org.anno.list, bart2.path = NULL, projet.name = NULL)
 }
 \arguments{
-\item{genes}{Input gene symbol of human or mouse, can be a set of differentially expressed genes.}
+\item{genes}{Human/Mouse genes (if not SYMBOL, automatically convert to SYMBOL), can be a set of differentially expressed genes.}
 
-\item{species}{The species of input gene set. Choose from "Human" and "Mouse". Default: "Human".}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{bart2.path}{BART2 path. Default: NULL (conduct automatic detection).}
 
@@ -24,10 +19,12 @@ RunBART2(
 Dataframe contains identified TFs.
 }
 \description{
-Identify TFs from Gene Expression Reults with BART2.
+Identify TFs from Gene Expression Results with BART2.
 }
 \examples{
 # library(DEbPeak)
-# RunBART2(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), species = "Human",
+# # prepare annotation
+# hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+# RunBART2(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list,
 #          bart2.path = "~/anaconda3/envs/bart2/bin/bart2")
 }

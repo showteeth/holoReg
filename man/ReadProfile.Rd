@@ -19,6 +19,8 @@ ReadProfile(
 \arguments{
 \item{bw.folder}{Folder contains bigWig files.}
 
+\item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
+
 \item{up.dist}{The upstream distance from the TSS. Default: 3000bp.}
 
 \item{down.dist}{The downstream distance from the TSS. Default: 3000bp.}
@@ -32,11 +34,6 @@ ReadProfile(
 \item{out.folder}{Output folder. Default: NULL (current working directory).}
 
 \item{out.format}{Output heatmap format. Choose from pdf, png, eps and svg. Default: pdf.}
-
-\item{species}{Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".}
-
-\item{gtf.file}{GTF file used to create TxDb object. Useful when specie you used is not available in \code{species}. Default: NULL.}
 }
 \value{
 NULL.

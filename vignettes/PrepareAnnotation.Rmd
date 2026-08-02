@@ -1,0 +1,253 @@
+---
+title: "PrepareAnnotation"
+output: html_document
+date: "2026-06-29"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+`DEbPeak` needs annotations and organism code to perform downstream analysis:
+
+* `OrgDB`: Organism-level packages contain **mappings between a central identifier (e.g., Entrez gene ids) and other identifiers (e.g. Ensembl gene ids, gene symbol, GO terms, KEGG pathways, etc.)**. Used in principal component analysis (GO enrichment), differential expression analysis (gene ID conversion), functional enrichment analysis, peak annotation (gene ID conversion), infer regulator/TFs, multi-omics integration (GO enrichment), infer gene regulatory networks.
+* `TxDb`: `TxDb` stores the gene models and transcript annotations. Used in peak-related analysis (e.g. `PeakProfile`, `PeakAnno`, `ReadProfile`, `PeakMatrix`, ...), multi-omics integration (`enhancer = TRUE`).
+* `organism.code`: Organism code in KEGG (e.g., the organism code for Homo sapiens is hsa). Used in KEGG enrichment.
+
+For model organisms, the above three information are usually available, but this is not the case for non-model organisms. Here, we will prepare annotations for both model and non-model organisms.
+
+<hr />
+
+## Model organisms
+
+For model organisms:
+
+* the `OrgDB` can be accessed via [Bioconductor](https://bioconductor.org/packages/release/BiocViews.html#___OrgDb). 
+* the `TxDb` can be accessed via [Bioconductor](https://bioconductor.org/packages/devel/BiocViews.html#___AnnotationData). 
+* the `organism.code` can be accessed via [KEGG](https://www.genome.jp/kegg/tables/br08606.html). 
+
+<div class="alert alert-success" role="alert">
+If not available or inconsistent with your genome/strain version, please see the section for non-model organisms.
+</div>
+
+### Bioconductor
+
+Access `OrgDB` and `TxDb` from Bioconductor:
+```{r mmu_bioc, eval=FALSE}
+# library
+library(DEbPeak)
+
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list$OrgDB
+# OrgDb object:
+# | DBSCHEMAVERSION: 2.1
+# | Db type: OrgDb
+# | Supporting package: AnnotationDbi
+# | DBSCHEMA: MOUSE_DB
+# | ORGANISM: Mus musculus
+# | SPECIES: Mouse
+# | EGSOURCEDATE: 2024-Sep20
+# | EGSOURCENAME: Entrez Gene
+# | EGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
+# | CENTRALID: EG
+# | TAXID: 10090
+# | GOSOURCENAME:
+# | GOSOURCEURL:
+# | GOSOURCEDATE:
+# | GOEGSOURCEDATE: 2024-Sep20
+# | GOEGSOURCENAME: Entrez Gene
+# | GOEGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
+# | KEGGSOURCENAME: KEGG GENOME
+# | KEGGSOURCEURL: ftp://ftp.genome.jp/pub/kegg/genomes
+# | KEGGSOURCEDATE: 2011-Mar15
+# | GPSOURCENAME: UCSC Genome Bioinformatics (Mus musculus)
+# | GPSOURCEURL: ftp://hgdownload.cse.ucsc.edu/goldenPath/mm39/database
+# | GPSOURCEDATE: 2024-Sep22
+# | ENSOURCEDATE: 2024-May14
+# | ENSOURCENAME: Ensembl
+# | ENSOURCEURL: ftp://ftp.ensembl.org/pub/current_fasta
+# | UPSOURCENAME: Uniprot
+# | UPSOURCEURL: http://www.UniProt.org/
+# | UPSOURCEDATE: Mon Sep 23 16:04:35 2024
+#
+# Please see: help('select') for usage information
+
+mmu.anno.list$TxDb
+# TxDb object:
+# Db type: TxDb
+# Supporting package: GenomicFeatures
+# Data source: UCSC
+# Genome: mm10
+# Organism: Mus musculus
+# Taxonomy ID: 10090
+# UCSC Table: knownGene
+# UCSC Track: GENCODE VM23
+# Resource URL: http://genome.ucsc.edu/
+# Type of Gene ID: Entrez Gene ID
+# Full dataset: yes
+# miRBase build ID: NA
+# transcript_nrow: 142446
+# exon_nrow: 447558
+# cds_nrow: 243727
+# Db created by: GenomicFeatures package from Bioconductor
+# Creation time: 2019-10-21 20:52:26 +0000 (Mon, 21 Oct 2019)
+# GenomicFeatures version at creation time: 1.37.4
+# RSQLite version at creation time: 2.1.2
+# DBSCHEMAVERSION: 1.2
+
+mmu.anno.list$Code
+# [1] "mmu"
+```
+
+<hr />
+
+### AnnotationHub
+
+Alternatively, access `OrgDB` and `TxDb` vis [AnnotationHub](https://bioconductor.org/packages/release/bioc/html/AnnotationHub.html):
+```{r hsa_ah, eval=FALSE}
+# all available annotations
+all.anno.list <- ExistOrgAnno()
+all.anno.list$OrgDB$species %>%
+  unique() %>%
+  length()
+# [1] 1919
+all.anno.list$TxDb$species %>%
+  unique() %>%
+  length()
+# [1] 14
+
+# check existing OrgDB and TxDb for homo sapiens (case-insensitive)
+hs.anno.list <- ExistOrgAnno(species = "homo sapiens")
+# BioC.maintain is TRUE, only keep annotation resources maintained by Bioconductor.
+# There are more than one TxDb for species: homo sapiens. Please select one!
+head(hs.anno.list$TxDb[, c(1:5, 10)])
+#      ah_id                                              title dataprovider      species taxonomyid rdatadateadded
+# 12 AH52256                  TxDb.Hsapiens.BioMart.igis.sqlite         UCSC Homo sapiens       9606     2016-12-22
+# 13 AH52257           TxDb.Hsapiens.UCSC.hg18.knownGene.sqlite         UCSC Homo sapiens       9606     2016-12-22
+# 14 AH52258           TxDb.Hsapiens.UCSC.hg19.knownGene.sqlite         UCSC Homo sapiens       9606     2016-12-22
+# 15 AH52259 TxDb.Hsapiens.UCSC.hg19.lincRNAsTranscripts.sqlite         UCSC Homo sapiens       9606     2016-12-22
+# 16 AH52260           TxDb.Hsapiens.UCSC.hg38.knownGene.sqlite         UCSC Homo sapiens       9606     2016-12-22
+# 85 AH70591           TxDb.Hsapiens.UCSC.hg38.knownGene.sqlite         UCSC Homo sapiens       9606     2019-05-01
+```
+
+
+```{r hsa_ah, eval=FALSE}
+# prepare the annotaion list
+ah.list <-
+  PrepareOrgAnno(
+    organism.code = "hsa",
+    ah.orgdb.df = hs.anno.list$OrgDB, # hs.anno.list$OrgDB only has one row
+    ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ] # hs.anno.list$TxDb has multiple rows
+  )
+ah.list$OrgDB
+# OrgDb object:
+# | DBSCHEMAVERSION: 2.1
+# | Db type: OrgDb
+# | Supporting package: AnnotationDbi
+# | DBSCHEMA: HUMAN_DB
+# | ORGANISM: Homo sapiens
+# | SPECIES: Human
+# | EGSOURCEDATE: 2024-Sep20
+# | EGSOURCENAME: Entrez Gene
+# | EGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
+# | CENTRALID: EG
+# | TAXID: 9606
+# | GOSOURCENAME:
+# | GOSOURCEURL:
+# | GOSOURCEDATE:
+# | GOEGSOURCEDATE: 2024-Sep20
+# | GOEGSOURCENAME: Entrez Gene
+# | GOEGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
+# | KEGGSOURCENAME: KEGG GENOME
+# | KEGGSOURCEURL: ftp://ftp.genome.jp/pub/kegg/genomes
+# | KEGGSOURCEDATE: 2011-Mar15
+# | GPSOURCENAME: UCSC Genome Bioinformatics (Homo sapiens)
+# | GPSOURCEURL: ftp://hgdownload.cse.ucsc.edu/goldenPath/hg38/database
+# | GPSOURCEDATE: 2024-Sep22
+# | ENSOURCEDATE: 2024-May14
+# | ENSOURCENAME: Ensembl
+# | ENSOURCEURL: ftp://ftp.ensembl.org/pub/current_fasta
+# | UPSOURCENAME: Uniprot
+# | UPSOURCEURL: http://www.UniProt.org/
+# | UPSOURCEDATE: Mon Sep 23 15:46:45 2024
+#
+# Please see: help('select') for usage information
+
+ah.list$TxDb
+# TxDb object:
+# Db type: TxDb
+# Supporting package: GenomicFeatures
+# Data source: UCSC
+# Genome: hg38
+# Organism: Homo sapiens
+# Taxonomy ID: 9606
+# UCSC Table: knownGene
+# UCSC Track: GENCODE V46
+# Resource URL: https://genome.ucsc.edu/
+# Type of Gene ID: Entrez Gene ID
+# Full dataset: yes
+# miRBase build ID: NA
+# Nb of transcripts: 278220
+# Db created by: txdbmaker package from Bioconductor
+# Creation time: 2024-09-24 16:26:51 +0000 (Tue, 24 Sep 2024)
+# txdbmaker version at creation time: 1.1.1
+# RSQLite version at creation time: 2.3.7
+# DBSCHEMAVERSION: 1.2
+
+ah.list$Code
+# [1] "hsa"
+```
+
+<hr />
+
+## Non-model organisms
+
+For non-model organisms, to create `OrgDB`, `DEbPeak` uses the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) as input, which contains transferred GO terms and KEGG pathways. However, running [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) locally may be complicated, and the [eggNOG-mapper server](http://mapper.eggnogdb.org/) cannot be accessed. **As an alternative, we recommend [Galaxy](https://usegalaxy.eu/root?tool_id=eggnog_mapper), which is very simple and convenient.**
+
+To create `TxDb`, `DEbPeak` uses the **GTF file** as input. As for `organism.code`, users can set `organism.code = "ko"` when using the KEGG pathways from the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper).
+
+```{r non_model_organism, eval=FALSE}
+denovo.list <-
+  PrepareOrgAnno(
+    organism.code = "ko", # to use KEGG information in emapper.out, set organism.code to "ko"
+    emapper.out = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular",
+    tax.id = 5478, species = "Candida glabrata",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/CreateDB",
+    gtf.file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/C_glabrata_CBS138_current_features.gff"
+  )
+denovo.list$OrgDB
+# OrgDb object:
+# | DBSCHEMAVERSION: 2.1
+# | DBSCHEMA: NOSCHEMA_DB
+# | ORGANISM: Candida glabrata
+# | SPECIES: Candida glabrata
+# | CENTRALID: GID
+# | Taxonomy ID: 5478
+# | Db type: OrgDb
+# | Supporting package: AnnotationDbi
+#
+# Please see: help('select') for usage information
+
+denovo.list$TxDb
+# TxDb object:
+# Db type: TxDb
+# Supporting package: GenomicFeatures
+# Data source: F:/dev/DEbPeak_related/CreateDB/C_glabrata_CBS138_current_features.gff
+# Organism: NA
+# Taxonomy ID: NA
+# miRBase build ID: NA
+# Genome: NA
+# Nb of transcripts: 5614
+# Db created by: txdbmaker package from Bioconductor
+# Creation time: 2026-06-30 16:02:11 +0800 (Tue, 30 Jun 2026)
+# txdbmaker version at creation time: 1.2.1
+# RSQLite version at creation time: 2.3.9
+# DBSCHEMAVERSION: 1.2
+
+denovo.list$Code
+# [1] "ko"
+```
+
+<hr />

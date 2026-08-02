@@ -2,7 +2,7 @@
 % Please edit documentation in R/MotifEnrichment.R
 \name{MotifDiscovery}
 \alias{MotifDiscovery}
-\title{Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).}
+\title{Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).}
 \usage{
 MotifDiscovery(
   genome,
@@ -14,21 +14,23 @@ MotifDiscovery(
   rnabca = FALSE,
   peak.mode = c("consensus", "diff"),
   peak.col = NULL,
-  method = c("HOMER", "STREME"),
+  method = c("HOMER", "MEMEChIP"),
   method.path = NULL,
   method.paras = NULL,
-  samtools.path = NULL,
+  motif.db = NULL,
+  bedtools.path = NULL,
+  perl.lib.path = NULL,
   out.folder = NULL,
   show.html = TRUE
 )
 }
 \arguments{
-\item{genome}{Genome FASTA files (suitable for both HOMER and STREME) or pre-build genome info (e.g. mm10, suitable for HOMER).}
+\item{genome}{Genome FASTA files (suitable for both HOMER and MEMEChIP) or pre-build genome info (e.g. mm10, suitable for HOMER).}
 
-\item{peak.df}{Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{AnnoPeak$df}.
+\item{peak.df}{Peaks or peak annotations. Can be obtained through \code{GetConsensusPeak}, \code{PeakAnno$df}.
 \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.}
 
-\item{diff.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+\item{diff.list}{List contains daobj, all differential analysis results (required), significant differential analysis results,
 up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
 \code{peak.df}, \code{diff.list}, and \code{inte.res} cannot be NULL at the same time. Default: NULL.}
 
@@ -48,22 +50,27 @@ Used when \code{inte.res} is not NULL and \code{rnabca} is FALSE. Default: conse
 \item{peak.col}{The peak column used. Used when \code{inte.res} is not NULL and \code{rnabca}/\code{peakbpeak} is TRUE. For \code{rnabca} is TRUE, valid values: Peak_ChIP, Peak_ATAC.
 For \code{peakbpeak} is TRUE, valid values when \code{peak.mode} is "consensus": Peak1, Peak2, valid values when \code{peak.mode} is "diff": Peak1_Peak, Peak2_Peak. Default: NULL.}
 
-\item{method}{Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and STREME (\code{streme}). Default: HOMER.}
+\item{method}{Method to perform motif discovery, chosen from HOMER (\code{findMotifsGenome.pl}) and MEMEChIP (\code{meme-chip}). Default: HOMER.}
 
-\item{method.path}{Path to \code{findMotifsGenome.pl} or \code{streme}. Default: NULL (conduct automatic detection).}
+\item{method.path}{Path to \code{findMotifsGenome.pl} or \code{meme-chip}. Default: NULL (conduct automatic detection).}
 
-\item{method.paras}{Parameters for \code{STAR} or \code{cellranger}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
-"--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center" for \code{streme}.}
+\item{method.paras}{Parameters for \code{findMotifsGenome.pl} or \code{meme-chip}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
+"-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.}
 
-\item{samtools.path}{Path to samtools (the version should >=1.9), required when \code{method} is STREME. Default: NULL (conduct automatic detection).}
+\item{motif.db}{Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
+Default: NULL (skip mapping).}
+
+\item{bedtools.path}{Path to bedtools, required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).}
+
+\item{perl.lib.path}{Path to Perl modules (\code{PERL5LIB}), used when \code{method} is MEMEChIP. Default: NULL.}
 
 \item{out.folder}{Folder to save motif discovery results. Default: NULL (current wording directory).}
 
 \item{show.html}{Logical value, whether to show the results with pop-up window. Default: TRUE.}
 }
 \value{
-Dataframe contains known motif enrichment results (\code{method} is HOMER) or NULL (\code{method} is STREME).
+Dataframe contains known motif enrichment results (\code{method} is HOMER) or motif discovery results (\code{method} is MEMEChIP).
 }
 \description{
-Motif Discovery with STREME (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
+Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrepareOrganismAnnotation.R
 \name{PrepareOrgAnno}
 \alias{PrepareOrgAnno}
-\title{Prepare Organism Annotation from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb).}
+\title{Prepare Organism Annotations from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb)/FASTA file (BSgenome).}
 \usage{
 PrepareOrgAnno(
   organism.code,
@@ -15,7 +15,10 @@ PrepareOrgAnno(
   org.db = NULL,
   ah.txdb.df = NULL,
   gtf.file = NULL,
-  txdb = NULL
+  txdb = NULL,
+  bsgenome.df = NULL,
+  bsgenome = NULL,
+  fa.file = NULL
 )
 }
 \arguments{
@@ -48,35 +51,47 @@ Can be obtained through \code{ExistOrgAnno}. Default: NULL.}
 
 \item{txdb}{The name of existing TxDb from Bioconductor. Available resources: https://bioconductor.org/packages/devel/BiocViews.html#___AnnotationData.
 \code{ah.txdb.df}, \code{gtf.file}, \code{txdb} are three methods to load/create TxDb, they cannot be NULL at the same time. Default: NULL.}
+
+\item{bsgenome.df}{Selected dataframe contains existing BSgenome from Bioconductor. For \code{nrow(bsgenome.df)} > 1, only use the first row.
+Can be obtained through \code{ExistOrgAnno}. Default: NULL.}
+
+\item{bsgenome}{The name of existing BSgenome from Bioconductor. Available resources: https://bioconductor.org/packages/release/BiocViews.html#___BSgenome.
+\code{bsgenome.df}/\code{bsgenome}, \code{fa.file} are two methods to load/create BSgenome, they cannot be NULL at the same time. Default: NULL.}
+
+\item{fa.file}{The FASTA file used to create BSgenome. Default: NULL.}
 }
 \value{
 List contains OrgDB and TxDb.
 }
 \description{
-Prepare Organism Annotation from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb).
+Prepare Organism Annotations from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb)/FASTA file (BSgenome).
 }
 \examples{
 # load from Bioconductor
-bioc.list <- PrepareOrgAnno(organism.code = "hsa", org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene")
+bioc.list <- PrepareOrgAnno(organism.code = "hsa", org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", bsgenome = "BSgenome.Hsapiens.UCSC.hg38")
 bioc.list$OrgDB
 bioc.list$TxDb
+bioc.list$BSgenome
 bioc.list$Code
-# load from AnnotationHub
+# load from AnnotationHub/Bioconductor
 hs.anno.list <- ExistOrgAnno(species = "homo sapiens")
 ah.list <-
   PrepareOrgAnno(
     organism.code = "hsa",
     ah.orgdb.df = hs.anno.list$OrgDB, # hs.anno.list$OrgDB only has one row
-    ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ] # hs.anno.list$TxDb has multiple rows
+    ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ], # hs.anno.list$TxDb has multiple rows
+    bsgenome.df = hs.anno.list$BSgenome[hs.anno.list$BSgenome$pkgname == "BSgenome.Hsapiens.UCSC.hg38", ]
   )
-# create from eggNOG-mapper results (OrgDB) and GTF file (TxDb)
-emapper.file <- "F:/dev/DEbPeak/inst/extdata/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular"
-gtf.file <- "F:/dev/DEbPeak/inst/extdata/C_glabrata_CBS138_current_features.gff"
+# create from eggNOG-mapper results (OrgDB), GTF file (TxDb), and FASTA file (BSgenome)
+emapper.file <- "/path/to/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular"
+gtf.file <- "/path/to/C_glabrata_CBS138_current_features.gff"
+fa.file <- "/path/to/C_glabrata_CBS138_current_chromosomes.fasta"
 denovo.list <-
   PrepareOrgAnno(
-    organism.code = "ko", # for species not in https://www.genome.jp/kegg/tables/br08606.html, use "ko"
+    organism.code = "ko", # to use KEGG information in emapper.out, set organism.code to "ko"
     emapper.out = emapper.file, tax.id = 5478, species = "Candida glabrata",
-    out.folder = "F:/dev/DEbPeak_related/CreateDB/tmp",
-    gtf.file = gtf.file
+    out.folder = "/path/to/CreateDB/tmp",
+    gtf.file = gtf.file,
+    fa.file = fa.file
   )
 }

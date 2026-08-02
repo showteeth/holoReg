@@ -1,5 +1,5 @@
 ---
-title: "DifferentialExpressionAnalysis"
+title: "Differential Expression Analysis"
 output: html_document
 ---
 
@@ -8,163 +8,196 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-Here, we will perform differential expression analysis based on `DESeq2` and `edgeR` to get differentially expressed genes (DEGs). With these DEGs, `DEbPeak` provides **six differents charts** to visualize these DEGs (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **GenePlot** and **DEHeatmap**).
+
+To perform differential expression analysis, `DEbPeak` (based on `DESeq2`) provides:
+
+* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ConductDESeq2`: a wrapper function, contains **loading local files to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**, **quality control (count matrix, samples)**, **principal component analysis (export genes according to loading (gene's contribution), visualize genes with larger loading, GO enrichment on genes with larger loading)**, **differential analysis**, and **functional enrichment analysis**. Use the count matrix file(s) and sample metadata as input. **The output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ExtractDA`: **extract the differential analysis results** (e.g. divide the results into "Up_regulated"/"Down_regulated"/"Not_regulated") and **update/change the significance thresholds used in `ConductDA`/`ConductDESeq2`** (useful to skip re-running `ConductDA` and `ConductDESeq2`).
+
+After the analysis, `DEbPeak` provides **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
 
 <hr />
 
-## Example data
-We will used the results output by [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) vignette.
+## Differential expression analysis
 
-```{r load_example}
+### Perform differential expression analysis
+
+Use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input:
+
+```{r ConductDA}
 # library
-suppressWarnings(suppressMessages(library(DESeq2)))
-suppressWarnings(suppressMessages(library(edgeR)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
-# load data
-load(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
+library(DEbPeak)
+# load the results
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.example.RData")
+
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+da.list <-
+  ConductDA(qcpca.res$daobj,
+    group.key = "condition", # column in qcpca.res$daobj contains sample group information
+    ref.group = "EGLWT", # control group
+    min.count = 10, # remove genes with counts smaller than 10
+    org.anno.list = mmu.anno.list, # species specific annotations
+    gene.type = "ENSEMBL", # gene ID type
+    signif = "pvalue", signif.threshold = 0.05, # pvalue < 0.05
+    l2fc.threshold = 1 # |log2 foldchange| > 1
+  )
+# check the parameter
+da.list$paras$l2fc.threshold
 ```
 
 <hr />
 
-## Differential Expression Analysis
-Before visualizing the DEGs, you should get DEGs first. To increase flexibility, `DEbPeak` is compatible with both `DESeq2` and `edgeR` results. We provides standard commands to get DEGs with both `DESeq2` and `edgeR`. 
+### Extract results and change parameters
 
-### DESeq2
-```{r degs_deseq2, warning=FALSE}
-# set control level
-dds$condition <- relevel(dds$condition, ref = "WT")
-# conduct differential expressed genes analysis
-dds <- DESeq(dds)
-# extract results
-dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-head(dds.results.ordered)
+Extract the differential analysis results and update/change the significance thresholds:
+```{r ExtractDA}
+da.extract <- ExtractDA(
+  da.list = da.list, signif = "pvalue", signif.threshold = 0.05, # pvalue < 0.05
+  l2fc.threshold = 0.3 # |log2 foldchange| > 0.3
+)
+# the differential analysis results: "Up_regulated"/"Down_regulated"/"Not_regulated"
+head(da.extract$da.df)
+# updated significance thresholds
+da.extract$da.list$paras$l2fc.threshold
 ```
+
+Besides, you can also manual change the significance thresholds:
+
+```{r changePara}
+da.list$paras$l2fc.threshold <- 0.3
+da.list$paras$l2fc.threshold
+```
+
+<div class="alert alert-success" role="alert">
+The downstream visualization and analysis (e.g. functional enrichment analysis) rely on the parameters stored in `da.list$paras` (simplify parameters), you can change these parameters via `ExtractDA` or manually.
+</div>
 
 <hr />
 
-### edgeR
-```{r degs_edger, warning=FALSE}
-snon.edgeR <- DGEList(counts = count.matrix, group = meta.info$condition)
-keep <- filterByExpr(snon.edgeR, min.count = 10)
-snon.edgeR <- snon.edgeR[keep, , keep.lib.sizes = FALSE]
-snon.edgeR <- calcNormFactors(snon.edgeR)
-snon.edgeR$samples$group <- relevel(snon.edgeR$samples$group, ref = "WT")
-design <- model.matrix(~ snon.edgeR$samples$group)
-snon.edgeR <- estimateDisp(snon.edgeR, design)
-fit <- glmQLFit(snon.edgeR, design)
-qlf <- glmQLFTest(fit, coef = 2)
-all.res <- topTags(qlf, n = nrow(snon.edgeR$counts))$table
-head(all.res)
+### All-in-one wrapper
+
+All-in-one analysis (from count matrix file to functional enrichment analysis):
+```{r ConductDESeq2}
+count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+# for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
+snon.res <- ConductDESeq2(
+  meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
+  group.key = "condition", ref.group = "EGLWT",
+  count.file = count.file, count.source = "htseq-count", # the source of count matrix
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/ConductDESeq2",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+)
+# returned list
+names(snon.res)
+```
+
+The structure of result folder:
+```{bash}
+tree /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/ConductDESeq2
 ```
 
 <hr />
 
 ## Visualization
-### VolcanoPlot
-```{r volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
-# VolcanoPlot for DESeq2
-VolcanoPlot(dds.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL
-)
 
-# VolcanoPlot for edgeR
-VolcanoPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green"), tick.trans = NULL
+### VolcanoPlot
+
+A volcano plot shows statistical significance (P value or adjusted P value) versus magnitude of change (log2 transformed fold change). It enables quick visual identification of genes with large fold changes that are also statistically significant. These may be the most biologically significant genes. In the following volcano plot, the most up-regulated genes are towards the right, the most down-regulated genes are towards the left, the most statistically significant genes are towards the top, the thresholds used to select significant genes are represented by horizontal and vertical dashed lines.
+
+```{r volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
+# prepare dataframe contains genes to highlight, the first column must be Gene
+label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+
+VolcanoPlot(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = label.df, # highlight genes
+  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
 ```
 
 <hr />
 
 ### ScatterPlot
+
+A scatter plot shows the normalized counts of genes in control group versus the normalized counts of genes in treatment group. Genes falling along the diagonal indicate similar expression levels from both groups. Genes above or below the diagonal mean higher or lower expression levels for the y-axis factor level relative to the x-axis factor level, respectively. When viewing the scatter plot overall, a closer clustering of all genes along the diagonal indicate two groups have highly similar expression patterns across all genes, while more spread of genes from the diagonal indicate less similar expression levels.
+
 ```{r ScatterPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# ScatterPlot for DESeq2
 ScatterPlot(
-  deobj = dds, deres = dds.results.ordered, group.key = "condition",
-  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# ScatterPlot for edgeR
-ScatterPlot(
-  deobj = snon.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = label.df, # highlight genes
+  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
 ```
 
 <hr />
 
 ### MAPlot
+
+A MA plot shows the relationship between log2 transformed fold change and mean average expression across both groups. Genes with extreme values along the y-axis represent the genes have highly differential expression levels (although, not necessarily differentially expressed). Typically, lower mean expression values have more variability (noise) in log2 transformed fold change than the higher expression values. This results in the shape of a sideways trumpet or funnel. The thresholds used to select significant genes are represented by horizontal dashed lines.
+
 ```{r MAPlot,warning=FALSE ,fig.height = 6, fig.width = 8, fig.align = "center"}
-# MAPlot for DESeq2
-MAPlot(dds.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# MAPlot for edgeR
-MAPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green")
+MAPlot(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = label.df, # highlight genes
+  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
 ```
 
 <hr />
 
 ### RankPlot
+
+A scatter plot shows the order of significant genes based on the log2 transformed fold change.
+
 ```{r RankPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# RankPlot for DESeq2
-RankPlot(dds.results.ordered,
-  signif = "pvalue", l2fc.threshold = 0.3, label.num = 2,
-  point.alpha = 0.8, label.color = c("purple", "green")
-)
-# RankPlot for edgeR
-RankPlot(all.res,
-  signif = "PValue", l2fc.threshold = 0.3, label.num = 2, point.alpha = 0.8,
-  label.color = c("purple", "green")
+RankPlot(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = label.df, # highlight genes
+  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  point.alpha = 0.8, # the transparency of points
+  label.color = c("purple", "green") # colors for up-regulated and down-regulated genes
 )
 ```
 
 <hr />
 
-### GenePlot
-```{r GenePlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
-# GenePlot for DESeq2
-GenePlot(
-  deobj = dds, deres = dds.results.ordered, group.key = "condition",
-  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
-  gene.num = 2, signif = "pvalue", l2fc.threshold = 0.3
-)
-# GenePlot for edgeR
-GenePlot(
-  deobj = snon.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", fill.color = c("red", "blue"), fill.alpha = 0.8,
-  gene.num = 2, signif = "PValue", l2fc.threshold = 0.3
-)
-```
+### FeatureBoxPlot
 
-<hr />
+A gene boxplot shows the gene expression level in control and treatment groups.
 
-### DEHeatmap
-```{r DEHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
-# DEHeatmap for DESeq2
-DEHeatmap(
-  deobj = dds, deres = dds.results.ordered, group.key = "condition",
-  ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3
-)
-# DEHeatmap for edgeR
-DEHeatmap(
-  deobj = snon.edgeR, deres = all.res, group.key = "condition",
-  ref.group = "WT", signif = "PValue", l2fc.threshold = 0.3
+```{r FeatureBoxPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
+# prepare dataframe contains genes to plot, the first column must be Gene
+feature.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
+# feature.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+FeatureBoxPlot(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  feature.df = feature.df, # genes to plot
+  feature.key = "SYMBOL" # column in da.list$AllResults or feature.df, use this instead of rownames(da.list$AllResults) as label
 )
 ```
 
 <hr />
 
-## Session info
-```{r session}
-sessionInfo()
+### DAHeatmap
+
+A Heatmap shows the overall expression profile of differentially expressed genes.
+
+```{r DAHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
+DAHeatmap(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  label.df = label.df, # highlight genes
+  label.key = "SYMBOL" # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+)
 ```
 
 <hr />

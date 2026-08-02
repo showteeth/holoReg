@@ -16,7 +16,7 @@ RNAbCA(
 )
 }
 \arguments{
-\item{rna.list}{Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+\item{rna.list}{Differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
 \item{chip.peak.res}{Dataframe contains peak annotation results of ChIP-seq data.}
@@ -32,7 +32,7 @@ up-regulated results, down-regulated results, and parameter list (required). Can
 \item{atac.merge.key}{Column name in \code{atac.peak.res} to perform integration. Before running, you'd better check the consistency between \code{rna.merge.key}, \code{chip.merge.key},
 \code{atac.merge.key}, make sure they are in same gene ID type. Default: NULL (use geneId).}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
+\item{peak.anno.key}{Peak location used to filter peaks, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All. Default: Promoter.}
 }
 \value{
 Dataframe contains integrated results. The results will contain eleven categories: UP, DOWN, ChIP, ATAC, UPbChIP, DOWNbChIP
@@ -48,7 +48,7 @@ mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.
 # ChIP-seq
 chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 chip.df <- GetConsensusPeak(peak.file = chip.file)
-chip.anno <- AnnoPeak(
+chip.anno <- PeakAnno(
   peak.df = chip.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )
@@ -69,7 +69,7 @@ rna.list <-
 # ATAC-seq data
 atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
 atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
-atac.peak.anno <- AnnoPeak(
+atac.peak.anno <- PeakAnno(
   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )

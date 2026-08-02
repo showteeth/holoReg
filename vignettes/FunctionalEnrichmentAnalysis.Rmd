@@ -8,55 +8,51 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-After DE analysis, functional enrichment analysis is often performed to interpret the results of RNA-seq. 
+
+After differential expression analysis, functional enrichment analysis is often performed to interpret the results of RNA-seq. 
 
 `DEbPeak` provides three kinds of functional enrichment analysis based on `clusterProfiler`:
 
-* Gene ontology (GO) analysis with DEGs 
-* Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway enrichment analysis with DEGs
-* Gene Set Enrichment Analysis (GSEA)
-
-<hr />
-
-## Example data
-We will used the results output by "Quality Control" vignette.
-
-```{r load_example}
-# library
-suppressWarnings(suppressMessages(library(DESeq2)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
-# load data
-load(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
-```
-
-<hr />
-
-## Differential Expression Analysis
-We will use `DESeq2` as example:
-```{r degs_deseq2, warning=FALSE}
-# set control level
-dds$condition <- relevel(dds$condition, ref = "WT")
-# conduct differential expressed genes analysis
-dds <- DESeq(dds)
-# extract results
-dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-head(dds.results.ordered)
-```
+* Gene ontology (GO) analysis with differentially expressed genes (DEGs). 
+* Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway enrichment analysis with DEGs.
+* Gene Set Enrichment Analysis (GSEA) with all genes.
 
 <hr />
 
 ## GO enrichment
+
 ```{r go, message=FALSE, warning=FALSE}
+# library
+library(DEbPeak)
+# load the results
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.example.RData")
+
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # save results to working directory
-# ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "GO")
-all.go.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "GO", str.width = 50, save = F)
+# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+#           org.anno.list = mmu.anno.list, # species specific annotations
+#           gene.key = "ENTREZID", # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+#           enrich.type = "GO", # enrichment type
+#           save = TRUE # save results
+# )
+# return list
+all.go.results <- ConductFE(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  org.anno.list = mmu.anno.list, # species specific annotations
+  gene.key = "ENTREZID", # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+  enrich.type = "GO" # enrichment type
+)
 ```
 
 ### Up regulated genes
+
 #### Overview
+
 ```{r go_up_overview, warning=FALSE}
-up.go.res <- all.go.results[["UP"]][["GO"]]
+up.go.res <- all.go.results[["Up"]][["GO"]]
 up.go.res.table <- up.go.res[["table"]]
 head(up.go.res.table)
 ```
@@ -64,6 +60,7 @@ head(up.go.res.table)
 <hr />
 
 #### Visualization
+
 ```{r go_up_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
 up.go.res[["plot"]]
 ```
@@ -71,16 +68,17 @@ up.go.res[["plot"]]
 <hr />
 
 #### Visualize selected terms
+
 Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r go_up_select}
 # get all go results
-all.up.go.fe.res <- all.go.results$UP$GO$table
+all.up.go.fe.res <- all.go.results$Up$GO$table
 # extract MF
 up.go.mf.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "MF", ]
 # select terms to plot
-up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0017016", "GO:0031267", "GO:0017048", "GO:0005085", "GO:0005088"), ]
+up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0015631", "GO:0003712", "GO:0003713", "GO:0008017", "GO:0140297"), ]
 ```
 
 Create bar plot:
@@ -98,9 +96,11 @@ EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), plot.typ
 <hr />
 
 ### Down regulated genes
+
 #### Overview
+
 ```{r go_down_overview, warning=FALSE}
-down.go.res <- all.go.results[["DOWN"]][["GO"]]
+down.go.res <- all.go.results[["Down"]][["GO"]]
 down.go.res.table <- down.go.res[["table"]]
 head(down.go.res.table)
 ```
@@ -108,6 +108,7 @@ head(down.go.res.table)
 <hr />
 
 #### Visualization
+
 ```{r go_down_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
 down.go.res[["plot"]]
 ```
@@ -115,16 +116,17 @@ down.go.res[["plot"]]
 <hr />
 
 #### Visualize selected terms
+
 Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r go_down_select}
 # get all go results
-all.down.go.fe.res <- all.go.results$DOWN$GO$table
+all.down.go.fe.res <- all.go.results$Down$GO$table
 # extract MF
 down.go.cc.fe.res <- all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY == "CC", ]
 # select terms to plot
-down.go.cc.selected <- down.go.cc.fe.res[down.go.cc.fe.res$ID %in% c("GO:0005604"), ]
+down.go.cc.selected <- down.go.cc.fe.res[1:5, ]
 ```
 
 Create bar plot:
@@ -142,16 +144,36 @@ EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.t
 <hr />
 
 ## KEGG enrichment
+
+<div class="alert alert-success" role="alert">
+For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For example, the genes of [mouse-related terms](https://rest.kegg.jp/link/mmu/pathway) are ENTREZID, then you should set \code{gene.key} to ENTREZID (if not, skip KEGG).
+</div>
+
 ```{r kegg, message=FALSE, warning=FALSE}
 # save results to working directory
-# ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3,enrich.type = "KEGG")
-all.kegg.results <- ConductFE(deres = dds.results.ordered, signif = "pvalue", l2fc.threshold = 0.3, enrich.type = "KEGG", str.width = 50, save = F)
+# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+#           org.anno.list = mmu.anno.list, # species specific annotations
+#           gene.key = "ENTREZID", # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+#           enrich.type = "KEGG", # enrichment type
+#           save = TRUE # save results
+# )
+# return list
+all.kegg.results <- ConductFE(
+  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  org.anno.list = mmu.anno.list, # species specific annotations
+  gene.key = "ENTREZID", # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.type = "ENTREZID", # gene ID type corresponding to gene.key
+  enrich.type = "KEGG" # enrichment type
+)
 ```
 
 ### Up regulated genes
+
 #### Overview
+
 ```{r kegg_up_overview, warning=FALSE}
-up.kegg.res <- all.kegg.results[["UP"]][["KEGG"]]
+up.kegg.res <- all.kegg.results[["Up"]][["KEGG"]]
 up.kegg.res.table <- up.kegg.res[["table"]]
 head(up.kegg.res.table)
 ```
@@ -159,6 +181,7 @@ head(up.kegg.res.table)
 <hr />
 
 #### Visualization
+
 ```{r kegg_up_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
 up.kegg.res[["plot"]]
 ```
@@ -166,14 +189,15 @@ up.kegg.res[["plot"]]
 <hr />
 
 #### Visualize selected terms
+
 Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r kegg_up_select}
 # get all kegg results
-all.up.kegg.fe.res <- all.kegg.results$UP$KEGG$table
+all.up.kegg.fe.res <- all.kegg.results$Up$KEGG$table
 # select terms to plot
-up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04911", "mmu04024"), ]
+up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04723", "mmu04520", "mmu04519", "mmu04015", "mmu04720"), ]
 ```
 
 Create bar plot:
@@ -191,9 +215,11 @@ EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"), plot.type
 <hr />
 
 ### Down regulated genes
+
 #### Overview
+
 ```{r kegg_down_overview, warning=FALSE}
-down.kegg.res <- all.kegg.results[["DOWN"]][["KEGG"]]
+down.kegg.res <- all.kegg.results[["Down"]][["KEGG"]]
 down.kegg.res.table <- down.kegg.res[["table"]]
 head(down.kegg.res.table)
 ```
@@ -201,6 +227,7 @@ head(down.kegg.res.table)
 <hr />
 
 #### Visualization
+
 ```{r kegg_down_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
 down.kegg.res[["plot"]]
 ```
@@ -208,14 +235,15 @@ down.kegg.res[["plot"]]
 <hr />
 
 #### Visualize selected terms
+
 Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r kegg_down_select}
 # get all kegg results
-all.down.kegg.fe.res <- all.kegg.results$DOWN$KEGG$table
+all.down.kegg.fe.res <- all.kegg.results$Down$KEGG$table
 # select terms to plot
-down.kegg.selected <- all.down.kegg.fe.res
+down.kegg.selected <- all.down.kegg.fe.res[1:5, ]
 ```
 
 Create bar plot:
@@ -233,6 +261,7 @@ EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"), plot.ty
 <hr />
 
 ## GSEA
+
 Gene Set Enrichment Analysis (GSEA) is a computational method that determines whether an a priori defined set of genes shows statistically significant, concordant differences between two biological states(e.g. phenotypes). **Different from GO and KEGG based on DEGs, GSEA is based on whole gene expression matrix without prior gene filtering**.
 
 While GSEA requires priori defined set of genes, for human, we can download gmt file from [MSigDB](http://www.gsea-msigdb.org/gsea/downloads.jsp), for other species, we can obtain gene sets via [msigdbr](https://igordot.github.io/msigdbr/reference/msigdbr.html).
@@ -241,23 +270,39 @@ While GSEA requires priori defined set of genes, for human, we can download gmt 
 ```{r msigdbr, warning=FALSE}
 library(msigdbr)
 # list all possible species
-msigdbr_species()
-# create gene sets
-m_t2g <- msigdbr(species = "Mus musculus", category = "C5", subcategory = "BP") %>%
+msigdbr::msigdbr_species()
+# create gene sets: the gene ID type is ENTREZID
+m_t2g <- msigdbr::msigdbr(species = "Mus musculus") %>%
   dplyr::select(gs_name, entrez_gene)
+# m_t2g <- msigdbr::msigdbr(species = "Mus musculus") %>%
+#   dplyr::select(gs_name, ncbi_gene) # for new version
+
+# check the gene ID type
 head(m_t2g)
 ```
 
 <hr />
 
-### GSEA
+### Perform GSEA
+
+<div class="alert alert-success" role="alert">
+GSEA requires that the gene ID type of gene sets and differential analysis results be consistent. `ConductGSEA` provides `gene.key` parameter to select the appropriate gene column in `da.list$AllResults`.
+</div>
+
 ```{r conduct_gsea, message=FALSE, warning=FALSE}
-gsea.results <- ConductGSEA(deres = dds.results.ordered, gmt.file = NULL, gene.sets = m_t2g, save = F)
+gsea.results <- ConductGSEA(
+  da.list = da.list, gene.sets = m_t2g, # dataframe contains gene sets
+  gene.key = "ENTREZID", # column in da.list$AllResults that matches the gene ID type of gene.sets
+  pvalue = 0.05, # significance threshold
+  save = FALSE, # return list contains results
+  seed = TRUE # additional parameter for GSEA, make result reproducible
+)
 ```
 
 <hr />
 
 ### Overview
+
 ```{r gsea_overview, warning=FALSE}
 gsea.results.table <- gsea.results[["table"]]
 head(gsea.results.table)
@@ -266,16 +311,9 @@ head(gsea.results.table)
 <hr />
 
 ### Visualization
+
 ```{r gsea_plot, fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
-# empty GSEA results, do not visualize
-# VisGSEA(gsea.res = gsea.results$gsea, gs.id = c(1,2))
-```
-
-<hr />
-
-## Session info
-```{r session}
-sessionInfo()
+GSEAPlot(gsea.res = gsea.results$gsea, gs.id = c("GOBP_RESPONSE_TO_CHEMOKINE", "GOBP_EPITHELIAL_CELL_PROLIFERATION"))
 ```
 
 <hr />

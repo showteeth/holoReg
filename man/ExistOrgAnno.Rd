@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrepareOrganismAnnotation.R
 \name{ExistOrgAnno}
 \alias{ExistOrgAnno}
-\title{Extract Existing Annotations of Non-model Organism from AnnotationHub.}
+\title{Extract Existing Organism Annotations (OrgDB, TxDb, BSgenome) from AnnotationHub/Bioconductor.}
 \usage{
 ExistOrgAnno(species = NULL, tax.id = NULL, BioC.maintain = TRUE)
 }
@@ -15,10 +15,10 @@ When \code{species} and \code{tax.id} are NULL, output all available annotation 
 \item{BioC.maintain}{Logical value, whether to remove non-Bioconductor-maintained annotation resources. Default: TRUE.}
 }
 \value{
-List contains OrgDB and TxDb.
+List contains OrgDB, TxDb, and BSgenome.
 }
 \description{
-Extract Existing Annotations of Non-model Organism from AnnotationHub.
+Extract Existing Organism Annotations (OrgDB, TxDb, BSgenome) from AnnotationHub/Bioconductor.
 }
 \examples{
 # get all available annotation resources

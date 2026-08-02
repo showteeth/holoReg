@@ -2,22 +2,22 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{OutlierDetection}
 \alias{OutlierDetection}
-\title{Detect Outlier with Robust PCA}
+\title{Detect Outlier with Robust PCA.}
 \usage{
 OutlierDetection(
-  deobj,
-  var.genes = NULL,
+  daobj,
+  var.feature.num = NULL,
   remove.sample = NULL,
   transform.method = c("rlog", "vst", "ntd"),
   rpca.method = c("PcaGrid", "PcaHubert"),
-  k = 2,
+  rpca.pc.num = 2,
   ...
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
-\item{var.genes}{Select genes with larger variance for PCA analysis. Default: all genes.}
+\item{var.feature.num}{The number of features with larger variance for PCA. Default: NULL (all features).}
 
 \item{remove.sample}{Sample(s) to remove. Default: NULL.}
 
@@ -25,7 +25,7 @@ OutlierDetection(
 
 \item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.}
 
-\item{k}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.}
+\item{rpca.pc.num}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.}
 
 \item{...}{Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.}
 }
@@ -33,7 +33,7 @@ OutlierDetection(
 List contains detected outliers and a ggplot2 object.
 }
 \description{
-Detect Outlier with Robust PCA
+Detect Outlier with Robust PCA.
 }
 \examples{
 library(DESeq2)
@@ -46,7 +46,7 @@ snon.dds <- Load2DDS(
 )
 keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 snon.dds <- snon.dds[keep.genes, ]
-outlier.res <- OutlierDetection(deobj = snon.dds, var.genes = NULL, transform.method = "rlog")
+outlier.res <- OutlierDetection(daobj = snon.dds, var.feature.num = NULL, transform.method = "rlog")
 outlier.res$outlier
 outlier.res$plot
 }

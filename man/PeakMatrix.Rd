@@ -22,37 +22,38 @@ PeakMatrix(
 )
 }
 \arguments{
-\item{meta.file}{Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
-peak count matrix file. Should be tab-separated.}
+\item{meta.file}{Sample metadata contains peak-related information (\code{count.matrix} is FALSE, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller) or
+peak count matrix file (\code{count.matrix} is TRUE, should contain columns representing chr, start, end, sample1.count, samplexxx.count). Should be tab-separated.}
 
-\item{org.anno.list}{List contains TxDb, OrgDB. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.}
+\item{org.anno.list}{List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{count.matrix}{Logical value, whether the \code{meta.file} is a count matrix file. Default: FALSE.}
 
-\item{min.overlap}{Only include peaks in at least this many peaksets in the main binding matrix. Default: 2.
-Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE.}
+\item{min.overlap}{Only include peaks in at least this many peaksets in the main binding matrix.
+Parameter of \code{\link{dba}}. Used when \code{count.matrix} is FALSE. Default: 2.}
 
-\item{summits}{If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
-with the value of summits indicating how many base pairs to include upstream and downstream of the
+\item{summits}{If the value of \code{summits} is TRUE (or 0), the summits will be calculated but the peaksets will be unaffected.
+If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
+with the value of \code{summits} indicating how many base pairs to include upstream and downstream of the
 summit (so all consensus peaks will be of the same width, namely \code{2 * summits + 1}).
-Default: 200. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.}
+Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: 200.}
 
 \item{use.summarizeOverlaps}{Logical value, indicating that \code{\link{summarizeOverlaps}} should be used for counting
-instead of the built-in counting code. Default: TRUE. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.}
+instead of the built-in counting code. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: TRUE.}
 
-\item{filter}{Filter intervals with low read counts based on RPKM values. Default: 1.
-Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.}
+\item{filter}{Filter intervals with low read counts based on RPKM values.
+Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: 1.}
 
-\item{blacklist}{Species-specific abnormal regions to be removed. Choose from "DBA_BLACKLIST_HG19", "DBA_BLACKLIST_HG38", "DBA_BLACKLIST_GRCH37",
-"DBA_BLACKLIST_GRCH38", "DBA_BLACKLIST_MM9", "DBA_BLACKLIST_MM10", "DBA_BLACKLIST_CE10", "DBA_BLACKLIST_CE11", "DBA_BLACKLIST_DM3", "DBA_BLACKLIST_DM6",
-TRUE (auto-detection genome), a GRanges object containing the blacklisted regions. Default:TRUE.
-Parameter of \code{\link{dba.blacklist}}. Used when \code{count.matrix} is FALSE.}
+\item{blacklist}{Species-specific abnormal regions to be removed. If TRUE, automatically detect the genome based on bam files and apply a available blacklist
+(DBA_BLACKLIST_HG19, DBA_BLACKLIST_HG38, DBA_BLACKLIST_GRCH37, DBA_BLACKLIST_GRCH38, DBA_BLACKLIST_MM9, DBA_BLACKLIST_MM10, DBA_BLACKLIST_CE10, DBA_BLACKLIST_CE11, DBA_BLACKLIST_DM3, DBA_BLACKLIST_DM6).
+\code{blacklist} can also be a GRanges object containing the blacklisted regions or one of the above available blacklists (e.g. `blacklist = DiffBind::DBA_BLACKLIST_CE10`). If NULL, skip removing.
+Parameter of \code{\link{dba.blacklist}}. Used when \code{count.matrix} is FALSE. Default: TRUE.}
 
 \item{sub.control}{Logical value, whether Control read counts are subtracted for each site in each sample.
-Default: TRUE. Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE.}
+Parameter of \code{\link{dba.count}}. Used when \code{count.matrix} is FALSE. Default: TRUE.}
 
 \item{used.cols}{Used columns used to create sample metadata. If specified, sampleID should be placed first.
-Default: c("SampleID", "Condition"). Used when \code{count.matrix} is FALSE.}
+Used when \code{count.matrix} is FALSE. Default: c("SampleID", "Condition").}
 
 \item{out.folder}{Output folder to save created count matrix and sample metadata. Default: NULL (current working directory).}
 

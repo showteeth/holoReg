@@ -23,7 +23,7 @@ Load2DDS(
 (for count matrix file from featureCounts, delete the command line starting with #).
 If provided, use this instead of \code{count.folder}. Default: NULL.}
 
-\item{count.folder}{Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
+\item{count.folder}{Folder contains count matrix file of every sample. The names of count matrix file should be consistent with rownames of \code{meta.file}.
 Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.}
 
 \item{count.source}{The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.}

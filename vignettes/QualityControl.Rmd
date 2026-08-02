@@ -1,5 +1,5 @@
 ---
-title: "QualityControl"
+title: "Quality Control"
 output: html_document
 ---
 
@@ -8,117 +8,186 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
+
 `DEbPeak` provides two aspects of Quality Control (QC):
 
 * **QC on count matrix**: 
-  - Proportion of genes detected in different samples under **different CPM thresholds**
-  - The **saturation of the number of genes detected**.
+  - Proportion of genes detected under different CPM thresholds.
+  - Sequencing saturation analysis.
 * **QC on samples**: 
-  - **Euclidean distance** and **pearson correlation coefficient** of samples across different conditions
-  - **sample similarity** on selected principal components (**check batch information and conduct batch correction**)
-  - **outlier detection** with robust PCA
+  - Sample-to-sample distances and pearson correlation coefficients.
+  - Principal component analysis (PCA) (**check batch information and conduct batch correction**).
+  - [Outlier detection with robust PCA]((https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-020-03608-0)).
 
 <hr />
 
-## Example data
-The data used here are RNA-seq data of the external granule layer in the cerebellum of control and conditional SnoN knockout mice, the raw data are stored in [GSE120279](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120279), they are used in [Robust principal component analysis for accurate outlier sample detection in RNA-seq data](https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-020-03608-0).
+## Prepare DESeqDataSet
 
-First, we create `DESeqDataSet` object with above dataset:
-```{r loadData, warning=FALSE}
-suppressWarnings(suppressMessages(library(DESeq2)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
+`DEbPeak` provides two ways to load count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html):
+
+* [ParseGEO](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load GEO datasets.
+* `Load2DDS` is used to load local datasets.
+
+### GEO
+
+```{r parseGEO, eval=FALSE}
+library(DEbPeak)
+
+# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+GSE120279.meta <- ExtractGEOMeta(acce = "GSE120279", timeout = 3600)
+# process the metadata: get geo_accession and condition
+GSE120279.meta.used <- GSE120279.meta[, c("geo_accession", "title")]
+GSE120279.meta.used$condition <- gsub(pattern = "[0-9]$", replacement = "", x = GSE120279.meta.used$title)
+GSE120279.meta.used <- GSE120279.meta.used[GSE120279.meta.used$condition %in% c("EGLWT", "EGLKO"), ]
+# important !!! set the rownames of metadata to geo_accession
+rownames(GSE120279.meta.used) <- GSE120279.meta.used$geo_accession
+
+GSE120279.dds <- ParseGEO(
+  acce = "GSE120279",
+  load2R = TRUE, # load the count matrix to DESeqDataSet
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1, # specify the index of used supplementary file
+  meta.data = GSE120279.meta.used, # provide the above metadata
+  fmu = "condition" # the group key
+)
+colnames(GSE120279.dds) <- gsub(pattern = "EGL", replacement = "", x = GSE120279.meta.used$title)
+```
+
+The detailed usage of `ParseGEO` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
+
+<hr />
+
+### Count matrix file
+
+```{r load_local, eval=FALSE}
 count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
 meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-count.matrix <- read.table(file = count.file, header = T, sep = "\t")
-head(count.matrix)
-meta.info <- read.table(file = meta.file, header = T)
-head(meta.info)
-dds <- DESeq2::DESeqDataSetFromMatrix(countData = count.matrix, colData = meta.info, design = ~condition)
-dds
+snon.dds <- Load2DDS(
+  meta.file = meta.file, # sample metadata
+  group.key = "condition", # column in meta.file contains sample group information
+  count.file = count.file, # single file contains count matrix of all samples
+  count.folder = NULL, # folder contains count matrix file of every sample
+  return.dds = TRUE
+)
+snon.dds
 ```
 
 <hr />
-  
+
 ## QC on count matrix
-### CPM threshold
+
+### Genes detected
+
 This plot shows proportion of genes detected in different samples at different CPM thresholds. Theoretically, all samples should be similarly distributed, so as to avoid false positive results obtained from detection problems.
 ```{r qc_counts_cpm, warning=FALSE,fig.height = 5, fig.width = 7, fig.align = "center"}
-CountQC(deobj = dds, group.key = "condition", type = "cpm")
+# load example data
+GSE120279.dds <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.dds.rds")
+
+CountQC(daobj = GSE120279.dds, group.key = "condition", type = "cpm")
 ```
 
 <hr />
 
-### sequencing saturation
+### Sequencing saturation
+
 This plot shows the proportion of genes detected at different sequencing depths. If the proportion is too low, it indicates that many genes are not detected and therefore some important information may be missing, and increasing the sequencing volume can effectively solve this problem.
 ```{r qc_counts_saturation, warning=FALSE,fig.height = 5, fig.width = 7, fig.align = "center"}
-CountQC(deobj = dds, group.key = "condition", type = "saturation")
+CountQC(daobj = GSE120279.dds, group.key = "condition", type = "saturation")
 ```
 
 <hr />
 
 ## QC on samples
+
 QC on samples including four aspects:
 
 * Euclidean distance and pearson correlation coefficient: sample similarity on **the entire transcriptome**.
 * PCA: sample similarity on **selected principal components**.
-* outlier detection with robust PCA
-* batch correction
+* Outlier detection with robust PCA
+* Batch correction
 
 ### Euclidean distance and pearson correlation coefficient
+
 ```{r qc_samples_sr, warning=FALSE,fig.height = 5, fig.width = 14, fig.align = "center"}
-SampleRelation(deobj = dds, transform.method = "rlog", anno.key = "condition")
+# remove genes with counts smaller than 10
+keep.genes <- rowSums(DESeq2::counts(GSE120279.dds, normalized = FALSE)) >= 10
+GSE120279.dds <- GSE120279.dds[keep.genes, ]
+SampleQC(daobj = GSE120279.dds, transform.method = "rlog", group.key = "condition")
 ```
 
 <hr />
 
 ### PCA
+
 ```{r qc_samples_pca, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
-qc.pca.res <- PCA(deobj = dds, transform.method = "rlog")
-PCAtools::biplot(qc.pca.res, x = "PC1", y = "PC2", colby = "condition", legendPosition = "bottom")
+qc.pca.res <- PCA(daobj = GSE120279.dds, transform.method = "rlog")
+```
+
+`SCREE plot` (help to select the useful PCs):
+* the `bar` shows the explained variance of every PC.
+* the `line` shows the cumulative explained variance (the `explain.threshold` is the cumulative explained variance).
+
+```{r qc_samples_pca_scree, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
+# visualize the PCA results
+qc.pca.plots <- PCAPlot(qc.pca.res, group.key = "condition", loading.num = 1)
+qc.pca.plots$scree
+```
+
+`biplot` (simultaneously display sample similarity and the top contributing features):
+* use `loading.num` to control the number of top contributing features.
+
+```{r qc_samples_pca_biplot, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
+qc.pca.plots$biplot
+```
+
+`PC pairs plot` (sample similarity under different PC combinations):
+* use `pair.pc` to show the number of PCs used. 
+
+```{r qc_samples_pca_pairs, warning=FALSE,fig.height = 12, fig.width = 12, fig.align = "center"}
+qc.pca.plots$pairs
 ```
 
 <hr />
 
-### outlier detection with robust PCA
+### Outlier detection
+
 ```{r qc_samples_outlier, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
-outlier.res <- OutlierDetection(deobj = dds, var.genes = NULL, transform.method = "rlog")
+outlier.res <- OutlierDetection(daobj = GSE120279.dds, transform.method = "rlog")
+# vector contains outlier samples
 outlier.res$outlier
+# plot shows the outlier samples
 outlier.res$plot
+
+# remove outlier samples
+valid.sample <- setdiff(colnames(GSE120279.dds), outlier.res$outlier)
+GSE120279.dds <- GSE120279.dds[, valid.sample]
+GSE120279.dds
 ```
 
-For batch correction and outlier detection, you can use the following codes:
+To use PCA for quality control (batch correction and outlier detection), `DEbPeak` provides a wrapper function `QCPCA`:
+
+```{r qc_samples_outlier_qcpca, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
+# outlier detection
+qcpca.res <- QCPCA(
+  daobj = GSE120279.dds, group.key = "condition", transform.method = "rlog",
+  outlier.detection = TRUE, # perform outlier detection
+  rpca.method = "PcaGrid", min.count = 10 # remove genes with count smaller than 10
+)
+# with the outlier samples removed
+qcpca.res$daobj
+```
+
+Demo for batch correction:
 ```{r qc_samples_box, warning=FALSE,eval=FALSE}
-# batch effect correction
-# this is a demo scripts
+# batch effect correction -- this is a demo
 batch.res <- QCPCA(
-  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog", batch = "cell",
-  colby = "dex", outlier.detection = F
+  daobj = dds, transform.method = "rlog",
+  raw.daobj = raw.dds, # dds without filtering
+  batch = "cell", # column contains batch information and perform batch correction
+  group.key = "condition", # column contains sample group information
+  outlier.detection = FALSE # skip outlier detection
 )
 batch.res$plot
-# outlier detection
-outlier.res <- QCPCA(
-  deobj = dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = T, rpca.method = "PcaGrid"
-)
-outlier.res$plot
-# the final dds
-dds <- outlier.res$deobj # or outlier.res$plot
-```
-
-<hr />
-
-## Save results
-Save results for downstream analysis:
-```{r save_image}
-save.image(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
-```
-
-
-<hr />
-
-## Session info
-```{r session}
-sessionInfo()
 ```
 
 <hr />

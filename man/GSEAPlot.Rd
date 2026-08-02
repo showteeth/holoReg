@@ -30,17 +30,17 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 # quality control on count matrix
-CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 # quality control on sample
-SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 # PCA, outlier detection, and batch correction
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 # differential analysis
-da.list <- ConductDA(pca.list$deobj,
+da.list <- ConductDA(pca.list$daobj,
   ref.group = "WT", min.count = 10,
   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3

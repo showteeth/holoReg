@@ -5,7 +5,7 @@
 \title{Conduct Differential Analysis with DESeq2.}
 \usage{
 ConductDA(
-  deobj,
+  daobj,
   group.key = NULL,
   ref.group = NULL,
   min.count = 10,
@@ -21,9 +21,9 @@ ConductDA(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
-\item{group.key}{Column represents sample group information. Default: NULL (infer from the design of \code{deobj}).}
+\item{group.key}{Column represents sample group information. Default: NULL (infer from the design of \code{daobj}).}
 
 \item{ref.group}{Reference group name. When set NULL, select first element of groups. Default: NULL.}
 
@@ -33,14 +33,15 @@ ConductDA(
 
 \item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used for gene ID conversion. Default: NULL (skip gene ID conversion).}
 
-\item{gene.type}{The gene name type of count matrix in \code{deobj}. Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+\item{gene.type}{The gene name type of count matrix in \code{daobj}. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+Used for gene ID conversion. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: "ENSEMBL".}
 
 \item{target.gene.type}{Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
-Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
+\item{peak.anno.key}{Peak location used to filter the differential analysis results, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+Used when \code{data.type} is ChIP, ATAC. Default: Promoter.}
 
 \item{signif}{Significance criterion, chosen from padj, pvalue. Default: padj.}
 
@@ -49,7 +50,7 @@ Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
 \item{l2fc.threshold}{Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.}
 }
 \value{
-List contains deobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
+List contains daobj, all differential analysis results, significant differential analysis results, up-regulated results, down-regulated results, and parameter list.
 }
 \description{
 Conduct Differential Analysis with DESeq2.
@@ -65,17 +66,17 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 # quality control on count matrix
-CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 # quality control on sample
-SampleQC(deobj = snon.dds, transform.method = "rlog", anno.key = "condition")
+SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
 # PCA, outlier detection, and batch correction
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 # differential analysis
-da.list <- ConductDA(pca.list$deobj,
+da.list <- ConductDA(pca.list$daobj,
   ref.group = "WT", min.count = 10,
   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3

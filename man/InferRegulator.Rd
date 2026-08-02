@@ -2,13 +2,13 @@
 % Please edit documentation in R/InferRegulator.R
 \name{InferRegulator}
 \alias{InferRegulator}
-\title{Identify TFs from Gene Expression Reults.}
+\title{Identify TFs from Gene Expression Results.}
 \usage{
 InferRegulator(
   genes,
-  control.genes,
+  org.anno.list = NULL,
+  control.genes = NULL,
   method = c("ChEA3", "BART2", "TFEA.ChIP"),
-  species = c("Human", "Mouse"),
   projet.name = NULL,
   library = c("meanRank", "topRank", "GTEx", "ReMap", "Enrichr", "ENCODE", "ARCHS4",
     "Literature"),
@@ -17,33 +17,32 @@ InferRegulator(
 )
 }
 \arguments{
-\item{genes}{Input genes, can be a set of differentially expressed genes. When \code{method} is "ChEA3" or "BART2",
-the genes should be SYMBOL of human or mouse. When \code{method} is "TFEA.ChIP", the genes can be
-SYMBOL/ENSEMBL/ENTREZ of human.}
+\item{genes}{Input genes, can be a set of differentially expressed genes. When \code{method} is ChEA3/BART2,
+the genes should be human/mouse genes (if not SYMBOL, automatically convert to SYMBOL). When \code{method} is TFEA.ChIP, the genes should be
+human genes (if not ENTREZID, automatically convert to ENTREZID).}
 
-\item{control.genes}{Input genes of human, can be a set of non-differentially expressed genes.
-Used when \code{method} is "TFEA.ChIP".}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Required when \code{method} is ChEA3/BART2. Default: NULL.}
 
-\item{method}{The method used to identify TFs, choose from "ChEA3", "BART2", "TFEA.ChIP". Default: "ChEA3".}
+\item{control.genes}{Human genes (if not ENTREZID, automatically convert to ENTREZID) as control set, can be a set of non-differentially expressed genes.
+Required when \code{method} is TFEA.ChIP. Default: NULL.}
 
-\item{species}{The species of input gene set. Choose from "Human" and "Mouse" when \code{method} is "ChEA3" or "BART2",
-"Human" when \code{method} is "TFEA.ChIP". Default: "Human".}
+\item{method}{The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP. Default: ChEA3.}
 
-\item{projet.name}{The name of the project used as Query Name. Default: NULL (DEbPeak).}
+\item{projet.name}{The name of the project. Default: NULL (DEbPeak).}
 
-\item{library}{The output library type, choose from "meanRank", "topRank", "GTEx", "ReMap",
-"Enrichr", "ENCODE", "ARCHS4", "Literature". Used when \code{method} is "ChEA3". Default: "meanRank".}
+\item{library}{The output library type, chosen from meanRank, topRank, GTEx, ReMap,
+Enrichr, ENCODE, ARCHS4, Literature. Used when \code{method} is ChEA3. Default: meanRank.}
 
-\item{bart2.path}{BART2 path. Default: NULL (conduct automatic detection).}
+\item{bart2.path}{BART2 path. Used when \code{method} is BART2. Default: NULL (conduct automatic detection).}
 
-\item{filter.threshold}{The threshold used to filter the results. When \code{method} is "ChEA3", filter on Score column.
-When \code{method} is "BART2", filter on pvalue column. When \code{method} is "TFEA.ChIP", filter on pVal column.}
+\item{filter.threshold}{The threshold used to filter the results. When \code{method} is ChEA3, filter on Score column.
+When \code{method} is BART2, filter on pvalue column. When \code{method} is TFEA.ChIP, filter on pVal column. Default: NULL.}
 }
 \value{
 Dataframe contains identified TFs.
 }
 \description{
-Identify TFs from Gene Expression Reults.
+Identify TFs from Gene Expression Results.
 }
 \examples{
 # library(DEbPeak)

@@ -7,7 +7,7 @@
 DiffPeakPie(da.list)
 }
 \arguments{
-\item{da.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+\item{da.list}{List contains daobj, all differential analysis results (required), significant differential analysis results,
 up-regulated results, down-regulated results, and parameter list (required).
 Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 }

@@ -5,23 +5,23 @@
 \title{Calculate PCA.}
 \usage{
 PCA(
-  deobj,
-  var.genes = NULL,
+  daobj,
+  var.feature.num = NULL,
   remove.sample = NULL,
   transform.method = c("rlog", "vst", "ntd")
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
-\item{var.genes}{Select genes with larger variance for PCA analysis. Default value is NULL, using all genes.}
+\item{var.feature.num}{The number of features with larger variance for PCA. Default: NULL (all features).}
 
 \item{remove.sample}{Sample(s) to remove. Default: NULL.}
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
 }
 \value{
-List suitable for PCAtools.
+List contains rotated, loadings, variance, sdev, metadata, xvars, yvars, components.
 }
 \description{
 Calculate PCA.
@@ -37,5 +37,5 @@ snon.dds <- Load2DDS(
 )
 keep.genes <- rowSums(DESeq2::counts(snon.dds, normalized = FALSE)) >= 10
 snon.dds <- snon.dds[keep.genes, ]
-pca.res <- PCA(deobj = snon.dds, transform.method = "rlog")
+pca.res <- PCA(daobj = snon.dds, transform.method = "rlog")
 }

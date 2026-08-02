@@ -13,7 +13,7 @@ ProcessEnhancer(
 )
 }
 \arguments{
-\item{peak.list}{List contains deobj, all differential analysis results (required), significant differential analysis results,
+\item{peak.list}{List contains daobj, all differential analysis results (required), significant differential analysis results,
 up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
 \item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
@@ -22,7 +22,7 @@ up-regulated results, down-regulated results, and parameter list (required). Can
 
 \item{dis.threshold}{Distance threshold to identify nearby gene. Default: 250000.}
 
-\item{n.cores}{The number of cores to be used. Default:1.}
+\item{n.cores}{The number of cores to be used. Default: 1.}
 }
 \value{
 Dataframe contains differential peaks and their near genes.
@@ -43,18 +43,18 @@ enhancer.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 # quality control on count matrix
-CountQC(deobj = enhancer.dds, group.key = "Condition", type = "cpm")
-CountQC(deobj = enhancer.dds, group.key = "Condition", type = "saturation")
+CountQC(daobj = enhancer.dds, group.key = "Condition", type = "cpm")
+CountQC(daobj = enhancer.dds, group.key = "Condition", type = "saturation")
 # quality control on sample
-SampleQC(deobj = enhancer.dds, transform.method = "rlog", anno.key = "Condition")
+SampleQC(daobj = enhancer.dds, transform.method = "rlog", group.key = "Condition")
 # PCA, outlier detection, and batch correction
 pca.list <- QCPCA(
-  deobj = enhancer.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "Condition"
+  daobj = enhancer.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "Condition"
 )
 # differential analysis
 peak.list <-
-  ConductDA(pca.list$deobj,
+  ConductDA(pca.list$daobj,
     group.key = "Condition", ref.group = "SHAM", min.count = 0,
     data.type = "ATAC", peak.anno.key = "All",
     org.anno.list = mmu.anno.list, gene.type = "SYMBOL",

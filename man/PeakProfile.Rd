@@ -20,7 +20,7 @@ PeakProfile(
 )
 }
 \arguments{
-\item{peak.df}{Dataframe contains all consensus peaks.}
+\item{peak.df}{Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.}
 
 \item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
 
@@ -31,7 +31,7 @@ PeakProfile(
 
 \item{down.dist}{The downstream distance from the TSS. Default: 3000bp.}
 
-\item{color}{The color used for heatmap. Parameter of \code{\link{peakHeatmap}}. Default: red.}
+\item{color}{The color/palette used for heatmap. Parameter of \code{\link{peakHeatmap}}. Default: red.}
 
 \item{conf}{The confidence interval. Parameter of \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: 0.95.}
 
@@ -41,11 +41,11 @@ Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{up.dist}. Def
 \item{down.rel}{The percentage of total length of body regions used as downstream distance from the TSS.
 Parameter of \code{\link{plotPeakProf2}}. When set NULL, use \code{down.dist}. Default: 0.2.}
 
-\item{by}{One of 'gene', 'transcript', 'exon', 'intron' , '3UTR' , '5UTR'. Parameter of \code{\link{plotPeakProf2}}. Default: 'gene'.}
+\item{by}{One of gene, transcript, exon, intron, 3UTR, 5UTR. Parameter of \code{\link{plotPeakProf2}}. Default: gene.}
 
-\item{region.type}{One of "start_site", "end_site", "body". Parameter of \code{\link{plotPeakProf2}}. Default: 'start_site'.}
+\item{region.type}{One of start_site, end_site, body. Parameter of \code{\link{plotPeakProf2}}. Default: start_site.}
 
-\item{nbin}{The amount of nbines. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.}
+\item{nbin}{The bin number. Parameter of \code{\link{plotPeakProf2}}. Default: NULL.}
 }
 \value{
 List contains all profile plots.

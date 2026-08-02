@@ -230,7 +230,7 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
 #' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 #' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
-#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.df Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
 #' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
 #' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
@@ -367,6 +367,10 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data <- as.data.frame(rbind(label.data.up, label.data.down))
+    if (nrow(label.data) == 0) {
+      warning("No valid genes/peaks detected to label, please check label.df and the status of label.df$Gene (if up-regulated or down-regulated)!")
+      return(p)
+    }
   }
   if (is.null(label.color)) {
     p <- p +
@@ -587,6 +591,10 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data <- as.data.frame(rbind(label.data.up, label.data.down))
+    if (nrow(label.data) == 0) {
+      warning("No valid genes/peaks detected to label, please check label.df and the status of label.df$Gene (if up-regulated or down-regulated)!")
+      return(p)
+    }
   }
   if (is.null(label.color)) {
     p <- p +
@@ -775,6 +783,10 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
     label.data.up <- merge(up.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.de.df, label.df, by = "Gene") %>% as.data.frame()
     label.data <- as.data.frame(rbind(label.data.up, label.data.down))
+    if (nrow(label.data) == 0) {
+      warning("No valid genes/peaks detected to label, please check label.df and the status of label.df$Gene (if up-regulated or down-regulated)!")
+      return(p)
+    }
   }
   if (is.null(label.color)) {
     p <- p +
@@ -956,6 +968,10 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
     label.data.up <- merge(up.deg.df, label.df, by = "Gene") %>% as.data.frame()
     label.data.down <- merge(down.deg.df, label.df, by = "Gene") %>% as.data.frame()
     label.data <- as.data.frame(rbind(label.data.up, label.data.down))
+    if (nrow(label.data) == 0) {
+      warning("No valid genes/peaks detected to label, please check label.df and the status of label.df$Gene (if up-regulated or down-regulated)!")
+      return(p)
+    }
   }
   if (is.null(label.color)) {
     p <- p +
@@ -1133,6 +1149,9 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
   gene.matrix <- merge(log.counts.matrix, feature.df, by = "Gene") %>%
     tibble::column_to_rownames(var = "Gene") %>%
     reshape2::melt(id.vars = feature.key, variable.name = "Sample", value.name = "Expression")
+  if (nrow(gene.matrix) == 0) {
+    stop("No valid genes/peaks detected to plot, please check feature.df!")
+  }
   # merge with metadata
   use.meta <- metadata[c("Sample", group.key)]
   colnames(use.meta) <- c("Sample", "Condition")
@@ -1291,6 +1310,12 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
     selected.df <- merge(de.df, label.df, by = "Gene", all = TRUE) %>%
       dplyr::filter(Gene %in% plot.genes)
     label.selected.df <- merge(de.df, label.df, by = "Gene", all.y = TRUE)
+    valid.selected.df <- label.selected.df %>% tidyr::drop_na()
+    if (nrow(valid.selected.df) == 0) {
+      warning("No valid genes/peaks detected to label, please check label.df!")
+    } else if (nrow(valid.selected.df) < nrow(label.df)) {
+      message("Invalid genes/peaks (", paste(setdiff(label.df$Gene, valid.selected.df$Gene), collapse = ", "), ") detected to label, please check label.df!")
+    }
     if (is.null(label.key)) {
       label.key <- "Label"
       selected.df <- selected.df[c("Gene", "log2FoldChange")]

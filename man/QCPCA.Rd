@@ -5,50 +5,47 @@
 \title{PCA for Quality Control, including Outlier Detection and Batch Correction.}
 \usage{
 QCPCA(
-  deobj,
-  var.genes = NULL,
+  daobj,
+  var.feature.num = NULL,
   remove.sample = NULL,
   transform.method = c("rlog", "vst", "ntd"),
   batch = NULL,
-  raw.deobj = NULL,
+  raw.daobj = NULL,
   min.count = 10,
-  colby = NULL,
-  legend.pos = c("bottom", "top", "left", "right", "none"),
+  group.key = NULL,
   outlier.detection = TRUE,
   rpca.method = c("PcaGrid", "PcaHubert"),
-  k = 2,
+  rpca.pc.num = 2,
   ...
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
-\item{var.genes}{Select genes with larger variance for PCA analysis. Default: all genes.}
+\item{var.feature.num}{The number of features with larger variance for PCA. Default: NULL (all features).}
 
 \item{remove.sample}{Sample(s) to remove. Default: NULL.}
 
 \item{transform.method}{Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.}
 
-\item{batch}{Batch column to conduct batch correction. Default value is NULL, do not conduct batch correction.}
+\item{batch}{Batch column to conduct batch correction. Default: NULL (skip batch correction) .}
 
-\item{raw.deobj}{Object created by DESeq2 or edgeR before filtering with counts. Default: NULL.}
+\item{raw.daobj}{Object created by DESeq2 or edgeR before filtering with counts. Required when \code{batch} is not NULL. Default: NULL.}
 
 \item{min.count}{A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 10.}
 
-\item{colby}{Group information to color samples. Default: NULL.}
-
-\item{legend.pos}{Position of legend ('top', 'bottom', 'left', 'right', 'none'). Default: bottom.}
+\item{group.key}{Group information to color samples. Default: NULL.}
 
 \item{outlier.detection}{Logical value. If TRUE, conduct outlier detection with robust PCA. Default: TRUE.}
 
-\item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: PcaGrid.}
+\item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.}
 
-\item{k}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Default: 2.}
+\item{rpca.pc.num}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.}
 
 \item{...}{Parameter for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}.}
 }
 \value{
-List contains all plots, final PCA results, final deobj.
+List contains all plots, final PCA results, final daobj.
 }
 \description{
 PCA for Quality Control, including Outlier Detection and Batch Correction.
@@ -63,13 +60,13 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 # for batch correction
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition",
-  batch = "XXXXX", raw.deobj = snon.dds # unfiltered deobj
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition",
+  batch = "XXXXX", raw.daobj = snon.dds # unfiltered daobj
 )
 }

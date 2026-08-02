@@ -5,7 +5,7 @@
 \title{Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.}
 \usage{
 CountQC(
-  deobj,
+  daobj,
   group.key = NULL,
   type = c("saturation", "cpm"),
   min.count = 0,
@@ -15,7 +15,7 @@ CountQC(
 )
 }
 \arguments{
-\item{deobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
 
 \item{group.key}{Sample group information. When set NULL, select first column of metadata. Default: NULL.}
 
@@ -25,7 +25,7 @@ CountQC(
 
 \item{ndepth}{Number of different sequencing depths to be simulated and plotted apart from the real depth. Default: 10. This parameter is only used by type "saturation".}
 
-\item{cat.colors}{Color used for different CPM threshold groups or samples. Default: NULL (auto-selection).}
+\item{cat.colors}{Color used for different CPM threshold groups (\code{type} is cpm) or samples (\code{type} is saturation). Default: NULL (auto-selection).}
 
 \item{...}{Parameters for \code{\link{dat}}.}
 }
@@ -44,6 +44,6 @@ snon.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE
 )
-CountQC(deobj = snon.dds, group.key = "condition", type = "cpm")
-CountQC(deobj = snon.dds, group.key = "condition", type = "saturation")
+CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
 }

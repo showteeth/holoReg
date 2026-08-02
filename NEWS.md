@@ -1,3 +1,23 @@
+# DEbPeak 2.0.2
+## New features
+* Added `PrepareMotif` and `RunchromVAR` to ddentify motifs associated with variability in chromatin accessibility.
+* Added `MapPeak2Motif` and `MapGene2Motif`.
+* Replaced `STREME`  with `MEME-ChIP` for motif analysis.
+* Added `MA4RNA`.
+* Added `GenePeakCor`.
+
+## Minor changes
+* Updated `ExistOrgAnno`, `PrepareOrgAnno`.
+* Updated PCA-related plots to unify the plotting format.
+* Updated `PrepareMotif` to support motif ID.
+* Fixed bug in `MotifDiscovery`.
+* Updated `MotifComparison`.
+* Updated `ProcessEnhancer`.
+* Changed `MA4RNA` to `MD4RNA`.
+* Updated `DifferentialAnalysisVisualization.R`.
+
+-------------
+
 # DEbPeak 2.0.1
 ## New features
 * Added `RunBETA` to integrate RNA-seq and ChIP-seq with BETA2.
@@ -5,6 +25,13 @@
 
 ## Minor changes
 * Changed `VisGSEA` to `GSEAPlot`.
+* Changed `VizRegulator` to `RegulatorPlot`.
+* Changed `AnnoPeak` to `PeakAnno`.
+* Updated `PeakProfile` for the updates of `ChIPseeker::peakHeatmap`.
+* Updated `ExportWGCNANetwork` to support `igraph`.
+* Fixed bugs in `InferRegulator`, `RunChEA3`, `RunBART2`, `RunTFEA`.
+* Changed `PCABasic` to `PCAPlot`.
+* Updated `LoadingGO`.
 
 -------------
 

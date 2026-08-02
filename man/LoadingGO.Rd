@@ -2,13 +2,13 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{LoadingGO}
 \alias{LoadingGO}
-\title{GO Enrichment on PC Loading Genes.}
+\title{GO Enrichment on Features with Larger Loading (Feature's Contribution) on Given PCs.}
 \usage{
 LoadingGO(
   pca,
   org.anno.list,
-  pc = 1,
-  gene.num = 200,
+  pc = 1:5,
+  feature.num = 200,
   gene.type = "ENSEMBL",
   data.type = c("RNA", "ChIP", "ATAC"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
@@ -29,16 +29,19 @@ LoadingGO(
 
 \item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{pc}{Selected PC. Default: 1.}
+\item{pc}{Vector contains PCs for enrichment analysis. Default: 1:5.}
 
-\item{gene.num}{Gene number to export for every PC. Default: 200.}
+\item{feature.num}{Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to perform enrichment analysis (\code{feature.num} for positive and negative separately).
+Default: 200.}
 
-\item{gene.type}{Gene name type. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+\item{gene.type}{Gene name type. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 
-\item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
+\item{data.type}{Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
+\item{peak.anno.key}{Peak location used to filter peak (do not affect \code{feature.num}), chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+Used when \code{data.type} is not RNA. Default: Promoter.}
 
 \item{go.type}{GO enrichment type, chosen from ALL, BP, MF, CC. Default: ALL.}
 
@@ -46,7 +49,7 @@ Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 
 \item{enrich.qvalue}{Cutoff value of qvalue. Default: 0.05.}
 
-\item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
+\item{padj.method}{One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.}
 
 \item{show.term}{Number of enrichment term to show. Default: 15.}
 
@@ -62,7 +65,7 @@ Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else return list contains all results.
 }
 \description{
-GO Enrichment on PC Loading Genes.
+GO Enrichment on Features with Larger Loading (Feature's Contribution) on Given PCs.
 }
 \examples{
 library(DESeq2)
@@ -76,8 +79,8 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 loading.go.list <- LoadingGO(pca.list$pca, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", go.type = "BP", padj.method = "BH", save = FALSE)
 }

@@ -2,20 +2,20 @@
 % Please edit documentation in R/InferRegulator.R
 \name{RunChEA3}
 \alias{RunChEA3}
-\title{Identify TFs from Gene Expression Reults with ChEA3.}
+\title{Identify TFs from Gene Expression Results with ChEA3.}
 \usage{
 RunChEA3(
   genes,
-  species = c("Human", "Mouse"),
+  org.anno.list,
   projet.name = NULL,
   library = c("meanRank", "topRank", "GTEx", "ReMap", "Enrichr", "ENCODE", "ARCHS4",
     "Literature")
 )
 }
 \arguments{
-\item{genes}{Input gene symbol of human or mouse, can be a set of differentially expressed genes.}
+\item{genes}{Human/Mouse genes (if not SYMBOL, automatically convert to SYMBOL), can be a set of differentially expressed genes.}
 
-\item{species}{The species of input gene set. Choose from "Human" and "Mouse". Default: "Human".}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
 \item{projet.name}{The name of the project used as Query Name. Default: NULL (DEbPeak).}
 
@@ -26,9 +26,11 @@ RunChEA3(
 Dataframe contains identified TFs.
 }
 \description{
-Identify TFs from Gene Expression Reults with ChEA3.
+Identify TFs from Gene Expression Results with ChEA3.
 }
 \examples{
-# library(DEbPeak)
-# RunChEA3(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), species = "Human")
+library(DEbPeak)
+# # prepare annotation
+# hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+# RunChEA3(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list)
 }

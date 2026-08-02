@@ -13,7 +13,6 @@ InteNet(
   subset.peak = NULL,
   labels = NULL,
   show.all.labels = FALSE,
-  seed = 1000,
   edge.width = 0.6,
   edge.color = "black",
   edge.alpha = 0.8,
@@ -43,11 +42,9 @@ Default: NULL (Near_Gene column).}
 
 \item{show.all.labels}{Logical value, whether to show all labels, useful when extracting subset of the whole network. Default: FALSE.}
 
-\item{seed}{Seed to make result reproducible. Default: 1000.}
-
 \item{edge.width}{The width of the edge. Default: 0.6.}
 
-\item{edge.color}{The color of the edge. Default: "black".}
+\item{edge.color}{The color of the edge. Default: black.}
 
 \item{edge.alpha}{The alpha of the edge. Default: 0.8.}
 
@@ -59,7 +56,7 @@ Default: NULL (Near_Gene column).}
 
 \item{node.label.size}{The size of the node label. Default: 2.5.}
 
-\item{node.label.color}{The color of the node label. Default: "navy".}
+\item{node.label.color}{The color of the node label. Default: navy.}
 
 \item{node.label.len}{The line length of the node label. Default: 0.5.}
 }
@@ -113,25 +110,25 @@ enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key =
 # whole network
 InteNet(
   inte.res = enhancer.df, whole = TRUE, vis.type = "Up_Up", gene.key = "SYMBOL",
-  labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"), seed = 1001
+  labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
 )
 # subset with gene and peak
 InteNet(
   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
   subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
   subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE, seed = 1001
+  show.all.labels = TRUE
 )
 # single gene
 InteNet(
   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
   subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-  show.all.labels = TRUE, seed = 1001
+  show.all.labels = TRUE
 )
 # single peak
 InteNet(
   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
   subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE, seed = 1001
+  show.all.labels = TRUE
 )
 }

@@ -2,42 +2,44 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{LoadingPlot}
 \alias{LoadingPlot}
-\title{PCA Loading Plot.}
+\title{Visualize Features with Larger Loading (Feature's Contribution) on Given PCs.}
 \usage{
 LoadingPlot(
   pca,
-  deobj = NULL,
   type = c("bar", "heat"),
+  daobj = NULL,
   data.type = c("RNA", "ChIP", "ATAC"),
   peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream",
     "Distal Intergenic", "All"),
   pc = 1:5,
-  gene.num = 10,
-  ncol = 2
+  feature.num = 10,
+  plot.col = 2
 )
 }
 \arguments{
 \item{pca}{PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.}
 
-\item{deobj}{Object created by DESeq2 or edgeR.}
+\item{type}{Loading plot type, chosen from bar, heat. Default: bar.}
 
-\item{type}{loading plot type, chosen from bar, heat. Default: bar.}
+\item{daobj}{Object created by DESeq2 or edgeR. Required when \code{type} is heat. Default: NULL.}
 
-\item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
+\item{data.type}{Input data type, chosen from RNA, ChIP, ATAC. Default: RNA.}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All". Default: "Promoter".}
+\item{peak.anno.key}{Peak location, chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+Used when  \code{data.type} is not RNA. Default: Promoter.}
 
-\item{pc}{Specify PC to export genes. Default: 1:5.}
+\item{pc}{Vector contains PCs for plotting. Default: 1:5.}
 
-\item{gene.num}{Gene number to export for every PC. Default: 10.}
+\item{feature.num}{Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to plot (\code{feature.num} for positive and negative separately).
+Default: 10.}
 
-\item{ncol}{Column of final plots. Default: 2.}
+\item{plot.col}{Column of final plots. Default: 2.}
 }
 \value{
 Loading plot.
 }
 \description{
-PCA Loading Plot.
+Visualize Features with Larger Loading (Feature's Contribution) on Given PCs.
 }
 \examples{
 library(DESeq2)
@@ -49,9 +51,9 @@ snon.dds <- Load2DDS(
   count.folder = NULL, return.dds = TRUE
 )
 pca.list <- QCPCA(
-  deobj = snon.dds, var.genes = NULL, remove.sample = NULL, transform.method = "rlog",
-  outlier.detection = TRUE, rpca.method = "PcaGrid", colby = "condition"
+  daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+  outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
 )
 LoadingPlot(pca = pca.list$pca, type = "bar")
-LoadingPlot(pca = pca.list$pca, deobj = dds, type = "heat")
+LoadingPlot(pca = pca.list$pca, type = "heat", daobj = dds)
 }

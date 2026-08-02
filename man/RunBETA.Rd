@@ -18,12 +18,12 @@ RunBETA(
 )
 }
 \arguments{
-\item{rna.list}{Differential expression analysis results of RNA-seq. List contains deobj, all differential expression analysis results (required), significant differential expression analysis results,
+\item{rna.list}{Differential expression analysis results of RNA-seq. List contains daobj, all differential expression analysis results (required), significant differential expression analysis results,
 up-regulated results, down-regulated results, and parameter list (required). Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.}
 
 \item{peak.res}{Dataframe contains peaks. When \code{use.peak.cols} is 3, the first three columns should be "chrom", "chromStart", "chromEnd".
 When \code{use.peak.cols} is 5, the first five columns should be chrom", "chromStart", "chromEnd", "name", "score".
-Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{AnnoPeak$df} (\code{use.peak.cols} is 3).}
+Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{PeakAnno$df} (\code{use.peak.cols} is 3).}
 
 \item{gene.key}{Column name in \code{rna.list$AllResults} to use, should match #name or name2 (add \code{--gname2} in \code{beta.paras}) of corresponding \code{genome} file.
 For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (ENSEMBl or ENTREZID), should set \code{gene.key} to "SYMBOL" and add \code{--gname2} in \code{beta.paras}.

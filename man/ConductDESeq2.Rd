@@ -23,9 +23,9 @@ ConductDESeq2(
   transform.method = c("rlog", "vst", "ntd"),
   outlier.detection = TRUE,
   rpca.method = c("PcaGrid", "PcaHubert"),
-  k = 2,
+  rpca.pc.num = 2,
   enrich.loading.pc = 1:5,
-  enrich.loading.gene = 200,
+  enrich.loading.feature = 200,
   target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
   signif = "padj",
   signif.threshold = 0.05,
@@ -37,7 +37,8 @@ ConductDESeq2(
 
 \item{org.anno.list}{List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{gene.type}{The gene name type of count matrix. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
+\item{gene.type}{The gene name type of count matrix. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
+Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG enrichment, if gene ID type stored in KEGG is different from \code{gene.type}, skip KEGG.
 Default: ENSEMBL.}
 
@@ -66,8 +67,9 @@ Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the s
 
 \item{data.type}{Input data type, choose from RNA, ChIP, ATAC. Default: RNA.}
 
-\item{peak.anno.key}{Peak location, chosen from "Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic","All".
-Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
+\item{peak.anno.key}{Peak location used to filter the peak (do not affect \code{enrich.loading.feature}) and differential analysis results,
+chosen from Promoter, 5' UTR, 3' UTR, Exon, Intron, Downstream, Distal Intergenic, All.
+Used when \code{data.type} is ChIP, ATAC. Default: Promoter.}
 
 \item{transform.method}{Data transformation methods (used for quality control), chosen from rlog, vst and ntd. Default: rlog.}
 
@@ -75,11 +77,12 @@ Used when \code{data.type} is ChIP, ATAC. Default: "Promoter".}
 
 \item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: PcaGrid.}
 
-\item{k}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.}
+\item{rpca.pc.num}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{outlier.detection} is TRUE. Default: 2.}
 
-\item{enrich.loading.pc}{Specify PC to conduct enrichment analysis. Default: 1:5.}
+\item{enrich.loading.pc}{Vector contains PCs to conduct enrichment analysis. Default: 1:5.}
 
-\item{enrich.loading.gene}{Specify gene number of PC to conduct enrichment analysis. Default: 200.}
+\item{enrich.loading.feature}{Top feature (gene/peak, descending order according to absolute value of loading) number of every PC to conduct enrichment analysis (\code{enrich.loading.feature} for positive and negative separately).
+Default: 200.}
 
 \item{target.gene.type}{Vector of target gene types (for gene ID conversion), should have overlaps with the columns of \code{org.anno.list$OrgDB}.
 Default: c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID").}
@@ -98,7 +101,6 @@ All results (quality control, principal component analysis, differential analysi
 One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.
 }
 \examples{
-# library(DESeq2)
 # library(DEbPeak)
 # prepare annotation
 # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
@@ -111,7 +113,7 @@ One-command Wrapper for Quality Control, Principal Component Analysis, Different
 #                          out.folder = "./ConductDESeq2",
 #                          signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3)
 # # explore the results --- PCA
-# pca.plots=PCABasic(snon.res$PCA$PCAInfo,colby="condition",legend.pos = "right")
+# pca.plots=PCAPlot(snon.res$PCA$PCAInfo, group.key="condition", legend.pos = "right")
 # # distribution of explained variance across principal components
 # pca.plots$scree
 # # PC vs PC plot
@@ -124,7 +126,7 @@ One-command Wrapper for Quality Control, Principal Component Analysis, Different
 # VolcanoPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"), tick.trans = NULL)
 # ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 # MAPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
-# RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, point.color.vec = c("purple", "green"))
+# RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 # FeatureBoxPlot(da.list = da.list, feature.df = label.df, feature.key = "SYMBOL")
 # DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
 }

@@ -349,7 +349,7 @@ RunTFEA <- function(genes, control.genes) {
 #' @importFrom data.table fread
 #' @export
 #'
-MA4RNA <- function(genes, org.anno.list, genome, up.dist = 3000, down.dist = 3000, method = c("HOMER", "MEMEChIP"),
+MD4RNA <- function(genes, org.anno.list, genome, up.dist = 3000, down.dist = 3000, method = c("HOMER", "MEMEChIP"),
                    method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
                    out.folder = NULL, show.html = TRUE) {
   # check parameters

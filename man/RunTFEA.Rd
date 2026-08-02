@@ -2,20 +2,20 @@
 % Please edit documentation in R/InferRegulator.R
 \name{RunTFEA}
 \alias{RunTFEA}
-\title{Identify TFs from Gene Expression Reults with TFEA.ChIP.}
+\title{Identify TFs from Gene Expression Results with TFEA.ChIP.}
 \usage{
 RunTFEA(genes, control.genes)
 }
 \arguments{
-\item{genes}{Input genes of human, can be a set of differentially expressed genes.}
+\item{genes}{Human genes (if not ENTREZID, automatically convert to ENTREZID), can be a set of differentially expressed genes.}
 
-\item{control.genes}{Input genes of human, can be a set of non-differentially expressed genes.}
+\item{control.genes}{Human genes (if not ENTREZID, automatically convert to ENTREZID) as control set, can be a set of non-differentially expressed genes.}
 }
 \value{
 Dataframe contains identified TFs with GSEA enrichment score.
 }
 \description{
-Identify TFs from Gene Expression Reults with TFEA.ChIP.
+Identify TFs from Gene Expression Results with TFEA.ChIP.
 }
 \examples{
 # library(DEbPeak)

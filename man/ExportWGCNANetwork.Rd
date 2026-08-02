@@ -8,6 +8,7 @@ ExportWGCNANetwork(
   wgcna.res,
   module.vec = NULL,
   mode = c("separate", "merge"),
+  out.to = c("cytoscape", "igraph"),
   out.folder = NULL,
   threshold = 0.02
 )
@@ -19,13 +20,15 @@ ExportWGCNANetwork(
 
 \item{mode}{Export mode, chosen from separate (export edge and node files for every module) and merge (export single edge/node file). Default: separate.}
 
-\item{out.folder}{Output folder to save exported results. Default: NULL (current wording directory).}
+\item{out.to}{Export the network to which tools, chosen from cytoscape and igraph. Default: cytoscape.}
+
+\item{out.folder}{Output folder to save exported results. Used when \code{out.to} is cytoscape. Default: NULL (current wording directory).}
 
 \item{threshold}{Threshold for including edges in the output. Because we use TOM instead of the adjacency matrix, \code{threshold} should be smaller than that used for the adjacency matrix.
 Default: 0.02.}
 }
 \value{
-List contains TOM matrix and data for Cytoscape.
+List contains TOM matrix and data for Cytoscape/igraph.
 }
 \description{
 Export WGCNA Network to Cytoscape.

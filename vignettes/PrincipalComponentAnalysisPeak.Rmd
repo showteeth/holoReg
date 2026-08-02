@@ -1,5 +1,5 @@
 ---
-title: "PrincipalComponentAnalysisPeak"
+title: "Principal Component Analysis for Peak-related Data"
 output: html_document
 ---
 
@@ -8,125 +8,206 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-Here, we will perfrom principal component analysis (PCA) on **peak-related data** (eg: `ChIP-seq`, `ATAC-seq`, `m6a-seq` et al.)
+
+Here, we will perform principal component analysis (PCA) on **peak-related data** (eg: `ChIP-seq`, `ATAC-seq`, `m6a-seq` et al.)
 
 <hr />
 
 ## Example data
+
 The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
 
 * **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
 * **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
 
-### Count matrix
-
-The raw data:
-
-```{r raw_atac_data}
-# read the raw data
-atac.counts <- utils::read.table(
-  file = "/home/songyabing/R/learn/tmp/DEbPeak/GSE149836_combUnionReadsWithLabels.txt",
-  sep = "\t", header = T
-)
-head(atac.counts)
-```
-
-To perform analysis (including `Quality Control`), we need to preprocess the data (row: feature, column: sample):
-
-```{r preprocess_raw_atac_counts}
-# read the processed data, the feature is consist of peak region, gene symbol and annotated binding region.
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
-head(atac.counts)
-```
-
-<mark>If you have **raw bam files** of input/control and treatment samples and sample metadata, `DEbPeak` provides `PeakMatrix` to prepare the above count matrix.</mark>
+Here, we will process the ATAC-seq data.
 
 ### Sample metadata
 
-And, we also need the sample metadata:
 ```{r preprocess_raw_atac_meta}
+library(DEbPeak)
+
 # read the processed data
 atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
 atac.meta <- utils::read.table(file = atac.meta.file, sep = "\t", header = T)
 head(atac.meta)
 ```
 
-### Create DESeqDataSet
-With above data, we can create `DESeqDataSet` object:
-```{r atac_create_dds}
-suppressWarnings(suppressMessages(library(DESeq2)))
-# create dds
-dds.atac <- DESeq2::DESeqDataSetFromMatrix(
-  countData = atac.counts, colData = atac.meta,
-  design = ~condition
+<hr />
+
+### Prepare count matrix
+
+To generate peak count matrix, `DEbPeak` provides `PeakMatrix`:
+
+* if `count.matrix = TRUE`, the count matrix (`meta.file`) should contain columns `CHR, START, END`, which represent peak.
+* if `count.matrix = FALSE`, the `meta.file` should contain columns `SampleID, bamReads, bamControl, Peaks, PeakCaller`, `PeakMatrix` will generate peak count matrix with [DiffBind](https://bioconductor.org/packages/release/bioc/html/DiffBind.html).
+* with the peak count matrix, `PeakMatrix` will annotate these peaks and treat annotated peaks as row name (format: `chr:start-end|nearest gene|annotation type`).
+
+#### With count matrix as input
+
+The raw count matrix:
+```{r preprocess_raw_atac_counts_raw, eval=FALSE}
+# the GSE149836_combUnionReadsWithLabels.txt is downloaded from https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836
+atac.counts.raw <- read.table(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_combUnionReadsWithLabels.txt", sep = "\t", header = T)
+colnames(atac.counts.raw)
+# the first three columns should be "CHR", "START", "END"
+colnames(atac.counts.raw) <- c("CHR", "START", "END", "Fli1KO_1", "Fli1KO_2", "Fli1KO_3", "Fli1KO_4", "WT_1", "WT_2")
+head(atac.counts.raw)
+# save the matrix
+write.table(x = atac.counts.raw, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/RA_ATAC_counts_raw.txt", sep = "\t", quote = FALSE, row.names = FALSE)
+```
+
+Preprocess the count matrix:
+```{r preprocess_raw_atac_counts_1, eval=FALSE}
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+# preprocess the count matrix
+atac.counts.list <-
+  PeakMatrix(
+    meta.file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/RA_ATAC_counts_raw.txt",
+    org.anno.list = mmu.anno.list, count.matrix = TRUE,
+    up.dist = 2000, down.dist = 2000
+  )
+# the processed count matrix, the feature is consist of peak region, gene, and annotated region.
+head(atac.counts.list$count)
+# the annotated peaks
+head(atac.counts.list$peak_anno)
+```
+
+The processed count matrix is provided as `RA_ATAC_count.txt`:
+```{r preprocess_raw_atac_counts_2}
+# read the processed data
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+atac.counts <- utils::read.table(file = atac.counts.file, sep = "\t", header = T)
+head(atac.counts)
+```
+
+<hr />
+
+#### With bam file as input
+
+The `meta.file` should contain columns: 
+
+* `SampleID`: sample name
+* `bamReads`: path of the `BAM`/`BED` file containing the aligned reads for the **treatment/IP** used for the peakset being added.
+* `bamControl`: path of the `BAM`/`BED` file containing the aligned reads for the **control** used for the peakset being added.
+* `Peaks`: path for the file containing peaks for every sample. Format determined by `PeakCaller` field (e.g. peaks called by MACS2, out peak file is in `.narrowPeak` format, `PeakCaller` is `narrow`).
+* `PeakCaller`: 
+  * `raw`: text file, peak score is in fourth column
+  * `bed`: `.bed` file, peak score is in fifth column
+  * `narrow`: **default peak format**, `narrowPeaks` file
+  * `macs`: MACS `.xls` file
+  * `swembl`: SWEMBL `.peaks` file
+  * `bayes`: bayesPeak file
+  * `peakset`: peakset written out using `pv.writepeakset`
+  * `fp4`: FindPeaks v4
+
+Example `meta.file`:
+```{r preprocess_raw_atac_counts_meta}
+meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+meta.df <- utils::read.table(file = meta.file, sep = "\t", header = T)
+meta.df
+```
+
+Generate and preprocess the count matrix:
+```{r preprocess_raw_atac_counts3, eval=FALSE}
+# demo
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+peak.matrix.list <- PeakMatrix(
+  meta.file = meta.file, org.anno.list = mmu.anno.list,
+  summits = 0, up.dist = 250000, down.dist = 250000
 )
 ```
 
 <hr />
 
-## Load package
+### Load count matrix to DESeqDataSet
 
-Load `DEbPeak`:
-```{r atac_load_example}
-# library
-suppressWarnings(suppressMessages(library(DEbPeak)))
+Load the processed count matrix to `DESeqDataSet`:
+```{r atac_create_dds}
+dds.atac <- Load2DDS(
+  meta.file = atac.meta.file, # sample metadata
+  group.key = "condition", # column in meta.file contains sample group information
+  count.file = atac.counts.file, # single file contains count matrix of all samples
+  count.folder = NULL, # folder contains count matrix file of every sample
+  return.dds = TRUE
+)
+dds.atac
 ```
 
 <hr />
 
 ## PCA
-We will perform PCA with `prcomp`:
-```{r atac_pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
+
+`DEbPeak` performs PCA based on `prcomp`:
+```{r atac_pca, message=FALSE, warning=FALSE, fig.align = "center"}
 # conduct PCA
-pca.res <- PCA(deobj = dds.atac, transform.method = "rlog")
-# get basic plots
-basic.plots <- PCABasic(pca.res, colby = "condition", legend.pos = "right")
+pca.res <- PCA(daobj = dds.atac, transform.method = "rlog")
+```
+
+<hr />
+
+## Visualize PCA results
+
+```{r atac_pca_basic, message=FALSE, warning=FALSE, fig.align = "center"}
+pca.plots <- PCAPlot(pca.res, group.key = "condition")
 ```
 
 ### Scree plot
-A Scree Plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to **determine the number of PCs to be explored for downstream analysis**. Here, we created a **cumulative scree plot** based on [PCAtools](https://github.com/kevinblighe/PCAtools), the red dashed line represents 90% explained variance.
-```{r atac_pca_basic_screen, message=FALSE, warning=FALSE, fig.height = 5, fig.width = 6, fig.align = "center"}
-basic.plots[["screen"]]
+
+A scree plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to **determine the number of PCs to be explored for downstream analysis**. The following scree plot contains three elements:
+
+* the `bar` shows the explained variance of every PC.
+* the `line` shows the cumulative explained variance.
+* the horizontal dashed line represents the `explain.threshold`.
+
+```{r atac_pca_basic_scree, message=FALSE, warning=FALSE, fig.height = 5, fig.width = 6, fig.align = "center"}
+pca.plots$scree
 ```
 
 <hr />
 
 ### Biplot
-Biplot contains informations from [two aspects](https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/):
+
+A biplot contains information from [two aspects](https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/):
 
 * sample similarity (point)
-* how strongly each gene influences a principal component (vector)
-  - the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/gene and a principal component are positively correlated whereas negative values indicate a negative correlation.
-  - the angle between vectors indicates how vectors/genes correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/genes.
-  
-The biplot is created based on [PCAtools](https://github.com/kevinblighe/PCAtools):
+* how strongly each peak influences a PC (vector)
+  - the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/peak and a PC are positively correlated whereas negative values indicate a negative correlation.
+  - the angle between vectors indicates how vectors/peaks correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/peak.
+
 ```{r atac_pca_basic_biplot, message=FALSE, warning=FALSE, fig.height = 6, fig.width = 5, fig.align = "center"}
-basic.plots[["biplot"]]
+pca.plots$biplot
 ```
 
 <hr />
 
 ### PC pairs plot
-The PC pairs plot (based on [PCAtools](https://github.com/kevinblighe/PCAtools)) will show sample similarity across different PC combination:
+
+A PC pairs plot shows sample similarity across different PC combination:
+
 ```{r atac_pca_basic_pairs, message=FALSE, warning=FALSE, fig.height = 8, fig.width = 8, fig.align = "center"}
-basic.plots[["pairs"]]
+pca.plots$pairs
 ```
 
 <hr />
   
-## Lodding-related analysis
-PCA loadings are the coefficients of the linear combination of the original variables from which the principal components (PCs) are constructed, which are simply the weights of the original variables. Here, lodding indicates how strongly each gene influences a principal component (Similar to vector in `Biplot`, but here we will evaluate each individual PC). Loadings range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a whether a gene and a principal component are positively or negatively correlated. 
+## Analyze peaks with larger loading (peak's contribution)
 
-The lodding-related analysis in `DEbPeak` contains four aspects: 
+PCA loadings are the coefficients of the linear combination of the original variables from which the PCs are constructed, which are simply the weights of the original variables. Here, loading indicates how strongly each peak influences a PC (Similar to vector in `biplot`, but here we will evaluate each individual PC). The loading values range from -1 to 1, a high absolute value indicates that the peak strongly influences the component, and the sign of a loading indicates whether a peak and a PC are positively or negatively correlated. 
 
-* **Loading bar plot**: Visualize the genes with top n positive or negative loaddings of PCs
-* **Loading heatmap**: Log2-normalized counts of the genes with top n positive or negative loaddings of PCs across samples
-* **Export genes**: Export the genes with top n positive or negative loaddings of PCs
-* **GO enrichment**: GO enrichment on the genes with top n positive or negative loaddings of PCs
+The loading-related analysis in `DEbPeak` contains four aspects: 
+
+* **Loading bar plot**: Visualize the peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
+* **Loading heatmap**: Log2-normalized counts of the peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs across samples.
+* **Export peaks**: Export the peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
+* **GO enrichment**: GO enrichment on the genes corresponding to peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
 
 ### Loading bar plot
-Different from those in RNA-seq [Principal Component Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak binding to which region are used for analysis, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
+
+<div class="alert alert-success" role="alert">
+Different from those in RNA-seq [Principal Component Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are used for analysis, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
+</div>
 
 ```{r atac_pca_loading_bar, message=FALSE, warning=FALSE,fig.height = 16, fig.width = 10, fig.align = "center"}
 # loading bar plot
@@ -136,68 +217,73 @@ LoadingPlot(pca.res, data.type = "ATAC", peak.anno.key = "All", type = "bar")
 <hr />
 
 ### Loading heatmap
+
 ```{r atac_pca_loading_heatmap, message=FALSE, warning=FALSE,fig.height = 16, fig.width = 10, fig.align = "center"}
 # loading heatmap
-LoadingPlot(pca.res, deobj = dds.atac, data.type = "ATAC", peak.anno.key = "All", type = "heat")
+LoadingPlot(pca.res, data.type = "ATAC", peak.anno.key = "All", type = "heat", daobj = dds.atac)
 ```
 
 <hr />
 
-### Export genes
+### Export peaks
+
+Export all peaks with top/bottom 200 positive/negative loadings of PC1 and PC2:
 ```{r atac_pca_loading_export, message=FALSE, warning=FALSE}
-# export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes)
-loading.gene.df <- ExportPCGenes(pca = pca.res, data.type = "ATAC", peak.anno.key = "All", pc = 1:2, gene.num = 200)
-head(loading.gene.df)
+# peak.anno.key = "All": skip filtering peaks
+loading.peak.df <- ExportPCFeatures(pca = pca.res, data.type = "ATAC", peak.anno.key = "All", pc = 1:2, feature.num = 200)
+head(loading.peak.df)
 ```
 
 <hr />
 
 ### GO enrichment
+
+GO enrichment (**Biological Process**) on genes corresponding to the peaks with top/bottom 200 positive/negative loadings of PC1, PC2, PC3, PC4, PC5:
 ```{r atac_loading_go, message=FALSE, warning=FALSE}
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+
 # save results to working folder
-# LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)
+# LoadingGO(pca.res, data.type = "ATAC", peak.anno.key = "All",
+#           org.anno.list = mmu.anno.list, pc = 1:5, feature.num = 200,
+#           gene.type = "ENTREZID", go.type = "BP", padj.method = "BH", save = TRUE
+# )
 # return list
-loading.go.results <- LoadingGO(pca.res,
-  gene.type = "SYMBOL", data.type = "ATAC", peak.anno.key = "All",
-  go.type = "BP", padj.method = "BH", str.width = 50, save = F
-)
+loading.go.list <-
+  LoadingGO(pca.res,
+    data.type = "ATAC", peak.anno.key = "All",
+    org.anno.list = mmu.anno.list, pc = 1:5, feature.num = 200,
+    gene.type = "ENTREZID", go.type = "BP", padj.method = "BH", save = FALSE
+  )
 ```
 
 <hr />
 
-#### Genes with positive loaddings
+#### Genes corresponding to the peaks with positive loaddings
+
 ```{r atac_loading_go_positive, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
-# positive loading genes
-positive_go_results <- loading.go.results[["Positive"]][["GO"]]
-head(positive_go_results[["table"]])
-
-positive_go_results[["plot"]]
+pc1.positive.go <- loading.go.list[["PC1"]][["Positive"]]
+head(pc1.positive.go[["table"]])
+pc1.positive.go[["plot"]]
 ```
 
 <hr />
 
-#### Genes with negative loaddings
-```{r atac_loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
-# negative loading genes
-negative_go_results <- loading.go.results[["Negative"]][["GO"]]
-head(negative_go_results[["table"]])
+#### Genes corresponding to the peaks with negative loaddings
 
-negative_go_results[["plot"]]
+```{r atac_loading_go_negative, warning=FALSE, fig.height = 8, fig.width = 7, fig.align = "center"}
+pc1.negative.go <- loading.go.list[["PC1"]][["Negative"]]
+head(pc1.negative.go[["table"]])
+pc1.negative.go[["plot"]]
 ```
 
 <hr />
 
 ## 3D visualization
+
 To visualize three PCs simultaneously, `DEbPeak` provides `PCA3D` to create 3D PCA plot:
 ```{r atac_pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
 PCA3D(pca = pca.res, color.key = "condition", main = "3D PCA")
-```
-
-<hr />
-
-## Session info
-```{r session}
-sessionInfo()
 ```
 
 <hr />

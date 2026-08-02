@@ -39,7 +39,7 @@ Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. Default: ENSEMBL.}
 
 \item{enrich.qvalue}{Cutoff value of qvalue. Default: 0.05.}
 
-\item{padj.method}{One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.}
+\item{padj.method}{One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.}
 
 \item{show.term}{Number of enrichment term to show. Default: 15.}
 

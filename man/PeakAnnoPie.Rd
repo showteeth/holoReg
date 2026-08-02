@@ -7,7 +7,7 @@
 PeakAnnoPie(peak.obj, ...)
 }
 \arguments{
-\item{peak.obj}{Peak annotation object. Can be obtained through \code{AnnoPeak}.}
+\item{peak.obj}{Peak annotation object. Can be obtained through \code{PeakAnno}.}
 
 \item{...}{Parameters for \code{\link{ggpie}}.}
 }
@@ -24,7 +24,7 @@ mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
-peak.anno <- AnnoPeak(
+peak.anno <- PeakAnno(
   peak.df = peak.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )
