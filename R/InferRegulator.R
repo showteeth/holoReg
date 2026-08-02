@@ -660,11 +660,15 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
 
 #' Visualize the Identified TFs.
 #'
-#' @param infer.res The identidied result dataframe, can be the output of \code{\link{InferRegulator}}.
-#' @param method The method used to identify TFs, choose from "ChEA3", "BART2", "TFEA.ChIP". Default: "ChEA3".
-#' @param label.gene The highlight genes. Default: NULL.
-#' @param point.alpha The point alpha of identify TFs. Default: 0.5.
-#' @param label.color The text/point color for the highlight genes. Default: "red".
+#' @param infer.res Dataframe (output by \code{\link{InferRegulator}}) or list (output by \code{\link{RunchromVAR}}) contains identified TFs.
+#' @param method The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP, chromVAR. Default: ChEA3.
+#' @param reg The regulation type, used when \code{infer.res} is output by \code{\link{RunchromVAR}}. Chosen from Up and Down. Default: Up.
+#' @param point.alpha Transparency of points. Default: 0.5.
+#' @param label.tf Vector contains TFs to label.
+#' The TFs should match the \code{TF}/\code{name} column when \code{infer.res} is output by \code{\link{InferRegulator}}/\code{\link{RunchromVAR}},
+#' Default: NULL (use \code{label.num}).
+#' @param label.num Top number of TFs to label. When \code{label.tf} is NULL, use this to determine TFs to label. Default: NULL.
+#' @param label.color The text/point color for the labeled TFs. Default: red.
 #'
 #' @return A ggplot2 object.
 #' @export
@@ -676,48 +680,81 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
 #' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
 #' #                            method = "ChEA3", species = "Human")
 #' # infer.plot = RegulatorPlot(infer.res = infer.res, method = "ChEA3")
-RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP"), label.gene = NULL,
-                          point.alpha = 0.5, label.color = "red") {
+RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP", "chromVAR"),
+                          reg = c("Up", "Down"), point.alpha = 0.5,
+                          label.tf = NULL, label.num = NULL, label.color = "red") {
   # check parameters
   method <- match.arg(arg = method)
+  reg <- match.arg(arg = reg)
   # prepare data and mapping
   if (method == "ChEA3") {
+    CheckColumns(df = infer.res, columns = c("Rank", "Score", "TF"))
     mapping <- aes_string(x = "Rank", y = "Score")
     label.mapping <- aes_string(x = "Rank", y = "Score", label = "TF")
     infer.res$Rank <- as.numeric(infer.res$Rank)
     infer.res$Score <- as.numeric(infer.res$Score)
   } else if (method == "BART2") {
     infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "re_rank", "TF"))
     mapping <- aes_string(x = "Rank", y = "re_rank")
     label.mapping <- aes_string(x = "Rank", y = "re_rank", label = "TF")
     infer.res$Rank <- as.numeric(infer.res$Rank)
     infer.res$re_rank <- as.numeric(infer.res$re_rank)
   } else if (method == "TFEA.ChIP") {
     infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "ES", "TF"))
     mapping <- aes_string(x = "Rank", y = "ES")
     label.mapping <- aes_string(x = "Rank", y = "ES", label = "TF")
     infer.res$Rank <- as.numeric(infer.res$Rank)
     infer.res$ES <- as.numeric(infer.res$ES)
+  } else if (method == "chromVAR") {
+    if (reg == "Up") {
+      if ("UpSigResults" %in% names(infer.res)) {
+        infer.res <- infer.res$UpSigResults
+      } else {
+        stop("UpSigResults is not in infer.res, please check infer.res (should be the output of RunchromVAR, a list)!")
+      }
+    } else if (reg == "Down") {
+      if ("DownSigResults" %in% names(infer.res)) {
+        infer.res <- infer.res$DownSigResults
+      } else {
+        stop("DownSigResults is not in infer.res, please check infer.res (should be the output of RunchromVAR, a list)!")
+      }
+    }
+    infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "meanDeviationZScoreDiff", "name"))
+    mapping <- aes_string(x = "Rank", y = "meanDeviationZScoreDiff")
+    label.mapping <- aes_string(x = "Rank", y = "meanDeviationZScoreDiff", label = "name")
+    infer.res$Rank <- as.numeric(infer.res$Rank)
+    infer.res$meanDeviationZScoreDiff <- as.numeric(infer.res$meanDeviationZScoreDiff)
   }
   # create basic plot
   basic.plot <- ggplot() +
     geom_point(data = infer.res, mapping = mapping, alpha = point.alpha) +
     theme_classic(base_size = 14) +
     theme(panel.background = element_rect(color = "black"))
-  # label gene
-  if (!is.null(label.gene)) {
-    label.data <- infer.res[infer.res$TF %in% label.gene, ]
-    final.plot <- basic.plot +
-      geom_point(data = label.data, mapping = mapping, color = label.color) +
-      geom_text_repel(
-        data = label.data,
-        color = label.color,
-        mapping = label.mapping,
-        box.padding = 1,
-        nudge_y = 1, angle = 90, direction = "y"
-      )
-  } else {
-    final.plot <- basic.plot
+  if (is.null(label.tf)) {
+    if (!is.null(label.num)) {
+      label.data <- infer.res[1:label.num, ]
+    } else {
+      return(basic.plot)
+    }
+  } else if (length(label.tf) >= 1) {
+    label.var <- lapply(label.mapping, all.vars)$label
+    label.data <- infer.res[infer.res[, label.var] %in% label.tf, ]
+    if (nrow(label.data) == 0) {
+      warning("No valid TF detected to label, please check label.tf!")
+      return(basic.plot)
+    }
   }
+  final.plot <- basic.plot +
+    geom_point(data = label.data, mapping = mapping, color = label.color) +
+    ggrepel::geom_text_repel(
+      data = label.data,
+      color = label.color,
+      mapping = label.mapping,
+      box.padding = 1,
+      nudge_y = 1, angle = 90, direction = "y"
+    )
   return(final.plot)
 }

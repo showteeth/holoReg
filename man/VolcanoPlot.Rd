@@ -39,7 +39,7 @@ Default: red for Up, grey for Not and blue for Down.}
 \item{label.num}{Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.}
 
-\item{label.df}{Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).}
+\item{label.df}{Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).}
 
 \item{label.key}{Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
 Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).}

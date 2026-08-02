@@ -6,22 +6,30 @@
 \usage{
 RegulatorPlot(
   infer.res,
-  method = c("ChEA3", "BART2", "TFEA.ChIP"),
-  label.gene = NULL,
+  method = c("ChEA3", "BART2", "TFEA.ChIP", "chromVAR"),
+  reg = c("Up", "Down"),
   point.alpha = 0.5,
+  label.tf = NULL,
+  label.num = NULL,
   label.color = "red"
 )
 }
 \arguments{
-\item{infer.res}{The identidied result dataframe, can be the output of \code{\link{InferRegulator}}.}
+\item{infer.res}{Dataframe (output by \code{\link{InferRegulator}}) or list (output by \code{\link{RunchromVAR}}) contains identified TFs.}
 
-\item{method}{The method used to identify TFs, choose from "ChEA3", "BART2", "TFEA.ChIP". Default: "ChEA3".}
+\item{method}{The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP, chromVAR. Default: ChEA3.}
 
-\item{label.gene}{The highlight genes. Default: NULL.}
+\item{reg}{The regulation type, used when \code{infer.res} is output by \code{\link{RunchromVAR}}. Chosen from Up and Down. Default: Up.}
 
-\item{point.alpha}{The point alpha of identify TFs. Default: 0.5.}
+\item{point.alpha}{Transparency of points. Default: 0.5.}
 
-\item{label.color}{The text/point color for the highlight genes. Default: "red".}
+\item{label.tf}{Vector contains TFs to label.
+The TFs should match the \code{TF}/\code{name} column when \code{infer.res} is output by \code{\link{InferRegulator}}/\code{\link{RunchromVAR}},
+Default: NULL (use \code{label.num}).}
+
+\item{label.num}{Top number of TFs to label. When \code{label.tf} is NULL, use this to determine TFs to label. Default: NULL.}
+
+\item{label.color}{The text/point color for the labeled TFs. Default: red.}
 }
 \value{
 A ggplot2 object.

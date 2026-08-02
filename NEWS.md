@@ -15,6 +15,7 @@
 * Updated `ProcessEnhancer`.
 * Changed `MA4RNA` to `MD4RNA`.
 * Updated `DifferentialAnalysisVisualization.R`.
+* Updated `RegulatorPlot`.
 
 -------------
 

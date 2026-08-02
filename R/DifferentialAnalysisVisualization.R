@@ -435,7 +435,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
 #' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 #' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
-#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL(use \code{label.num}).
+#' @param label.df Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL(use \code{label.num}).
 #' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
 #' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
@@ -658,7 +658,7 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
 #' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 #' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
-#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.df Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
 #' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
 #' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
@@ -849,7 +849,7 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #' @param legend.pos Legend position. Valid values: bottom, top, left, right, none. Default: top.
 #' @param label.num Top number of genes/peaks to label, descending order according to \code{abs(log2FoldChange)} (\code{label.num} for Up_regulated and Down_regulated genes/peaks separately).
 #' When \code{label.df} is set NULL, use this to determine genes/peaks to label. Default: NULL.
-#' @param label.df Dataframe contains gene/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
+#' @param label.df Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of \code{da.list$AllResults}). Default: NULL (use \code{label.num}).
 #' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{label.df}.
 #' Default: NULL (use rownames of \code{da.list$AllResults} or Gene column of \code{label.df}).
 #' @param label.color Color vector for labels. Default: NULL.
