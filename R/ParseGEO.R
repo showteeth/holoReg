@@ -536,7 +536,7 @@ ReadFile <- function(
   ),
   transpose = TRUE
 ) {
-  file.ext <- tools::file_ext(file.path)
+  file.ext <- tools::file_ext(file.path) %>% tolower()
   if (file.ext %in% c("xlsx", "xls")) {
     # read excel file
     count.mat <- tryCatch(

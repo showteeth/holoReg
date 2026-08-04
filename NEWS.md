@@ -16,6 +16,7 @@
 * Changed `MA4RNA` to `MD4RNA`.
 * Updated `DifferentialAnalysisVisualization.R`.
 * Updated `RegulatorPlot`.
+* Fixed bug in `GetConsensusPeak`.
 
 -------------
 

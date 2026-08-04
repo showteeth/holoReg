@@ -567,7 +567,7 @@ GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pear
     stop("Require daobj in rna.list. You should run ConductDA first!")
   }
   if (!("daobj" %in% names(peak.list))) {
-    stop("Require daobj in peak.list/peak.res. You should run ConductDA first!")
+    stop("Require daobj in peak.list. You should run ConductDA first!")
   }
 
   # prepare annotations
@@ -586,10 +586,10 @@ GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pear
   peak.uniq.sample <- setdiff(colnames(peak.mat), colnames(rna.mat))
   rna.uniq.sample <- setdiff(colnames(rna.mat), colnames(peak.mat))
   if (length(valid.samples) < 2) {
-    stop("There is no/one overlap between colnames(rna.list$daobj) and colnames(peak.list$daobj/peak.res$daobj), please check or set peak.mode to diff.")
+    stop("There is no/one overlap between colnames(rna.list$daobj) and colnames(peak.list$daobj), please check or set peak.mode to diff.")
   } else if (length(valid.samples) < 30) {
     warning(
-      "There are only ", length(valid.samples), " overlap samples between colnames(rna.list$daobj) and colnames(peak.list$daobj/peak.res$daobj), which is smaller than 30, ",
+      "There are only ", length(valid.samples), " overlap samples between colnames(rna.list$daobj) and colnames(peak.list$daobj), which is smaller than 30, ",
       "it's better to choose strong correlation (r >= 0.50)!"
     )
   }
@@ -663,9 +663,9 @@ GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pear
     peak.uniq.chrs <- setdiff(peak.chrs, valid.chrs)
     if (length(valid.chrs) == 0) {
       stop(
-        "The chromosomes between org.anno.list$BSgenome and rownames of peak.list$daobj/peak.res$daobj (chr:start-end|geneId|annoType) differ.",
+        "The chromosomes between org.anno.list$BSgenome and rownames of peak.list$daobj (chr:start-end|geneId|annoType) differ.",
         " Chromosomes in org.anno.list$BSgenome: ", paste(bsgenome.chrs, collapse = ", "),
-        ". Chromosomes in rownames of peak.list$daobj/peak.res$daobj: ", paste(peak.chrs, collapse = ", "), ". Please use the valid org.anno.list$BSgenome or set bg.method = 'random'!"
+        ". Chromosomes in rownames of peak.list$daobj: ", paste(peak.chrs, collapse = ", "), ". Please use the valid org.anno.list$BSgenome or set bg.method = 'random'!"
       )
     }
     # run chromVAR

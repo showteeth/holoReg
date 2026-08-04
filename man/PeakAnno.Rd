@@ -7,7 +7,7 @@
 PeakAnno(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...)
 }
 \arguments{
-\item{peak.df}{Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.}
+\item{peak.df}{Dataframe contains all peaks. Can be obtained through \code{GetConsensusPeak}.}
 
 \item{org.anno.list}{List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.}
 

@@ -189,7 +189,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' Get Consensus Peak with MSPC.
 #'
 #' @param peak.file Peak files (two or more file: get consensus peak; one file: read directly)
-#' obtained from peak caller, eg: MACS2 (without header).
+#' obtained from peak caller, eg: MACS2.
 #' @param peak.folder The folder contains peak files. Default: NULL.
 #' @param mspc.path MSPC path. Default: NULL (conduct automatic detection).
 #' @param rep.type Replicate type, chosen from bio (biological) and tec (technical).
@@ -204,7 +204,8 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' @param parallelism.degree Set the number of parallel threads MSPC can utilize simultaneously when processing data. Default: 1.
 #'
 #' @return A dataframe contains all consensus peak.
-#' @importFrom utils read.table
+#' @importFrom data.table fread
+#' @importFrom magrittr %>%
 #' @export
 #'
 #' @examples
@@ -217,7 +218,6 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
   # check parameters
   rep.type <- match.arg(arg = rep.type)
   multiple.intersections <- match.arg(arg = multiple.intersections)
-
   # prepare input files
   if (!is.null(peak.folder)) {
     peak.file <- list.files(path = peak.folder, full.names = TRUE)
@@ -227,13 +227,34 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     stop("Peak file number is less than or equal to one!")
   } else if (length(peak.file) == 1) {
     # read file directly, do not get consensus peaks
-    consensus.peak.df <- read.table(file = peak.file, sep = "\t", header = FALSE)
-    consensus.peak.df <- consensus.peak.df[, 1:5]
-    colnames(consensus.peak.df) <- c("chr", "start", "end", "name", "score")
+    peak.df <- data.table::fread(file = peak.file) %>% as.data.frame()
+    peak.cols <- ncol(peak.df)
+    valid.col.types <- c("character", "integer", "integer", "character", "numeric")
+    if (peak.cols < 3) {
+      stop("The peak.file (", peak.file, ") has less than 3 columns, please check!")
+    } else if (peak.cols >= 5) {
+      message("Use the first 5 columns of peak.file (", peak.file, ")!")
+      peak.df <- peak.df[, 1:5]
+      colnames(peak.df) <- c("chr", "start", "end", "name", "score")
+      # check data type
+      peak.col.types <- sapply(peak.df, class)
+      if (!all(peak.col.types == valid.col.types)) {
+        stop("The data types of first 5 columns should be: ", paste(valid.col.types, collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+      }
+    } else {
+      message("Use the first 3 columns of peak.file (", peak.file, ")!")
+      peak.df <- peak.df[, 1:3]
+      colnames(peak.df) <- c("chr", "start", "end")
+      # check data type
+      peak.col.types <- sapply(peak.df, class)
+      if (!all(peak.col.types == valid.col.types[1:3])) {
+        stop("The data types of first 3 columns should be: ", paste(valid.col.types[1:3], collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+      }
+    }
+    return(peak.df)
   } else {
     # peak file para
     input.para <- paste0("-i ", paste(peak.file, collapse = " -i "))
-
     # get mspc path
     if (is.null(mspc.path)) {
       # detect MSPC path
@@ -244,10 +265,8 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     } else {
       mspc.path <- mspc.path
     }
-
     # get tmp folder
     out.folder <- tempdir()
-
     # full command
     mspc.cmd <- paste(
       mspc.path, input.para, "-r", rep.type, "-s", stringency.threshold,
@@ -270,8 +289,8 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
       out.folder <- all.tmp.dirs[length(all.tmp.dirs)]
     }
     consensus.peak.file <- file.path(out.folder, "ConsensusPeaks.bed")
-    consensus.peak.df <- read.table(file = consensus.peak.file, sep = "\t", header = TRUE)
+    consensus.peak.df <- data.table::fread(file = consensus.peak.file) %>% as.data.frame()
     colnames(consensus.peak.df) <- c("chr", "start", "end", "name", "score")
+    return(consensus.peak.df)
   }
-  return(consensus.peak.df)
 }

@@ -32,7 +32,7 @@ GetSpeciesAnno <- function(species) {
 
 #' Visualize Peak Binding Profile.
 #'
-#' @param peak.df Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.
+#' @param peak.df Dataframe contains all peaks. Can be obtained through \code{GetConsensusPeak}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param weight.col The column name of weight. Parameter of \code{\link{peakHeatmap}},
 #' \code{\link{plotAvgProf2}}, \code{\link{plotPeakProf2}}. Default: NULL.
@@ -145,7 +145,7 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 
 #' Peak Annotation.
 #'
-#' @param peak.df Dataframe contains all consensus peaks. Can be obtained through \code{GetConsensusPeak}.
+#' @param peak.df Dataframe contains all peaks. Can be obtained through \code{GetConsensusPeak}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
