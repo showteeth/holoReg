@@ -57,17 +57,23 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
   if (count.matrix) {
     # check columns
-    valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(sample.info))
+    valid.chr.idx <- which(tolower(colnames(sample.info)) %in% c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"))
+    valid.chr <- colnames(sample.info)[valid.chr.idx]
+    # valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(sample.info))
     if (length(valid.chr) == 0) {
-      stop("The sample.info does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+      stop("The sample.info does not contain chromosome column, valid colnames (case-insensitive): seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
     }
-    valid.start <- intersect(c("start"), colnames(sample.info))
+    valid.start.idx <- which(tolower(colnames(sample.info)) %in% c("start"))
+    valid.start <- colnames(sample.info)[valid.start.idx]
+    # valid.start <- intersect(c("start"), colnames(sample.info))
     if (length(valid.start) == 0) {
-      stop("The sample.info does not contain start column.")
+      stop("The sample.info does not contain start (case-insensitive) column.")
     }
-    valid.end <- intersect(c("end", "stop"), colnames(sample.info))
+    valid.end.idx <- which(tolower(colnames(sample.info)) %in% c("end", "stop"))
+    valid.end <- colnames(sample.info)[valid.end.idx]
+    # valid.end <- intersect(c("end", "stop"), colnames(sample.info))
     if (length(valid.end) == 0) {
-      stop("The sample.info does not contain end column, valid colnames: end, stop.")
+      stop("The sample.info does not contain end column, valid colnames (case-insensitive): end, stop.")
     }
     count.df <- sample.info
     # prepare peak dataframe for peak annotation
@@ -228,29 +234,7 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
   } else if (length(peak.file) == 1) {
     # read file directly, do not get consensus peaks
     peak.df <- data.table::fread(file = peak.file) %>% as.data.frame()
-    peak.cols <- ncol(peak.df)
-    valid.col.types <- c("character", "integer", "integer", "character", "numeric")
-    if (peak.cols < 3) {
-      stop("The peak.file (", peak.file, ") has less than 3 columns, please check!")
-    } else if (peak.cols >= 5) {
-      message("Use the first 5 columns of peak.file (", peak.file, ")!")
-      peak.df <- peak.df[, 1:5]
-      colnames(peak.df) <- c("chr", "start", "end", "name", "score")
-      # check data type
-      peak.col.types <- sapply(peak.df, class)
-      if (!all(peak.col.types == valid.col.types)) {
-        stop("The data types of first 5 columns should be: ", paste(valid.col.types, collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
-      }
-    } else {
-      message("Use the first 3 columns of peak.file (", peak.file, ")!")
-      peak.df <- peak.df[, 1:3]
-      colnames(peak.df) <- c("chr", "start", "end")
-      # check data type
-      peak.col.types <- sapply(peak.df, class)
-      if (!all(peak.col.types == valid.col.types[1:3])) {
-        stop("The data types of first 3 columns should be: ", paste(valid.col.types[1:3], collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
-      }
-    }
+    peak.df <- CheckPeak(peak.df = peak.df, peak.file = peak.file)
     return(peak.df)
   } else {
     # peak file para
@@ -293,4 +277,32 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     colnames(consensus.peak.df) <- c("chr", "start", "end", "name", "score")
     return(consensus.peak.df)
   }
+}
+
+# check and select the columns of peak.df
+CheckPeak <- function(peak.df, peak.file) {
+  peak.cols <- ncol(peak.df)
+  valid.col.types <- c("character", "integer", "integer", "character", "numeric")
+  if (peak.cols < 3) {
+    stop("The peak.file (", peak.file, ") has less than 3 columns, please check!")
+  } else if (peak.cols >= 5) {
+    message("Use the first 5 columns of peak.file (", peak.file, ")!")
+    peak.df <- peak.df[, 1:5]
+    colnames(peak.df) <- c("chr", "start", "end", "name", "score")
+    # check data type
+    peak.col.types <- sapply(peak.df, class)
+    if (!all(peak.col.types == valid.col.types)) {
+      stop("The data types of first 5 columns should be: ", paste(valid.col.types, collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+    }
+  } else {
+    message("Use the first 3 columns of peak.file (", peak.file, ")!")
+    peak.df <- peak.df[, 1:3]
+    colnames(peak.df) <- c("chr", "start", "end")
+    # check data type
+    peak.col.types <- sapply(peak.df, class)
+    if (!all(peak.col.types == valid.col.types[1:3])) {
+      stop("The data types of first 3 columns should be: ", paste(valid.col.types[1:3], collapse = ", "), ". Current data types: ", paste(peak.col.types, collapse = ", "))
+    }
+  }
+  return(peak.df)
 }

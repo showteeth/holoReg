@@ -219,17 +219,18 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
   if (!is.null(peak.df)) {
     message("Run motif discovery on consensus peaks (output by GetConsensusPeak/PeakAnno$df)!")
     # check peak.df
+    colnames(peak.df) <- colnames(peak.df) %>% tolower()
     valid.chr <- intersect(c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"), colnames(peak.df))
     if (length(valid.chr) == 0) {
-      stop("The peak.df does not contain chromosome column, valid colnames: seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
+      stop("The peak.df does not contain chromosome column, valid colnames (case-insensitive): seqnames, seqname, chromosome, chrom, chr, chromosome_name, seqid.")
     }
     valid.start <- intersect(c("start"), colnames(peak.df))
     if (length(valid.start) == 0) {
-      stop("The peak.df does not contain start column.")
+      stop("The peak.df does not contain start (case-insensitive) column.")
     }
     valid.end <- intersect(c("end", "stop"), colnames(peak.df))
     if (length(valid.end) == 0) {
-      stop("The peak.df does not contain end column, valid colnames: end, stop.")
+      stop("The peak.df does not contain end column, valid colnames (case-insensitive): end, stop.")
     }
     peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
     colnames(peak.df) <- c("chr", "start", "end")
