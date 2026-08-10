@@ -1,3 +1,13 @@
+# DEbPeak 2.0.3
+## New features
+* Added `ParseGEOPeak`.
+
+## Minor changes
+* Changed `ParseGEO` to `ParseGEORNA`.
+* Modified `ExtractGEOMeta` to support multiple descriptions.
+
+-------------
+
 # DEbPeak 2.0.2
 ## New features
 * Added `PrepareMotif` and `RunchromVAR` to ddentify motifs associated with variability in chromatin accessibility.
@@ -17,6 +27,7 @@
 * Updated `DifferentialAnalysisVisualization.R`.
 * Updated `RegulatorPlot`.
 * Fixed bug in `GetConsensusPeak`.
+* Fixed bug in `MapPeak2Motif`, `PrepareMotifPeak`, `PeakMatrix`.
 
 -------------
 

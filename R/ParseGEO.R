@@ -9,8 +9,8 @@
 #' @param timeout Timeout for \code{\link{download.file}}. Default: 3600.
 #' @param file.regex The regex to extract correct count matrix files.
 #' Default: NULL (when multiple file extensions are available in the downloaded tar file, use the first file extension).
-#' @param extra.cols Extra columns to remove, e.g., "Chr", "Start", "End", "Strand", "Length" (featureCounts).
-#' Default: "chr", "start", "end", "strand", "length", "width", "chromosome", "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop".
+#' @param extra.cols Extra columns to remove (case-insensitive), e.g., "Chr", "Start", "End", "Strand", "Length" (featureCounts).
+#' Default: c("chr", "start", "end", "strand", "length", "width", "chromosome", "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop").
 #' @param count.col The column index used when the count matrix is from STAR. 2: counts for unstranded RNA-seq;
 #' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
@@ -37,25 +37,25 @@
 #' @examples
 #' \dontrun{
 #' # supplementary file (subfile) format: tar.gz (txt.gz)
-#' GSE223226.dds <- ParseGEO(
+#' GSE223226.dds <- ParseGEORNA(
 #'   acce = "GSE223226",
 #'   down.supp = TRUE, # extract count matrix from supplementary file
 #'   supp.idx = 1 # specify the index of used supplementary file
 #' )
 #' # supplementary file (subfile) format: csv.gz
-#' GSE214129.dds <- ParseGEO(
+#' GSE214129.dds <- ParseGEORNA(
 #'   acce = "GSE214129",
 #'   down.supp = TRUE, supp.idx = 1,
 #'   timeout = 36000
 #' )
 #' # supplementary file (subfile) format: csv.gz; transposed matrix (row: cell, column: gene)
-#' GSE292261.dds <- ParseGEO(
+#' GSE292261.dds <- ParseGEORNA(
 #'   acce = "GSE292261",
 #'   down.supp = TRUE, supp.idx = 2,
 #'   timeout = 36000
 #' )
 #' # supplementary file (subfile) format: tar.gz (tab.gz); mixture of files
-#' GSE192616.dds <- ParseGEO(
+#' GSE192616.dds <- ParseGEORNA(
 #'   acce = "GSE192616",
 #'   down.supp = TRUE, supp.idx = 3,
 #'   file.regex = "ReadsPerGene.out.tab", # extract correct count matrix files
@@ -63,19 +63,19 @@
 #'   timeout = 36000
 #' )
 #' # supplementary file (subfile) format: xlsx; output by featureCounts, with useless columns ("Chr", "Start", "End", "Strand", "Length")
-#' GSE182219.dds <- ParseGEO(
+#' GSE182219.dds <- ParseGEORNA(
 #'   acce = "GSE182219",
 #'   down.supp = TRUE, supp.idx = 1,
 #'   timeout = 36000
 #' )
 #' }
-ParseGEO <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 1, timeout = 3600,
-                     file.regex = NULL, extra.cols = c(
-                       "chr", "start", "end", "strand", "length",
-                       "width", "chromosome", "seqnames", "seqname",
-                       "chrom", "chromosome_name", "seqid", "stop"
-                     ), count.col = 2,
-                     transpose = TRUE, load2R = TRUE, meta.data = NULL, fmu = NULL, ...) {
+ParseGEORNA <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 1, timeout = 3600,
+                        file.regex = NULL, extra.cols = c(
+                          "chr", "start", "end", "strand", "length",
+                          "width", "chromosome", "seqnames", "seqname",
+                          "chrom", "chromosome_name", "seqid", "stop"
+                        ), count.col = 2,
+                        transpose = TRUE, load2R = TRUE, meta.data = NULL, fmu = NULL, ...) {
   # check platform
   if (down.supp) {
     message("Download supplementary files to generate matrix!")
@@ -269,13 +269,13 @@ ExtractGEOMetaSupp <- function(acce, timeout = 3600, supp.idx = 1) {
   )
   supp.file.path <- rownames(supp.down.log)
   # file unzip
-  file.ext <- tools::file_ext(supp.file.path)
+  file.ext <- tools::file_ext(supp.file.path) %>% tolower()
   if (file.ext == "gz") {
     # gunzip file
     Gunzip(supp.file.path, overwrite = TRUE)
     supp.file.path <- gsub(pattern = "\\.gz", replacement = "", x = supp.file.path)
     # update file extension
-    file.ext <- tools::file_ext(supp.file.path)
+    file.ext <- tools::file_ext(supp.file.path) %>% tolower()
   }
   # read metatada
   if (file.ext %in% c("xlsx", "xls")) {
@@ -367,8 +367,12 @@ ExtractGEOSubMeta <- function(pf.obj) {
   # extract sample detail information
   pf.info <- as.data.frame(Biobase::pData(Biobase::phenoData(pf.obj)))
   # select used basic cols
-  valid.cols <- intersect(colnames(pf.info), c(c("title", "geo_accession", "source_name_ch1", "description")))
+  # valid.cols <- intersect(colnames(pf.info), c(c("title", "geo_accession", "source_name_ch1", "description")))
+  valid.cols <- intersect(colnames(pf.info), c(c("title", "geo_accession", "source_name_ch1")))
   pf.info.used <- pf.info[valid.cols]
+  # process description
+  pf.info.des <- pf.info[grep(pattern = "^description", x = colnames(pf.info))]
+  pf.info.des <- pf.info.des %>% tidyr::unite(col = "description", dplyr::everything(), sep = ", ")
   # process characteristics
   pf.info.charac <- pf.info[grep(pattern = "^characteristics", x = colnames(pf.info))]
   ## modify colnames
@@ -383,7 +387,7 @@ ExtractGEOSubMeta <- function(pf.obj) {
     gsub(pattern = "(.*?): (.*)", replacement = "\\2", x = x)
   })
   ## final meta
-  pf.meta <- cbind(pf.info.used, pf.info.charac) %>% as.data.frame()
+  pf.meta <- cbind(pf.info.used, pf.info.des, pf.info.charac) %>% as.data.frame()
 
   return(pf.meta)
 }
@@ -524,7 +528,7 @@ getExtWithoutCompression <- function(filename) {
     }
   }
   # Now, extract the remaining extension using tools::file_ext
-  return(tools::file_ext(filename))
+  return(tolower(tools::file_ext(filename)))
 }
 
 # used in ParseGEO, read count matrix file of bulk and smart-seq2 RNA-seq.
@@ -647,13 +651,13 @@ ExtractGEOExpSupp <- function(acce, timeout = 3600, supp.idx = 1, file.regex = N
   )
   supp.file.path <- rownames(supp.down.log)
   # file unzip
-  file.ext <- tools::file_ext(supp.file.path)
+  file.ext <- tools::file_ext(supp.file.path) %>% tolower()
   if (file.ext == "gz") {
     # gunzip file
     Gunzip(supp.file.path, overwrite = TRUE)
     supp.file.path <- gsub(pattern = "\\.gz", replacement = "", x = supp.file.path)
     # update file extension
-    file.ext <- tools::file_ext(supp.file.path)
+    file.ext <- tools::file_ext(supp.file.path) %>% tolower()
   }
   if (file.ext == "tar") {
     # untar
@@ -769,4 +773,325 @@ ExtractGEOExp <- function(pf.obj, acce, supp.idx = 1, down.supp = FALSE, timeout
     }
   }
   return(exp.data)
+}
+
+
+# read peak file: for count matrix, rownames are peak (chr:start-end); for peak, chr, start, end, (name, score) columns
+ReadFilePeak <- function(file.path, data.type = c("count", "peak"), extra.cols = c("length", "width")) {
+  file.ext <- tools::file_ext(file.path) %>% tolower()
+  if (file.ext %in% c("narrowpeak", "bed", "broadpeak", "gappedpeak")) {
+    # read peak specific file, use first 3 or 5 columns, not valid for peak count matrix
+    peak.df <- tryCatch(
+      {
+        data.table::fread(file = file.path) %>% as.data.frame()
+      },
+      error = function(e) {
+        message(e)
+        # empty dataframe
+        data.frame()
+      }
+    )
+    if (data.type == "count") {
+      stop("The file extension: ", file.ext, ' is only valid for data.type = "peak"!')
+    } else {
+      if (nrow(peak.df) > 0) {
+        peak.df <- CheckPeak(peak.df = peak.df, peak.file = file.path)
+      }
+      return(peak.df)
+    }
+  } else {
+    # for peak, use chr, start, end columns only; for peak count matrix, use valid chr, start, end columns
+    if (file.ext %in% c("xlsx", "xls")) {
+      # read excel file
+      peak.df <- tryCatch(
+        {
+          readxl::read_excel(path = file.path) %>% as.data.frame()
+        },
+        error = function(e) {
+          message(e)
+          # empty dataframe
+          data.frame()
+        }
+      )
+    } else if (file.ext %in% c("csv", "tsv", "txt", "tab")) {
+      # read text file
+      peak.df <- tryCatch(
+        {
+          data.table::fread(file = file.path) %>% as.data.frame()
+        },
+        error = function(e) {
+          message(e)
+          # empty dataframe
+          data.frame()
+        }
+      )
+    } else {
+      stop(
+        "The file extension: ", file.ext, " is not valid, valid values: ",
+        paste(c("xlsx", "xls", "csv", "tsv", "txt", "tab", "narrowpeak", "bed", "broadpeak", "gappedpeak"), collapse = ", ")
+      )
+    }
+    if (nrow(peak.df) > 0) {
+      # check columns: chromosome, start, end
+      valid.chr.idx <- which(tolower(colnames(peak.df)) %in% c("seqnames", "seqname", "chromosome", "chrom", "chr", "chromosome_name", "seqid"))
+      valid.chr <- colnames(peak.df)[valid.chr.idx]
+      valid.start.idx <- which(tolower(colnames(peak.df)) %in% c("start"))
+      valid.start <- colnames(peak.df)[valid.start.idx]
+      valid.end.idx <- which(tolower(colnames(peak.df)) %in% c("end", "stop"))
+      valid.end <- colnames(peak.df)[valid.end.idx]
+      # peak column: chr:start-end
+      peak.col.idx <- sapply(1:ncol(peak.df), function(x) {
+        all(grepl(pattern = "([^:]*):([0-9]*)-([0-9]*)$", x = peak.df[, x]))
+      })
+      peak.col <- colnames(peak.df)[peak.col.idx]
+      if (length(peak.col) == 0 && (length(valid.chr) == 0 || length(valid.start) == 0 || length(valid.end) == 0)) {
+        stop("The ", file.path, "does not contain peak column (chr:start-end) and chromosome (seqnames/seqname/chromosome/chrom/chr/chromosome_name/seqid), start, end (end/stop) columns!")
+      } else if (length(peak.col) == 0) {
+        peak.flag <- FALSE
+      } else {
+        peak.flag <- TRUE
+      }
+      if (data.type == "count") {
+        if (isTRUE(peak.flag)) {
+          peak.df$Peak <- peak.df[, peak.col[1]]
+        } else {
+          peak.df$Peak <- paste(peak.df[, valid.chr[1]], paste(peak.df[, valid.start], peak.df[, valid.end[1]], sep = "-"), sep = ":")
+        }
+        peak.df[, peak.col] <- NULL
+        peak.df[, valid.chr] <- NULL
+        peak.df[, valid.start] <- NULL
+        peak.df[, valid.end] <- NULL
+        if (length(peak.df$Peak) != length(unique(peak.df$Peak))) {
+          warning("The peak is not unique, only take the first one!")
+          peak.df <- peak.df %>%
+            dplyr::distinct(Peak, .keep_all = TRUE)
+        }
+        rownames(peak.df) <- peak.df$Peak
+        peak.df$Peak <- NULL
+        # remove extra columns
+        peak.df.cols <- colnames(peak.df) %>% tolower()
+        extra.cols.idx <- sapply(peak.df.cols, function(x) {
+          x %in% extra.cols
+        })
+        extra.cols.remove <- peak.df.cols[extra.cols.idx]
+        if (length(extra.cols.remove) > 0) {
+          message("Detect and remove extra columns: ", paste(extra.cols.remove, collapse = ", "))
+        }
+        peak.df <- peak.df[, !extra.cols.idx, drop = FALSE]
+        # check col type
+        peak.df.ct <- sapply(peak.df, class)
+        # get character columns
+        peak.df.ct.c <- peak.df.ct[peak.df.ct == "character"] %>% names()
+        if (length(peak.df.ct.c) > 0) {
+          message("Detect and remove character columns: ", paste(peak.df.ct.c, collapse = ", "))
+          peak.df[peak.df.ct.c] <- NULL
+        }
+      } else {
+        if (isTRUE(peak.flag)) {
+          peak.df$Peak <- peak.df[, peak.col[1]]
+          peak.df <- peak.df %>%
+            tidyr::separate(col = Peak, into = c("chr", "region"), sep = ":") %>%
+            tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+            dplyr::select(c("chr", "start", "end"))
+        } else {
+          peak.df <- peak.df[, c(valid.chr[1], valid.start, valid.end[1])]
+        }
+        colnames(peak.df) <- c("chr", "start", "end")
+      }
+    }
+    return(peak.df)
+  }
+}
+
+#' Extract Count Matrix and Peak(s) from Supplementary Files.
+#'
+#' @param acce GEO accession number.
+#' @param timeout Timeout for \code{\link{download.file}}. Default: 3600.
+#' @param supp.idx The index of supplementary files to download. Default: 1.
+#' @param file.regex The regex to extract correct files. Default: NULL.
+#' @param data.type The data type of files to download, chosen from count and peak. Default: count.
+#' @param extra.cols Extra columns to remove. Default: c("length", "width").
+#' @param out.folder Output folder used to save multiple peak files.
+#' Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: NULL (current wording directory).
+#'
+#' @return Dataframe when \code{supp.idx} only contains one file,
+#' logical vector (when \code{supp.idx} contains multiple files) indicating the file status.
+#'
+#' @examples
+#' GSE149836.mat <- ExtractGEOPeak(acce = "GSE149836", timeout = 3600, supp.idx = 2, data.type = "count")
+#' GSE298228.peak <- ExtractGEOPeak(acce = "GSE298228", timeout = 3600, supp.idx = 2, data.type = "peak")
+#' GSE318435.mat <- ExtractGEOPeak(acce = "GSE318435", timeout = 3600, supp.idx = 1, data.type = "count")
+#' GSE149836.peakset <- ExtractGEOPeak(
+#'   acce = "GSE149836", timeout = 3600, supp.idx = 1,
+#'   data.type = "peak", out.folder = "/path/to/out"
+#' )
+ExtractGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL,
+                           data.type = c("count", "peak"), extra.cols = c("length", "width"), out.folder = NULL) {
+  # create tmp folder
+  tmp.folder <- tempdir()
+  # get current timeout
+  if (!is.null(timeout)) {
+    message("Change Timeout to: ", timeout)
+    env.timeout <- getOption("timeout")
+    on.exit(options(timeout = env.timeout)) # restore timeout
+    options(timeout = timeout)
+  }
+  # download supplementary file
+  supp.down.log <- tryCatch(
+    expr = {
+      getGEOSuppFilesInner(GEO = acce, baseDir = tmp.folder, index = supp.idx)
+    },
+    error = function(e) {
+      print(e)
+      stop("Please check the supp.idx or change the timeout with a larger value.")
+    }
+  )
+  supp.file.path <- rownames(supp.down.log)
+  # file unzip
+  file.ext <- tools::file_ext(supp.file.path) %>% tolower()
+  if (file.ext == "gz") {
+    # gunzip file
+    Gunzip(supp.file.path, overwrite = TRUE)
+    supp.file.path <- gsub(pattern = "\\.gz", replacement = "", x = supp.file.path)
+    # update file extension
+    file.ext <- tools::file_ext(supp.file.path) %>% tolower()
+  }
+  if (file.ext == "tar") {
+    # untar
+    utils::untar(supp.file.path, exdir = file.path(tmp.folder, acce, "sample"))
+    # detect file extension
+    all.files <- list.files(file.path(tmp.folder, acce, "sample"), full.names = TRUE)
+    all.file.exts <- sapply(all.files, getExtWithoutCompression)
+    if (length(unique(all.file.exts)) > 1) {
+      message(
+        "Detect more than one file extension: ", paste(unique(all.file.exts), collapse = ", "),
+        ".", "\n", "Please make sure you have set parameter file.regex to extract the correct file."
+      )
+      if (is.null(file.regex)) {
+        message("The file.regex is NULL, use the first file extension: ", unique(all.file.exts)[1])
+        file.regex <- unique(all.file.exts)[1]
+        # subset files
+        all.files <- all.file.exts[all.file.exts == file.regex] %>% names()
+      } else {
+        # subset files
+        all.files <- list.files(file.path(tmp.folder, acce, "sample"), full.names = TRUE, pattern = file.regex)
+      }
+    } else {
+      all.files <- list.files(file.path(tmp.folder, acce, "sample"), full.names = TRUE, pattern = file.regex)
+    }
+    # unzip
+    unzip.log <- sapply(
+      grep(pattern = "gz$", x = all.files, value = T),
+      function(x) {
+        Gunzip(x, overwrite = TRUE)
+      }
+    )
+    all.files <- gsub(pattern = ".gz", replacement = "", x = all.files)
+    if (length(all.files) == 1) {
+      peak.df <- ReadFilePeak(file.path = all.files, data.type = data.type, extra.cols = extra.cols)
+      return(peak.df)
+    } else if (length(all.files) > 1) {
+      # set output folder
+      if (is.null(out.folder)) {
+        out.folder <- getwd()
+      }
+      if (!dir.exists(out.folder)) {
+        message(out.folder, " does not exist, create automatically!")
+        dir.create(out.folder, recursive = TRUE)
+      }
+      message("Detect more than one file, move the files to ", out.folder, ". You can run GetConsensusPeak!")
+      copy.flag <- sapply(all.files, function(x) {
+        file.copy(from = x, to = file.path(out.folder, basename(x)))
+      })
+      return(copy.flag)
+    } else {
+      stop("No valid file detected, please check acce or file.regex!")
+    }
+  } else if (file.ext %in% c("xlsx", "xls", "csv", "tsv", "txt", "tab", "narrowpeak", "bed", "broadpeak", "gappedpeak")) {
+    peak.df <- ReadFilePeak(file.path = supp.file.path, data.type = data.type, extra.cols = extra.cols)
+    return(peak.df)
+  } else {
+    stop("Unsupported file extension: ", file.ext)
+  }
+}
+
+#' Parse Peak-related Data from GEO and Load to DESeq2.
+#'
+#' @param acce GEO accession number.
+#' @param timeout Timeout for \code{\link{download.file}}. Default: 3600.
+#' @param supp.idx The index of supplementary files to download. Default: 1.
+#' @param file.regex The regex to extract correct peak-related files.
+#' Default: NULL (when multiple file extensions are available in the downloaded tar file, use the first file extension).
+#' @param data.type The data type of files to download, chosen from count (peak count matrix) and peak. Default: count.
+#' @param extra.cols Extra columns to remove (case-insensitive), e.g., "length", "width".
+#' Default: c("length", "width").
+#' @param out.folder Output folder used to save multiple peak files.
+#' Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: NULL (current wording directory).
+#' @param load2R Logical value, whether to load the peak count matrix to R. Default: TRUE.
+#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL.
+#' @param fmu Column of \code{meta.data} contains group information. Default: NULL.
+#'
+#' @return If \code{load2R} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
+#' logical vector (when \code{supp.idx} contains multiple files) indicating the file status.
+#'
+#' @export
+#' @importFrom xml2 read_html xml_text xml_find_all
+#' @importFrom magrittr %>%
+#' @importFrom tools file_ext
+#' @importFrom utils untar
+#' @importFrom data.table fread
+#' @importFrom readxl read_excel
+#' @importFrom dplyr distinct select
+#' @importFrom tidyr separate
+#' @importFrom stats formula
+#' @importFrom DESeq2 DESeqDataSetFromMatrix
+#' @examples
+#' # peak set
+#' GSE298228.peak <- ParseGEOPeak(acce = "GSE298228", timeout = 3600, supp.idx = 2, data.type = "peak")
+#' # peak set (multiple files)
+#' GSE149836.peakset <- ParseGEOPeak(
+#'   acce = "GSE149836", timeout = 3600, supp.idx = 1,
+#'   data.type = "peak", out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/tmp/test"
+#' )
+#' # count matrix with metadata
+#' GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836")
+#' GSE149836.meta.used <- GSE149836.meta %>%
+#'   dplyr::select(description) %>%
+#'   tidyr::separate(col = description, into = c("sample_name", "sample"), sep = ", ") %>%
+#'   dplyr::mutate(condition = gsub(pattern = "_rep.*", replacement = "", x = sample_name)) %>%
+#'   tibble::column_to_rownames(var = "sample")
+#' GSE149836.dds <- ParseGEOPeak(
+#'   acce = "GSE149836", timeout = 3600, supp.idx = 2, data.type = "count",
+#'   meta.data = GSE149836.meta.used, fmu = "condition"
+#' )
+#' # count matrix with default metadata
+#' GSE318435.dds <- ParseGEOPeak(acce = "GSE318435", timeout = 3600, supp.idx = 1, data.type = "count")
+ParseGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL,
+                         data.type = c("count", "peak"), extra.cols = c("length", "width"), out.folder = NULL,
+                         load2R = TRUE, meta.data = NULL, fmu = NULL) {
+  # check parameters
+  data.type <- match.arg(arg = data.type)
+  # extract peak
+  peak.df <- ExtractGEOPeak(
+    acce = acce, timeout = timeout, supp.idx = supp.idx, file.regex = file.regex,
+    data.type = data.type, extra.cols = extra.cols, out.folder = out.folder
+  )
+  # check the data
+  if (isTRUE(load2R)) {
+    if (class(peak.df) == "logical") {
+      out.folder <- ifelse(is.null(out.folder), getwd(), out.folder)
+      warning("The load2R is not available when mutiple files deteced, please check the folder: ", out.folder)
+      return(peak.df)
+    } else {
+      if (data.type == "count") {
+        de.obj <- Loading2DESeq2(mat = peak.df, meta = meta.data, fmu = fmu)
+        return(de.obj)
+      } else {
+        warning("The load2R is not available when data.type is peak, return data frame contains peaks!")
+        return(peak.df)
+      }
+    }
+  } else {
+    return(peak.df)
+  }
 }
