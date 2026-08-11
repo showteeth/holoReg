@@ -37,9 +37,9 @@ Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: 
 
 \item{load2R}{Logical value, whether to load the peak count matrix to R. Default: TRUE.}
 
-\item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL.}
+\item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).}
 
-\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL.}
+\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
 }
 \value{
 If \code{load2R} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,

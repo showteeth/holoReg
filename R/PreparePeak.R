@@ -192,6 +192,175 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
   }
 }
 
+#' Create Peak Count Matrix from bam Files and Load to DESeq2.
+#'
+#' @param meta.file Sample metadata contains peak-related information, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller.
+#' Should be tab-separated.
+#' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
+#' Parameter of \code{\link{dba}}. Default: 2.
+#' @param summits If the value of \code{summits} is TRUE (or 0), the summits will be calculated but the peaksets will be unaffected.
+#' If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
+#' with the value of \code{summits} indicating how many base pairs to include upstream and downstream of the
+#' summit (so all consensus peaks will be of the same width, namely \code{2 * summits + 1}).
+#' Parameter of \code{\link{dba.count}}. Default: 200.
+#' @param use.summarizeOverlaps Logical value, indicating that \code{\link{summarizeOverlaps}} should be used for counting
+#' instead of the built-in counting code. Parameter of \code{\link{dba.count}}. Default: TRUE.
+#' @param filter Filter intervals with low read counts based on RPKM values.
+#' Parameter of \code{\link{dba.count}}. Default: 1.
+#' @param blacklist Species-specific abnormal regions to be removed. If TRUE, automatically detect the genome based on bam files and apply a available blacklist
+#' (DBA_BLACKLIST_HG19, DBA_BLACKLIST_HG38, DBA_BLACKLIST_GRCH37, DBA_BLACKLIST_GRCH38, DBA_BLACKLIST_MM9, DBA_BLACKLIST_MM10, DBA_BLACKLIST_CE10, DBA_BLACKLIST_CE11, DBA_BLACKLIST_DM3, DBA_BLACKLIST_DM6).
+#' \code{blacklist} can also be a GRanges object containing the blacklisted regions or one of the above available blacklists (e.g. `blacklist = DiffBind::DBA_BLACKLIST_CE10`). If NULL, skip removing.
+#' Parameter of \code{\link{dba.blacklist}}. Default: TRUE.
+#' @param sub.control Logical value, whether Control read counts are subtracted for each site in each sample.
+#' Parameter of \code{\link{dba.count}}. Default: TRUE.
+#' @param load2dds Logical value, whether to load the count matrix to DESeq2. Default: TRUE.
+#' @param fmu Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).
+#'
+#' @return If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
+#' @importFrom magrittr %>%
+#' @importFrom dplyr mutate select distinct
+#' @importFrom tibble column_to_rownames
+#' @importFrom stats formula
+#' @importFrom DESeq2 DESeqDataSetFromMatrix
+#' @importFrom DiffBind dba dba.count dba.blacklist DBA_SCORE_READS_MINUS DBA_SCORE_READS dba.peakset DBA_DATA_FRAME
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # prepare annotation list
+#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # metadata file contains peak and bam information
+#' # beaware of the PeakCaller type (determine the score column)
+#' # meta.file = 'path/to/metadata'
+#' # CreatePeakMatrix(meta.file = meta.file)
+CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summarizeOverlaps = TRUE,
+                             filter = 1, blacklist = TRUE, sub.control = TRUE,
+                             load2dds = TRUE, fmu = NULL) {
+  # load sample meta info
+  sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
+  # check columns
+  required.cols <- c("SampleID", "bamReads", "bamControl", "Peaks", "PeakCaller")
+  if (!all(intersect(colnames(sample.info), required.cols) == required.cols)) {
+    stop("The metadata should contain SampleID, bamReads, bamControl, Peaks, PeakCaller columns!")
+  }
+  # create dba object
+  dbaObj <- DiffBind::dba(sampleSheet = sample.info, minOverlap = min.overlap)
+  # count
+  suppressWarnings(suppressMessages(library(parallel)))
+  dbaObj <- DiffBind::dba.count(dbaObj,
+    minOverlap = min.overlap, filter = filter,
+    bUseSummarizeOverlaps = use.summarizeOverlaps, summits = summits
+  )
+  # remove blacklist region
+  if (!is.null(blacklist)) {
+    dbaObj <- DiffBind::dba.blacklist(dbaObj, blacklist = blacklist, greylist = FALSE)
+  }
+  # extract count
+  if (sub.control) {
+    dbaObj <- DiffBind::dba.count(dbaObj,
+      peaks = NULL,
+      score = DiffBind::DBA_SCORE_READS_MINUS,
+      minOverlap = min.overlap, filter = filter,
+      bUseSummarizeOverlaps = use.summarizeOverlaps, summits = summits
+    )
+  } else {
+    dbaObj <- DiffBind::dba.count(dbaObj,
+      peaks = NULL,
+      score = DiffBind::DBA_SCORE_READS,
+      minOverlap = min.overlap, filter = filter,
+      bUseSummarizeOverlaps = use.summarizeOverlaps, summits = summits
+    )
+  }
+  count.df <- DiffBind::dba.peakset(dbaObj, bRetrieve = TRUE, minOverlap = min.overlap, DataType = DiffBind::DBA_DATA_FRAME)
+  # merge count columns
+  count.df <- count.df %>%
+    dplyr::mutate(name = paste(CHR, paste(START, END, sep = "-"), sep = ":")) %>%
+    dplyr::select(-c(CHR, START, END)) %>%
+    dplyr::distinct(name, .keep_all = TRUE) %>%
+    tibble::column_to_rownames(var = "name")
+  # load to DESeq2
+  if (load2dds) {
+    if (is.null(fmu)) {
+      meta.data <- sample.info[, "SampleID", drop = FALSE]
+      message("The group.key is NULL, use the SampleID column!")
+    } else {
+      meta.data <- sample.info
+    }
+    de.obj <- suppressMessages(Loading2DESeq2(mat = count.df, meta = meta.data, fmu = fmu))
+    return(de.obj)
+  } else {
+    return(count.df)
+  }
+}
+
+#' Annotate the Peaks in Peak Count Matrix and Load to DESeq2.
+#'
+#' @param pm.obj Object contains peak count matrix (data.frame or matrix) or DESeqDataSet.
+#' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
+#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
+#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
+#' @param up.dist The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.
+#' @param down.dist The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.
+#' @param ... Parameters for \code{\link{annotatePeak}}. Used for peak annotation.
+#'
+#' @return DESeqDataSet.
+#' @importFrom stats formula
+#' @importFrom DESeq2 DESeqDataSetFromMatrix
+#' @importFrom magrittr %>%
+#' @importFrom dplyr mutate n case_when select arrange
+#' @importFrom tidyr separate drop_na
+#' @importFrom GenomicRanges makeGRangesFromDataFrame
+#' @importFrom GenomeInfoDb seqlevels seqlevelsStyle keepSeqlevels
+#' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
+#' @export
+#'
+PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, fmu = NULL, up.dist = 3000, down.dist = 3000, ...) {
+  if (class(pm.obj) == "data.frame" || is.matrix(pm.obj)) {
+    pm.obj <- as.data.frame(pm.obj)
+    # check rownames
+    if (all(grepl(pattern = "([^:]*):([0-9]*)-([0-9]*)$", x = rownames(pm.obj)))) {
+      pm.obj <- Loading2DESeq2(mat = pm.obj, meta = meta.data, fmu = fmu)
+    } else {
+      stop("The rownames of pm.obj should be chr:start-end, please check!")
+    }
+  }
+  if (class(pm.obj) != "DESeqDataSet") {
+    stop("The pm.obj is not a valid object, valid objects: data.frame, matrix, DESeqDataSet!")
+  }
+  # process peak
+  peak.df <- data.frame(Peak = rownames(pm.obj)) %>%
+    dplyr::mutate(name = Peak) %>%
+    tidyr::separate(col = Peak, into = c("chr", "region"), sep = ":") %>%
+    tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
+    dplyr::mutate(order = 1:n())
+  # peak annotation
+  peak.anno <- PeakAnno(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
+  peak.anno.df <- peak.anno$df
+  # change anno type
+  peak.anno.df <- peak.anno.df %>%
+    dplyr::mutate(AnnoType = dplyr::case_when(
+      anno == "Promoter" ~ "P",
+      anno == "5' UTR" ~ "5U",
+      anno == "3' UTR" ~ "3U",
+      anno == "Exon" ~ "E",
+      anno == "Intron" ~ "I",
+      anno == "Downstream" ~ "D",
+      anno == "Distal Intergenic" ~ "DI"
+    )) %>%
+    dplyr::mutate(FullName = paste(name, geneId, AnnoType, sep = "|")) %>%
+    dplyr::select(c("name", "FullName"))
+  peak.df.final <- merge(peak.df, peak.anno.df, by = "name", all.x = TRUE) %>%
+    dplyr::arrange(order) %>%
+    dplyr::select(c("name", "FullName"))
+  # remove na
+  peak.df.valid <- peak.df.final %>%
+    tidyr::drop_na()
+  valid.pm.obj <- pm.obj[peak.df.valid$name, ]
+  # change rownames
+  rownames(valid.pm.obj) <- peak.df.valid$FullName[match(rownames(valid.pm.obj), peak.df.valid$name)]
+  return(valid.pm.obj)
+}
+
 #' Get Consensus Peak with MSPC.
 #'
 #' @param peak.file Peak files (two or more file: get consensus peak; one file: read directly)
@@ -233,8 +402,9 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     stop("Peak file number is less than or equal to one!")
   } else if (length(peak.file) == 1) {
     # read file directly, do not get consensus peaks
-    peak.df <- data.table::fread(file = peak.file) %>% as.data.frame()
-    peak.df <- CheckPeak(peak.df = peak.df, peak.file = peak.file)
+    # peak.df <- data.table::fread(file = peak.file) %>% as.data.frame()
+    # peak.df <- CheckPeak(peak.df = peak.df, peak.file = peak.file)
+    peak.df <- ReadFilePeak(file.path = peak.file, data.type = "peak")
     return(peak.df)
   } else {
     # peak file para

@@ -48,9 +48,9 @@ Default: c("chr", "start", "end", "strand", "length", "width", "chromosome", "se
 
 \item{load2R}{Logical value, whether to load the count matrix to R. Default: TRUE.}
 
-\item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL.}
+\item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).}
 
-\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL.}
+\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
 
 \item{...}{Parameters for \code{\link{getGEO}}. Used when \code{down.supp} is FALSE.}
 }

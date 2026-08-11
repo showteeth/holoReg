@@ -16,8 +16,8 @@
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param transpose Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.
 #' @param load2R Logical value, whether to load the count matrix to R. Default: TRUE.
-#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL.
-#' @param fmu Column of \code{meta.data} contains group information. Default: NULL.
+#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
+#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #' @param ... Parameters for \code{\link{getGEO}}. Used when \code{down.supp} is FALSE.
 #'
 #' @return If \code{load2R} is FALSE, return count matrix, else return DESeqDataSet.
@@ -136,6 +136,9 @@ Loading2DESeq2 <- function(mat, meta, fmu) {
   if (is.null(fmu)) {
     message("The condition column (fmu) is empty, use the first column!")
     fmu <- colnames(meta)[1]
+  }
+  if (!fmu %in% colnames(meta)) {
+    stop("The fmu: ", fmu, " is not valid, valid values: ", paste(colnames(meta), collapse = ", "))
   }
   fmu.used <- stats::formula(paste("~", fmu))
   de.obj <- DESeq2::DESeqDataSetFromMatrix(
@@ -1028,8 +1031,8 @@ ExtractGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL
 #' @param out.folder Output folder used to save multiple peak files.
 #' Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: NULL (current wording directory).
 #' @param load2R Logical value, whether to load the peak count matrix to R. Default: TRUE.
-#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL.
-#' @param fmu Column of \code{meta.data} contains group information. Default: NULL.
+#' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
+#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #'
 #' @return If \code{load2R} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
 #' logical vector (when \code{supp.idx} contains multiple files) indicating the file status.

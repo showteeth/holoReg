@@ -1,6 +1,7 @@
 # DEbPeak 2.0.3
 ## New features
 * Added `ParseGEOPeak`.
+* Added `CreatePeakMatrix` and `PreparePeakMatrix`.
 
 ## Minor changes
 * Changed `ParseGEO` to `ParseGEORNA`.
