@@ -214,7 +214,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' @param sub.control Logical value, whether Control read counts are subtracted for each site in each sample.
 #' Parameter of \code{\link{dba.count}}. Default: TRUE.
 #' @param load2dds Logical value, whether to load the count matrix to DESeq2. Default: TRUE.
-#' @param fmu Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).
+#' @param group.key Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).
 #'
 #' @return If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
 #' @importFrom magrittr %>%
@@ -235,7 +235,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' # CreatePeakMatrix(meta.file = meta.file)
 CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summarizeOverlaps = TRUE,
                              filter = 1, blacklist = TRUE, sub.control = TRUE,
-                             load2dds = TRUE, fmu = NULL) {
+                             load2dds = TRUE, group.key = NULL) {
   # load sample meta info
   sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
   # check columns
@@ -280,13 +280,13 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
     tibble::column_to_rownames(var = "name")
   # load to DESeq2
   if (load2dds) {
-    if (is.null(fmu)) {
+    if (is.null(group.key)) {
       meta.data <- sample.info[, "SampleID", drop = FALSE]
       message("The group.key is NULL, use the SampleID column!")
     } else {
       meta.data <- sample.info
     }
-    de.obj <- suppressMessages(Loading2DESeq2(mat = count.df, meta = meta.data, fmu = fmu))
+    de.obj <- suppressMessages(Loading2DESeq2(mat = count.df, meta = meta.data, group.key = group.key))
     return(de.obj)
   } else {
     return(count.df)
@@ -298,7 +298,7 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #' @param pm.obj Object contains peak count matrix (data.frame or matrix) or DESeqDataSet.
 #' @param org.anno.list List contains TxDb. Used for peak annotation. Can be obtained through \code{PrepareOrgAnno}.
 #' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
-#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
+#' @param group.key Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #' @param up.dist The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.
 #' @param ... Parameters for \code{\link{annotatePeak}}. Used for peak annotation.
@@ -314,12 +314,12 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @export
 #'
-PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, fmu = NULL, up.dist = 3000, down.dist = 3000, ...) {
+PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key = NULL, up.dist = 3000, down.dist = 3000, ...) {
   if (class(pm.obj) == "data.frame" || is.matrix(pm.obj)) {
     pm.obj <- as.data.frame(pm.obj)
     # check rownames
     if (all(grepl(pattern = "([^:]*):([0-9]*)-([0-9]*)$", x = rownames(pm.obj)))) {
-      pm.obj <- Loading2DESeq2(mat = pm.obj, meta = meta.data, fmu = fmu)
+      pm.obj <- Loading2DESeq2(mat = pm.obj, meta = meta.data, group.key = group.key)
     } else {
       stop("The rownames of pm.obj should be chr:start-end, please check!")
     }

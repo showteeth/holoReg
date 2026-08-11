@@ -15,12 +15,12 @@
 #' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
 #' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
 #' @param transpose Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.
-#' @param load2R Logical value, whether to load the count matrix to R. Default: TRUE.
+#' @param load2dds Logical value, whether to load the count matrix to R. Default: TRUE.
 #' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
-#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
+#' @param group.key Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #' @param ... Parameters for \code{\link{getGEO}}. Used when \code{down.supp} is FALSE.
 #'
-#' @return If \code{load2R} is FALSE, return count matrix, else return DESeqDataSet.
+#' @return If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
 #' @importFrom magrittr %>%
 #' @importFrom GEOquery getGEO getGEOSuppFiles
 #' @importFrom xml2 read_html xml_text xml_find_all
@@ -75,7 +75,7 @@ ParseGEORNA <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 1, 
                           "width", "chromosome", "seqnames", "seqname",
                           "chrom", "chromosome_name", "seqid", "stop"
                         ), count.col = 2,
-                        transpose = TRUE, load2R = TRUE, meta.data = NULL, fmu = NULL, ...) {
+                        transpose = TRUE, load2dds = TRUE, meta.data = NULL, group.key = NULL, ...) {
   # check platform
   if (down.supp) {
     message("Download supplementary files to generate matrix!")
@@ -112,8 +112,8 @@ ParseGEORNA <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 1, 
   }
 
   # load to R
-  if (load2R) {
-    de.obj <- Loading2DESeq2(mat = pf.count, meta = meta.data, fmu = fmu)
+  if (load2dds) {
+    de.obj <- Loading2DESeq2(mat = pf.count, meta = meta.data, group.key = group.key)
     return(de.obj)
   } else {
     return(pf.count)
@@ -121,26 +121,26 @@ ParseGEORNA <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 1, 
 }
 
 # load count matrix to DESeq2
-Loading2DESeq2 <- function(mat, meta, fmu) {
+Loading2DESeq2 <- function(mat, meta, group.key) {
   # loadding into DESeq2
   if (is.null(meta)) {
     meta <- data.frame(condition = colnames(mat))
     rownames(meta) <- colnames(mat)
     meta$condition <- as.factor(meta$condition)
-    fmu <- "condition"
+    group.key <- "condition"
   } else {
     if (all(rownames(meta) != colnames(mat))) {
       stop("The columns of the count matrix and the rows of the meta.data are not in the same order!")
     }
   }
-  if (is.null(fmu)) {
-    message("The condition column (fmu) is empty, use the first column!")
-    fmu <- colnames(meta)[1]
+  if (is.null(group.key)) {
+    message("The group.key is NULL, use the first column!")
+    group.key <- colnames(meta)[1]
   }
-  if (!fmu %in% colnames(meta)) {
-    stop("The fmu: ", fmu, " is not valid, valid values: ", paste(colnames(meta), collapse = ", "))
+  if (!group.key %in% colnames(meta)) {
+    stop("The group.key: ", group.key, " is not valid, valid values: ", paste(colnames(meta), collapse = ", "))
   }
-  fmu.used <- stats::formula(paste("~", fmu))
+  fmu.used <- stats::formula(paste("~", group.key))
   de.obj <- DESeq2::DESeqDataSetFromMatrix(
     countData = mat,
     colData = meta, design = fmu.used
@@ -1030,11 +1030,11 @@ ExtractGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL
 #' Default: c("length", "width").
 #' @param out.folder Output folder used to save multiple peak files.
 #' Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: NULL (current wording directory).
-#' @param load2R Logical value, whether to load the peak count matrix to R. Default: TRUE.
+#' @param load2dds Logical value, whether to load the peak count matrix to R. Default: TRUE.
 #' @param meta.data Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).
-#' @param fmu Column of \code{meta.data} contains group information. Default: NULL (use the first column).
+#' @param group.key Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #'
-#' @return If \code{load2R} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
+#' @return If \code{load2dds} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
 #' logical vector (when \code{supp.idx} contains multiple files) indicating the file status.
 #'
 #' @export
@@ -1065,13 +1065,13 @@ ExtractGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL
 #'   tibble::column_to_rownames(var = "sample")
 #' GSE149836.dds <- ParseGEOPeak(
 #'   acce = "GSE149836", timeout = 3600, supp.idx = 2, data.type = "count",
-#'   meta.data = GSE149836.meta.used, fmu = "condition"
+#'   meta.data = GSE149836.meta.used, group.key = "condition"
 #' )
 #' # count matrix with default metadata
 #' GSE318435.dds <- ParseGEOPeak(acce = "GSE318435", timeout = 3600, supp.idx = 1, data.type = "count")
 ParseGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL,
                          data.type = c("count", "peak"), extra.cols = c("length", "width"), out.folder = NULL,
-                         load2R = TRUE, meta.data = NULL, fmu = NULL) {
+                         load2dds = TRUE, meta.data = NULL, group.key = NULL) {
   # check parameters
   data.type <- match.arg(arg = data.type)
   # extract peak
@@ -1080,17 +1080,17 @@ ParseGEOPeak <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL,
     data.type = data.type, extra.cols = extra.cols, out.folder = out.folder
   )
   # check the data
-  if (isTRUE(load2R)) {
+  if (isTRUE(load2dds)) {
     if (class(peak.df) == "logical") {
       out.folder <- ifelse(is.null(out.folder), getwd(), out.folder)
-      warning("The load2R is not available when mutiple files deteced, please check the folder: ", out.folder)
+      warning("The load2dds is not available when mutiple files deteced, please check the folder: ", out.folder)
       return(peak.df)
     } else {
       if (data.type == "count") {
-        de.obj <- Loading2DESeq2(mat = peak.df, meta = meta.data, fmu = fmu)
+        de.obj <- Loading2DESeq2(mat = peak.df, meta = meta.data, group.key = group.key)
         return(de.obj)
       } else {
-        warning("The load2R is not available when data.type is peak, return data frame contains peaks!")
+        warning("The load2dds is not available when data.type is peak, return data frame contains peaks!")
         return(peak.df)
       }
     }
