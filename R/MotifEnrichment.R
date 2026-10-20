@@ -21,7 +21,7 @@
 #' @param method.paras Parameters for \code{findMotifsGenome.pl} or \code{meme-chip}. Possible values: "-len 8,10,12 -size -100,50 -S 25" (\code{findMotifsGenome.pl}) and
 #' "-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.
 #' @param motif.db Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
-#' Default: NULL (skip mapping).
+#' For multiple databases, use databaseA -db databaseB -db databaseC. Default: NULL (skip mapping).
 #' @param bedtools.path Path to bedtools, required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).
 #' @param perl.lib.path Path to Perl modules (\code{PERL5LIB}), used when \code{method} is MEMEChIP. Default: NULL.
 #' @param out.folder Folder to save motif discovery results. Default: NULL (current wording directory).
@@ -38,6 +38,37 @@
 #' @importFrom rlang .data
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # differential peaks
+#' # upsig.homer =
+#' #   MotifDiscovery(genome = "/path/to/fasta",
+#' #                  diff.list = da.list, motif.key = "Up_regulated",
+#' #                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#' #                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#' #                  out.folder = "/path/to/output")
+#' # # peak set
+#' # peakset.homer =
+#' #   MotifDiscovery(genome = "/path/to/fasta",
+#' #                  peak.df = peak.anno$df,
+#' #                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#' #                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#' #                  out.folder = "/path/to/output")
+#' # # integration results
+#' # inte.homer =
+#' #   MotifDiscovery(genome = "/path/to/fasta",
+#' #                  inte.res = debchip.df, motif.key = "UPbPeak", peak.mode = "consensus",
+#' #                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#' #                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#' #                  out.folder = "/path/to/output")
+#' # # integration results (RNA-seq, ChIP-seq, and ATAC-seq)
+#' # rnbca.homer =
+#' #   MotifDiscovery(genome = "/path/to/fasta",
+#' #                  inte.res = rna.chip.atac, motif.key = "DOWNbPeak", rnabca = TRUE,
+#' #                  peak.col = "Peak_ChIP", peak.mode = "consensus",
+#' #                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#' #                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#' #                  out.folder = "/path/to/output")
 MotifDiscovery <- function(genome, peak.df = NULL, diff.list = NULL, inte.res = NULL, motif.key = NULL, peakbpeak = FALSE, rnabca = FALSE,
                            peak.mode = c("consensus", "diff"), peak.col = NULL, method = c("HOMER", "MEMEChIP"),
                            method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
@@ -351,7 +382,7 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
   return(list(peak = used.peak.final, name = name.tag))
 }
 
-#' Compare a Motif Set with another Motif Set.
+#' Compare a Motif Set with Another Motif Set.
 #'
 #' @param source.motif Motif file (source) in meme format.
 #' @param target.motif Motif file (target) in meme format.
@@ -363,6 +394,14 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
 #' @return Dataframe contains motif mapping results.
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # compare.df =
+#' #   MotifComparison(source.motif = "/path/to/combined.meme",
+#' #                   target.motif = "/path/to/YEASTRACT_20130918.meme",
+#' #                   tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
+#' #                   tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
+#' #                   out.folder = "/path/to/output", show.html = FALSE)
 MotifComparison <- function(source.motif, target.motif, tomtom.path = NULL,
                             tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
                             out.folder = NULL, show.html = TRUE) {

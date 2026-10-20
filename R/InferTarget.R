@@ -1,4 +1,4 @@
-#' Identify Peaks with Given Motif.
+#' Identify Peaks with Given Motif (Create TF-CRE network).
 #'
 #' @param motif.list A PWMatrixList or PFMatrixList with names. Can be obtained through \code{PrepareMotif}.
 #' @param org.anno.list List contains BSgenome. Can be obtained through \code{PrepareOrgAnno}.
@@ -20,6 +20,19 @@
 #' @importFrom IRanges mergeByOverlaps
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # prepare annotation list
+#' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+#' # # prepare motifs
+#' # ets.runx.motifs = PrepareMotif(source = "chromVARmotifs", set.name = "homer_pwms")[c(80, 76, 77, 247, 248)]
+#' # # map peaks to motifs
+#' # ets.runx.peaks =
+#' #   MapPeak2Motif(motif.list = ets.runx.motifs, # motif list
+#' #                 org.anno.list = mmu.anno.list, # annotation list
+#' #                 peak.vec = GSE149836.res$DA$da.list$UpSigResults$Peak, # differential peaks
+#' #                 pvalue = 5e-06 # p-value threshold for matching motifs
+#' #   )
 MapPeak2Motif <- function(motif.list, org.anno.list, peak.vec = NULL, peak.df = NULL, pvalue = 5e-05, ...) {
   if (is.null(peak.vec) && is.null(peak.df)) {
     stop("Please provide one of peak.vec (can be the Peak column of differential analysis results of peak-related data, e.g. ConductDA$UpSigResults$Peak) and peak.df (can be the output of GetConsensusPeak)!")
@@ -171,6 +184,19 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 #' @importFrom GenomeInfoDb seqlengths
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # prepare annotation list
+#' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+#' # # identify targets
+#' # runx.up.targets = MapGene2Motif(up.degs.df$ENTREZID, # the gene ID type should match that of mmu.anno.list$TxDb
+#' #                                 motif.list = runx.motif, # input motif list
+#' #                                 org.anno.list = mmu.anno.list, # should contain TxDb
+#' #                                 up.dist = 20000, down.dist = 20000, # extract TSS upstream/downstream 20000 to match motif
+#' #                                 pvalue = 5e-07 # p-value threshold
+#' # )
+#' # # gene ID conversion
+#' # runx.up.targets <- IDConversion(df = runx.up.targets, gene.type = "ENTREZID", gene.key = "gene_id", org.anno.list = mmu.anno.list, sort.key = NULL)
 MapGene2Motif <- function(genes, motif.list, org.anno.list, up.dist = 3000, down.dist = 3000, pvalue = 5e-05, ...) {
   # extract promoter
   valid.pro.df <- ExtractPromoter(genes = genes, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist)

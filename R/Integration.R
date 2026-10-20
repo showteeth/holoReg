@@ -19,6 +19,8 @@
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}. Used when \code{enhancer} is TRUE. Default: NULL.
 #' @param dis.threshold Distance threshold to identify nearby gene. Used when \code{enhancer} is TRUE. Default: 250000.
 #' @param n.cores The number of cores to be used. Used when \code{enhancer} is TRUE. Default: 1.
+#' @param peak.seqstyle The chromosome seqlevels style of \code{rownames(peak.res$AllResults)}. Used when \code{enhancer} is TRUE. Default: NULL (automatic identification).
+#' @param txdb.seqstyle The chromosome seqlevels style of \code{org.anno.list$TxDb}. Used when \code{enhancer} is TRUE. Default: NULL (automatic identification).
 #'
 #' @return Dataframe contains integration results. The results will contain five categories: UPbPeak, DOWNbPeak, UP, DOWN, Peak when \code{peak.mode} is consensus
 #' and Down_Up, Up_Up, Down_Down, Up_Down when \code{peak.mode} is diff or \code{enhancer} is TRUE. RNA in front.
@@ -126,7 +128,8 @@
 #' enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
 RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
                      peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
-                     rna.merge.key = NULL, peak.merge.key = NULL, enhancer = FALSE, org.anno.list = NULL, dis.threshold = 250000, n.cores = 1) {
+                     rna.merge.key = NULL, peak.merge.key = NULL, enhancer = FALSE,
+                     org.anno.list = NULL, dis.threshold = 250000, n.cores = 1, peak.seqstyle = NULL, txdb.seqstyle = NULL) {
   # check parameters
   peak.mode <- match.arg(arg = peak.mode)
   peak.anno.key <- match.arg(arg = peak.anno.key)
@@ -228,7 +231,8 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
     if (enhancer) {
       peak.deg.df <- ProcessEnhancer(
         peak.list = peak.res, org.anno.list = org.anno.list,
-        gene.key = NULL, dis.threshold = dis.threshold, n.cores = n.cores
+        gene.key = NULL, dis.threshold = dis.threshold, n.cores = n.cores,
+        peak.seqstyle = peak.seqstyle, txdb.seqstyle = txdb.seqstyle
       )
       peak.deg.df <- peak.deg.df %>% tibble::rownames_to_column(var = "Peak")
       # seperate Near_gene and distance
@@ -255,7 +259,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
         dplyr::filter(.data[[peak.merge.key]] != "NA") %>%
         dplyr::filter(!is.na(.data[[peak.merge.key]])) %>%
         dplyr::arrange(desc(abs(log2FoldChange))) %>%
-        dplyr::mutate(PeakAnno = gsub(pattern = "(.*)\\|.*\\|(.*)", replacement = "\\1|\\2", x = peak.de.df$Gene)) %>%
+        dplyr::mutate(PeakAnno = gsub(pattern = "(.*)\\|.*\\|(.*)", replacement = "\\1|\\2", x = Gene)) %>%
         dplyr::distinct(.data[[peak.merge.key]], .data[["PeakAnno"]], .keep_all = TRUE) %>%
         dplyr::select(-PeakAnno) %>%
         as.data.frame()
@@ -351,6 +355,8 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #' @param gene.key Column name in \code{peak.list$AllResults} to keep. Default: NULL.
 #' @param dis.threshold Distance threshold to identify nearby gene. Default: 250000.
 #' @param n.cores The number of cores to be used. Default: 1.
+#' @param peak.seqstyle The chromosome seqlevels style of \code{rownames(peak.list$AllResults)}. Default: NULL (automatic identification).
+#' @param txdb.seqstyle The chromosome seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).
 #'
 #' @return Dataframe contains differential peaks and their near genes.
 #' @export
@@ -397,7 +403,7 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #'     signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0
 #'   )
 #' enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
-ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.threshold = 250000, n.cores = 1) {
+ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.threshold = 250000, n.cores = 1, peak.seqstyle = NULL, txdb.seqstyle = NULL) {
   # check required data and paras
   CheckDataParas(da.list = peak.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"), name = "peak.list")
   # prepare the input
@@ -414,7 +420,10 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
   diff.res <- peak.de.df %>%
     dplyr::filter(regulation != "Not_regulated") %>%
     dplyr::mutate(Range = gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = Gene))
-  diff.res.range.df <- Peak2NearbyGene(range.vec = diff.res$Range, org.anno.list = org.anno.list, dis.threshold = dis.threshold, n.cores = n.cores)
+  diff.res.range.df <- Peak2NearbyGene(
+    range.vec = diff.res$Range, org.anno.list = org.anno.list, dis.threshold = dis.threshold,
+    n.cores = n.cores, peak.seqstyle = peak.seqstyle, txdb.seqstyle = txdb.seqstyle
+  )
   # get final results
   diff.res.gene <- merge(diff.res, diff.res.range.df, by = "Range", all.x = TRUE) %>%
     as.data.frame() %>%
@@ -424,7 +433,7 @@ ProcessEnhancer <- function(peak.list, org.anno.list, gene.key = NULL, dis.thres
 }
 
 # range.vec with no |
-Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.cores = 1) {
+Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.cores = 1, peak.seqstyle = NULL, txdb.seqstyle = NULL) {
   # prepare and txdb
   org.anno.names <- names(org.anno.list)
   if (!"TxDb" %in% org.anno.names) {
@@ -438,8 +447,8 @@ Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.
     tidyr::separate(col = region, into = c("start", "end"), sep = "-")
   # process sequence level: change seq levels
   peak.seqs <- unique(as.character(range.df$chr))
-  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)[1]
-  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)[1]
+  peak.seqstyle <- ifelse(is.null(peak.seqstyle), GenomeInfoDb::seqlevelsStyle(peak.seqs)[1], peak.seqstyle)
+  txdb.seqstyle <- ifelse(is.null(txdb.seqstyle), GenomeInfoDb::seqlevelsStyle(txdb.obj)[1], txdb.seqstyle)
   if (peak.seqstyle != txdb.seqstyle) {
     message("The sequence style is different between TxDb and peak.list$AllResults! Change TxDb sequence style.")
     GenomeInfoDb::seqlevelsStyle(txdb.obj) <- peak.seqstyle
@@ -482,9 +491,10 @@ Peak2NearbyGene <- function(range.vec, org.anno.list, dis.threshold = 250000, n.
     })
   } else {
     # register
-    BiocParallel::register(BiocParallel::MulticoreParam(workers = n.cores), default = TRUE)
+    bpparam <- BiocParallel::MulticoreParam(workers = n.cores)
+    BiocParallel::register(bpparam, default = TRUE)
     range.df.sl <- split(range.df, range.df$Range)
-    range.df.list <- BiocParallel::bplapply(range.df.sl, BPPARAM = BiocParallel::MulticoreParam(), FUN = function(x) {
+    range.df.list <- BiocParallel::bplapply(range.df.sl, BPPARAM = bpparam, FUN = function(x) {
       Region2Gene(x.df = x, gene.gr = gene.gr, dis.threshold = dis.threshold)
     })
   }
@@ -528,16 +538,19 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' @param org.anno.list List contains TxDb and BSgenome. Can be obtained through \code{PrepareOrgAnno}.
 #' The chromosome information of \code{org.anno.list$BSgenome} should match \code{peak.list$daobj}.
 #' @param cor.method The method used to calculate correlation, chosen from pearson and spearman. Default: pearson.
+#' @param cor.threshold The correlation threshold used to filter the results. Default: 0.2.
 #' @param dis.threshold Distance threshold to identify nearby gene. Default: 250000.
+#' @param n.cores The number of cores to be used. Used to extract nearby genes. Default: 1.
+#' @param peak.seqstyle The chromosome seqlevels style of \code{rownames(peak.list$daobj)}. Used to extract nearby genes. Default: NULL (automatic identification).
+#' @param txdb.seqstyle The chromosome seqlevels style of \code{org.anno.list$TxDb}. Used to extract nearby genes. Default: NULL (automatic identification).
 #' @param bg.method The method used to generate background peaks for p-value calculation (permutation test).
-#' Chosen from random and chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}).
+#' Chosen from random, chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}), and none (do not calculate p value).
 #' Default: random.
-#' @param bg.num The number of background peaks used for permutation test. Default: 5000.
-#' @param n.cores The number of cores to be used. Default: 1.
-#' @param padj.method The method used to adjust p-value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
+#' @param bg.num The number of background peaks used for permutation test. Used when \code{bg.method} is random/chromVAR. Default: 5000.
+#' @param padj.method The method used to adjust p value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
 #' Default: BH.
 #'
-#' @return Dataframe contains gene-peak correlations.
+#' @return List contains used normalized count matrix and gene-peak correlations.
 #' @importFrom magrittr %>%
 #' @importFrom SummarizedExperiment colData
 #' @importFrom DESeq2 estimateSizeFactors counts
@@ -554,8 +567,26 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' @importFrom stats cor p.adjust
 #' @export
 #'
-GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pearson", "spearman"), dis.threshold = 250000,
-                        bg.method = c("random", "chromVAR"), bg.num = 5000, n.cores = 1,
+#' @examples
+#' # library(DEbPeak)
+#' # # without p-value
+#' # rna.atac.cor =
+#' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#' #               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#' #               bg.method = "none", n.cores = 4)
+#' # # randomly select background peaks
+#' # rna.atac.cor.random =
+#' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#' #               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#' #               bg.method = "random", bg.num = 1000, n.cores = 4)
+#' # # select background peaks via chromVAR
+#' # rna.atac.cor.chromvar =
+#' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#' #               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#' #               bg.method = "chromVAR", bg.num = 500, n.cores = 4)
+GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pearson", "spearman"), cor.threshold = 0.2,
+                        dis.threshold = 250000, n.cores = 1, peak.seqstyle = NULL, txdb.seqstyle = NULL,
+                        bg.method = c("random", "chromVAR", "none"), bg.num = 5000,
                         padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none")) {
   # check parameters
   cor.method <- match.arg(arg = cor.method)
@@ -606,7 +637,10 @@ GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pear
   # get peak nearby genes
   peak.range <- gsub(pattern = "([^\\|]*)\\|.*", replacement = "\\1", x = peak.range.full)
   names(peak.range.full) <- peak.range
-  peak.range.df <- Peak2NearbyGene(range.vec = peak.range, org.anno.list = org.anno.list, dis.threshold = dis.threshold, n.cores = n.cores)
+  peak.range.df <- Peak2NearbyGene(
+    range.vec = peak.range, org.anno.list = org.anno.list, dis.threshold = dis.threshold,
+    n.cores = n.cores, peak.seqstyle = peak.seqstyle, txdb.seqstyle = txdb.seqstyle
+  )
   # seperate
   peak.range.df.full <- suppressWarnings(peak.range.df %>%
     tidyr::separate_rows(Near_Gene, sep = ",,") %>%
@@ -724,10 +758,22 @@ GenePeakCor <- function(rna.list, peak.list, org.anno.list, cor.method = c("pear
   })
   g.cor.df <- do.call(rbind, g.cor.list)
   # adjust p value
-  g.cor.df$CorrelationPvalueAdj <- stats::p.adjust(g.cor.df$CorrelationPvalue, method = padj.method)
-  # adjust p value (add 1 to avoid 0)
-  g.cor.df$CorrelationPvalue1Adj <- stats::p.adjust(g.cor.df$CorrelationPvalue1, method = padj.method)
-  return(g.cor.df)
+  if (bg.method %in% c("random", "chromVAR")) {
+    # adjust p value
+    g.cor.df$CorrelationPvalueAdj <- stats::p.adjust(g.cor.df$CorrelationPvalue, method = padj.method)
+    # adjust p value (add 1 to avoid 0)
+    g.cor.df$CorrelationPvalue1Adj <- stats::p.adjust(g.cor.df$CorrelationPvalue1, method = padj.method)
+  }
+  # filter the results
+  g.cor.df <- g.cor.df[abs(g.cor.df$Correlation) > cor.threshold, ]
+  # get type
+  g.cor.df$Type <- ifelse(g.cor.df$Correlation > 0, "Positive", "Negative")
+  g.cor.df$Peak_Peak <- peak.range.full[g.cor.df$Range]
+  # remove NA
+  g.cor.df <- g.cor.df[!is.na(g.cor.df$Correlation), ]
+  rownames(g.cor.df) <- NULL
+  res.list <- list(mat = list(rna = rna.mat.used, peak = peak.mat.used), cor = g.cor.df)
+  return(res.list)
 }
 
 # extract count matrix from daobj
@@ -917,6 +963,12 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
     message("Use the first 5 columns of peak.res!")
     peak.df <- peak.df[, 1:5]
     colnames(peak.df) <- c("chrom", "chromStart", "chromEnd", "name", "score")
+    if (class(peak.df$chrom) == "factor") {
+      peak.df$chrom <- as.character(peak.df$chrom)
+    }
+    if (class(peak.df$score) == "integer") {
+      peak.df$score <- as.numeric(peak.df$score)
+    }
     # check data type
     peak.col.types <- sapply(peak.df, class)
     if (!all(peak.col.types == valid.col.types)) {
@@ -928,6 +980,9 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
     message("Use the first 3 columns of peak.res!")
     peak.df <- peak.df[, 1:3]
     colnames(peak.df) <- c("chrom", "chromStart", "chromEnd")
+    if (class(peak.df$chrom) == "factor") {
+      peak.df$chrom <- as.character(peak.df$chrom)
+    }
     # check data type
     peak.col.types <- sapply(peak.df, class)
     if (!all(peak.col.types == valid.col.types[1:3])) {
@@ -963,6 +1018,10 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
     tidyr::separate_rows(Gene, sep = ",,") %>%
     dplyr::filter(Gene != "NA") %>%
     dplyr::filter(!is.na(Gene)) %>%
+    dplyr::filter(log2FC != "NA") %>%
+    dplyr::filter(!is.na(log2FC)) %>%
+    dplyr::filter(signif != "NA") %>%
+    dplyr::filter(!is.na(signif)) %>%
     dplyr::arrange(desc(abs(log2FC))) %>%
     dplyr::distinct(Gene, .keep_all = TRUE) %>%
     as.data.frame()
@@ -1039,7 +1098,7 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
 #' @param beta.path BART2 path. Default: NULL (conduct automatic detection).
 #' @param genome Genome used, chosen from hg38, hg19, hg18, mm10, mm9, custom.
 #' For hg38/hg19/hg18/mm10/mm9, valid chromosomes are: chr1-22, chrX, chrY. For other species, please use custom and provide \code{gtf.file}. Default: hg38.
-#' @param gtf.file The GTF file used to extract transcripts, should contains mRNA or transcript in the third column. Required when \code{genome} is custom.Default: NULL.
+#' @param gtf.file The GTF file used to extract transcripts, should contains mRNA or transcript in the third column. Required when \code{genome} is custom. Default: NULL.
 #' @param out.folder Folder to save results. Default: NULL (current wording directory).
 #' @param beta.paras Parameters for BETA2 basic. Default: "--da 500".
 #'
@@ -1053,11 +1112,23 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
 #' @importFrom dplyr filter arrange distinct desc
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # custom genome
+#' # beta.res =
+#' #   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",
+#' #           beta.path = "~/anaconda3/bin/beta", beta.paras = "--gname2 -d 3000 --cutoff 0.05 --da 500",
+#' #           genome = "custom", gtf.file = "/path/to/gtf", out.folder = "./BETA")
+#' # # hg38/hg19/hg18/mm10/mm9
+#' # beta.res =
+#' #   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",
+#' #           beta.path = "~/anaconda3/bin/beta", beta.paras = "--gname2 -d 3000 --cutoff 0.05 --da 500",
+#' #           genome = "hg38", out.folder = "./BETA")
 RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activation", "knockdown"), use.peak.cols = 3,
                     beta.path = NULL, genome = c("hg38", "hg19", "hg18", "mm10", "mm9", "custom"), gtf.file = NULL, out.folder = NULL,
                     beta.paras = "--da 500") {
   # check parameters
-  de.status <- match.arg(arg = de.status)
+  rna.status <- match.arg(arg = rna.status)
   genome <- match.arg(arg = genome)
   # check genome
   if (genome == "custom" && is.null(gtf.file)) {

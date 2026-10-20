@@ -194,8 +194,8 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 
 #' Create Peak Count Matrix from bam Files and Load to DESeq2.
 #'
-#' @param meta.file Sample metadata contains peak-related information, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller.
-#' Should be tab-separated.
+#' @param meta.file Sample metadata contains peak-related information, required columns: SampleID, bamReads (path), Peaks (path), PeakCaller.
+#' Should be tab-separated. Column bamControl (path) is generally required for ChIP-seq.
 #' @param min.overlap Only include peaks in at least this many peaksets in the main binding matrix.
 #' Parameter of \code{\link{dba}}. Default: 2.
 #' @param summits If the value of \code{summits} is TRUE (or 0), the summits will be calculated but the peaksets will be unaffected.
@@ -212,7 +212,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' \code{blacklist} can also be a GRanges object containing the blacklisted regions or one of the above available blacklists (e.g. `blacklist = DiffBind::DBA_BLACKLIST_CE10`). If NULL, skip removing.
 #' Parameter of \code{\link{dba.blacklist}}. Default: TRUE.
 #' @param sub.control Logical value, whether Control read counts are subtracted for each site in each sample.
-#' Parameter of \code{\link{dba.count}}. Default: TRUE.
+#' If \code{meta.file} does not contain bamControl column, \code{meta.file} is FALSE by default. Parameter of \code{\link{dba.count}}. Default: TRUE.
 #' @param load2dds Logical value, whether to load the count matrix to DESeq2. Default: TRUE.
 #' @param group.key Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).
 #'
@@ -227,8 +227,6 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #'
 #' @examples
 #' # library(DEbPeak)
-#' # prepare annotation list
-#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # metadata file contains peak and bam information
 #' # beaware of the PeakCaller type (determine the score column)
 #' # meta.file = 'path/to/metadata'
@@ -238,10 +236,14 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
                              load2dds = TRUE, group.key = NULL) {
   # load sample meta info
   sample.info <- read.table(meta.file, sep = "\t", header = TRUE, check.names = FALSE)
-  # check columns
-  required.cols <- c("SampleID", "bamReads", "bamControl", "Peaks", "PeakCaller")
+  # check columns: bamControl for ChIP-seq
+  required.cols <- c("SampleID", "bamReads", "Peaks", "PeakCaller")
   if (!all(intersect(colnames(sample.info), required.cols) == required.cols)) {
-    stop("The metadata should contain SampleID, bamReads, bamControl, Peaks, PeakCaller columns!")
+    stop("The metadata should contain SampleID, bamReads, Peaks, PeakCaller columns!")
+  }
+  if (!"bamControl" %in% colnames(sample.info)) {
+    message("There is no bamControl in meta.file, set sub.control = FALSE!")
+    sub.control <- FALSE
   }
   # create dba object
   dbaObj <- DiffBind::dba(sampleSheet = sample.info, minOverlap = min.overlap)
@@ -272,6 +274,7 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
     )
   }
   count.df <- DiffBind::dba.peakset(dbaObj, bRetrieve = TRUE, minOverlap = min.overlap, DataType = DiffBind::DBA_DATA_FRAME)
+  rownames(count.df) <- NULL
   # merge count columns
   count.df <- count.df %>%
     dplyr::mutate(name = paste(CHR, paste(START, END, sep = "-"), sep = ":")) %>%
@@ -281,10 +284,12 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
   # load to DESeq2
   if (load2dds) {
     if (is.null(group.key)) {
-      meta.data <- sample.info[, "SampleID", drop = FALSE]
-      message("The group.key is NULL, use the SampleID column!")
+      meta.data <- NULL
+      message("The group.key is NULL, use condition (values are sample names) as group.key!")
     } else {
       meta.data <- sample.info
+      rownames(meta.data) <- meta.data$SampleID
+      meta.data <- meta.data[colnames(count.df), , drop = FALSE]
     }
     de.obj <- suppressMessages(Loading2DESeq2(mat = count.df, meta = meta.data, group.key = group.key))
     return(de.obj)
@@ -301,6 +306,8 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #' @param group.key Column of \code{meta.data} contains group information. Default: NULL (use the first column).
 #' @param up.dist The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.
+#' @param peak.seqstyle The chromosome seqlevels style of \code{rownames(pm.obj)}. Default: NULL (automatic identification).
+#' @param txdb.seqstyle The chromosome seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).
 #' @param ... Parameters for \code{\link{annotatePeak}}. Used for peak annotation.
 #'
 #' @return DESeqDataSet.
@@ -314,7 +321,33 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @export
 #'
-PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key = NULL, up.dist = 3000, down.dist = 3000, ...) {
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation list
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+#' GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+#' # process the metadata
+#' GSE149836.meta.used <- GSE149836.meta[, c("geo_accession", "description")]
+#' GSE149836.meta.used$sample <- gsub(pattern = "(.*?),.*", replacement = "\\1", x = GSE149836.meta.used$description)
+#' rownames(GSE149836.meta.used) <- gsub(pattern = ".*, (.*)", replacement = "\\1", x = GSE149836.meta.used$description)
+#' GSE149836.meta.used$condition <- c(rep("KO", 4), rep("WT", 2))
+#' # parse to DESeqDataSet
+#' GSE149836.dds <- ParseGEOPeak(
+#'   acce = "GSE149836", timeout = 3600,
+#'   data.type = "count", # specific the data type
+#'   load2dds = TRUE, # load the count matrix to DESeqDataSet
+#'   supp.idx = 2, # specify the index of used supplementary file
+#'   meta.data = GSE149836.meta.used, # provide the above metadata
+#'   group.key = "condition" # the group key
+#' )
+#' # annotate peak count matrix
+#' GSE149836.dds.final <-
+#'   PreparePeakMatrix(
+#'     pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+#'     up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+#'   )
+PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key = NULL, up.dist = 3000, down.dist = 3000,
+                              peak.seqstyle = NULL, txdb.seqstyle = NULL, ...) {
   if (class(pm.obj) == "data.frame" || is.matrix(pm.obj)) {
     pm.obj <- as.data.frame(pm.obj)
     # check rownames
@@ -334,7 +367,10 @@ PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key
     tidyr::separate(col = region, into = c("start", "end"), sep = "-") %>%
     dplyr::mutate(order = 1:n())
   # peak annotation
-  peak.anno <- PeakAnno(peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist, ...)
+  peak.anno <- PeakAnno(
+    peak.df = peak.df, org.anno.list = org.anno.list, up.dist = up.dist, down.dist = down.dist,
+    peak.seqstyle = peak.seqstyle, txdb.seqstyle = txdb.seqstyle, ...
+  )
   peak.anno.df <- peak.anno$df
   # change anno type
   peak.anno.df <- peak.anno.df %>%
@@ -363,7 +399,8 @@ PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key
 
 #' Get Consensus Peak with MSPC.
 #'
-#' @param peak.file Peak files (two or more file: get consensus peak; one file: read directly)
+#' @param peak.file Peak files (two or more files: get consensus peaks, the peak files should contains at least five columns and the fifth column represents the p-value,
+#' if empty, skip; one file: read directly)
 #' obtained from peak caller, eg: MACS2.
 #' @param peak.folder The folder contains peak files. Default: NULL.
 #' @param mspc.path MSPC path. Default: NULL (conduct automatic detection).
@@ -430,7 +467,7 @@ GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, re
     # change language information
     full.mspc.cmd <- paste0("export LC_ALL=en_US.UTF-8;", mspc.cmd)
     # run command
-    message(paste("Calling MSPC: ", mspc.cmd))
+    message(paste("Calling MSPC: ", full.mspc.cmd))
     mspc.status <- system(full.mspc.cmd, intern = TRUE)
     mspc.status.code <- attr(mspc.status, "status")
     if (!is.null(mspc.status.code)) {
@@ -459,6 +496,12 @@ CheckPeak <- function(peak.df, peak.file) {
     message("Use the first 5 columns of peak.file (", peak.file, ")!")
     peak.df <- peak.df[, 1:5]
     colnames(peak.df) <- c("chr", "start", "end", "name", "score")
+    if (class(peak.df$chr) == "factor") {
+      peak.df$chr <- as.character(peak.df$chr)
+    }
+    if (class(peak.df$score) == "integer") {
+      peak.df$score <- as.numeric(peak.df$score)
+    }
     # check data type
     peak.col.types <- sapply(peak.df, class)
     if (!all(peak.col.types == valid.col.types)) {
@@ -468,6 +511,9 @@ CheckPeak <- function(peak.df, peak.file) {
     message("Use the first 3 columns of peak.file (", peak.file, ")!")
     peak.df <- peak.df[, 1:3]
     colnames(peak.df) <- c("chr", "start", "end")
+    if (class(peak.df$chr) == "factor") {
+      peak.df$chr <- as.character(peak.df$chr)
+    }
     # check data type
     peak.col.types <- sapply(peak.df, class)
     if (!all(peak.col.types == valid.col.types[1:3])) {

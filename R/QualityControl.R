@@ -59,7 +59,7 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 
 #' Quality Control on Count Matrix based on Gene Detected under Different CPM Thresholds and Sequencing Saturation.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param group.key Sample group information. When set NULL, select first column of metadata. Default: NULL.
 #' @param type QC plot type, chosen from saturation and cpm. Default: saturation.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. By default, \code{min.count} = 0. . This parameter is used by type "saturation".
@@ -269,7 +269,7 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 
 #' Quality Control on Samples based on Euclidean Distance and Pearson Correlation Coefficient.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param used.feature Features (genes/peaks) used. Default: NULL.
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.

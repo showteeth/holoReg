@@ -1,7 +1,9 @@
 #' One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.
 #'
-#' @param meta.file File contains sample metadata (rownames: sample).
 #' @param org.anno.list List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}. Default: NULL.
+#' @param meta.file File contains sample metadata (rownames: sample, tab separated).
+#' \code{daobj} and \code{meta.file} cannot be NULL at the same time. Default: NULL.
 #' @param gene.type The gene name type of count matrix. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
 #' Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
 #' Possible values are ENSEMBL, ENTREZID, SYMBOL, GID. For KEGG enrichment, if gene ID type stored in KEGG is different from \code{gene.type}, skip KEGG.
@@ -11,13 +13,13 @@
 #' @param batch Batch column to conduct batch correction. Default value is NULL (no batch correction).
 #' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 #' (for count matrix file from featureCounts, delete the command line starting with #).
-#' If provided, use this instead of \code{count.folder}. Default: NULL.
+#' If provided, use this instead of \code{count.folder}. Used when \code{meta.file} is not NULL. Default: NULL.
 #' @param count.folder Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
-#' Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.
-#' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.
+#' Used when \code{meta.file} is not NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time. Default: NULL.
+#' @param count.source The source of count file, chosen from htseq-count, featureCounts, STAR. Used when \code{meta.file} is not NULL. Default: htseq-count.
 #' @param count.col The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
 #' 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
-#' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.
+#' 4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Used when \code{meta.file} is not NULL. Default: 2.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.
 #' @param out.folder Folder to save all results. Default: NULL (current wording directory).
 #' @param data.type Input data type, choose from RNA, ChIP, ATAC. Default: RNA.
@@ -104,7 +106,7 @@
 #' # RankPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 #' # FeatureBoxPlot(da.list = da.list, feature.df = label.df, feature.key = "SYMBOL")
 #' # DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
-ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group.key = NULL, ref.group = NULL, batch = NULL,
+ConductDESeq2 <- function(org.anno.list, daobj = NULL, meta.file = NULL, gene.type = "ENSEMBL", group.key = NULL, ref.group = NULL, batch = NULL,
                           count.file = NULL, count.folder = NULL, count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2, min.count = 10,
                           out.folder = NULL, data.type = c("RNA", "ChIP", "ATAC"),
                           peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
@@ -120,11 +122,28 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
   transform.method <- match.arg(arg = transform.method)
   rpca.method <- match.arg(arg = rpca.method)
 
-  # load count matrix to DESeqDataSet
-  raw.dds <- Load2DDS(
-    meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
-    count.source = count.source, count.col = count.col, return.dds = TRUE
-  )
+  if (!is.null(daobj)) {
+    # identify analysis method
+    if (class(daobj) == "DGEList") {
+      message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
+      # convert to DESeqDataSet
+      daobj <- DEFormats::as.DESeqDataSet(daobj)
+    } else if (class(daobj) == "DESeqDataSet") {
+      message("The daobj is from DESeq2 (DESeqDataSet)!")
+    } else {
+      stop("Input object is either DESeq2 or edgeR results!")
+    }
+    raw.dds <- daobj
+  } else if (!is.null(meta.file)) {
+    # load count matrix to DESeqDataSet
+    raw.dds <- Load2DDS(
+      meta.file = meta.file, group.key = group.key, count.file = count.file, count.folder = count.folder,
+      count.source = count.source, count.col = count.col, return.dds = TRUE
+    )
+  } else {
+    stop("The daobj and meta.file/count.file/count.file are NULL, please provide at least one of them!")
+  }
+
   # set output folder
   if (is.null(out.folder)) {
     out.folder <- getwd()
@@ -232,8 +251,8 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
     file = file.path(deg.results.folder, paste("Condition", treat.group, ref.group, "all.csv", sep = "_"))
   )
   # save normalized counts
-  message("Export Log2 DESeq2 Normalized Count Matrix (you can change the normalization method (DESeq2, TMM, CPM, RPKM, TPM) via function NormalizedCount)!")
-  normalized.counts <- NormalizedCount(daobj = dds, org.anno.list = org.anno.list, norm.type = "DESeq2")
+  message("Export Log2 DESeq2 Normalized Count Matrix (you can change the normalization method (DESeq2, TMM, CPM, RPKM, TPM) via function CountNormalization)!")
+  normalized.counts <- CountNormalization(daobj = dds, org.anno.list = org.anno.list, norm.type = "DESeq2")
   normalized.counts <- as.matrix(log2(normalized.counts + 1))
   utils::write.csv(as.data.frame(normalized.counts),
     file = file.path(deg.results.folder, "normalized_counts.csv")
@@ -261,7 +280,7 @@ ConductDESeq2 <- function(meta.file, org.anno.list, gene.type = "ENSEMBL", group
 
 #' Load Count Matrix and Metadata to DESeq2.
 #'
-#' @param meta.file File contains sample metadata (rownames: sample).
+#' @param meta.file File contains sample metadata (rownames: sample, tab separated).
 #' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
 #' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 #' (for count matrix file from featureCounts, delete the command line starting with #).
@@ -299,7 +318,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
   count.source <- match.arg(arg = count.source)
 
   # read metadata
-  meta.info <- read.table(file = meta.file, header = TRUE)
+  meta.info <- read.table(file = meta.file, header = TRUE, sep = "\t")
   if (is.null(group.key)) {
     group.key <- colnames(meta.info)[1]
   } else if (!group.key %in% colnames(meta.info)) {
@@ -435,7 +454,7 @@ Load2DDS <- function(meta.file, group.key = NULL, count.file = NULL, count.folde
 
 #' Conduct Differential Analysis with DESeq2.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{daobj}).
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
 #' @param min.count A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.

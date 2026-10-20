@@ -49,7 +49,6 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
   # check parameters
   inte.type <- match.arg(arg = inte.type)
   peak.type <- match.arg(arg = peak.type)
-  gene.key <- match.arg(arg = gene.key)
   peak.mode <- match.arg(arg = peak.mode)
   # prepare gene.key
   if (is.null(gene.key)) {
@@ -222,8 +221,8 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
 #' @param point.alpha Opacity of a geom. Default: 0.6.
 #' @param point.size.vec Point size for regular and(or) labeled points (specified by \code{label.df} or \code{label.num}).
 #' Default: 2 for regular and 4 for labeled points.
-#' @param f1.l2fc.threshold Log2 fold change threshold for file1 to get differential analysis results. Default: 0.
-#' @param f2.l2fc.threshold Log2 fold change threshold for file2 to get differential analysis results. Default: 0.
+#' @param l2fc.threshold.x Log2 fold change threshold to show on x-axis. Default: 0.
+#' @param l2fc.threshold.y Log2 fold change threshold to show on y-axis. Default: 0.
 #' @param linetype Threshold linetype. Default: 2.
 #' @param point.color.vec Point color for Down_Up, Up_Up, Down_Down, Up_Down.
 #' Default: grey for Down_Up, red for Up_Up, blue for Down_Down and grey for Up_Down.
@@ -253,14 +252,14 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
 #' library(DEbPeak)
 #' # RNA-seq and RNA-seq
 #' rna.inte.quad <- InteDiffQuad(
-#'   inte.res = rna.inte, inte.type = "RNAbRNA", f1.l2fc.threshold = 1, f2.l2fc.threshold = 1,
+#'   inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,
 #'   show.corr = FALSE, label.num = 2
 #' )
 #' # RNA-seq and ATAC-seq (diff mode)
 #' diff.label.df <- data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))
 #' diff.quad <- InteDiffQuad(
-#'   inte.res = diff.df, inte.type = "RNAbPeak", f1.l2fc.threshold = 0,
-#'   f2.l2fc.threshold = 0, show.corr = TRUE, label.df = diff.label.df
+#'   inte.res = diff.df, inte.type = "RNAbPeak", l2fc.threshold.x = 0,
+#'   l2fc.threshold.y = 0, show.corr = TRUE, label.df = diff.label.df
 #' )
 #' # enhancer (with gene ID conversion)
 #' enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
@@ -271,7 +270,7 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
 #' )
 InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbRNA"),
                          point.alpha = 0.6, point.size.vec = c(2, 4),
-                         f1.l2fc.threshold = 0, f2.l2fc.threshold = 0, linetype = 2,
+                         l2fc.threshold.x = 0, l2fc.threshold.y = 0, linetype = 2,
                          point.color.vec = c("grey", "red", "blue", "grey"), legend.pos = "top", show.corr = TRUE,
                          label.num = NULL, gene.key = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
   # check parameters
@@ -323,8 +322,8 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
       size = point.size.vec[1], alpha = point.alpha
     ) +
     scale_color_manual(values = point.color.vec) +
-    geom_vline(xintercept = c(-f1.l2fc.threshold, f1.l2fc.threshold), lty = linetype) +
-    geom_hline(yintercept = c(-f2.l2fc.threshold, f2.l2fc.threshold), lty = linetype) +
+    geom_vline(xintercept = c(-l2fc.threshold.x, l2fc.threshold.x), lty = linetype) +
+    geom_hline(yintercept = c(-l2fc.threshold.y, l2fc.threshold.y), lty = linetype) +
     theme_classic(base_size = 14) +
     theme(legend.position = legend.pos) +
     scale_y_continuous(expand = expansion(mult = c(0.1, 0.1), add = c(0, 0))) +
@@ -375,9 +374,11 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
         aes_string(x = ax.x, y = ax.y),
         size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
-        aes_string(x = ax.x, y = ax.y, label = label.key)
+        aes_string(x = ax.x, y = ax.y, label = label.key),
+        segment.color = "grey50", segment.size = 0.5,
+        direction = "both", max.overlaps = 15
       )
   } else {
     p <- p +
@@ -386,31 +387,35 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
         aes_string(x = ax.x, y = ax.y),
         color = label.color, size = point.size.vec[2]
       ) +
-      geom_text_repel(
+      ggrepel::geom_text_repel(
         data = label.data,
-        aes_string(x = ax.x, y = ax.y, label = label.key)
+        aes_string(x = ax.x, y = ax.y, label = label.key),
+        segment.color = "grey50", segment.size = 0.5,
+        direction = "both", max.overlaps = 15
       )
   }
   return(p)
 }
 
-#' Visualization for Enhancer-Gene Network.
+#' Visualize the Enhancer-Gene Network.
 #'
 #' @param inte.res Dataframe contains integrated results. Can be obtained through \code{RNAbPeak} with \code{enhancer = FALSE}.
-#' @param vis.type The type of integrated results ("Type" column of \code{inte.res}) to perform visualization.
+#' @param vis.key The type of integrated results ("Type" column of \code{inte.res}) to perform visualization.
 #' @param gene.key Column name in \code{inte.res} to perform visualization. Useful when setting \code{subset.gene}, \code{subset.peak}, \code{labels}.
 #' Default: NULL (Near_Gene column).
-#' @param whole Logical value, whether to visualize all interactions. Default: TRUE.
-#' @param subset.gene Genes used to extract subset of the whole network. Default: NULL.
-#' @param subset.peak Peaks used to extract subset of the whole network. Default: NULL.
-#' @param labels Genes/Peaks used to label on the plot. Default: NULL.
-#' @param show.all.labels Logical value, whether to show all labels, useful when extracting subset of the whole network. Default: FALSE.
+#' @param subset.gene Genes used to extract subset of the network. Default: NULL.
+#' @param subset.peak Peaks used to extract subset of the network.
+#' If \code{subset.gene} and \code{subset.peak} are both NULL, show the whole network.
+#' IF \code{subset.gene} and \code{subset.peak} are both not NULL, use union instead of intersect. Default: NULL.
+#' @param show.labels Genes/Peaks to show. If NULL, do not show any labels. If TRUE, show all labels. Default: NULL.
+#' @param layout The network layout, valid values are igraph::layout_randomly, igraph::layout_in_circle, igraph::layout_on_sphere, igraph::layout_with_drl,
+#' igraph::layout_with_fr, igraph::layout_with_kk, igraph::layout_with_lgl, igraph::layout_as_tree, igraph::layout_nicely. Default: igraph::layout_with_fr.
 #' @param edge.width The width of the edge. Default: 0.6.
 #' @param edge.color The color of the edge. Default: black.
-#' @param edge.alpha The alpha of the edge. Default: 0.8.
-#' @param node.size The size of the node. Default: 3.
-#' @param node.color The color vector for enhancer and gene. Default: c("red", "blue").
-#' @param node.alpha The alpha of the node color. Default: 0.6.
+#' @param edge.alpha The alpha of the edge. Default: 1.
+#' @param node.size.vec The size vector for enhancer and gene. Default: c(3, 4).
+#' @param node.color.vec The color vector for enhancer and gene. Default: c("red", "blue").
+#' @param node.alpha The alpha of the node color. Default: 1.
 #' @param node.label.size The size of the node label. Default: 2.5.
 #' @param node.label.color The color of the node label. Default: navy.
 #' @param node.label.len The line length of the node label. Default: 0.5.
@@ -465,35 +470,22 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
 #' )
 #' # gene ID conversion
 #' enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
-#' # visualize
 #' # whole network
 #' InteNet(
-#'   inte.res = enhancer.df, whole = TRUE, vis.type = "Up_Up", gene.key = "SYMBOL",
-#'   labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
+#'   inte.res = enhancer.df, vis.key = "Up_Up", gene.key = "SYMBOL", subset.gene = NULL, subset.peak = NULL,
+#'   show.labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
 #' )
 #' # subset with gene and peak
 #' InteNet(
-#'   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
+#'   inte.res = enhancer.df, vis.key = "Up_Up", gene.key = "SYMBOL",
 #'   subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
 #'   subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-#'   show.all.labels = TRUE
+#'   show.labels = TRUE
 #' )
-#' # single gene
-#' InteNet(
-#'   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
-#'   subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-#'   show.all.labels = TRUE
-#' )
-#' # single peak
-#' InteNet(
-#'   inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
-#'   subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-#'   show.all.labels = TRUE
-#' )
-InteNet <- function(inte.res, vis.type, gene.key = NULL, whole = TRUE, subset.gene = NULL, subset.peak = NULL,
-                    labels = NULL, show.all.labels = FALSE,
-                    edge.width = 0.6, edge.color = "black", edge.alpha = 0.8,
-                    node.size = 3, node.color = c("red", "blue"), node.alpha = 0.5,
+InteNet <- function(inte.res, vis.key, gene.key = NULL, subset.gene = NULL, subset.peak = NULL,
+                    show.labels = NULL, layout = "igraph::layout_with_fr",
+                    edge.width = 0.6, edge.color = "black", edge.alpha = 1,
+                    node.size.vec = c(3, 4), node.color.vec = c("red", "blue"), node.alpha = 1,
                     node.label.size = 2.5, node.label.color = "navy", node.label.len = 0.5) {
   # prepare gene
   if (is.null(gene.key)) {
@@ -516,59 +508,284 @@ InteNet <- function(inte.res, vis.type, gene.key = NULL, whole = TRUE, subset.ge
     as.data.frame()
   net.df$Type <- as.character(net.df$Type)
   # select type
-  net.df.used <- net.df[net.df$Type == vis.type, ]
+  net.df.used <- net.df[net.df$Type == vis.key, ]
   # rename colnames
   colnames(net.df.used) <- c("from", "to", "type")
   # subset the network
-  if (whole) {
-    message("Visualize the whole network!")
+  if (is.null(subset.gene) && is.null(subset.peak)) {
+    message("The subset.gene and subset.peak are both NULL, visualize the whole network!")
     net.df.used <- net.df.used
   } else if (!is.null(subset.gene) && !is.null(subset.peak)) {
-    message("Visualize the subset network with genes and peaks!")
+    message("Visualize the subset network based on subset.gene and subset.peak!")
     net.df.used <- net.df.used[net.df.used$from %in% subset.gene | net.df.used$to %in% subset.peak, ]
   } else if (is.null(subset.gene)) {
-    message("Visualize the subset network with peaks!")
+    message("Visualize the subset network based on subset.peak!")
     net.df.used <- net.df.used[net.df.used$to %in% subset.peak, ]
   } else if (is.null(subset.peak)) {
-    message("Visualize the subset network with genes!")
+    message("Visualize the subset network based on subset.gene!")
     net.df.used <- net.df.used[net.df.used$from %in% subset.gene, ]
+  }
+  if (nrow(net.df.used) == 0) {
+    stop("There is no valid edges, please check vis.key, subset.gene, and subset.peak!")
   }
   # convert to graph
   set.seed(123)
   net.gr <- igraph::graph_from_data_frame(net.df.used[, c("from", "to")], directed = FALSE)
+  net.gr <- igraph::simplify(net.gr, remove.multiple = TRUE, remove.loops = FALSE)
+  # prepare layout
+  if (class(layout) == "character") {
+    layout <- eval(parse(text = paste0(layout, "(net.gr)")))
+  } else {
+    warning("The layout in not character, use igraph::layout_with_fr instead!")
+    layout <- igraph::layout_with_fr(net.gr)
+  }
   # prepare dataframe
-  net.gr.df <- ggnetwork::ggnetwork(net.gr, layout = igraph::layout_with_fr(net.gr), cell.jitter = 0)
+  net.gr.df <- ggnetwork::ggnetwork(net.gr, layout = layout, cell.jitter = 0)
   # get gene and enhancer
   net.gr.df$Type <- ifelse(grepl(pattern = "\\|", x = net.gr.df$name), "Enhancer", "Gene")
   net.gr.df$Type <- factor(net.gr.df$Type, levels = c("Enhancer", "Gene"))
+  if (length(node.size.vec) == 1) {
+    warning("The length of node.size.vec is 1, TF and target are the same size!")
+    node.size.vec <- rep(node.size.vec, 2)
+  }
+  names(node.size.vec) <- c("Enhancer", "Gene")
+  if (length(node.color.vec) == 1) {
+    warning("The length of node.color.vec is 1, TF and target are the same color!")
+    node.color.vec <- rep(node.color.vec, 2)
+  }
+  names(node.color.vec) <- c("Enhancer", "Gene")
   # plot
   net.plot <- ggplot(net.gr.df, aes_string(x = "x", y = "y", xend = "xend", yend = "yend")) +
     ggnetwork::geom_edges(
       color = edge.color, curvature = 0,
       linewidth = edge.width, alpha = edge.alpha
     ) +
-    ggnetwork::geom_nodes(aes_string(x = "x", y = "y", color = "Type"),
-      size = node.size, alpha = node.alpha
+    ggnetwork::geom_nodes(aes_string(x = "x", y = "y", color = "Type", size = "Type"),
+      alpha = node.alpha
     ) +
     ggnetwork::theme_blank() +
-    scale_color_manual(values = node.color)
+    scale_color_manual(values = node.color.vec) +
+    scale_size_manual(values = node.size.vec)
   # prepare net labels
-  if (!is.null(labels)) {
-    net.label.df <- net.gr.df %>% dplyr::filter(name %in% labels)
-    if (nrow(net.label.df) >= 1) {
+  if (!is.null(show.labels)) {
+    if (isTRUE(show.labels)) {
       net.plot <- net.plot +
-        ggnetwork::geom_nodelabel_repel(
-          data = net.label.df, aes_string(x = "x", y = "y", label = "name"),
+        ggnetwork::geom_nodelabel_repel(aes_string(label = "name"),
           size = node.label.size, color = node.label.color,
           box.padding = unit(node.label.len, "lines")
         )
+    } else {
+      net.label.df <- net.gr.df %>% dplyr::filter(name %in% show.labels)
+      if (nrow(net.label.df) >= 1) {
+        net.plot <- net.plot +
+          ggnetwork::geom_nodelabel_repel(
+            data = net.label.df, aes_string(x = "x", y = "y", label = "name"),
+            size = node.label.size, color = node.label.color,
+            box.padding = unit(node.label.len, "lines")
+          )
+      }
     }
-  } else if (show.all.labels) {
-    net.plot <- net.plot +
-      ggnetwork::geom_nodelabel_repel(aes_string(label = "name"),
-        size = node.label.size, color = node.label.color,
-        box.padding = unit(node.label.len, "lines")
-      )
   }
   return(net.plot)
+}
+
+#' Heatmap for the Gene-Peak Correlation Results.
+#'
+#' @param cor.res The correlation results. Can be obtained through \code{GenePeakCor}.
+#' @param mark.genes Vector contains genes to highlight. Default: NULL.
+#' @param mark.peaks Vector contains peaks to highlight. Default: NULL.
+#' @param group.color.vec Column annotation color for RNA-seq and peak samples. Default: c("blue", "red").
+#' @param exp.range.vec Z-score range to plot. Default: c(-2,2) (represent min and max).
+#' @param exp.color.vec Color map used for heatmap. Default: c("green","black","red") (represent min, 0, max).
+#' @param heatmap.height The height of whole heatmap. Default: 20cm.
+#' @param heatmap.width The width of whole heatmap. Default: 30cm.
+#' @param col.gap Gap between column slices. Default: 2mm.
+#' @param legend.height The height of legend. Default: 5cm.
+#' @param link.height The height of the segments. Default: 4mm.
+#'
+#' @return A \code{\link{Heatmap-class}}.
+#' @importFrom magrittr %>%
+#' @importFrom tibble column_to_rownames
+#' @importFrom dplyr arrange desc select mutate
+#' @importFrom ComplexHeatmap HeatmapAnnotation Heatmap rowAnnotation anno_mark
+#' @importFrom circlize colorRamp2
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # # without p-value
+#' # rna.atac.cor =
+#' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#' #              org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#' #               bg.method = "none", n.cores = 4)
+#' # # filter the results
+#' # rna.atac.cor.filtered = rna.atac.cor$cor %>%
+#' # dplyr::filter(abs(Correlation) > 0.6) %>% dplyr::filter(Near_Distance < 10000) %>%
+#' #   dplyr::arrange(desc(Correlation))
+#' # # use the filtered resultz
+#' # rna.atac.cor$cor = rna.atac.cor.filtered
+#' # CorHeatmap(cor.res = rna.atac.cor, mark.genes = "OsMH_07G0384500")
+CorHeatmap <- function(cor.res, mark.genes = NULL, mark.peaks = NULL, group.color.vec = c("blue", "red"),
+                       exp.range.vec = c(-2, 2), exp.color.vec = c("green", "black", "red"), heatmap.height = 20,
+                       heatmap.width = 30, col.gap = 2, legend.height = 5, link.height = 4) {
+  # prepare count matrix
+  rna.mat <- cor.res$mat$rna
+  colnames(rna.mat) <- paste("rna", colnames(rna.mat), sep = "_")
+  # log transform and scale
+  log.rna.mat <- t(round(log2(rna.mat + 1), digits = 4))
+  scale.rna.mat <- t(scale(log.rna.mat))
+  peak.mat <- cor.res$mat$peak
+  colnames(peak.mat) <- paste("peak", colnames(peak.mat), sep = "_")
+  # log transform and scale
+  log.peak.mat <- t(round(log2(peak.mat + 1), digits = 4))
+  scale.peak.mat <- t(scale(log.peak.mat))
+  cor.df <- cor.res$cor
+  cor.df.used <- cor.df %>%
+    dplyr::arrange(dplyr::desc(Correlation)) %>%
+    dplyr::select(c("Range", "Near_Gene", "Peak_Peak"))
+  cor.mat.df <- merge(cor.df.used, scale.rna.mat, by.x = "Near_Gene", by.y = 0)
+  cor.mat.df <- merge(cor.mat.df, scale.peak.mat, by.x = "Range", by.y = 0)
+  cor.mat.df <- cor.mat.df %>%
+    dplyr::mutate(GenePeak = paste(Near_Gene, Peak_Peak, sep = "__"))
+  # prepare marks
+  if (is.null(mark.genes) && is.null(mark.peaks)) {
+    marks <- NULL
+  } else {
+    if (is.null(mark.genes)) {
+      marks.df <- cor.mat.df[cor.mat.df$Peak_Peak %in% mark.peaks, ]
+    } else if (is.null(mark.peaks)) {
+      marks.df <- cor.mat.df[cor.mat.df$Near_Gene %in% mark.genes, ]
+    } else {
+      marks.df <- cor.mat.df[cor.mat.df$Peak_Peak %in% mark.peaks | cor.mat.df$Near_Gene %in% mark.genes, ]
+    }
+    if (nrow(marks.df) > 0) {
+      marks <- unique(marks.df$GenePeak)
+    } else {
+      marks <- NULL
+    }
+  }
+  plot.matrix <- cor.mat.df %>%
+    dplyr::select(-c(Range, Near_Gene, Peak_Peak)) %>%
+    tibble::column_to_rownames(var = "GenePeak")
+  plot.matrix <- as.matrix(plot.matrix)
+  # adjust sample order
+  plot.matrix <- plot.matrix[, c(colnames(rna.mat), colnames(peak.mat))]
+  # adjust value range
+  if (is.null(exp.range.vec)) {
+    exp.range.vec <- c(-2, 2)
+  } else if (length(exp.range.vec) == 1) {
+    exp.range.vec <- c(-exp.range.vec, exp.range.vec)
+  }
+  plot.matrix[plot.matrix < exp.range.vec[1]] <- exp.range.vec[1]
+  plot.matrix[plot.matrix > exp.range.vec[2]] <- exp.range.vec[2]
+  # prepare annotation
+  split <- data.frame(Type = rep(c("RNA", "Peak"), times = c(ncol(rna.mat), ncol(peak.mat))))
+  split$Type <- factor(split$Type, levels = c("RNA", "Peak"))
+  if (is.null(group.color.vec)) {
+    group.color.vec <- c("blue", "red")
+  } else if (length(group.color.vec) < 2) {
+    stop("Length of group.color.vec is less than group number.")
+  }
+  names(group.color.vec) <- c("RNA", "Peak")
+  col.anno <- ComplexHeatmap::HeatmapAnnotation(df = split, show_legend = F, col = list(Type = group.color.vec))
+  # prepare color
+  if (is.null(exp.color.vec)) {
+    exp.color.vec <- c("green", "black", "red")
+  } else if (length(exp.color.vec) < 3) {
+    stop("Length of exp.color.vec should be 3.")
+  }
+  exp.color.vec.map <- circlize::colorRamp2(
+    breaks = c(min(plot.matrix), 0, max(plot.matrix)),
+    colors = exp.color.vec
+  )
+  if (is.null(marks)) {
+    ht <- ComplexHeatmap::Heatmap(plot.matrix,
+      show_row_names = FALSE,
+      show_column_dend = FALSE, show_row_dend = FALSE,
+      name = "Z-score", col = exp.color.vec.map,
+      column_order = colnames(plot.matrix), row_names_side = "right",
+      heatmap_width = unit(heatmap.width, "cm"), heatmap_height = unit(heatmap.height, "cm"),
+      column_split = split, column_title = NULL, column_gap = unit(col.gap, "mm"),
+      top_annotation = col.anno,
+      heatmap_legend_param = list(
+        color_bar = "continuous", legend_height = unit(legend.height, "cm"),
+        title_position = "leftcenter-rot"
+      )
+    )
+  } else {
+    # mark gene position and annotation
+    mark.pos <- match(marks, rownames(plot.matrix))
+    row.anno <- ComplexHeatmap::rowAnnotation(link = ComplexHeatmap::anno_mark(
+      at = mark.pos, labels = marks, link_height = unit(link.height, "mm")
+    ))
+    # create heatmap
+    ht <- ComplexHeatmap::Heatmap(plot.matrix,
+      show_row_names = FALSE,
+      show_column_dend = FALSE, show_row_dend = FALSE,
+      name = "Z-score", col = exp.color.vec.map,
+      column_order = colnames(plot.matrix), row_names_side = "right",
+      heatmap_width = unit(heatmap.width, "cm"), heatmap_height = unit(heatmap.height, "cm"),
+      column_split = split, column_title = NULL, column_gap = unit(col.gap, "mm"),
+      right_annotation = row.anno, top_annotation = col.anno,
+      heatmap_legend_param = list(
+        color_bar = "continuous", legend_height = unit(legend.height, "cm"),
+        title_position = "leftcenter-rot"
+      )
+    )
+  }
+  return(ht)
+}
+
+#' Visualize the Gene-Peak Correlation.
+#'
+#' @param cor.res The correlation results. Can be obtained through \code{GenePeakCor}.
+#' @param gene Gene to plot.
+#' @param peak Peak to plot.
+#'
+#' @return A ggplot2 object.
+#' @importFrom magrittr %>%
+#' @importFrom reshape2 melt
+#' @importFrom purrr set_names
+#' @importFrom ggpubr ggscatter stat_cor
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # # without p-value
+#' # rna.atac.cor =
+#' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#' #              org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#' #               bg.method = "none", n.cores = 4)
+#' # CorScatter(cor.res = rna.atac.cor, gene = "OsMH_07G0384500", peak = "Chr07:24743939-24744812|OsMH_07G0384500|P")
+CorScatter <- function(cor.res, gene, peak) {
+  # prepare count matrix
+  rna.mat <- cor.res$mat$rna
+  peak.mat <- cor.res$mat$peak
+  # get valid gene and peak
+  peak <- gsub(pattern = "(.*)\\|.*\\|.*", replacement = "\\1", x = peak)
+  valid.gene <- intersect(rownames(rna.mat), gene)
+  valid.peak <- intersect(rownames(peak.mat), peak)
+  if (length(valid.gene) > 1) {
+    message("The gene you provided contains more than one valid element, use the first one!")
+    valid.gene <- valid.gene[1]
+  } else if (length(valid.gene) == 0) {
+    stop("No valid gene detected, please check gene!")
+  }
+  if (length(valid.peak) > 1) {
+    message("The peak you provided contains more than one valid element, use the first one!")
+    valid.peak <- valid.peak[1]
+  } else if (length(valid.peak) == 0) {
+    stop("No valid peak detected, please check peak!")
+  }
+  peak.select.cnt <- peak.mat[valid.peak, ] %>%
+    reshape2::melt() %>%
+    purrr::set_names(c("Sample", "Peak"))
+  rna.select.cnt <- rna.mat[valid.gene, ] %>%
+    reshape2::melt() %>%
+    purrr::set_names(c("Sample", "RNA"))
+  select.plot.df <- merge(peak.select.cnt, rna.select.cnt, by = "Sample")
+  select.cor.plot <-
+    ggpubr::ggscatter(select.plot.df, x = "RNA", y = "Peak", color = "black") +
+    ggpubr::stat_cor(method = "pearson")
+  return(select.cor.plot)
 }

@@ -59,7 +59,7 @@ GetSpeciesAnno <- function(species) {
 #' @examples
 #' library(DEbPeak)
 #' # prepare annotation list
-#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
@@ -149,6 +149,8 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
 #' @param up.dist The upstream distance from the TSS. Default: 3000bp.
 #' @param down.dist The downstream distance from the TSS. Default: 3000bp.
+#' @param peak.seqstyle The seqlevels style of \code{peak.df$chr}. Default: NULL (automatic identification).
+#' @param txdb.seqstyle The seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).
 #' @param ... Parameters for \code{\link{annotatePeak}}.
 #'
 #' @return List contains peak annotation dataframe and plots.
@@ -160,7 +162,7 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' @examples
 #' library(DEbPeak)
 #' # prepare annotation list
-#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
@@ -170,7 +172,7 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' )
 #' # gene ID conversion
 #' peak.anno.df <- IDConversion(df = peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
-PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...) {
+PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, peak.seqstyle = NULL, txdb.seqstyle = NULL, ...) {
   # prepare org.db and txdb
   org.anno.names <- names(org.anno.list)
   if (!"TxDb" %in% org.anno.names) {
@@ -180,8 +182,8 @@ PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
 
   # process sequence level: change seq levels
   peak.seqs <- unique(as.character(peak.df$chr))
-  peak.seqstyle <- GenomeInfoDb::seqlevelsStyle(peak.seqs)[1]
-  txdb.seqstyle <- GenomeInfoDb::seqlevelsStyle(txdb.obj)[1]
+  peak.seqstyle <- ifelse(is.null(peak.seqstyle), GenomeInfoDb::seqlevelsStyle(peak.seqs)[1], peak.seqstyle)
+  txdb.seqstyle <- ifelse(is.null(txdb.seqstyle), GenomeInfoDb::seqlevelsStyle(txdb.obj)[1], txdb.seqstyle)
   if (peak.seqstyle != txdb.seqstyle) {
     message("The sequence style is different between TxDb and peak.df! Change TxDb sequence style.")
     GenomeInfoDb::seqlevelsStyle(txdb.obj) <- peak.seqstyle
@@ -227,8 +229,7 @@ PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
 
   # get return results
   anno.res <- list(
-    anno.obj = peak.anno, df = anno.df, plots = list(pie = anno.pie, distribution = anno.distribution, upset = anno.upset),
-    pie = anno.pie, upset = anno.upset, distribution = anno.distribution
+    anno.obj = peak.anno, df = anno.df, plots = list(pie = anno.pie, distribution = anno.distribution, upset = anno.upset)
   )
   return(anno.res)
 }
@@ -245,7 +246,7 @@ PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, .
 #' @examples
 #' library(DEbPeak)
 #' # prepare annotation list
-#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
@@ -288,17 +289,16 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #'
 #' @examples
 #' # library(DEbPeak)
-#' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # ReadProfile(bw.folder = path/to/bigWigs, org.anno.list = mmu.anno.list, deeptools.path = "~/anaconda3/bin")
 ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 3000,
                         compute.matrix.paras = "-p 2", plot.heatmap.paras = "--whatToShow 'heatmap and colorbar'",
                         deeptools.path = NULL, out.folder = NULL, out.format = c("pdf", "png", "eps", "svg")) {
   # check parameters
-  species <- match.arg(arg = species)
   out.format <- match.arg(arg = out.format)
   # prepare bw files
-  bw.files <- list.files(path = bw.folder, pattern = "bw$", full.names = TRUE)
-  if (is.null(bw.files)) {
+  bw.files <- list.files(path = bw.folder, pattern = "bw$|bigwig$", full.names = TRUE, ignore.case = TRUE)
+  if (length(bw.files) == 0) {
     stop("There is no bigWig files available!")
   }
   # prepare output folder
@@ -364,7 +364,7 @@ ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 30
   matrix.file <- file.path(out.folder, "matrix_tss.gz")
   computeMatrix.cmd <- paste(
     computeMatrix.path, "reference-point --referencePoint TSS", "-b", up.dist, "-a", down.dist,
-    "-R", tss.file, "--skipZeros", "-S", paste0(bw.files, collapse = " "), "-o", matrix.file, compute.matrix.paras
+    "-R", tss.file, "--skipZeros --missingDataAsZero", "-S", paste0(bw.files, collapse = " "), "-o", matrix.file, compute.matrix.paras
   )
   # run computeMatrix command
   message(paste("Running computeMatrix: ", computeMatrix.cmd))

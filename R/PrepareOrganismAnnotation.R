@@ -188,7 +188,6 @@ CreateOrgDb <- function(ah.orgdb.df = NULL, emapper.out = NULL, gene.map = NULL,
 # create TxDb from AnnotationHub or GTF file
 CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
   if (!is.null(gtf.file)) {
-    message("Create TxDb from gtf file!")
     bioc.version <- BiocManager::version() %>%
       as.character() %>%
       as.numeric()
@@ -216,7 +215,6 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
     stop("Both ah.txdb.df and gtf.file are NULL, please provide at least one.")
   }
 }
-
 
 #' Prepare Organism Annotations from Bioconductor, AnnotationHub, eggNOG-mapper results (OrgDB)/GTF file (TxDb)/FASTA file (BSgenome).
 #'

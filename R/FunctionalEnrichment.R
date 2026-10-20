@@ -986,11 +986,21 @@ GSEAPlot <- function(gsea.res, gs.id = NULL, ...) {
     if (length(intersect(gs.id, gsea.df$ID)) >= 1) {
       gs.id <- intersect(gs.id, gsea.df$ID)
       if (length(gs.id) == 1) {
-        gsea.plot <- enrichplot::gseaplot2(gsea.res, geneSetID = gs.id, title = gs.id, ...)
+        gs.idx <- which(gsea.df$ID == gs.id)
+        gsea.plot <- enrichplot::gseaplot2(gsea.res, geneSetID = gs.id, title = paste(
+          gsea.df$ID[gs.idx],
+          paste0("NES:", round(gsea.df$NES[gs.idx], 4)),
+          paste0("pvalue:", round(gsea.df$pvalue[gs.idx], 4))
+        ), ...)
         return(gsea.plot)
       } else if (length(gs.id) > 1) {
         gsea.plot.list <- lapply(gs.id, function(x) {
-          enrichplot::gseaplot2(gsea.res, geneSetID = x, title = x, ...)
+          x.idx <- which(gsea.df$ID == x)
+          enrichplot::gseaplot2(gsea.res, geneSetID = x, title = paste(
+            gsea.df$ID[x.idx],
+            paste0("NES:", round(gsea.df$NES[x.idx], 4)),
+            paste0("pvalue:", round(gsea.df$pvalue[x.idx], 4))
+          ), ...)
         })
         names(gsea.plot.list) <- gs.id
         # gsea.plot <- patchwork::wrap_plots(gsea.plot.list, ncol = ncol)

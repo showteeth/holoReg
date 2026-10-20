@@ -1,6 +1,6 @@
 #' Preprocess for Inferring Gene Regulatory Network.
 #'
-#' @param meta.file File contains sample metadata (rownames: sample).
+#' @param meta.file File contains sample metadata (rownames: sample, tab separated).
 #' @param group.key Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).
 #' @param count.file File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 #' (for count matrix file from featureCounts, delete the command line starting with #).
@@ -16,7 +16,7 @@
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param outlier.detection Logical value, whether to conduct outlier detection with robust PCA. Default: TRUE.
 #' @param rpca.method Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: PcaGrid.
-#' @param k Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: 2.
+#' @param rpca.pc.num Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: 2.
 #' @param batch Column in \code{meta.file} that represents batch information. Used when \code{count.type} is raw. Default value is NULL (do not conduct batch correction).
 #' @param gene.count.filter Filter genes with total number of counts smaller than this value. Default: 0 (no filtering).
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Used when \code{count.type} is raw. Default: rlog.
@@ -55,18 +55,18 @@
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-#' snon4grn <- PP4GRN(
-#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
-#'   count.folder = NULL, count.type = "raw", gene.count.filter = 10,
-#'   transform.method = "vst", gene.frac.filter = 0.8,
-#'   gene.var.filter = 0.5, sample.frac.filter = 0.5
-#' )
+#' # library(DEbPeak)
+#' # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' # snon4grn <- PP4GRN(
+#' #   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#' #   count.folder = NULL, count.type = "raw", gene.count.filter = 10,
+#' #   transform.method = "vst", gene.frac.filter = 0.8,
+#' #   gene.var.filter = 0.5, sample.frac.filter = 0.5
+#' # )
 PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder = NULL, count.type = c("raw", "normalized"),
                    count.source = c("htseq-count", "featureCounts", "STAR"), count.col = 2,
-                   remove.sample = NULL, outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), k = 2, batch = NULL,
+                   remove.sample = NULL, outlier.detection = TRUE, rpca.method = c("PcaGrid", "PcaHubert"), rpca.pc.num = 2, batch = NULL,
                    gene.count.filter = 0, transform.method = c("rlog", "vst", "ntd"), gene.frac.filter = 0.8,
                    gene.var.filter = 0.5, sample.frac.filter = 0.5, return.raw = FALSE) {
   # check parameters
@@ -93,7 +93,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
     }
     # filter gene by counts
     filterCount.cnt <- rmsample.cnt[rowSums(rmsample.cnt) >= gene.count.filter, ]
-    message("Remove ", nrow(rmsample.cnt) - nrow(filterCount.cnt), " genes with total counts smaller than: ", gene.count.filter)
+    message("Remove ", nrow(rmsample.cnt) - nrow(filterCount.cnt), " genes with total counts smaller than: ", gene.count.filter, ". Remain ", nrow(filterCount.cnt), " genes.")
     # filter gene by fraction
     if (gene.frac.filter > 1) {
       warning("The gene.frac.filter is bigger than 1, this will remove all genes, skip filtering genes based on gene expression ratio across samples!")
@@ -102,7 +102,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
       filterCount.genes <- nrow(filterCount.cnt)
       filterFrac.cnt <- filterCount.cnt[rowSums(filterCount.cnt > 0) >= ceiling(gene.frac.filter * ncol(filterCount.cnt)), ]
       filterFrac.genes <- nrow(filterFrac.cnt)
-      message("Remove ", filterCount.genes - filterFrac.genes, " genes expressed in less than: ", gene.frac.filter * 100, "% samples.")
+      message("Remove ", filterCount.genes - filterFrac.genes, " genes expressed in less than: ", gene.frac.filter * 100, "% samples.", " Remain ", nrow(filterFrac.genes), " genes.")
     }
     # filter sample by fraction
     if (sample.frac.filter > 1) {
@@ -112,7 +112,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
       filterFrac.samples <- ncol(filterFrac.cnt)
       filterSample.cnt <- filterFrac.cnt[, colSums(filterFrac.cnt > 0) >= ceiling(sample.frac.filter * nrow(filterFrac.cnt))]
       filterSample.samples <- ncol(filterSample.cnt)
-      message("Remove ", filterFrac.samples - filterSample.samples, " samples with less than: ", sample.frac.filter * 100, "% expressed genes.")
+      message("Remove ", filterFrac.samples - filterSample.samples, " samples with less than: ", sample.frac.filter * 100, "% expressed genes.", " Remain ", filterSample.samples, " samples.")
     }
     # filter gene variance
     if (gene.var.filter > 1) {
@@ -124,7 +124,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
       gr.threshold <- quantile(filterSample.gr, gene.var.filter)
       filterVar.cnt <- filterSample.cnt[filterSample.gr >= gr.threshold, ]
       filterVar.genes <- nrow(filterVar.cnt)
-      message("Remove ", filterSample.genes - filterVar.genes, " genes with very low variance (bottom: ", gene.var.filter * 100, "%) across samples.")
+      message("Remove ", filterSample.genes - filterVar.genes, " genes with very low variance (bottom: ", gene.var.filter * 100, "%) across samples.", " Remain ", filterVar.genes, " genes.")
     }
     return(filterVar.cnt)
   } else {
@@ -199,11 +199,11 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
       final.dds <- dds[rownames(rmgr.cnt), colnames(rmgr.cnt)]
       final.cnt <- DESeq2::counts(final.dds, normalized = FALSE)
       # out
-      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = final.cnt)
+      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = as.data.frame(final.cnt))
       return(out)
     } else {
       message("Return normalized count matrix!")
-      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = rmgr.cnt)
+      out <- list(CPM = cpm.plot, Saturation = saturation.plot, SampleCorrelation = sample.correlation.plot, PCA = pca.plot, mat = as.data.frame(rmgr.cnt))
       return(out)
     }
   }
@@ -227,6 +227,18 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
 #' @importFrom data.table fread
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # aracneap.grn =
+#' #   RunARACNeAP(count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
+#' #               java.path = "/path/to/jre1.8.0_77/bin/java",
+#' #               out.folder = "/path/to/CRM_2024/ARACNeAP",
+#' #               mi.pvalue = "1E-8", # p-value threshold for the MI to be significant
+#' #               bootstrap.num = 100, # bootstrap number
+#' #               consolidate.pvalue = "0.05", # p-value threshold for the Poisson test of edge significance in multi-bootstrap mode
+#' #               consolidate.correction = TRUE, # whether to perform Bonferroni correction
+#' #               threads = 4 # number of threads
+#' #   )
 RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100,
                         consolidate.pvalue = "0.05", consolidate.correction = TRUE, threads = 4) {
   # prepare regulator
@@ -301,7 +313,7 @@ RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NU
 #' Infer Gene Regulatory Network with GENIE3/ARACNe-AP/ARACNe.
 #'
 #' @param count.mat Count matrix (row: gene, col: sample).
-#' Can be obtained through \code{PP4GRN}(for \code{GENIE3}, use \code{return.raw = TRRUE}, for \code{ARACNe-AP/ARACNe}, use \code{return.raw = FALSE}).
+#' Can be obtained through \code{PP4GRN}(for \code{GENIE3}, use \code{return.raw = TRUE}, for \code{ARACNe-AP/ARACNe}, use \code{return.raw = FALSE}).
 #' @param regulators Vector contains transcription factors of interest. Default: NULL (rownames of \code{count.mat}).
 #' @param method Method used, chosen from GENIE3, ARACNe-AP, ARACNe. Default: GENIE3.
 #' @param eps Numeric value indicating the threshold used when removing an edge in triplet. See \code{\link{aracne}}. Used when \code{method} is ARACNe. Default: 0.
@@ -326,6 +338,30 @@ RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NU
 #' @importFrom rlang .data
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # GENIE3
+#' # genie3.grn =
+#' #   InferGRN(count.mat = crm.raw.mat,
+#' #            regulators = Human.TFs, # TFs
+#' #            method = "GENIE3", nCores = 4 # parameter for GENIE3
+#' #   )
+#' # ARACNe
+#' # aracne.grn =
+#' #   InferGRN(count.mat = crm.norm.mat, regulators = Human.TFs,
+#' #            method = "ARACNe", eps = 0 # threshold used when removing the weakest edge of triplet
+#' #   )
+#' # ARACNe-AP
+#' # aracneap.grn =
+#' #   InferGRN(count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
+#' #            java.path = "/path/to/jre1.8.0_77/bin/java",
+#' #            out.folder = "/path/to/CRM_2024/ARACNeAP",
+#' #            mi.pvalue = "1E-8", # p-value threshold for the MI to be significant
+#' #            bootstrap.num = 100, # bootstrap number
+#' #            consolidate.pvalue = "0.05", # p-value threshold for the Poisson test of edge significance in multi-bootstrap mode
+#' #            consolidate.correction = TRUE, # whether to perform Bonferroni correction
+#' #            threads = 4 # number of threads
+#' #   )
 InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-AP", "ARACNe"), eps = 0, java.path = NULL,
                      out.folder = NULL, mi.pvalue = "1E-8", bootstrap.num = 100, consolidate.pvalue = "0.05", consolidate.correction = TRUE, threads = 4,
                      select.top = NULL, select.threshold = 0, ...) {
@@ -337,7 +373,7 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
   if (!is.null(regulators)) {
     all.genes <- rownames(count.mat)
     valid.regulators <- intersect(all.genes, regulators)
-    invalid.regulators <- setdiff(regulators, invalid.regulators)
+    invalid.regulators <- setdiff(regulators, valid.regulators)
     if (length(valid.regulators) > 0) {
       if (length(invalid.regulators) > 0) {
         message("Detect invalid regulators: ", paste0(invalid.regulators, collapse = ", "))
@@ -349,6 +385,7 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
     }
   }
   if (method == "GENIE3") {
+    count.mat <- as.matrix(count.mat)
     weight.mat <- GENIE3::GENIE3(exprMatrix = count.mat, regulators = regulators, ...)
     reg.df <- GENIE3::getLinkList(weight.mat)
   } else if (method == "ARACNe-AP") {
@@ -366,18 +403,9 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
     # build.mim: columns contain variables/features and rows contain outcomes/samples.
     mi.mat <- minet::build.mim(t(count.mat), ...)
     weight.mat <- minet::aracne(mi.mat, eps = eps)
-    # filter regulator
-    if (is.null(regulators)) {
-      message("No regulators provided, the output regulatory links are undirected.")
-      weight.mat[lower.tri(weight.mat, diag = TRUE)] <- NA
-      reg.df <- na.omit(as.data.frame(as.table(weight.mat)))
-      colnames(reg.df) <- c("Node1", "Node2", "weight")
-    } else {
-      message("With regulators provided (ARACNe), the output regulatory links are directed (first col: regulatory, second col: target).")
-      # undirected, symmetric
-      both.reg.df <- GENIE3::getLinkList(weight.mat)
-      # filter regulatory
-      reg.df <- both.reg.df[both.reg.df$regulatoryGene %in% regulators, ]
+    reg.df <- GENIE3::getLinkList(weight.mat)
+    if (!is.null(regulators)) {
+      reg.df <- reg.df[reg.df$regulatoryGene %in% regulators, ]
     }
   }
   # select top edges
@@ -402,6 +430,215 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
   return(reg.df.final)
 }
 
+#' Visualize the GRN Result.
+#'
+#' @param grn.res GRN result. Can be obtained through \code{InferGRN}, \code{ExportWGCNANetwork$OutData$Module}, \code{MapPeak2Motif}.
+#' @param method Method to get the \code{grn.res}, chosen from GENIE3, ARACNe-AP, ARACNe, WGCNA, MapMotif. Default: GENIE3.
+#' @param subset.genes Genes (TFs or targets) used to extract a subset of the network (A-B, C-D, B-C, setting subset.genes = "B can get A-B and B-C).
+#' Default: NULL.
+#' @param weight.threshold The weight/MI/matchScore/correlation threshold used to filter the links. Default: 0.
+#' @param tf.vec Vector contains TFs, used when \code{method} is WGCNA.
+#' If provided, the TFs and targets will be distinguished by size (\code{node.size.vec}) and color (\code{node.color.vec}). Default: NULL.
+#' @param show.labels Genes to show. If NULL, do not show any labels. If TRUE, show all labels. Default: NULL.
+#' @param layout The network layout, valid values are igraph::layout_randomly, igraph::layout_in_circle, igraph::layout_on_sphere, igraph::layout_with_drl,
+#' igraph::layout_with_fr, igraph::layout_with_kk, igraph::layout_with_lgl, igraph::layout_as_tree, igraph::layout_nicely. Default: igraph::layout_with_fr.
+#' @param edge.width The width of the edge. Default: 0.6.
+#' @param edge.color The color of the edge. Default: black.
+#' @param edge.alpha The alpha of the edge. Default: 1.
+#' @param node.size.vec The size vector for TFs and targets. Default: c(5, 4).
+#' @param node.color.vec The color vector for TFs and targets. Default: c("red", "blue").
+#' @param node.alpha The alpha of the node color. Default: 1.
+#' @param node.label.size The size of the node label. Default: 2.5.
+#' @param node.label.color The color of the node label. Default: navy.
+#' @param node.label.len The line length of the node label. Default: 0.5.
+#'
+#' @return A ggplot2 object.
+#' @importFrom magrittr %>%
+#' @importFrom igraph graph_from_data_frame simplify delete.vertices degree layout_with_fr as_data_frame
+#' @importFrom ggnetwork ggnetwork geom_edges geom_nodes theme_blank geom_nodelabel_repel
+#' @importFrom ggplot2 ggplot aes_string scale_color_manual unit scale_size_manual
+#' @importFrom dplyr filter
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # library(igraph)
+#' # # GENIE3
+#' # GRNPlot(grn.res = genie3.grn, method = "GENIE3",
+#' #         subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"),
+#' #         weight.threshold = quantile(genie3.grn$weight, 0.99),
+#' #         show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367"))
+#' # # ARACNe
+#' # GRNPlot(grn.res = aracne.grn, method = "ARACNe",
+#' #         subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"),
+#' #         weight.threshold = 0,
+#' #         show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367"))
+#' # # ARACNe-AP
+#' # GRNPlot(grn.res = aracneap.grn, method = "ARACNe-AP",
+#' #         subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"),
+#' #         weight.threshold = quantile(aracneap.grn$weight, 0.9),
+#' #         show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367"))
+#' # # WGCNA
+#' # GRNPlot(grn.res = igraph.res$OutData$MEbrown, method = "WGCNA",
+#' #         layout = "igraph::layout_with_lgl",
+#' #         subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"),
+#' #         weight.threshold = quantile(E(igraph.res$OutData$MEbrown)$weight, 0.95),
+#' #         tf.vec = c("E2F1", "MYBL2", "FOXM1", "ZNF367"),
+#' #         show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367"))
+#' # # MapMotif
+#' # GRNPlot(grn.res = ets.runx.peaks,
+#' #         method = "MapMotif",
+#' #         show.labels = unique(ets.runx.peaks$motif))
+GRNPlot <- function(grn.res, method = c("GENIE3", "ARACNe-AP", "ARACNe", "WGCNA", "MapMotif"),
+                    subset.genes = NULL, weight.threshold = 0,
+                    tf.vec = NULL, show.labels = NULL, layout = "igraph::layout_with_fr",
+                    edge.width = 0.6, edge.color = "black", edge.alpha = 1,
+                    node.size.vec = c(5, 4), node.color.vec = c("red", "blue"), node.alpha = 1,
+                    node.label.size = 2.5, node.label.color = "navy", node.label.len = 0.5) {
+  # check parameters
+  method <- match.arg(arg = method)
+  # preprocess
+  if (method %in% c("GENIE3", "ARACNe-AP", "ARACNe", "MapMotif")) {
+    if (method == "MapMotif") {
+      # check columns
+      CheckColumns(grn.res, c("name", "matchScore", "motif"))
+      grn.res <- grn.res[, c("motif", "name", "matchScore")]
+      colnames(grn.res) <- c("regulatoryGene", "targetGene", "weight")
+    }
+    # check columns
+    CheckColumns(grn.res, c("regulatoryGene", "targetGene", "weight"))
+    # subset the network
+    if (!is.null(subset.genes)) {
+      message("Filter network based on genes (either node): ", paste(subset.genes, collapse = ", "))
+      grn.res.used <- grn.res[grn.res$regulatoryGene %in% subset.genes | grn.res$targetGene %in% subset.genes, ]
+    } else {
+      grn.res.used <- grn.res
+    }
+    # filter weight
+    grn.res.used <- grn.res.used[grn.res.used$weight > weight.threshold, ]
+    if (nrow(grn.res.used) == 0) {
+      stop("There is no valid edges, please check subset.genes!")
+    }
+    # convert to graph
+    set.seed(123)
+    net.gr <- igraph::graph_from_data_frame(grn.res.used[, c("regulatoryGene", "targetGene", "weight")], directed = FALSE)
+    net.gr <- igraph::simplify(net.gr, remove.multiple = TRUE, remove.loops = FALSE)
+    # remove zero degree node
+    net.gr <- igraph::delete.vertices(
+      net.gr,
+      which(igraph::degree(net.gr) == 0)
+    )
+    # prepare layout
+    if (class(layout) == "character") {
+      layout <- eval(parse(text = paste0(layout, "(net.gr)")))
+    } else {
+      warning("The layout in not character, use igraph::layout_with_fr instead!")
+      layout <- igraph::layout_with_fr(net.gr)
+    }
+    # prepare dataframe
+    net.gr.df <- ggnetwork::ggnetwork(net.gr, layout = layout, cell.jitter = 0)
+    # get TFs and targets
+    net.gr.df$Type <- ifelse(net.gr.df$name %in% grn.res$regulatoryGene, "TF", "Target")
+    net.gr.df$Type <- factor(net.gr.df$Type, levels = c("TF", "Target"))
+    if (length(node.size.vec) == 1) {
+      warning("The length of node.size.vec is 1, TF and target are the same size!")
+      node.size.vec <- rep(node.size.vec, 2)
+    }
+    names(node.size.vec) <- c("TF", "Target")
+    if (length(node.color.vec) == 1) {
+      warning("The length of node.color.vec is 1, TF and target are the same color!")
+      node.color.vec <- rep(node.color.vec, 2)
+    }
+    names(node.color.vec) <- c("TF", "Target")
+  } else {
+    if (class(grn.res) != "igraph") {
+      stop("For WGCNA, you should run ExportWGCNANetwork first (grn.res = export.res$OutData$MEblack)!")
+    }
+    grn.edges <- igraph::as_data_frame(grn.res, what = "edges")
+    # subset the network
+    if (!is.null(subset.genes)) {
+      message("Filter network based on genes (either node): ", paste(subset.genes, collapse = ", "))
+      grn.edges.used <- grn.edges[grn.edges$from %in% subset.genes | grn.edges$to %in% subset.genes, ]
+    } else {
+      grn.edges.used <- grn.edges
+    }
+    # filter weight
+    grn.edges.used <- grn.edges.used[grn.edges.used$weight > weight.threshold, ]
+    if (nrow(grn.edges.used) == 0) {
+      stop("There is no valid edges, please check subset.tf and subset.target!")
+    }
+    # convert to graph
+    set.seed(123)
+    net.gr <- igraph::graph_from_data_frame(grn.edges.used[, c("from", "to", "weight")], directed = FALSE)
+    net.gr <- igraph::simplify(net.gr, remove.multiple = TRUE, remove.loops = FALSE)
+    # remove zero degree node
+    net.gr <- igraph::delete.vertices(
+      net.gr,
+      which(igraph::degree(net.gr) == 0)
+    )
+    # prepare layout
+    if (class(layout) == "character") {
+      layout <- eval(parse(text = paste0(layout, "(net.gr)")))
+    } else {
+      warning("The layout in not character, use igraph::layout_with_fr instead!")
+      layout <- igraph::layout_with_fr(net.gr)
+    }
+    # prepare dataframe
+    net.gr.df <- ggnetwork::ggnetwork(net.gr, layout = layout, cell.jitter = 0)
+    # prepare Type
+    if (is.null(tf.vec)) {
+      net.gr.df$Type <- "Target"
+    } else {
+      valid.tf.vec <- intersect(tf.vec, unique(net.gr.df$name))
+      net.gr.df$Type <- ifelse(net.gr.df$name %in% valid.tf.vec, "TF", "Target")
+      net.gr.df$Type <- factor(net.gr.df$Type, levels = c("TF", "Target"))
+      if (length(node.size.vec) == 1) {
+        warning("The length of node.size.vec is 1, TF and target are the same size!")
+        node.size.vec <- rep(node.size.vec, 2)
+      }
+      names(node.size.vec) <- c("TF", "Target")
+      if (length(node.color.vec) == 1) {
+        warning("The length of node.color.vec is 1, TF and target are the same color!")
+        node.color.vec <- rep(node.color.vec, 2)
+      }
+      names(node.color.vec) <- c("TF", "Target")
+    }
+  }
+  # plot
+  net.plot <- ggplot(net.gr.df, aes_string(x = "x", y = "y", xend = "xend", yend = "yend")) +
+    ggnetwork::geom_edges(
+      color = edge.color, curvature = 0,
+      linewidth = edge.width, alpha = edge.alpha
+    ) +
+    ggnetwork::geom_nodes(aes_string(x = "x", y = "y", color = "Type", size = "Type"),
+      alpha = node.alpha
+    ) +
+    ggnetwork::theme_blank() +
+    scale_color_manual(values = node.color.vec) +
+    scale_size_manual(values = node.size.vec)
+  # prepare net labels
+  if (!is.null(show.labels)) {
+    if (isTRUE(show.labels)) {
+      net.plot <- net.plot +
+        ggnetwork::geom_nodelabel_repel(aes_string(label = "name"),
+          size = node.label.size, color = node.label.color,
+          box.padding = unit(node.label.len, "lines")
+        )
+    } else {
+      net.label.df <- net.gr.df %>% dplyr::filter(name %in% show.labels)
+      if (nrow(net.label.df) >= 1) {
+        net.plot <- net.plot +
+          ggnetwork::geom_nodelabel_repel(
+            data = net.label.df, aes_string(x = "x", y = "y", label = "name"),
+            size = node.label.size, color = node.label.color,
+            box.padding = unit(node.label.len, "lines")
+          )
+      }
+    }
+  }
+  return(net.plot)
+}
+
 #' Run WGCNA.
 #'
 #' @param count.mat Count matrix (row: gene, col: sample). Can be obtained through \code{PP4GRN}(use \code{return.raw = FALSE}).
@@ -424,13 +661,13 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
 #' @param trait.mat Dataframe or matrix contains trait information. \code{trait.mat} has two forms: dataframe/matrix contains all numeric values (row: sample, col: group1, group2, ...);
 #' dataframe/matrix contains sample matadata (row: sample, col: one column contains group information; require \code{trait.col} to generate 0-1 trait matrix).
 #' Used to calculate gene significance and module-trait association. Default: NULL (skip calculating).
-#' @param trait.col Column in \code{trait.mat} to generate 0-1 trait matrix. Default: NULL.
+#' @param trait.col Column in \code{trait.mat} to generate 0-1 trait matrix. For multiple columns, prepare \code{trait.mat} on yourself. Default: NULL.
 #' @param ... Parameters for \code{WGCNA::blockwiseModules}.
 #'
 #' @return List contains used count matrix (count.mat.used), plot for soft thresholding power (sft.threshold.plot), network (net), network statistics (net.stat),
 #' genes in each module (module.gene.df), connectivity/module membership/gene significance (mm.connectivity.gs),
 #' hub genes (hub.genes), module-trait association (module.trait), parameters for \code{WGCNA::blockwiseModules} (args).
-#' @importFrom WGCNA cor pickSoftThreshold bicor blockwiseModules intramodularConnectivity.fromExpr corPvalueStudent
+#' @importFrom WGCNA cor pickSoftThreshold bicor blockwiseModules intramodularConnectivity.fromExpr corPvalueStudent blueWhiteRed
 #' @importFrom magrittr %>%
 #' @importFrom dplyr filter arrange desc group_by top_n top_frac
 #' @importFrom rlang .data
@@ -443,6 +680,14 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
 #' @importFrom ComplexHeatmap pheatmap
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # trait.mat = as.data.frame(model.matrix( ~ 0 + Condition + ICC.Type , data = meta.data.used))
+#' # wgcna.res =
+#' #   RunWGCNA(count.mat = crm.norm.mat,
+#' #            cor.method = "bicor", net.type = "signed",
+#' #            maxPOutliers= 0.001, TOMType = "signed", minModuleSize = 250,
+#' #            trait.mat = trait.mat)
 RunWGCNA <- function(count.mat, soft.threshold = NULL, power.vec = NULL, Rsquared.cut = 0.85,
                      cor.method = c("pearson", "bicor"), net.type = c("unsigned", "signed", "signed hybrid"),
                      connectivity.threshold = 0.1, mm.threshold = 0.8, mm.pvalue.threshold = 0.05,
@@ -452,6 +697,7 @@ RunWGCNA <- function(count.mat, soft.threshold = NULL, power.vec = NULL, Rsquare
   net.type <- match.arg(arg = net.type)
   # setting
   cor <- WGCNA::cor
+  bicor <- WGCNA::bicor
   # convert count.mat
   count.mat <- t(count.mat)
   # common paras
@@ -636,7 +882,7 @@ RunWGCNA <- function(count.mat, soft.threshold = NULL, power.vec = NULL, Rsquare
     mm.df <- rbind(mm.df, mod.mm.pvalue)
   }
   # mm.df <- WGCNA::signedKME(count.mat, net$MEs, corFnc = cor.fnc, corOptions = "use = 'p'")
-  ## merge Connectivity and Module Membership (添加pvalue)
+  ## merge Connectivity and Module Membership (add pvalue)
   mm.df <- mm.df %>% tibble::rownames_to_column(var = "Gene")
   connectivity.df <- connectivity.df %>% tibble::rownames_to_column(var = "Gene")
   mm.connectivity <- merge(mm.df, connectivity.df, by = c("Gene", "Module"), all = TRUE)
@@ -677,7 +923,7 @@ RunWGCNA <- function(count.mat, soft.threshold = NULL, power.vec = NULL, Rsquare
     mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered
   } else {
     mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered %>%
-      dplyr::filter(ModuleMembership >= mm.threshold)
+      dplyr::filter(abs(ModuleMembership) >= mm.threshold)
   }
   if (mm.pvalue.threshold == 0) {
     mm.connectivity.gs.filtered <- mm.connectivity.gs.filtered
@@ -762,8 +1008,11 @@ ModuleTraitPCC <- function(net, trait.mat, trait.col = NULL) {
   trait.mat <- PrepareTrait(trait.mat = trait.mat, trait.col = trait.col)
   ## correlation
   mes <- net$MEs
-  module.trait.pcc <- WGCNA::cor(mes, trait.mat, use = "pairwise.complete.obs")
-  module.trait.pvalue <- WGCNA::corPvalueStudent(module.trait.pcc, length(valid.samples))
+  all.module.trait.pcc <- WGCNA::cor(mes, trait.mat, use = "pairwise.complete.obs")
+  all.module.trait.pvalue <- WGCNA::corPvalueStudent(all.module.trait.pcc, length(valid.samples))
+  # remove MEgrey
+  module.trait.pcc <- all.module.trait.pcc[rownames(all.module.trait.pcc) != "MEgrey", ]
+  module.trait.pvalue <- all.module.trait.pvalue[rownames(all.module.trait.pvalue) != "MEgrey", ]
   ## plot
   disp.text <- paste(signif(module.trait.pcc, 2), "\n(",
     signif(module.trait.pvalue, 1), ")",
@@ -782,12 +1031,12 @@ ModuleTraitPCC <- function(net, trait.mat, trait.col = NULL) {
       cluster_rows = FALSE, cluster_cols = FALSE,
       display_numbers = disp.text, number_color = "black",
       border_color = "grey", main = "Module-Trait Relationships",
-      name = "PCC", color = blueWhiteRed(50), row_names_side = "left",
+      name = "PCC", color = WGCNA::blueWhiteRed(50), row_names_side = "left",
       annotation_row = anno.row, annotation_colors = anno.colors,
       annotation_legend = FALSE, annotation_names_row = FALSE
     )
   return(list(
-    module.trait.pcc = module.trait.pcc, module.trait.pvalue = module.trait.pvalue,
+    module.trait.pcc = all.module.trait.pcc, module.trait.pvalue = all.module.trait.pvalue,
     module.trait.plot = module.trait.plot
   ))
 }
@@ -852,7 +1101,7 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 
 #' Export WGCNA Network to Cytoscape.
 #'
-#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param wgcna.res WGCNA results. Can be obtained through \code{RunWGCNA}.
 #' @param module.vec Vector contains modules to export. Default: NULL (all modules).
 #' @param mode Export mode, chosen from separate (export edge and node files for every module) and merge (export single edge/node file). Default: separate.
 #' @param out.to Export the network to which tools, chosen from cytoscape and igraph. Default: cytoscape.
@@ -867,6 +1116,26 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 #' @importFrom igraph .igraph.status graph_from_adjacency_matrix subgraph.edges delete.vertices E degree V
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # export to Cytoscape
+#' # cyto.res =
+#' #   ExportWGCNANetwork(wgcna.res = wgcna.res,
+#' #                      module.vec = NULL, # NULL means all modules
+#' #                      mode = "separate", # export files for each module
+#' #                      out.to = "cytoscape",
+#' #                      out.folder = "/path/to/CRM_2024/Export",
+#' #                      threshold = 0.02 # threshold for including edges in the output
+#' #   )
+#' # # export to igraph
+#' # library(igraph)
+#' # igraph.res =
+#' #   ExportWGCNANetwork(wgcna.res = wgcna.res,
+#' #                      module.vec = NULL, # NULL means all modules
+#' #                      mode = "separate", # export files for each module
+#' #                      out.to = "igraph",
+#' #                      threshold = 0.02 # threshold for including edges in the output
+#' #   )
 ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate", "merge"),
                                out.to = c("cytoscape", "igraph"), out.folder = NULL, threshold = 0.02) {
   # check parameter
@@ -1054,6 +1323,16 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
 #' @importFrom patchwork wrap_plots
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # Jaccard similarity
+#' # compare.js.res =
+#' #   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+#' #                    method = "Similarity", ref.net = 1)
+#' # # modulePreservation
+#' # compare.mp.res =
+#' #   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+#' #                    method = "Preservation", ref.net = 1)
 ModuleComparison <- function(wgcna.list, method = c("Similarity", "Preservation"), ref.net = 1, ...) {
   # check parameter
   method <- match.arg(arg = method)
@@ -1137,7 +1416,7 @@ ModuleComparison <- function(wgcna.list, method = c("Similarity", "Preservation"
       ComplexHeatmap::pheatmap(jspvalue.df.wide,
         cluster_rows = FALSE, cluster_cols = FALSE,
         display_numbers = js.df.wide.show, number_color = "black",
-        main = "Module Comparison (Jaccard Similarity)", name = "Pvalue",
+        main = "Module Comparison (Jaccard Similarity)", name = "-log10(Pvalue)",
         color = circlize::colorRamp2(c(0, -log10(0.05), max(jspvalue.df.wide)), c("white", "lightblue", "red"))
       )
     return(list(JaccardSimilarity = js.df, JaccardSimilarity.plot = js.plot))
@@ -1236,9 +1515,9 @@ JaccardSimilarity <- function(gene.vec1, gene.vec2) {
   return(round(jaccard.similarity, 4))
 }
 
-#' Module Eigengene Expression Plot.
+#' Module Eigengene (Module Gene Expression) Plot.
 #'
-#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param wgcna.res WGCNA results. Can be obtained through \code{RunWGCNA}.
 #' @param trait.df Dataframe contains sample trait information.
 #' @param trait.col Column in \code{trait.df} that represents sample trait information.
 #' @param module.vec Vector contains modules to plot. Default: NULL (all modules).
@@ -1254,6 +1533,18 @@ JaccardSimilarity <- function(gene.vec1, gene.vec2) {
 #' @importFrom ggridges geom_density_ridges position_points_jitter theme_ridges
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # boxplot
+#' # MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used,
+#' #        trait.col = "Condition", # column in meta.data.used represents sample group
+#' #        type = "boxplot")
+#' # # violin plot
+#' # MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used, trait.col = "Condition",
+#' #        type = "violin")
+#' # # ridge plot
+#' # MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used, trait.col = "Condition",
+#' #        type = "ridge")
 MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
                    type = c("boxplot", "violin", "ridge"), fill.color.vec = NULL, scale = TRUE) {
   # check parameter
@@ -1299,6 +1590,8 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
   } else {
     trait.me.used <- trait.me.long
   }
+  # remove MEgrey
+  trait.me.used <- trait.me.used[trait.me.used$Module != "MEgrey", ]
   # plot
   if (type == "boxplot") {
     trait.me.plot <-
@@ -1316,7 +1609,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
       guides(fill = guide_legend(title = trait.col))
   } else if (type == "ridge") {
     trait.me.plot <-
-      ggplot(trait.me.used, aes(x = ME, y = Module, color = Condition, point_color = Condition, fill = Condition)) +
+      ggplot(trait.me.used, aes(x = ME, y = Module, color = Condition, fill = Condition)) +
       ggridges::geom_density_ridges(
         jittered_points = TRUE, scale = .95, rel_min_height = .01, point_shape = "|", point_size = 3,
         position = ggridges::position_points_jitter(height = 0), alpha = 0.75
@@ -1339,8 +1632,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
         trait.me.plot <- trait.me.plot + scale_fill_manual(values = fill.color.vec)
       } else {
         trait.me.plot <- trait.me.plot + scale_fill_manual(values = fill.color.vec) +
-          scale_color_manual(values = fill.color.vec, guide = "none") +
-          scale_discrete_manual("point_color", values = fill.color.vec, guide = "none")
+          scale_color_manual(values = fill.color.vec, guide = "none")
       }
     }
   } else {
@@ -1351,7 +1643,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 
 #' GO Enrichment on Module Genes.
 #'
-#' @param wgcna.res List contains WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param wgcna.res WGCNA results. Can be obtained through \code{RunWGCNA}.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param module.vec Vector contains modules for GO enrichment analysis. Default: NULL (all modules).
 #' @param gene.type Gene name type corresponding to \code{wgcna.res$module.gene.df$Gene}. Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
@@ -1380,12 +1672,18 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 #' @importFrom patchwork wrap_plots
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # hsa.org.list = PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+#' # module.go.list =
+#' #   ModuleFE(wgcna.res = wgcna.res, org.anno.list = hsa.org.list,
+#' #            module.vec = NULL, # all modules
+#' #            gene.type = "SYMBOL")
 ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "ENSEMBL",
                      go.type = c("ALL", "BP", "MF", "CC"), enrich.pvalue = 0.05, enrich.qvalue = 0.05,
                      padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none"),
                      show.term = 15, str.width = 30, save = FALSE, plot.size = c(7, 9), out.folder = NULL) {
   # check parameter
-  gene.type <- match.arg(arg = gene.type)
   go.type <- match.arg(arg = go.type)
   padj.method <- match.arg(arg = padj.method)
   # module-gene dataframe
@@ -1436,5 +1734,116 @@ ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "E
     })
     names(module.fe.list) <- names(module.genes.list)
     return(module.fe.list)
+  }
+}
+
+#' Combine GENIE3/ARACNe/ARACNe-AP with WGCNA.
+#'
+#' @param wgcna.res WGCNA results. Can be obtained through \code{RunWGCNA}.
+#' @param reg.res GENIE3/ARACNe/ARACNe-AP results. Can be obtained through \code{InferGRN}.
+#' @param method How to process the gene weights in module. Chosen from sum, median, mean.
+#' Default: sum.
+#'
+#' @return Dataframe contains TFs (row) and target genes sum/median/mean weight in modules (column).
+#' @importFrom magrittr %>%
+#' @importFrom dplyr filter pull
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # wgcna.genie3.res = ModuleTF(wgcna.res = wgcna.res, reg.res = genie3.grn, method = "median")
+ModuleTF <- function(wgcna.res, reg.res, method = c("sum", "median", "mean")) {
+  # check parameters
+  method <- match.arg(arg = method)
+  # checl columns
+  CheckColumns(reg.res, c("regulatoryGene", "targetGene", "weight"))
+  # get module-gene list
+  mg.df <- wgcna.res$module.gene.df
+  module.gene.list <- split(mg.df$Gene, f = mg.df$Module)
+  # prepare dataframe
+  tfs <- sort(levels(factor(reg.res$regulatoryGene)))
+  tf.weight.df <- data.frame(row.names = tfs)
+  for (idx in 1:nrow(tf.weight.df)) {
+    TF <- rownames(tf.weight.df)[idx]
+    # Calculate the median weight of the current TF in each module
+    for (module in names(module.gene.list)) {
+      tf.module.weights <- reg.res %>%
+        dplyr::filter(regulatoryGene == TF) %>%
+        dplyr::filter(targetGene %in% module.gene.list[[module]]) %>%
+        dplyr::pull(weight)
+      if (method == "sum") {
+        tf.weight.df[TF, module] <- sum(tf.module.weights, na.rm = TRUE)
+      } else if (method == "median") {
+        tf.weight.df[TF, module] <- median(tf.module.weights, na.rm = TRUE)
+      } else {
+        tf.weight.df[TF, module] <- mean(tf.module.weights, na.rm = TRUE)
+      }
+    }
+  }
+  return(tf.weight.df)
+}
+
+#' Visualize the \code{ModuleTF} Results.
+#'
+#' @param combine.res The results of \code{ModuleTF}.
+#' @param module Module name, should be one of \code{colnames(combine.res)}.
+#' @param show.tf.num The number of top TFs to show, descending order according to \code{combine.res$module}. Default: 15.
+#' @param plot.type The type of the plot, choose from bar and dot. Default: bar.
+#' @param fill.color Color used to color the geom when \code{signif} is NULL. Default: "red".
+#'
+#' @return A ggplot2 object.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom dplyr arrange desc
+#' @importFrom ggplot2 ggplot geom_bar aes_string labs geom_point theme_classic theme element_text element_rect
+#' @export
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",
+#' #              show.tf.num = 15, plot.type = "bar")
+#' # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",
+#' #              show.tf.num = 15, plot.type = "dot")
+ModuleTFPlot <- function(combine.res, module, show.tf.num = 15, plot.type = c("bar", "dot"), fill.color = "red") {
+  # check parameters
+  plot.type <- match.arg(arg = plot.type)
+  # check modules
+  if (module %in% colnames(combine.res)) {
+    module.combine.res <- combine.res[, module, drop = FALSE]
+    colnames(module.combine.res) <- c("Module")
+    module.combine.res <- module.combine.res %>%
+      tibble::rownames_to_column(var = "TF") %>%
+      dplyr::arrange(dplyr::desc(Module))
+    # prepare show number
+    if (show.tf.num < nrow(module.combine.res)) {
+      module.combine.res <- module.combine.res[1:show.tf.num, ]
+    } else {
+      module.combine.res <- module.combine.res[1:nrow(module.combine.res), ]
+    }
+    module.combine.res$TF <- factor(module.combine.res$TF, levels = rev(module.combine.res$TF))
+    if (plot.type == "bar") {
+      rank.plot <- ggplot(module.combine.res) +
+        geom_bar(aes_string(x = "Module", y = "TF"),
+          stat = "identity", width = 0.6, fill = fill.color
+        ) +
+        labs(x = paste(module, "weight"), y = paste("Top", nrow(module.combine.res), "TFs"))
+    } else if (plot.type == "dot") {
+      rank.plot <- ggplot(module.combine.res) +
+        geom_point(aes_string(x = "Module", y = "TF", size = "Module"),
+          colour = fill.color
+        ) +
+        labs(x = paste(module, "weight"), y = paste("Top", nrow(module.combine.res), "TFs"))
+    }
+    # change theme
+    rank.plot <- rank.plot +
+      theme_classic() +
+      theme(
+        axis.text.x = element_text(color = "black"),
+        axis.text.y = element_text(color = "black"),
+        panel.border = element_rect(colour = "black", fill = NA, size = 1)
+      )
+    return(rank.plot)
+  } else {
+    stop("The module is not valid, valid values: ", paste(colnames(combine.res), collapse = ", "))
   }
 }

@@ -1187,9 +1187,9 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' @param label.df Dataframe contains genes/peaks (should be in the Gene column) to highlight (label). Default: NULL (without highlighting).
 #' @param label.key Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
 #' Default: NULL (use Gene column of \code{feature.df}).
-#' @param group.color Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").
-#' @param exp.range Z-score range to plot. Default: c(-2,2).
-#' @param exp.color Color map used for heatmap. Default: c("green","black","red").
+#' @param group.color.vec Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").
+#' @param exp.range.vec Z-score range to plot. Default: c(-2,2) (represent min and max).
+#' @param exp.color.vec Color map used for heatmap. Default: c("green","black","red") (represent min, 0, max).
 #' @param heatmap.height The height of whole heatmap. Default: 20cm.
 #' @param heatmap.width The width of whole heatmap. Default: 20cm.
 #' @param col.gap Gap between column slices. Default: 2mm.
@@ -1204,7 +1204,7 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' @importFrom dplyr select mutate case_when mutate_at pull filter arrange desc vars
 #' @importFrom tidyr drop_na
 #' @importFrom purrr set_names
-#' @importFrom ComplexHeatmap HeatmapAnnotation Heatmap rowAnnotation
+#' @importFrom ComplexHeatmap HeatmapAnnotation Heatmap rowAnnotation anno_mark
 #' @importFrom circlize colorRamp2
 #' @export
 #'
@@ -1237,8 +1237,8 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
 #' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
 #' DAHeatmap(da.list = da.list, label.df = label.df, label.key = "SYMBOL")
-DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = c("blue", "red"),
-                      exp.range = c(-2, 2), exp.color = c("green", "black", "red"), heatmap.height = 20, heatmap.width = 20,
+DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color.vec = c("blue", "red"),
+                      exp.range.vec = c(-2, 2), exp.color.vec = c("green", "black", "red"), heatmap.height = 20, heatmap.width = 20,
                       col.gap = 2, legend.height = 5, link.height = 4) {
   # check required data and paras
   CheckDataParas(
@@ -1342,45 +1342,45 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
     dplyr::arrange(dplyr::desc(log2FoldChange)) %>%
     dplyr::select(-c("Gene", "log2FoldChange")) %>%
     tibble::column_to_rownames(var = label.key)
-  # log transform and score
+  # log transform and scale
   log.selected.matrix <- t(round(log2(selected.matrix + 1), digits = 4))
   scale.selected.matrix <- scale(log.selected.matrix)
   # adjust sample order
   scale.selected.matrix <- scale.selected.matrix[c(ref.samples, treat.samples), ]
   # adjust value range
-  if (is.null(exp.range)) {
-    exp.range <- c(-2, 2)
-  } else if (length(exp.range) == 1) {
-    exp.range <- c(-exp.range, exp.range)
+  if (is.null(exp.range.vec)) {
+    exp.range.vec <- c(-2, 2)
+  } else if (length(exp.range.vec) == 1) {
+    exp.range.vec <- c(-exp.range.vec, exp.range.vec)
   }
-  scale.selected.matrix[scale.selected.matrix < exp.range[1]] <- exp.range[1]
-  scale.selected.matrix[scale.selected.matrix > exp.range[2]] <- exp.range[2]
+  scale.selected.matrix[scale.selected.matrix < exp.range.vec[1]] <- exp.range.vec[1]
+  scale.selected.matrix[scale.selected.matrix > exp.range.vec[2]] <- exp.range.vec[2]
   plot.matrix <- t(scale.selected.matrix)
   # prepare annotation
   split <- data.frame(Condition = rep(c(ref.group, treat.group), times = c(length(ref.samples), length(treat.samples))))
   split$Condition <- factor(split$Condition, levels = c(ref.group, treat.group))
-  if (is.null(group.color)) {
-    group.color <- c("blue", "red")
-  } else if (length(group.color) < 2) {
-    stop("Length of group.color is less than group number.")
+  if (is.null(group.color.vec)) {
+    group.color.vec <- c("blue", "red")
+  } else if (length(group.color.vec) < 2) {
+    stop("Length of group.color.vec is less than group number.")
   }
-  names(group.color) <- c(ref.group, treat.group)
-  col.anno <- ComplexHeatmap::HeatmapAnnotation(df = split, show_legend = F, col = list(Condition = group.color))
+  names(group.color.vec) <- c(ref.group, treat.group)
+  col.anno <- ComplexHeatmap::HeatmapAnnotation(df = split, show_legend = F, col = list(Condition = group.color.vec))
   # prepare color
-  if (is.null(exp.color)) {
-    exp.color <- c("green", "black", "red")
-  } else if (length(exp.color) < 3) {
-    stop("Length of exp.color should be 3.")
+  if (is.null(exp.color.vec)) {
+    exp.color.vec <- c("green", "black", "red")
+  } else if (length(exp.color.vec) < 3) {
+    stop("Length of exp.color.vec should be 3.")
   }
-  exp.color.map <- circlize::colorRamp2(
+  exp.color.vec.map <- circlize::colorRamp2(
     breaks = c(min(plot.matrix), 0, max(plot.matrix)),
-    colors = exp.color
+    colors = exp.color.vec
   )
   if (is.null(mark.genes)) {
     ht <- ComplexHeatmap::Heatmap(plot.matrix,
       show_row_names = FALSE,
       show_column_dend = FALSE, show_row_dend = FALSE,
-      name = "Z-score", col = exp.color.map,
+      name = "Z-score", col = exp.color.vec.map,
       row_order = rownames(plot.matrix), column_order = colnames(plot.matrix), row_names_side = "right",
       heatmap_width = unit(heatmap.width, "cm"), heatmap_height = unit(heatmap.height, "cm"),
       column_split = split, column_title = NULL, column_gap = unit(col.gap, "mm"),
@@ -1402,7 +1402,7 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
     ht <- ComplexHeatmap::Heatmap(plot.matrix,
       show_row_names = FALSE,
       show_column_dend = FALSE, show_row_dend = FALSE,
-      name = "Z-score", col = exp.color.map,
+      name = "Z-score", col = exp.color.vec.map,
       row_order = rownames(plot.matrix), column_order = colnames(plot.matrix), row_names_side = "right",
       heatmap_width = unit(heatmap.width, "cm"), heatmap_height = unit(heatmap.height, "cm"),
       column_split = split, column_title = NULL, column_gap = unit(col.gap, "mm"),
@@ -1431,6 +1431,46 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color = 
 #' @importFrom ggpie ggpie
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # prepare annotation list
+#' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+#' # # parse GEO
+#' # GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+#' # # process the metadata
+#' # GSE149836.meta.used = GSE149836.meta[,c("geo_accession", "description")]
+#' # GSE149836.meta.used$sample = gsub(pattern = "(.*?),.*", replacement = "\1", x = GSE149836.meta.used$description)
+#' # # important !!! the rownames should match the colnames of count matrix (dds)
+#' # rownames(GSE149836.meta.used) = gsub(pattern = ".*, (.*)", replacement = "\1", x = GSE149836.meta.used$description)
+#' # GSE149836.meta.used$condition = c(rep("KO", 4), rep("WT", 2))
+#' # # load the count matrix to DESeqDataSet
+#' # GSE149836.dds <- ParseGEOPeak(
+#' #   acce = "GSE149836", timeout = 3600,
+#' #   data.type = "count", # specific the data type
+#' #   load2dds = TRUE, # load the count matrix to DESeqDataSet
+#' #   supp.idx = 2, # specify the index of used supplementary file
+#' #   meta.data = GSE149836.meta.used, # provide the above metadata
+#' #   group.key = "condition" # the group key
+#' # )
+#' # # annotate the peak count matrix
+#' # GSE149836.dds.final =
+#' #   PreparePeakMatrix(pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+#' #                     up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+#' #   )
+#' # # differential analysis
+#' # atac.da.list <-
+#' #   ConductDA(GSE149836.dds.final,
+#' #             group.key = "condition", # column in GSE149836.dds.final@colData contains sample group information
+#' #             ref.group = "WT", # control group
+#' #             min.count = 0, # skip filter peaks with counts
+#' #             data.type = "ATAC", peak.anno.key = "All", # skip filter with peak annotated region.
+#' #             org.anno.list = mmu.anno.list, # species specific annotations
+#' #             gene.type = "ENTREZID", # gene ID type in rownames(GSE149836.dds.final): peak region, nearest gene, annotated region.
+#' #             signif = "padj", signif.threshold = 0.05, # adjusted pvalue < 0.05
+#' #             l2fc.threshold = 0 # |log2 foldchange| > 0
+#' #   )
+#' # # stat the differential peaks
+#' # diff.peak.pie.list = DiffPeakPie(atac.da.list)
 DiffPeakPie <- function(da.list) {
   # check required data and paras
   CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))

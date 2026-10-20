@@ -48,7 +48,7 @@ PreparePCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, tran
 
 #' Calculate PCA.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -101,7 +101,7 @@ PCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.m
 
 #' Detect Outlier with Robust PCA.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -176,7 +176,7 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 
 #' PCA for Quality Control, including Outlier Detection and Batch Correction.
 #'
-#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.
+#' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.
 #' @param var.feature.num The number of features with larger variance for PCA. Default: NULL (all features).
 #' @param remove.sample Sample(s) to remove. Default: NULL.
 #' @param transform.method Data transformation methods, chosen from rlog, vst and ntd. Default: rlog.
@@ -227,6 +227,16 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
   # check parameters
   transform.method <- match.arg(arg = transform.method)
   rpca.method <- match.arg(arg = rpca.method)
+  # identify analysis method
+  if (class(daobj) == "DGEList") {
+    message("The daobj is from edgeR (DGEList), convert to DESeq2 (DESeqDataSet) now!")
+    # convert to DESeqDataSet
+    daobj <- DEFormats::as.DESeqDataSet(daobj)
+  } else if (class(daobj) == "DESeqDataSet") {
+    message("The daobj is from DESeq2 (DESeqDataSet)!")
+  } else {
+    stop("Input object is either DESeq2 or edgeR results!")
+  }
   # filter dds
   keep.genes <- rowSums(DESeq2::counts(daobj, normalized = FALSE)) >= min.count
   daobj <- daobj[keep.genes, ]
@@ -245,6 +255,7 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
       legend.position = "bottom"
     )
   plot.list[["raw"]] <- raw.pca.plot
+  plot.col <- 1
   pca.res <- raw.pca
   if (!is.null(batch)) {
     if (is.null(raw.daobj)) {
@@ -721,7 +732,7 @@ LoadingBar <- function(pca, data.type = c("RNA", "ChIP", "ATAC"),
   return(loading.bar.plot)
 }
 
-# heatmap for loadding
+# heatmap for loading
 LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
                         peak.anno.key = c("Promoter", "5' UTR", "3' UTR", "Exon", "Intron", "Downstream", "Distal Intergenic", "All"),
                         pc = 1:5, feature.num = 10, plot.col = 2) {
@@ -743,17 +754,22 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
   # get normalized data
   normalized.counts <- DESeq2::counts(daobj, normalized = TRUE)
   norm.matrix <- t(as.matrix(log2(normalized.counts + 1)))
-
+  # get loading features
   loading.info <- ExportPCFeatures(
     pca = pca, data.type = data.type, peak.anno.key = peak.anno.key,
     pc = pc, feature.num = feature.num
   )
+  if (data.type != "RNA") {
+    f.tag <- "Peak"
+  } else {
+    f.tag <- "Gene"
+  }
   # get used PC
   pc.use <- paste0("PC", pc)
   plot.list <- list()
   for (pcu in pc.use) {
     pcu.loadding <- loading.info[loading.info$PC == pcu, ] %>% dplyr::arrange(desc(Loadding))
-    pcu.norm.matrix <- norm.matrix[, pcu.loadding$Gene]
+    pcu.norm.matrix <- norm.matrix[, pcu.loadding[, f.tag]]
     pcu.norm.matrix.scale <- scale(pcu.norm.matrix)
     pcu.norm.matrix.scale[pcu.norm.matrix.scale > 2] <- 2
     pcu.norm.matrix.scale[pcu.norm.matrix.scale <- 2] <- -2

@@ -1,9 +1,9 @@
 #' Identify TFs from Gene Expression Results.
 #'
-#' @param genes Input genes, can be a set of differentially expressed genes. When \code{method} is ChEA3/BART2,
+#' @param genes Input genes, can be differentially expressed genes. When \code{method} is ChEA3/BART2,
 #' the genes should be human/mouse genes (if not SYMBOL, automatically convert to SYMBOL). When \code{method} is TFEA.ChIP, the genes should be
 #' human genes (if not ENTREZID, automatically convert to ENTREZID).
-#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Required when \code{method} is ChEA3/BART2. Default: NULL.
+#' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used when \code{method} is ChEA3/BART2. Default: NULL.
 #' @param control.genes Human genes (if not ENTREZID, automatically convert to ENTREZID) as control set, can be a set of non-differentially expressed genes.
 #' Required when \code{method} is TFEA.ChIP. Default: NULL.
 #' @param method The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP. Default: ChEA3.
@@ -31,7 +31,9 @@
 #'
 #' @examples
 #' # library(DEbPeak)
-#' # InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", species = "Human")
+#' # # prepare annotation
+#' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+#' # InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", org.anno.list = hsa.anno.list)
 InferRegulator <- function(genes, org.anno.list = NULL, control.genes = NULL,
                            method = c("ChEA3", "BART2", "TFEA.ChIP"), projet.name = NULL,
                            library = c(
@@ -62,7 +64,7 @@ InferRegulator <- function(genes, org.anno.list = NULL, control.genes = NULL,
     }
   } else if (method == "TFEA.ChIP") {
     if (is.null(control.genes)) {
-      stop("TFEA.ChIP requires control.genes, please provide!")
+      stop("TFEA.ChIP requires control.genes, please provide (can be non-DEGs)!")
     }
     infer.res <- RunTFEA(genes = genes, control.genes = control.genes)
     # filter the results
@@ -313,7 +315,7 @@ RunTFEA <- function(genes, control.genes) {
   }
   # analysis
   contingency.matrix <- TFEA.ChIP::contingency_matrix(test_list = genes.id, control_list = control.genes.id)
-  contingency.matrix.stats <- TFEA.ChIP::getCMstats(contMatrix_list = contingency.matrix)
+  contingency.matrix.stats <- TFEA.ChIP::getCMstats(contingency.matrix)
   # rank TF
   TF.ranking <- TFEA.ChIP::rankTFs(resultsTable = contingency.matrix.stats, rankMethod = "gsea")
   # sort by ES
@@ -349,6 +351,18 @@ RunTFEA <- function(genes, control.genes) {
 #' @importFrom data.table fread
 #' @export
 #'
+#' @examples
+#' # library(DEbPeak)
+#' # # prepare annotation
+#' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+#' # the genes should match the gene ID type of org.anno.list$TxDb
+# homer.res =
+#' #   MD4RNA(genes = upsig.df$ENTREZID, org.anno.list = mmu.anno.list,
+#' #          genome = "/path/to/mm10.fa",
+#' #          method = "HOMER", up.dist = 3000, down.dist = 3000, # used to extract promoters
+#' #          method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#' #          method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#' #          out.folder = "/path/to/MD4RNA_HOMER")
 MD4RNA <- function(genes, org.anno.list, genome, up.dist = 3000, down.dist = 3000, method = c("HOMER", "MEMEChIP"),
                    method.path = NULL, method.paras = NULL, motif.db = NULL, bedtools.path = NULL, perl.lib.path = NULL,
                    out.folder = NULL, show.html = TRUE) {
@@ -395,7 +409,7 @@ MD4RNA <- function(genes, org.anno.list, genome, up.dist = 3000, down.dist = 300
 #'
 #' @examples
 #' # motif set from chromVARmotifs
-#' PrepareMotif(source = "chromVARmotifs", name = "mouse_pwms_v1")
+#' PrepareMotif(source = "chromVARmotifs", set.name = "mouse_pwms_v1")
 #' # motif set from JASPAR2020 R package
 #' PrepareMotif(source = "JASPAR", JASPAR.db = JASPAR2020::JASPAR2020)
 #' PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020")
@@ -566,11 +580,11 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
   # prepare sample annotation
   metadata <- daobj@colData %>%
     as.data.frame() %>%
-    tibble::rownames_to_column(var = "sample") %>%
+    tibble::rownames_to_column(var = "SYBsampleSYB") %>%
     dplyr::mutate(order = 1:n())
-  sample.depth <- data.frame(depth = apply(count.df, 2, sum)) %>% tibble::rownames_to_column(var = "sample")
-  sample.anno <- merge(metadata, sample.depth, by = "sample") %>%
-    tibble::column_to_rownames(var = "sample") %>%
+  sample.depth <- data.frame(depth = apply(count.df, 2, sum)) %>% tibble::rownames_to_column(var = "SYBsampleSYB")
+  sample.anno <- merge(metadata, sample.depth, by = "SYBsampleSYB") %>%
+    tibble::column_to_rownames(var = "SYBsampleSYB") %>%
     dplyr::arrange(order) %>%
     dplyr::select(-order)
   # create object

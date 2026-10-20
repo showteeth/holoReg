@@ -194,8 +194,8 @@ RPKM2TPM <- function(RPKM) {
 #'
 #' @param daobj Object created by DESeq2 or edgeR. Can be obtained through \code{ConductDA}.
 #' @param org.anno.list List contains TxDb. Can be obtained through \code{PrepareOrgAnno}.
-#' Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.
-#' @param gene.length.file Gene length file, tab-separated, should contains "Gene" and "Length" columns.
+#' Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. The gene ID type should match that of \code{rownames(daobj)}. Default: NULL.
+#' @param gene.length.file Gene length file, tab-separated, should contains "Gene" (the gene ID type should match that of \code{rownames(daobj)}) and "Length" columns.
 #' Used if \code{norm.type=="RPKM"} or \code{norm.type=="TPM"}. Default: NULL.
 #' @param norm.type Normalization method, chosen from DESeq2, TMM, CPM, RPKM, TPM. Default: DESeq2.
 #'
@@ -238,9 +238,9 @@ RPKM2TPM <- function(RPKM) {
 #'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
 #'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
 #' )
-#' cpm.normalized.counts <- NormalizedCount(da.list$daobj, norm.type = "CPM")
-NormalizedCount <- function(daobj, org.anno.list = NULL, gene.length.file = NULL,
-                            norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM")) {
+#' cpm.normalized.counts <- CountNormalization(da.list$daobj, norm.type = "CPM")
+CountNormalization <- function(daobj, org.anno.list = NULL, gene.length.file = NULL,
+                               norm.type = c("DESeq2", "TMM", "CPM", "RPKM", "TPM")) {
   # check parameters
   norm.type <- match.arg(arg = norm.type)
 
@@ -294,6 +294,16 @@ NormalizedCount <- function(daobj, org.anno.list = NULL, gene.length.file = NULL
     # remove ENS gene version information
     if (all(grepl("^ENS", raw.counts$Gene))) {
       raw.counts$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = as.character(raw.counts$Gene))
+    }
+    # check genes
+    valid.genes <- intersect(unique(raw.counts$Gene), unique(gene.length$Gene))
+    if (length(valid.genes) == 0) {
+      rg.len <- ifelse(length(unique(raw.counts$Gene)) > 5, 5, length(unique(raw.counts$Gene)))
+      g.len <- ifelse(length(unique(gene.length$Gene)) > 5, 5, length(unique(gene.length$Gene)))
+      stop(
+        "There is no overlap between genes in org.anno.list$TxDb (", paste(unique(gene.length$Gene)[1:g.len], collapse = ", "), ") and rownames(daobj) (", paste(unique(raw.counts$Gene)[1:rg.len], collapse = ", "),
+        "). Please check the gene ID type and perform IDConversion!"
+      )
     }
     raw.counts.length <- merge(raw.counts, gene.length, by = "Gene")
     raw.counts.length.vec <- as.numeric(raw.counts.length$Length)
