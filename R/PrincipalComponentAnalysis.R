@@ -1000,7 +1000,7 @@ LoadingGO <- function(pca, org.anno.list, pc = 1:5, feature.num = 200, gene.type
   }
 }
 
-#' 3D PCA plot.
+#' 3D PCA Plot.
 #'
 #' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
 #' @param x The principal component to display on the x axis. Default: PC1.
@@ -1110,4 +1110,80 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
       inset = legend.inset, xpd = TRUE, ncol = legend.ncol
     )
   }
+}
+
+#' Interactive 3D PCA Plot.
+#'
+#' @param pca PCA results of \code{\link{PCA}} or \code{\link{QCPCA}}.
+#' @param x The principal component to display on the x axis. Default: PC1.
+#' @param y The principal component to display on the y axis. Default: PC2.
+#' @param z The principal component to display on the z axis. Default: PC3.
+#' @param group.key Group information to color the points. When set NULL, select first column of metadata. Default: NULL.
+#' @param color Colors used. When set NULL, select color from Set1 of \code{RColorBrewer} package. Default: NULL.
+#'
+#' @return A plotly object.
+#' @importFrom grDevices colorRampPalette
+#' @importFrom RColorBrewer brewer.pal
+#' @importFrom plotly plot_ly layout
+#' @importFrom magrittr %>%
+#' @importFrom purrr set_names
+#' @export
+#'
+#' @examples
+#' library(DESeq2)
+#' library(DEbPeak)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' pca.list <- QCPCA(
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
+#' )
+#' PCA3Di(pca = pca.list$pca, group.key = "condition")
+PCA3Di <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
+                   color = NULL) {
+  # get plot info and meta info
+  pca.rotated <- pca$rotated
+  pca.meta <- pca$metadata
+  if (is.null(group.key)) {
+    group.key <- colnames(pca.meta)[1]
+  } else if (!group.key %in% colnames(pca.meta)) {
+    stop("group.key you provided is not in ", colnames(pca.meta))
+  }
+  # get plot colors
+  if (is.null(color)) {
+    getPalette <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))
+    color.len <- length(unique(as.character(pca.meta[, group.key])))
+    color.used <- getPalette(color.len)
+    # point.colors <- color.used[as.integer(as.factor(pca.meta[, group.key]))]
+  } else {
+    color.len <- length(unique(as.character(pca.meta[, group.key])))
+    if (color.len != length(color)) {
+      stop("Color provided does not match ", group.key)
+    }
+    color.used <- color
+    # point.colors <- color.used[as.integer(as.factor(pca.meta[, group.key]))]
+  }
+  # create 3D plot
+  pca.used <- pca.rotated[c(x, y, z)]
+  colnames(pca.used) <- c("x", "y", "z")
+  # add metadata
+  pca.plot <- merge(pca.used, pca.meta, by = 0) %>%
+    as.data.frame() %>%
+    purrr::set_names(c("Sample", "x", "y", "z", "group"))
+  # create plot
+  pca3d <- plotly::plot_ly(pca.plot,
+    x = ~x, y = ~y, z = ~z, color = ~group, colors = color.used,
+    type = "scatter3d", mode = "markers", text = pca.plot$Sample, hoverinfo = "text"
+  ) %>%
+    plotly::layout(scene = list(
+      xaxis = list(title = x),
+      yaxis = list(title = y),
+      zaxis = list(title = z),
+      aspectratio = list(x = 1, y = 1, z = 1)
+    ))
+  pca3d
 }

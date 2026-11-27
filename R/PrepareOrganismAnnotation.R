@@ -91,6 +91,7 @@ CreateOrgDb <- function(ah.orgdb.df = NULL, emapper.out = NULL, gene.map = NULL,
     }
     # read emapper out
     emapper.df <- data.table::fread(emapper.out) %>% as.data.frame()
+    CheckColumns(emapper.df, c("#query", "GOs", "KEGG_ko"))
     # GO information
     emapper.go <- emapper.df[, c("#query", "GOs")] %>%
       purrr::set_names(c("GID", "GO")) %>%

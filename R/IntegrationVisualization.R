@@ -397,11 +397,107 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
   return(p)
 }
 
+#' Create Interactive Quadrant Diagram for Two Differential Analysis Integration Results.
+#'
+#' @param inte.res Integration results. Can be obtained through \code{RNAbPeak}, \code{PeakbPeak}, \code{RNAbRNA}, \code{RNAbCA}.
+#' @param inte.type The integration type, chosen from RNAbPeak, PeakbPeak, RNAbRNA. Default: RNAbPeak.
+#' @param gene.key Column name in \code{inte.res} that represents gene to label. Default: NULL (the first column).
+#' @param point.alpha Opacity of a geom. Default: 0.6.
+#' @param point.size Point size. Default: 4.
+#' @param l2fc.threshold.x Log2 fold change threshold to show on x-axis. Default: 0.
+#' @param l2fc.threshold.y Log2 fold change threshold to show on y-axis. Default: 0.
+#' @param linetype Threshold linetype. Default: 2.
+#' @param point.color.vec Point color for Down_Up, Up_Up, Down_Down, Up_Down.
+#' Default: grey for Down_Up, red for Up_Up, blue for Down_Down and grey for Up_Down.
+#'
+#' @return A plotly object.
+#' @importFrom magrittr %>%
+#' @importFrom dplyr filter arrange desc
+#' @importFrom utils head
+#' @importFrom plotly ggplotly
+#' @importFrom rlang .data
+#' @importFrom tidyr separate_rows
+#' @importFrom ggplot2 ggplot geom_point aes_string scale_color_manual geom_vline geom_hline theme_classic scale_y_continuous scale_x_continuous expansion
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # RNA-seq and RNA-seq
+#' rna.inte.quad <- InteDiffQuad(
+#'   inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,
+#'   show.corr = FALSE, label.num = 2
+#' )
+#' # RNA-seq and ATAC-seq (diff mode)
+#' diff.label.df <- data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))
+#' diff.quad <- InteDiffQuad(
+#'   inte.res = diff.df, inte.type = "RNAbPeak", l2fc.threshold.x = 0,
+#'   l2fc.threshold.y = 0, show.corr = TRUE, label.df = diff.label.df
+#' )
+#' # enhancer (with gene ID conversion)
+#' enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
+#' label.df <- data.frame(Gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"))
+#' InteDiffQuadi(
+#'   inte.res = enhancer.df, inte.type = "RNAbPeak",
+#'   gene.key = "SYMBOL"
+#' )
+InteDiffQuadi <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbRNA"),
+                          gene.key = NULL, point.alpha = 0.6, point.size = 4,
+                          l2fc.threshold.x = 0, l2fc.threshold.y = 0, linetype = 2,
+                          point.color.vec = c("grey", "red", "blue", "grey")) {
+  # check parameters
+  inte.type <- match.arg(arg = inte.type)
+  # prepare gene
+  if (is.null(gene.key)) {
+    gene.key <- colnames(inte.res)[1]
+  }
+  if (!gene.key %in% colnames(inte.res)) {
+    stop("The gene.key: ", gene.key, " you provided is not valid, valid values: ", paste(colnames(inte.res), collapse = ", "))
+  }
+  inte.res <- inte.res %>%
+    tidyr::separate_rows(.data[[gene.key]], sep = ",,") %>%
+    dplyr::filter(.data[[gene.key]] != "NA") %>%
+    dplyr::filter(!is.na(.data[[gene.key]]))
+  # prepare integrate dataframe: filter out single regulation
+  if (inte.type == "RNAbRNA") {
+    CheckColumns(inte.res, c("RNA1_regulation", "RNA2_regulation", "RNA1_log2FoldChange", "RNA2_log2FoldChange", "Type"))
+    inte.res <- inte.res %>%
+      dplyr::filter(!is.na(RNA1_regulation)) %>%
+      dplyr::filter(!is.na(RNA2_regulation))
+    ax.x <- "RNA1_log2FoldChange"
+    ax.y <- "RNA2_log2FoldChange"
+  } else if (inte.type == "PeakbPeak") {
+    CheckColumns(inte.res, c("Peak1_regulation", "Peak2_regulation", "Peak1_log2FoldChange", "Peak2_log2FoldChange", "Type"))
+    inte.res <- inte.res %>%
+      dplyr::filter(!is.na(Peak1_regulation)) %>%
+      dplyr::filter(!is.na(Peak2_regulation))
+    ax.x <- "Peak1_log2FoldChange"
+    ax.y <- "Peak2_log2FoldChange"
+  } else if (inte.type == "RNAbPeak") {
+    CheckColumns(inte.res, c("Peak_regulation", "RNA_regulation", "RNA_log2FoldChange", "Peak_log2FoldChange", "Type"))
+    inte.res <- inte.res %>%
+      dplyr::filter(!is.na(Peak_regulation)) %>%
+      dplyr::filter(!is.na(RNA_regulation))
+    ax.x <- "RNA_log2FoldChange"
+    ax.y <- "Peak_log2FoldChange"
+  }
+  inte.res$Type <- droplevels(inte.res$Type)
+  # prepare basic plot
+  p <- ggplot(data = inte.res, aes_string(x = ax.x, y = ax.y, label = gene.key, color = "Type")) +
+    geom_point(size = point.size, alpha = point.alpha) +
+    scale_color_manual(values = point.color.vec) +
+    geom_vline(xintercept = c(-l2fc.threshold.x, l2fc.threshold.x), lty = linetype) +
+    geom_hline(yintercept = c(-l2fc.threshold.y, l2fc.threshold.y), lty = linetype) +
+    theme_classic(base_size = 14) +
+    scale_y_continuous(expand = expansion(mult = c(0.1, 0.1), add = c(0, 0))) +
+    scale_x_continuous(expand = expansion(mult = c(0.1, 0.1), add = c(0, 0)))
+  return(plotly::ggplotly(p))
+}
+
 #' Visualize the Enhancer-Gene Network.
 #'
 #' @param inte.res Dataframe contains integrated results. Can be obtained through \code{RNAbPeak} with \code{enhancer = FALSE}.
 #' @param vis.key The type of integrated results ("Type" column of \code{inte.res}) to perform visualization.
-#' @param gene.key Column name in \code{inte.res} to perform visualization. Useful when setting \code{subset.gene}, \code{subset.peak}, \code{labels}.
+#' @param gene.key Column name in \code{inte.res} to perform visualization. Useful when setting \code{subset.gene}, \code{subset.peak}, \code{show.labels}.
 #' Default: NULL (Near_Gene column).
 #' @param subset.gene Genes used to extract subset of the network. Default: NULL.
 #' @param subset.peak Peaks used to extract subset of the network.

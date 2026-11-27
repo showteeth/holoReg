@@ -348,8 +348,10 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #'   )
 PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key = NULL, up.dist = 3000, down.dist = 3000,
                               peak.seqstyle = NULL, txdb.seqstyle = NULL, ...) {
-  if (class(pm.obj) == "data.frame" || is.matrix(pm.obj)) {
+  if (is.matrix(pm.obj)) {
     pm.obj <- as.data.frame(pm.obj)
+  }
+  if (class(pm.obj) == "data.frame") {
     # check rownames
     if (all(grepl(pattern = "([^:]*):([0-9]*)-([0-9]*)$", x = rownames(pm.obj)))) {
       pm.obj <- Loading2DESeq2(mat = pm.obj, meta = meta.data, group.key = group.key)

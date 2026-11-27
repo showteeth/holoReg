@@ -434,12 +434,12 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
 #'
 #' @param grn.res GRN result. Can be obtained through \code{InferGRN}, \code{ExportWGCNANetwork$OutData$Module}, \code{MapPeak2Motif}.
 #' @param method Method to get the \code{grn.res}, chosen from GENIE3, ARACNe-AP, ARACNe, WGCNA, MapMotif. Default: GENIE3.
-#' @param subset.genes Genes (TFs or targets) used to extract a subset of the network (A-B, C-D, B-C, setting subset.genes = "B can get A-B and B-C).
+#' @param subset.genes Genes/Peaks (TFs or targets) used to extract a subset of the network (A-B, C-D, B-C, setting subset.genes = "B" can get A-B and B-C).
 #' Default: NULL.
 #' @param weight.threshold The weight/MI/matchScore/correlation threshold used to filter the links. Default: 0.
 #' @param tf.vec Vector contains TFs, used when \code{method} is WGCNA.
 #' If provided, the TFs and targets will be distinguished by size (\code{node.size.vec}) and color (\code{node.color.vec}). Default: NULL.
-#' @param show.labels Genes to show. If NULL, do not show any labels. If TRUE, show all labels. Default: NULL.
+#' @param show.labels Genes/Peaks to show. If NULL, do not show any labels. If TRUE, show all labels. Default: NULL.
 #' @param layout The network layout, valid values are igraph::layout_randomly, igraph::layout_in_circle, igraph::layout_on_sphere, igraph::layout_with_drl,
 #' igraph::layout_with_fr, igraph::layout_with_kk, igraph::layout_with_lgl, igraph::layout_as_tree, igraph::layout_nicely. Default: igraph::layout_with_fr.
 #' @param edge.width The width of the edge. Default: 0.6.
@@ -1574,7 +1574,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
   colnames(trait.me) <- gsub(pattern = "Row.names", replacement = "Sample", x = colnames(trait.me))
   # long data
   trait.me.long <- reshape2::melt(trait.me,
-    id.vars = c("Sample", trait.col),
+    id.vars = c("Sample", "Condition"),
     variable.name = "Module", value.name = "ME"
   )
   all.modules <- unique(trait.me.long$Module)
@@ -1788,7 +1788,7 @@ ModuleTF <- function(wgcna.res, reg.res, method = c("sum", "median", "mean")) {
 #' @param combine.res The results of \code{ModuleTF}.
 #' @param module Module name, should be one of \code{colnames(combine.res)}.
 #' @param show.tf.num The number of top TFs to show, descending order according to \code{combine.res$module}. Default: 15.
-#' @param plot.type The type of the plot, choose from bar and dot. Default: bar.
+#' @param plot.type The type of the plot, chosen from bar and dot. Default: bar.
 #' @param fill.color Color used to color the geom when \code{signif} is NULL. Default: "red".
 #'
 #' @return A ggplot2 object.

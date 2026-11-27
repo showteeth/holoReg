@@ -422,6 +422,121 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
   return(p)
 }
 
+#' Interactive Volcano Plot for Differential Analysis Results.
+#'
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
+#' @param point.size Point size. Default: 2.
+#' @param linetype Line type corresponding to (log2FoldChange and pvalue/padj) thresholds. Default: 2.
+#' @param point.color.vec Point color for Down, Not, Up regulated results.
+#' Default: red for Up, grey for Not and blue for Down.
+#' @param label.key Column of \code{da.list$AllResults}  to use as label. Default: NULL (use rownames of \code{da.list$AllResults}).
+#' @param tick.trans Scale transformations for y axis. Default: sqrt.
+#' @param ticklabel.break Y axis tick label break. Default: NULL.
+#'
+#' @return A plotly object.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom dplyr select mutate case_when mutate_at vars
+#' @importFrom tidyr drop_na
+#' @importFrom purrr set_names
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual geom_vline geom_hline theme_classic labs scale_y_continuous expansion
+#' @importFrom plotly ggplotly partial_bundle
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$daobj,
+#'   ref.group = "WT", min.count = 10,
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' VolcanoPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8, tick.trans = NULL)
+VolcanoPloti <- function(da.list, point.alpha = 0.6, point.size = 2, linetype = 2,
+                         point.color.vec = c("blue", "grey", "red"),
+                         label.key = NULL, tick.trans = NULL, ticklabel.break = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # preapare DE dataframe
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
+  # prepare label key
+  if (is.null(label.key)) {
+    label_key <- "Gene"
+  } else {
+    label_key <- label.key
+  }
+  # create plot
+  p <- ggplot(
+    data = de.df,
+    aes_string(x = "log2FoldChange", y = "signif", color = "regulation", label = label_key)
+  ) +
+    geom_point(
+      size = point.size, alpha = point.alpha
+    ) +
+    scale_color_manual(values = point.color.vec) +
+    geom_vline(xintercept = c(-l2fc.threshold, l2fc.threshold), lty = linetype) +
+    geom_hline(yintercept = -log10(signif.threshold), lty = linetype) +
+    theme_classic(base_size = 14) +
+    labs(x = "log2FoldChange", y = paste0("-log10(", signif, ")"), color = "")
+  if (!is.null(tick.trans)) {
+    if (!is.null(ticklabel.break)) {
+      p <- p +
+        scale_y_continuous(
+          expand = expansion(mult = c(0, 0.1), add = c(0, 0)),
+          trans = tick.trans, breaks = ticklabel.break
+        )
+    } else {
+      p <- p +
+        scale_y_continuous(
+          expand = expansion(mult = c(0, 0.1), add = c(0, 0)),
+          trans = tick.trans
+        )
+    }
+  } else {
+    p <- p +
+      scale_y_continuous(expand = expansion(mult = c(0, 0.1), add = c(0, 0)))
+  }
+  return(plotly::ggplotly(p) %>% plotly::partial_bundle())
+}
+
 #' Scatter Plot for Differential Analysis Results.
 #'
 #' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
@@ -480,7 +595,7 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' )
 #' label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
 #' # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
-#' # ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
+#' ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = c(2, 4),
                         linetype = 2, point.color.vec = c("blue", "grey", "red"), legend.pos = "top",
                         label.num = NULL, label.df = NULL, label.key = NULL, label.color = NULL) {
@@ -644,6 +759,138 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
       )
   }
   return(p)
+}
+
+#' Interactive Scatter Plot for Differential Analysis Results.
+#'
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param base The base of logarithms. Default: 10.
+#' @param point.alpha Transparency of points. Default: 0.6.
+#' @param point.size Point color. Default: 2.
+#' @param linetype The type of diagonal line. Default: 2.
+#' @param point.color.vec Point color for Down, Not, Up regulated genes/peaks. Default: red for Up, grey for Not and blue for Down.
+#' @param label.key Column of \code{da.list$AllResults}  to use as label. Default: NULL (use rownames of \code{da.list$AllResults}).
+#'
+#' @return A plotly object.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom dplyr select mutate case_when mutate_at pull vars
+#' @importFrom tidyr drop_na
+#' @importFrom purrr set_names
+#' @importFrom SummarizedExperiment colData
+#' @importFrom DESeq2 estimateSizeFactors counts
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual theme_classic theme element_rect labs geom_abline
+#' @importFrom plotly ggplotly partial_bundle
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$daobj,
+#'   ref.group = "WT", min.count = 10,
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' ScatterPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
+ScatterPloti <- function(da.list, base = 10, point.alpha = 0.6, point.size = 2,
+                         linetype = 2, point.color.vec = c("blue", "grey", "red"),
+                         label.key = NULL) {
+  # check required data and paras
+  CheckDataParas(
+    da.list = da.list, rd = c("daobj", "AllResults", "paras"),
+    rp = c("group.key", "ref.group", "signif", "signif.threshold", "l2fc.threshold")
+  )
+  # prepare the input
+  daobj <- da.list$daobj
+  deres <- da.list$AllResults %>% as.data.frame()
+  group.key <- da.list$paras$group.key
+  ref.group <- da.list$paras$ref.group
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # get count matrix and metadata
+  if (!"sizeFactor" %in% colnames(SummarizedExperiment::colData(daobj))) {
+    daobj <- DESeq2::estimateSizeFactors(daobj)
+  }
+  counts.matrix <- DESeq2::counts(daobj, normalized = TRUE)
+  metadata <- as.data.frame(SummarizedExperiment::colData(daobj)) %>% tibble::rownames_to_column(var = "Sample")
+  # get ref condition
+  groups <- unique(as.character(metadata[, group.key]))
+  # get mean matrix
+  treat.group <- setdiff(groups, ref.group)
+  ref.samples <- metadata[metadata[, group.key] == ref.group, ] %>% dplyr::pull(Sample)
+  treat.samples <- metadata[metadata[, group.key] == treat.group, ] %>% dplyr::pull(Sample)
+  ref.matrix <- counts.matrix[, ref.samples]
+  treat.matrix <- counts.matrix[, treat.samples]
+  ref.mean.matrix <- apply(ref.matrix, 1, mean) %>%
+    as.data.frame() %>%
+    purrr::set_names(c("Group1"))
+  treat.mean.matrix <- apply(treat.matrix, 1, mean) %>%
+    as.data.frame() %>%
+    purrr::set_names(c("Group2"))
+  mean.matrix <- merge(ref.mean.matrix, treat.mean.matrix, by = 0) %>%
+    as.data.frame() %>%
+    tibble::column_to_rownames(var = "Row.names")
+  # get log transformed matrix
+  log.mean.matrix <- round(log(mean.matrix + 1, base = base), digits = 4)
+  # preapare DE dataframe
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # merge info
+  de.df <- merge(de.df, log.mean.matrix, by.x = "Gene", by.y = 0)
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
+  # prepare label key
+  if (is.null(label.key)) {
+    label_key <- "Gene"
+  } else {
+    label_key <- label.key
+  }
+  p <- ggplot(
+    data = de.df,
+    aes_string(x = "Group1", y = "Group2", color = "regulation", label = label_key)
+  ) +
+    geom_point(
+      size = point.size, alpha = point.alpha
+    ) +
+    scale_color_manual(values = point.color.vec) +
+    theme_classic(base_size = 14) +
+    theme(panel.background = element_rect(color = "black")) +
+    labs(
+      x = paste0("Log", base, "(Mean of Normalized Counts (", ref.group, "))"),
+      y = paste0("Log", base, "(Mean of Normalized Counts (", treat.group, "))"), color = ""
+    ) +
+    geom_abline(intercept = 0, slope = 1, col = "black", linetype = linetype, size = 0.5)
+  return(plotly::ggplotly(p) %>% plotly::partial_bundle())
 }
 
 #' MA Plot for Differential Analysis Results.
@@ -838,6 +1085,108 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
   return(p)
 }
 
+#' Interactive MA Plot for Differential Analysis Results.
+#'
+#' @param da.list List contains daobj, all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
+#' @param point.size Point size. Default: 2.
+#' @param linetype Line type corresponding to log2FoldChange thresholds. Default: 2.
+#' @param point.color.vec Point color for Down, Not, Up regulated genes or peaks. Default: red for Up, grey for Not and blue for Down.
+#' @param label.key Column of \code{da.list$AllResults}  to use as label. Default: NULL (use rownames of \code{da.list$AllResults}).
+#'
+#' @return A plotly object.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom dplyr select mutate case_when mutate_at vars
+#' @importFrom tidyr drop_na
+#' @importFrom purrr set_names
+#' @importFrom ggplot2 ggplot aes scale_color_manual geom_hline theme_classic theme labs element_rect geom_point
+#' @importFrom plotly ggplotly partial_bundle
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$daobj,
+#'   ref.group = "WT", min.count = 10,
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' MAPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
+MAPloti <- function(da.list, point.alpha = 0.6, point.size = 2, linetype = 2,
+                    point.color.vec = c("blue", "grey", "red"), label.key = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # preapare DE dataframe
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
+  # determine analysis method
+  if ("FDR" %in% colnames(deres)) {
+    x.label <- "Average log CPM"
+  } else if ("padj" %in% colnames(deres)) {
+    x.label <- "Log2(mean of normalized counts)"
+    de.df$abundance <- round(log2(de.df$abundance + 1), digits = 4)
+  } else {
+    stop("The deres is from either DESeq2 or edgeR!")
+  }
+  # prepare label key
+  if (is.null(label.key)) {
+    label_key <- "Gene"
+  } else {
+    label_key <- label.key
+  }
+  # create plot
+  p <- ggplot(
+    data = de.df,
+    aes_string(x = "abundance", y = "log2FoldChange", color = "regulation", label = label_key)
+  ) +
+    geom_point(
+      size = point.size, alpha = point.alpha
+    ) +
+    scale_color_manual(values = point.color.vec) +
+    geom_hline(yintercept = c(-l2fc.threshold, l2fc.threshold), lty = linetype) +
+    theme_classic(base_size = 14) +
+    labs(x = x.label, color = "") +
+    theme(panel.background = element_rect(color = "black"))
+  return(plotly::ggplotly(p) %>% plotly::partial_bundle())
+}
+
 #' Rank Plot for Differential Analysis Results.
 #'
 #' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
@@ -1021,6 +1370,103 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
       )
   }
   return(p)
+}
+
+#' Interactive Rank Plot for Differential Analysis Results.
+#'
+#' @param da.list List contains daobj (required), all differential analysis results (required), significant differential analysis results,
+#' up-regulated results, down-regulated results, and parameter list (required).
+#' Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{ConductDESeq2$DA$da.list}.
+#' @param point.alpha Transparency of points. Default: 0.6.
+#' @param point.size Point size. Default: 2.
+#' @param point.color.vec Point color for Down, Up regulated genes or peaks. Default: red for Up and blue for Down.
+#' @param label.key Column of \code{da.list$AllResults}  to use as label. Default: NULL (use rownames of \code{da.list$AllResults}).
+#'
+#' @return A plotly object.
+#' @importFrom magrittr %>%
+#' @importFrom tibble rownames_to_column
+#' @importFrom dplyr select mutate case_when mutate_at filter arrange desc vars
+#' @importFrom tidyr drop_na
+#' @importFrom purrr set_names
+#' @importFrom ggplot2 ggplot geom_point aes scale_color_manual theme_classic theme labs element_rect
+#' @importFrom plotly ggplotly partial_bundle
+#' @export
+#'
+#' @examples
+#' library(DEbPeak)
+#' # prepare annotation
+#' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' snon.dds <- Load2DDS(
+#'   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#'   count.folder = NULL, return.dds = TRUE
+#' )
+#' # quality control on count matrix
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "cpm")
+#' CountQC(daobj = snon.dds, group.key = "condition", type = "saturation")
+#' # quality control on sample
+#' SampleQC(daobj = snon.dds, transform.method = "rlog", group.key = "condition")
+#' # PCA, outlier detection, and batch correction
+#' pca.list <- QCPCA(
+#'   daobj = snon.dds, var.feature.num = NULL, remove.sample = NULL, transform.method = "rlog",
+#'   outlier.detection = TRUE, rpca.method = "PcaGrid", group.key = "condition"
+#' )
+#' # differential analysis
+#' da.list <- ConductDA(pca.list$daobj,
+#'   ref.group = "WT", min.count = 10,
+#'   org.anno.list = mmu.anno.list, gene.type = "ENSEMBL",
+#'   signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+#' )
+#' RankPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
+RankPloti <- function(da.list, point.alpha = 0.6, point.size = 2,
+                      point.color.vec = c("blue", "red"), label.key = NULL) {
+  # check required data and paras
+  CheckDataParas(da.list = da.list, rd = c("AllResults", "paras"), rp = c("signif", "signif.threshold", "l2fc.threshold"))
+  # prepare the input
+  deres <- da.list$AllResults %>% as.data.frame()
+  signif <- da.list$paras$signif
+  signif.threshold <- da.list$paras$signif.threshold
+  l2fc.threshold <- da.list$paras$l2fc.threshold
+  # preapare DE dataframe
+  if (!is.null(label.key)) {
+    if (!label.key %in% colnames(deres)) {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+    } else {
+      de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = label.key)
+    }
+  } else {
+    de.df <- PrepareDEPlot(deres = deres, signif = signif, signif.threshold = signif.threshold, l2fc.threshold = l2fc.threshold, label.key = NULL)
+  }
+  # remove ENS gene version information
+  if (all(grepl("^ENS", de.df$Gene))) {
+    de.df$Gene <- gsub(pattern = "\\.[0-9]*$", replacement = "", x = de.df$Gene)
+  }
+  up.de.df <- de.df %>% dplyr::filter(regulation == "Up_regulated")
+  down.de.df <- de.df %>% dplyr::filter(regulation == "Down_regulated")
+  deg.df <- as.data.frame(rbind(up.de.df, down.de.df)) %>% dplyr::arrange(dplyr::desc(log2FoldChange))
+  deg.df$Order <- 1:nrow(deg.df)
+  up.deg.df <- deg.df %>% dplyr::filter(regulation == "Up_regulated")
+  down.deg.df <- deg.df %>% dplyr::filter(regulation == "Down_regulated")
+  # prepare label key
+  if (is.null(label.key)) {
+    label_key <- "Gene"
+  } else {
+    label_key <- label.key
+  }
+  # create plot
+  p <- ggplot(
+    data = deg.df,
+    aes_string(x = "Order", y = "log2FoldChange", color = "regulation", label = label_key)
+  ) +
+    geom_point(
+      size = point.size, alpha = point.alpha
+    ) +
+    scale_color_manual(values = point.color.vec) +
+    theme_classic(base_size = 14) +
+    labs(x = "Rank", color = "") +
+    theme(panel.background = element_rect(color = "black"))
+  return(plotly::ggplotly(p) %>% plotly::partial_bundle())
 }
 
 #' Gene Expression or Peak Accessibility/Binding Plot.

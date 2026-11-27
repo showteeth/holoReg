@@ -474,7 +474,7 @@ PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), set.name = NULL
 #' @param min.count A peak is considered to be detected if the corresponding number of read counts is >= \code{min.count}. Default: 1.
 #' @param group.key Column represents sample group information. Default: NULL (infer from the design of \code{daobj}).
 #' @param ref.group Reference group name. When set NULL, select first element of groups. Default: NULL.
-#' @param signif Significance criterion, chosen from padj, pvalue. Default: padj.
+#' @param signif Significance criterion to get motifs with differential deviations, chosen from padj, pvalue. Default: padj.
 #' @param signif.threshold Significance threshold to get motifs with differential deviations. Default: 0.05.
 #'
 #' @return List contains chromVARDeviations object, deviation Z-scores, bias corrected deviations, variability of motif sets across samples,
@@ -521,8 +521,10 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
   if (class(daobj) == "DGEList") {
     message("The daobj is from edgeR (DGEList)!")
     count.df <- daobj$counts
+    meta.df <- daobj$samples %>% as.data.frame()
   } else if (class(daobj) == "DESeqDataSet") {
     count.df <- DESeq2::counts(daobj, normalized = FALSE)
+    meta.df <- daobj@colData %>% as.data.frame()
   } else {
     stop("Input object is either DESeq2 or edgeR results!")
   }
@@ -578,8 +580,7 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
   rownames(count.df) <- NULL
   count.mat <- as.matrix(count.df)
   # prepare sample annotation
-  metadata <- daobj@colData %>%
-    as.data.frame() %>%
+  metadata <- meta.df %>%
     tibble::rownames_to_column(var = "SYBsampleSYB") %>%
     dplyr::mutate(order = 1:n())
   sample.depth <- data.frame(depth = apply(count.df, 2, sum)) %>% tibble::rownames_to_column(var = "SYBsampleSYB")
@@ -691,8 +692,10 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
 #'
 #' @examples
 #' # library(DEbPeak)
+#' # prepare annotations
+#' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
-#' #                            method = "ChEA3", species = "Human")
+#' #                            method = "ChEA3", org.anno.list = hsa.anno.list)
 #' # infer.plot = RegulatorPlot(infer.res = infer.res, method = "ChEA3")
 RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP", "chromVAR"),
                           reg = c("Up", "Down"), point.alpha = 0.5,
@@ -771,4 +774,74 @@ RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP", "
       nudge_y = 1, angle = 90, direction = "y"
     )
   return(final.plot)
+}
+
+#' Visualize the Identified TFs Interactively.
+#'
+#' @param infer.res Dataframe (output by \code{\link{InferRegulator}}) or list (output by \code{\link{RunchromVAR}}) contains identified TFs.
+#' @param method The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP, chromVAR. Default: ChEA3.
+#' @param reg The regulation type, used when \code{infer.res} is output by \code{\link{RunchromVAR}}. Chosen from Up and Down. Default: Up.
+#' @param point.alpha Transparency of points. Default: 0.5.
+#'
+#' @return A plotly object.
+#' @export
+#' @importFrom ggplot2 aes_string ggplot geom_point theme_classic theme element_rect
+#' @importFrom plotly ggplotly
+#'
+#' @examples
+#' # library(DEbPeak)
+#' # prepare annotations
+#' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+#' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
+#' #                            method = "ChEA3", org.anno.list = hsa.anno.list)
+#' RegulatorPloti(infer.res = infer.res, method = "ChEA3")
+RegulatorPloti <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP", "chromVAR"),
+                           reg = c("Up", "Down"), point.alpha = 0.5) {
+  # check parameters
+  method <- match.arg(arg = method)
+  reg <- match.arg(arg = reg)
+  # prepare data and mapping
+  if (method == "ChEA3") {
+    CheckColumns(df = infer.res, columns = c("Rank", "Score", "TF"))
+    mapping <- aes_string(x = "Rank", y = "Score", label = "TF")
+    infer.res$Rank <- as.numeric(infer.res$Rank)
+    infer.res$Score <- as.numeric(infer.res$Score)
+  } else if (method == "BART2") {
+    infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "re_rank", "TF"))
+    mapping <- aes_string(x = "Rank", y = "re_rank", label = "TF")
+    infer.res$Rank <- as.numeric(infer.res$Rank)
+    infer.res$re_rank <- as.numeric(infer.res$re_rank)
+  } else if (method == "TFEA.ChIP") {
+    infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "ES", "TF"))
+    mapping <- aes_string(x = "Rank", y = "ES", label = "TF")
+    infer.res$Rank <- as.numeric(infer.res$Rank)
+    infer.res$ES <- as.numeric(infer.res$ES)
+  } else if (method == "chromVAR") {
+    if (reg == "Up") {
+      if ("UpSigResults" %in% names(infer.res)) {
+        infer.res <- infer.res$UpSigResults
+      } else {
+        stop("UpSigResults is not in infer.res, please check infer.res (should be the output of RunchromVAR, a list)!")
+      }
+    } else if (reg == "Down") {
+      if ("DownSigResults" %in% names(infer.res)) {
+        infer.res <- infer.res$DownSigResults
+      } else {
+        stop("DownSigResults is not in infer.res, please check infer.res (should be the output of RunchromVAR, a list)!")
+      }
+    }
+    infer.res$Rank <- 1:nrow(infer.res)
+    CheckColumns(df = infer.res, columns = c("Rank", "meanDeviationZScoreDiff", "name"))
+    mapping <- aes_string(x = "Rank", y = "meanDeviationZScoreDiff", label = "name")
+    infer.res$Rank <- as.numeric(infer.res$Rank)
+    infer.res$meanDeviationZScoreDiff <- as.numeric(infer.res$meanDeviationZScoreDiff)
+  }
+  # create basic plot
+  basic.plot <- ggplot(data = infer.res, mapping = mapping) +
+    geom_point(alpha = point.alpha) +
+    theme_classic(base_size = 14) +
+    theme(panel.background = element_rect(color = "black"))
+  return(plotly::ggplotly(basic.plot))
 }

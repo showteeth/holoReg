@@ -544,7 +544,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' @param peak.seqstyle The chromosome seqlevels style of \code{rownames(peak.list$daobj)}. Used to extract nearby genes. Default: NULL (automatic identification).
 #' @param txdb.seqstyle The chromosome seqlevels style of \code{org.anno.list$TxDb}. Used to extract nearby genes. Default: NULL (automatic identification).
 #' @param bg.method The method used to generate background peaks for p-value calculation (permutation test).
-#' Chosen from random, chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}), and none (do not calculate p value).
+#' Chosen from random, chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}), and none (do not calculate p-value).
 #' Default: random.
 #' @param bg.num The number of background peaks used for permutation test. Used when \code{bg.method} is random/chromVAR. Default: 5000.
 #' @param padj.method The method used to adjust p value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
@@ -1089,16 +1089,17 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
 #' @param peak.res Dataframe contains peaks. When \code{use.peak.cols} is 3, the first three columns should be "chrom", "chromStart", "chromEnd".
 #' When \code{use.peak.cols} is 5, the first five columns should be chrom", "chromStart", "chromEnd", "name", "score".
 #' Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{PeakAnno$df} (\code{use.peak.cols} is 3).
-#' @param gene.key Column name in \code{rna.list$AllResults} to use, should match #name or name2 (add \code{--gname2} in \code{beta.paras}) of corresponding \code{genome} file.
-#' For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (ENSEMBl or ENTREZID), should set \code{gene.key} to "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
-#' For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to NULL and add \code{--gname2} in \code{beta.paras}. Default: NULL.
+#' @param gene.key Column name in \code{rna.list$AllResults} to use.
+#' For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (e.g. ENSEMBL and ENTREZID), should set \code{gene.key} to column representing "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
+#' For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to column matching gene ID type of gene_id in \code{--gtf.file} and
+#' add \code{--gname2} in \code{beta.paras}. Default: NULL (use row names).
 #' @param rna.status The type of RNA-seq, TF activation/overexpression/stimulation (activation) vs control or TF knockdown/knockout/inhibition (knockdown).
 #' For knockdown, the sign of log2FC values is flipped. Default: activation.
 #' @param use.peak.cols The number of \code{peak.res} columns to use. Default: 3 (first three columns).
 #' @param beta.path BART2 path. Default: NULL (conduct automatic detection).
 #' @param genome Genome used, chosen from hg38, hg19, hg18, mm10, mm9, custom.
 #' For hg38/hg19/hg18/mm10/mm9, valid chromosomes are: chr1-22, chrX, chrY. For other species, please use custom and provide \code{gtf.file}. Default: hg38.
-#' @param gtf.file The GTF file used to extract transcripts, should contains mRNA or transcript in the third column. Required when \code{genome} is custom. Default: NULL.
+#' @param gtf.file The GTF file used to extract transcripts, should contain mRNA or transcript in the third column. Required when \code{genome} is custom. Default: NULL.
 #' @param out.folder Folder to save results. Default: NULL (current wording directory).
 #' @param beta.paras Parameters for BETA2 basic. Default: "--da 500".
 #'

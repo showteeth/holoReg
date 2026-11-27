@@ -549,7 +549,7 @@ ConductFE <- function(da.list, org.anno.list, gene.key = NULL, gene.type = "ENSE
       kid.len <- ifelse(length(kegg.valid.id) > 5, 5, length(kegg.valid.id))
       warning(
         "No valid gene detected for KEGG analysis, KEGG needs genes like: ", paste(kegg.valid.id[1:kid.len], collapse = ", "), ". The genes you provided are like: ",
-        paste(all.sig.genes[1:sig.len], collapse = ", "), ". You can check the genes in deres and set gene.key to the correct genes!"
+        paste(all.sig.genes[1:sig.len], collapse = ", "), ". You can check the genes in da.list$AllResults and set gene.key to the correct genes!"
       )
       if (enrich.type == "ALL") {
         enrich.type <- "GO"
