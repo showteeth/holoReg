@@ -4,54 +4,221 @@ url: https://showteeth.github.io/DEbPeak/
 
 template:
   bootstrap: 5
-  bootswatch: flatly
-  includes:
-    in_header: /home/songyabing/R/learn/tmp/DEbPeak/ManualFigures/header.html
+  bootswatch: zephyr
+  light-switch: true
+  bslib:
+    primary: "#2C5F7C"
+    bg: "#FCFCFA"
+    fg: "#2B3A42"
+    link-color: "#1A7A6D"
+    link-hover-color: "#12564C"
+    link-decoration: none
+    link-hover-decoration: underline
+    navbar-bg: "#2C5F7C"
+  params:
+      logo: man/figures/holoReg_favicon_512x512.png
 
 navbar:
+  title: "holoReg"
+  structure:
+    right: [search, github, theme]
+  components:
+    theme:
+      icon: fa-moon
+      href: "#"
+      id: theme-toggle
+      aria-label: Switch to dark mode
+    github:
+      icon: fa-github
+      href: https://github.com/showteeth/DEbPeak
+      aria-label: GitHub
   left:
-    - icon: fa-home fa-lg
-      href: index.html
-    - text: Getting Started
-      href: articles/DEbPeak_All.html
-    - text: Articles
+    - text: "Quick start"
+      href: articles/QuickStart.html
+    - text: "Vignettes"
       menu:
-      - text: Parse GEO
-        href: articles/ParseGEO.html
-      - text: Quality Control
-        href: articles/QualityControl.html
-      - text: Principal Component Analysis (RNA-seq)
-        href: articles/PrincipalComponentAnalysis.html
-      - text: Principal Component Analysis (Peak-related)
-        href: articles/PrincipalComponentAnalysisPeak.html
-      - text: Differential Expression Analysis (RNA-seq)
-        href: articles/DifferentialExpressionAnalysis.html
-      - text: Differential Expression Analysis (Peak-related)
-        href: articles/DifferentialExpressionAnalysisPeak.html
-      - text: Functional Enrichment Analysis (RNA-seq)
-        href: articles/FunctionalEnrichmentAnalysis.html
-      - text: Functional Enrichment Analysis (Peak-related)
-        href: articles/FunctionalEnrichmentAnalysisPeak.html
-      - text: Predict TFs (RNA-seq)
-        href: articles/IdentifyRegulator.html
-      - text: Motif Analysis (Peak-related)
-        href: articles/MotifAnalysis.html
-      - text: Integrate RNA-seq with ChIP-seq (consensus peak)
-        href: articles/IntegrateChIP.html
-      - text: Integrate RNA-seq with ChIP-seq (differential analysis)
-        href: articles/IntegrateChIPDE.html
-      - text: Integrate RNA-seq with ATAC-seq (consensus peak)
-        href: articles/IntegrateATAC.html
-      - text: Integrate RNA-seq with ATAC-seq (differential analysis)
-        href: articles/IntegrateATACDE.html
-      - text: Integrate RNA-seq with ChIP-seq and ATAC-seq
-        href: articles/IntegrateChIPATAC.html
-      - text: Utils
-        href: articles/Utils.html
+        - text: Prepare genome and annotations
+          href: articles/PrepareAnnotation.html
+        - text: -------
+        - text: Load and preprocess data
+        - text: "Parse GEO datasets for RNA-seq and peak-related data"
+          href: articles/ParseGEO.html
+        - text: "Load RNA-seq and Peak-related Data"
+          href: articles/LoadData.html
+        - text: -------
+        - text: Basic data analyses for RNA-seq data
+        - text: "Quality control"
+          href: articles/QualityControl.html
+        - text: "Principal component analysis"
+          href: articles/PrincipalComponentAnalysis.html
+        - text: "Differential expression analysis"
+          href: articles/DifferentialExpressionAnalysis.html
+        - text: "Functional enrichment analysis"
+          href: articles/FunctionalEnrichmentAnalysis.html
+        - text: "Gene ID conversion and count normalization"
+          href: articles/Utils.html
+        - text: -------
+        - text: Basic data analyses for peak-related data
+        - text: "Quality control"
+          href: articles/QualityControlPeak.html
+        - text: "Principal component analysis"
+          href: articles/PrincipalComponentAnalysisPeak.html
+        - text: "Differential binding/accessibility analysis"
+          href: articles/DifferentialAnalysisPeak.html
+        - text: "Functional enrichment analysis"
+          href: articles/FunctionalEnrichmentAnalysisPeak.html
+        - text: "Motif enrichment analysis and comparison"
+          href: articles/MotifAnalysis.html
+        - text: "Gene ID conversion and count normalization"
+          href: articles/Utils.html
+        - text: -------
+        - text: Single-omics analyses for gene expression regulation
+        - text: "Infer TFs from RNA-seq/ATAC-seq data"
+          href: articles/IdentifyRegulator.html
+        - text: "Infer direct targets from RNA-seq/ChIP-seq data"
+          href: articles/IdentifyTarget.html
+        - text: "Infer GRN from RNA-seq data"
+          href: articles/BuildGRN.html
+        - text: -------
+        - text: Multi-omics integration for gene expression regulation
+        - text: "Integrate RNA-seq with peak-based data to infer direct targets"
+          href: articles/IntegrateChIP.html
+        - text: "Integrate RNA-seq with two peak-based data to infer direct targets"
+          href: articles/IntegrateChIPATAC.html
+        - text: "Integrate RNA-seq with peak count matrix to infer TFs"
+          href: articles/IntegrateATACDE.html
+        - text: "Integrate RNA-seq with peak count matrix to infer GRN"
+          href: articles/IntegrateChIPDE.html
     - text: Reference
       href: reference/index.html
-    - text: Change log
+    - text: News
       href: news/index.html
-  right:
-    - icon: fa-github fa-lg
-      href: https://github.com/showteeth/DEbPeak
+
+reference:
+- title: Color palettes
+  desc: Functions to generate discrete and continuous color palettes
+  contents:
+  - '`DiscreteColorPalette`'
+  - '`ContinuousColorMap`'
+- title: Prepare genome and annotations
+  desc: Functions to prepare genome and annotations for both well-studied and less-studied species
+  contents:
+  - '`ExistOrgAnno`'
+  - '`PrepareOrgAnno`'
+- title: Load and preprocess data
+  desc: Functions to load and preprocess RNA-seq and peak-related data from the local disk and GEO database
+  contents:
+  - '`ExtractGEOMeta`'
+  - '`ParseGEORNA`'
+  - '`ParseGEOPeak`'
+  - '`Load2DDS`'
+  - '`GetConsensusPeak`'
+  - '`CreatePeakMatrix`'
+  - '`PreparePeakMatrix`'
+- title: Quality control
+  desc: Functions to perform quality control for RNA-seq and peak-related data
+  contents:
+  - '`CountQC`'
+  - '`SampleQC`'
+  - '`PeakProfile`'
+  - '`ReadProfile`'
+- title: Principal component analysis
+  desc: Functions to perform principal component analysis for RNA-seq and peak-related data
+  contents:
+  - '`PCA`'
+  - '`OutlierDetection`'
+  - '`QCPCA`'
+  - '`PCAPlot`'
+  - '`ExportPCFeatures`'
+  - '`LoadingPlot`'
+  - '`LoadingGO`'
+  - '`PCA3D`'
+  - '`PCA3Di`'
+- title: Differential analysis
+  desc: Functions to perform differential analysis for RNA-seq and peak-related data
+  contents:
+  - '`ConductDA`'
+  - '`ConductDESeq2`'
+  - '`ExtractDA`'
+  - '`VolcanoPlot`'
+  - '`VolcanoPloti`'
+  - '`ScatterPlot`'
+  - '`ScatterPloti`'
+  - '`MAPlot`'
+  - '`MAPloti`'
+  - '`RankPlot`'
+  - '`RankPloti`'
+  - '`FeatureBoxPlot`'
+  - '`DAHeatmap`'
+  - '`DiffPeakPie`'
+- title: Functional enrichment analysis
+  desc: Functions to perform functional enrichment analysis for RNA-seq and peak-related data
+  contents:
+  - '`ConductFE`'
+  - '`EnrichPlot`'
+  - '`ConductGSEA`'
+  - '`GSEAPlot`'
+- title: Gene ID conversion and count normalization
+  desc: Functions to perform gene ID conversion and count normalization for RNA-seq and peak-related data
+  contents:
+  - '`IDConversion`'
+  - '`GetGeneLength`'
+  - '`CountNormalization`'
+- title: Motif enrichment analysis and comparison
+  desc: Functions to perform motif enrichment analysis and comparison for peak-related data and integration results
+  contents:
+  - '`MotifDiscovery`'
+  - '`MotifComparison`'
+- title: Infer TFs from single-omics data
+  desc: Functions to infer TFs from RNA-seq or ATAC-seq data
+  contents:
+  - '`InferRegulator`'
+  - '`RunChEA3`'
+  - '`RunBART2`'
+  - '`RunTFEA`'
+  - '`MD4RNA`'
+  - '`PrepareMotif`'
+  - '`RunchromVAR`'
+  - '`RegulatorPlot`'
+  - '`RegulatorPloti`'
+- title: Infer direct targets from single-omics data
+  desc: Functions to infer direct targets from RNA-seq or ChIP-seq data
+  contents:
+  - '`MapGene2Motif`'
+  - '`PeakAnno`'
+  - '`PeakAnnoPie`'
+- title: Infer GRN from single-omics data
+  desc: Functions to infer GRN from RNA-seq data
+  contents:
+  - '`PP4GRN`'
+  - '`RunARACNeAP`'
+  - '`InferGRN`'
+  - '`GRNPlot`'
+  - '`RunWGCNA`'
+  - '`ExportWGCNANetwork`'
+  - '`ModuleComparison`'
+  - '`MEPlot`'
+  - '`ModuleFE`'
+  - '`ModuleTF`'
+  - '`ModuleTFPlot`'
+- title: Multi-omics integration
+  desc: Functions to infer direct targets, TFs, and GRN via multi-omics integration
+  contents:
+  - '`RNAbPeak`'
+  - '`ProcessEnhancer`'
+  - '`GenePeakCor`'
+  - '`RNAbCA`'
+  - '`RunBETA`'
+  - '`InteFE`'
+  - '`InteVenn`'
+  - '`InteDiffQuad`'
+  - '`InteDiffQuadi`'
+  - '`InteNet`'
+  - '`CorHeatmap`'
+  - '`CorScatter`'
+  - '`MapPeak2Motif`'
+- title: Integrate two homogeneous data
+  desc: Functions to integrate two RNA-seq or peak-related data
+  contents:
+  - '`RNAbRNA`'
+  - '`PeakbPeak`'

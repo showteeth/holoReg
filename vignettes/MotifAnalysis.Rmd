@@ -1,5 +1,5 @@
 ---
-title: "MotifAnalysis"
+title: "Motif Enrichment Analysis"
 output: html_document
 ---
 
@@ -8,114 +8,138 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-For peak-related data, there are two levels of motif analysis:
 
-* ***de novo* motif discovery**: this can be used to find the specific binding motif of regulator. 
-* **motif enrichment**: this can be used to find the TFs involved in the gene regulation, especially for ATAC-seq (ATAC-seq can proflie global chromatin accessibility. Thus, the peaks of ATAC-seq may originate from hundreds of TFs.).
+Motifs are short, recurring sequence patterns where transcription factors (TFs) and other regulatory proteins bind to control gene expression. Motif enrichment analysis is a computational method used to find motifs that appear significantly more often in a target set of sequences than in a control or background set.
 
-`DEbPeak` provides `MotifDiscovery` to perfrom *de novo* motif discovery with [STREME](https://meme-suite.org/meme/tools/streme) and `MotifEnrich` to perform *de novo* motif discovery and motif enrichment with [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html). While [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) only supports human, mouse, rat, frog, zebrafish, fly, worm, yeast and arabidopsis, `DEbPeak` provides the `MotifCompare` to map motifs provided by users against *de novo* motif discovered by `MotifDiscovery`.
+To perform motif enrichment analysis, there are two strategies:
 
-<hr />
+* ***de novo* motif discovery** allows you to directly query the sequence to discover which motifs are the most enriched sequences in your target set.
+* **Known motif enrichment** will simply tell you which of the known motifs is most enriched in your target set.
 
-## Example data
-The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
-
-* **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
-* **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
+`DEbPeak` provides `MotifDiscovery` to perform motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html) ([MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html)).
 
 <hr />
 
-## Load packages
+## Motif Enrichment Analysis
 
-```{r motif_load_example}
-# library
-suppressWarnings(suppressMessages(library(DEbPeak)))
+For different omics data analysis and integration results, motif enrichment analysis can be used to identify enriched motifs and corresponding TFs:
+
+* Infer TFs with [RNA-seq or ATAC-seq](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html) and [integration (RNA-seq and ATAC-seq count matrix) results](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html)
+* Identify the binding motif of a TF and possible collaborating factors with [TF ChIP-seq](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html), [RNA-seq and ChIP-seq integration results](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html), and [RNA-seq, ChIP-seq, and ATAC-seq integration results](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPATAC.html)
+
+**The above pages contain the specific usage, the following is a demo.**
+
+Motif discovery using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+* `homerResults.html`: contains *de novo* motif discovery results.
+* `knownResults.html`: contains **known** motif enrichment results.
+
+```{r md_homer, eval=FALSE}
+GSE149836.upsig.homer <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    diff.list = GSE149836.res$DA$da.list, motif.key = "Up_regulated",
+    method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER"
+  )
+head(GSE149836.upsig.homer)
+#                                                  Motif Name    Consensus
+# 1            ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer   ACAGGAAGTG
+# 2  ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer RCAGGATGTGGT
+# 3                Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer NNAYTTCCTGHN
+# 4                Fli1(ETS)/CD8-FLI-ChIP-Seq(GSE20898)/Homer   NRYTTCCGGH
+# 5 Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   MACAGGAAGT
+# 6               ETV4(ETS)/HepG2-ETV4-ChIP-Seq(ENCODE)/Homer   ACCGGAAGTG
+#   P-value Log P-value q-value (Benjamini)
+# 1  1e-630     -1452.0                   0
+# 2  1e-599     -1380.0                   0
+# 3  1e-492     -1135.0                   0
+# 4  1e-469     -1082.0                   0
+# 5  1e-424      -977.3                   0
+# 6  1e-406      -935.1                   0
+#   # of Target Sequences with Motif(of 3533) % of Target Sequences with Motif
+# 1                                      1416                           40.08%
+# 2                                       541                           15.31%
+# 3                                      1194                           33.80%
+# 4                                      1267                           35.86%
+# 5                                       697                           19.73%
+# 6                                      1208                           34.19%
+#   # of Background Sequences with Motif(of 44792)
+# 1                                         3377.3
+# 2                                          221.3
+# 3                                         2999.1
+# 4                                         3605.1
+# 5                                          979.7
+# 6                                         3749.4
+#   % of Background Sequences with Motif
+# 1                                7.54%
+# 2                                0.49%
+# 3                                6.69%
+# 4                                8.04%
+# 5                                2.19%
+# 6                                8.37%
+
+# the output files
+# ls /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER/*
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER/HOMER_diff_Up_regulated.txt
+#
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER/HOMER_diff_Up_regulated:
+# homerResults.html  homerMotifs.all.motifs  homerMotifs.motifs10  knownResults.txt   knownResults      motifFindingParameters.txt
+# homerResults       homerMotifs.motifs12    homerMotifs.motifs8   knownResults.html  seq.autonorm.tsv
 ```
 
-<hr />
+To perform motif discovery using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
 
-## Differential Expression Analysis 
-To simplify the steps of obtaining differential expression analysis results, `DEbPeak` provides `ConductDESeq2` to perfrom all steps of differential expression analysis, including **quality control**, **principal component analysis**, **differential expression analysis** and **functional enrichment analysis**.
+```{r md_memechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
 
-```{r atac_da_peak}
-peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-ConductDESeq2(
-  count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
-  gene.type = "SYMBOL", outlier.detection = F, min.count = 0,
-  peak.anno.key = "All", group.key = "condition", ref.group = "WT",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/ATACDE",
-  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = ""
-)
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+GSE149836.upsig.memechip <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    diff.list = GSE149836.res$DA$da.list, motif.key = "Up_regulated",
+    method = "MEMEChIP", show.html = FALSE,
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP"
+  )
+GSE149836.upsig.memechip[1:5, c(1:9, 11)]
+#   MOTIF_INDEX MOTIF_SOURCE        MOTIF_ID ALT_ID       CONSENSUS WIDTH SITES
+# 1           1         MEME     CCACWTCCTGY MEME-1     CCACWTCCTGY    11  1253
+# 2           2         MEME     WRACCACARMN MEME-2     WRACCACARMN    11   591
+# 3           3         MEME TTTTTKTTTTKTTTT MEME-5 TTTTTKTTTTKTTTT    15   127
+# 4           4         MEME CAGATGTCAGGCTGC MEME-3 CAGATGTCAGGCTGC    15    34
+# 5           5         MEME CATGTAGGCTGTGCT MEME-4 CATGTAGGCTGTGCT    15    33
+#    E-VALUE E-VALUE_SOURCE    MOST_SIMILAR_MOTIF
+# 1 3.7e-243           MEME  ETS1_MOUSE.H11MO.0.A
+# 2  1.4e-56           MEME RUNX1_MOUSE.H11MO.0.A
+# 3  8.5e-25           MEME FUBP1_MOUSE.H11MO.0.D
+# 4  8.2e-22           MEME TGIF1_MOUSE.H11MO.0.A
+# 5  3.1e-20           MEME
+
+# the output files
+# ls /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP/*
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP/MEMEChIP_diff_Up_regulated.fa
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP/MEMEChIP_diff_Up_regulated.txt
+#
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP/MEMEChIP_diff_Up_regulated:
+# progress_log.txt  fimo_out_8  fimo_out_3        spamo9_msgs.txt  spamo_out_7      spamo4_msgs.txt  spamo_out_2          streme_tomtom_out  meme_msgs.txt
+# summary.tsv       fimo_out_7  fimo_out_2        spamo_out_9      spamo6_msgs.txt  spamo_out_4      spamo1_msgs.txt      meme_tomtom_out    meme_out
+# meme-chip.html    fimo_out_6  fimo_out_1        spamo8_msgs.txt  spamo_out_6      spamo3_msgs.txt  spamo_out_1          centrimo_msgs.txt  background
+# fimo_out_10       fimo_out_5  spamo10_msgs.txt  spamo_out_8      spamo5_msgs.txt  spamo_out_3      motif_alignment.txt  centrimo_out       seqs-centered
+# fimo_out_9        fimo_out_4  spamo_out_10      spamo7_msgs.txt  spamo_out_5      spamo2_msgs.txt  combined.meme        streme_out         MEMEChIP_diff_Up_regulated.fa
 ```
 
-
-The structure of result directory:
-```{bash atac_da_peak_struc}
-tree /home/songyabing/R/learn/tmp/DEbPeak/ATACDE
-```
-
-Read the results:
-```{r atac_da_peak_all}
-dds.peak.results.ordered <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/ATACDE/DEG/Condition_KO_WT_all.csv", row.names = 1)
-head(dds.peak.results.ordered)
-```
-
-<hr />
-
-## Motif analysis with MEME
-### *de novo* motif discovery with STREME
-Here, we will perform *de novo* motif discovery with STREME. There are **three categories** for users to choose to perform *de novo* motif discovery: `Up_regulated`, `Down_regulated`, `Not_regulated`. Here, we will use `Up_regulated` as example.
-
-```{r atac_da_motif_up_streme, eval = FALSE}
-# this step is time consuming!
-MotifDiscovery(
-  diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",
-  genome = "/path/to/genome.fa", streme.path = "~/data/software/meme-5.5.2/bin/streme",
-  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE
-)
-# after running, there will be a browser pop-up window to show the results.
-```
-
-<hr />
-
-### Motif comparison
-
-In this step, we will map *de novo* motifs against motifs provided by users (known motif database).
-
-```{r atac_da_motif_up_tomtom, eval = FALSE}
-verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
-motif.cmp <- MotifCompare(
-  motif.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo",
-  known.motif = verteb.motifs,
-  tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAdenovo", show.html = FALSE
-)
-# after running, there will be a browser pop-up window to show the results.
-```
-
-<hr />
-
-## Motif analysis with Homer
-There are **three categories** for users to choose to perform motif enrichment: `Up_regulated`, `Down_regulated`, `Not_regulated`. Here, we will use `Up_regulated` as example.
-```{r atac_da_motif_up, eval = FALSE}
-# this step is time consuming!
-da.peak.motif <- MotifEnrich(
-  de.res = dds.peak.results.ordered, reg.type = "Up_regulated",
-  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/DAmotif",
-  other.paras = "-len 8,10,12 -size -100,50 -S 25"
-)
-```
-
-The results will contains **de novo** motif results and known motif enrichment analysis results.
-
-<hr />
-
-## Session info
-```{r session}
-sessionInfo()
-```
+The [MEME-ChIP Output Formats](https://meme-suite.org/meme/doc/meme-chip-output-format.html):
+* `meme-chip.html`: contains `Motif Found`, `Discovery/Enrichment Program`, `E-value`, `Known or Similar Motifs`, `Distribution`, `SpaMo & FIMO`.
+* `summary.tsv`: contains `MOTIF_INDEX`, `MOTIF_SOURCE`, `MOTIF_ID`, `ALT_ID`, `CONSENSUS`, `WIDTH`, `SITES`, `E-VALUE`, `E-VALUE_SOURCE`, `MOST_SIMILAR_MOTIF_SOURCE`, `MOST_SIMILAR_MOTIF`, `URL`.
+* `combined.meme`: motifs in `meme` format.
 
 <hr />

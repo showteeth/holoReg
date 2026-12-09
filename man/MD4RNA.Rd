@@ -55,3 +55,15 @@ Dataframe contains known motif enrichment results (\code{method} is HOMER) or mo
 \description{
 Motif Discovery for RNA-seq.
 }
+\examples{
+# library(DEbPeak)
+# # prepare annotation
+# mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# the genes should match the gene ID type of org.anno.list$TxDb
+#   MD4RNA(genes = upsig.df$ENTREZID, org.anno.list = mmu.anno.list,
+#          genome = "/path/to/mm10.fa",
+#          method = "HOMER", up.dist = 3000, down.dist = 3000, # used to extract promoters
+#          method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#          method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#          out.folder = "/path/to/MD4RNA_HOMER")
+}

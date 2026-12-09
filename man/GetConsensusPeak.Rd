@@ -19,7 +19,8 @@ GetConsensusPeak(
 )
 }
 \arguments{
-\item{peak.file}{Peak files (two or more file: get consensus peak; one file: read directly)
+\item{peak.file}{Peak files (two or more files: get consensus peaks, the peak files should contains at least five columns and the fifth column represents the p-value,
+if empty, skip; one file: read directly)
 obtained from peak caller, eg: MACS2.}
 
 \item{peak.folder}{The folder contains peak files. Default: NULL.}

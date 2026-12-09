@@ -29,7 +29,7 @@ Rownames should be chr:start-end|geneId|annoType (the count matrix can be obtain
 
 \item{ref.group}{Reference group name. When set NULL, select first element of groups. Default: NULL.}
 
-\item{signif}{Significance criterion, chosen from padj, pvalue. Default: padj.}
+\item{signif}{Significance criterion to get motifs with differential deviations, chosen from padj, pvalue. Default: padj.}
 
 \item{signif.threshold}{Significance threshold to get motifs with differential deviations. Default: 0.05.}
 }

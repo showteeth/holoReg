@@ -2,7 +2,7 @@
 % Please edit documentation in R/InferTarget.R
 \name{MapPeak2Motif}
 \alias{MapPeak2Motif}
-\title{Identify Peaks with Given Motif.}
+\title{Identify Peaks with Given Motif (Create TF-CRE network).}
 \usage{
 MapPeak2Motif(
   motif.list,
@@ -33,5 +33,19 @@ Can be obtained through \code{GetConsensusPeak}. \code{peak.vec} and \code{peak.
 A dataframe contains motifs and corresponding genes.
 }
 \description{
-Identify Peaks with Given Motif.
+Identify Peaks with Given Motif (Create TF-CRE network).
+}
+\examples{
+# library(DEbPeak)
+# # prepare annotation list
+# mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# # prepare motifs
+# ets.runx.motifs = PrepareMotif(source = "chromVARmotifs", set.name = "homer_pwms")[c(80, 76, 77, 247, 248)]
+# # map peaks to motifs
+# ets.runx.peaks =
+#   MapPeak2Motif(motif.list = ets.runx.motifs, # motif list
+#                 org.anno.list = mmu.anno.list, # annotation list
+#                 peak.vec = GSE149836.res$DA$da.list$UpSigResults$Peak, # differential peaks
+#                 pvalue = 5e-06 # p-value threshold for matching motifs
+#   )
 }

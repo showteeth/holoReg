@@ -15,9 +15,9 @@ ParseGEORNA(
     "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop"),
   count.col = 2,
   transpose = TRUE,
-  load2R = TRUE,
+  load2dds = TRUE,
   meta.data = NULL,
-  fmu = NULL,
+  group.key = NULL,
   ...
 )
 }
@@ -46,16 +46,16 @@ Default: c("chr", "start", "end", "strand", "length", "width", "chromosome", "se
 
 \item{transpose}{Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.}
 
-\item{load2R}{Logical value, whether to load the count matrix to R. Default: TRUE.}
+\item{load2dds}{Logical value, whether to load the count matrix to R. Default: TRUE.}
 
 \item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).}
 
-\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
+\item{group.key}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
 
 \item{...}{Parameters for \code{\link{getGEO}}. Used when \code{down.supp} is FALSE.}
 }
 \value{
-If \code{load2R} is FALSE, return count matrix, else return DESeqDataSet.
+If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
 }
 \description{
 Download Matrix from GEO and Load to DESeq2.

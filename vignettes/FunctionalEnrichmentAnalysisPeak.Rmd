@@ -1,5 +1,5 @@
 ---
-title: "FunctionalEnrichmentAnalysisPeak"
+title: "Functional Enrichment Analysis for Peak-related Data"
 output: html_document
 ---
 
@@ -31,20 +31,20 @@ library(DEbPeak)
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.example.RData")
 
 # get annotation
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # save results to working directory
-# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+# ConductFE(da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
 #           org.anno.list = mmu.anno.list, # species specific annotations
-#           gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.key = NULL, # column in atac.da.list$AllResults to perform enrichment analysis, default: rownames(atac.da.list$AllResults)
 #           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
 #           enrich.type = "GO", # enrichment type
 #           save = TRUE # save results
 # )
 # return list
 atac.go.results <- ConductFE(
-  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   org.anno.list = mmu.anno.list, # species specific annotations
-  gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.key = NULL, # column in atac.da.list$AllResults to perform enrichment analysis, default: rownames(atac.da.list$AllResults)
   gene.type = "ENTREZID", # gene ID type corresponding to gene.key
   enrich.type = "GO" # enrichment type
 )
@@ -64,7 +64,7 @@ head(up.go.res.table)
 
 #### Visualization
 
-```{r atac_go_up_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r atac_go_up_plot,fig.height = 17, fig.width = 6, fig.align = "center", warning=FALSE}
 up.go.res[["plot"]]
 ```
 
@@ -81,18 +81,18 @@ all.up.go.fe.res <- atac.go.results$Up$GO$table
 # extract MF
 up.go.mf.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "MF", ]
 # select terms to plot
-up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0008047", "GO:0005085", "GO:0005088", "GO:0051019", "GO:0031267"), ]
+up.go.mf.selected <- up.go.mf.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r atac_go_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r atac_go_up_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), signif = "pvalue")
 ```
 
-Create dot plot:
-```{r atac_go_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r atac_go_up_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), plot.type = "dot", signif = "pvalue")
 ```
 
@@ -112,7 +112,7 @@ head(down.go.res.table)
 
 #### Visualization
 
-```{r atac_go_down_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r atac_go_down_plot,fig.height = 17, fig.width = 6, fig.align = "center", warning=FALSE}
 down.go.res[["plot"]]
 ```
 
@@ -126,21 +126,21 @@ Extract results:
 ```{r atac_go_down_select}
 # get all go results
 all.down.go.fe.res <- atac.go.results$Down$GO$table
-# extract MF
+# extract CC
 down.go.cc.fe.res <- all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY == "CC", ]
 # select terms to plot
-down.go.cc.selected <- down.go.cc.fe.res[down.go.cc.fe.res$ID %in% c("GO:0015629", "GO:0030055", "GO:0043197", "GO:0032279", "GO:0098984"), ]
+down.go.cc.selected <- down.go.cc.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r atac_go_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r atac_go_down_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), signif = "pvalue")
 ```
 
-Create dot plot:
-```{r atac_go_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r atac_go_down_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.type = "dot", signif = "pvalue")
 ```
 
@@ -153,19 +153,21 @@ For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For exa
 </div>
 
 ```{r atac_kegg, message=FALSE, warning=FALSE}
+# set the timeout
+options(timeout = 3600)
 # save results to working directory
-# ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+# ConductFE(da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
 #           org.anno.list = mmu.anno.list, # species specific annotations
-#           gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+#           gene.key = NULL, # column in atac.da.list$AllResults to perform enrichment analysis, default: rownames(atac.da.list$AllResults)
 #           gene.type = "ENTREZID", # gene ID type corresponding to gene.key
 #           enrich.type = "KEGG", # enrichment type
 #           save = TRUE # save results
 # )
 # return list
 atac.kegg.results <- ConductFE(
-  da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
+  da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   org.anno.list = mmu.anno.list, # species specific annotations
-  gene.key = NULL, # column in da.list$AllResults to perform enrichment analysis, default: rownames(da.list$AllResults)
+  gene.key = NULL, # column in atac.da.list$AllResults to perform enrichment analysis, default: rownames(atac.da.list$AllResults)
   gene.type = "ENTREZID", # gene ID type corresponding to gene.key
   enrich.type = "KEGG" # enrichment type
 )
@@ -185,7 +187,7 @@ head(up.kegg.res.table)
 
 #### Visualization
 
-```{r atac_kegg_up_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r atac_kegg_up_plot,fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
 up.kegg.res[["plot"]]
 ```
 
@@ -200,18 +202,18 @@ Extract results:
 # get all kegg results
 all.up.kegg.fe.res <- atac.kegg.results$Up$KEGG$table
 # select terms to plot
-up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04660", "mmu04650", "mmu05235", "mmu04517", "mmu04810"), ]
+up.kegg.selected <- all.up.kegg.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r atac_kegg_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r atac_kegg_up_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r atac_kegg_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r atac_kegg_up_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
@@ -231,7 +233,7 @@ head(down.kegg.res.table)
 
 #### Visualization
 
-```{r atac_kegg_down_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r atac_kegg_down_plot,fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
 down.kegg.res[["plot"]]
 ```
 
@@ -246,18 +248,18 @@ Extract results:
 # get all kegg results
 all.down.kegg.fe.res <- atac.kegg.results$Down$KEGG$table
 # select terms to plot
-down.kegg.selected <- all.down.kegg.fe.res[1:5, ]
+down.kegg.selected <- all.down.kegg.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r atac_kegg_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r atac_kegg_down_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r atac_kegg_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r atac_kegg_down_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 

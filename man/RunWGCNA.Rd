@@ -50,7 +50,7 @@ If \code{mm.pvalue.threshold} == 0, skip filtering. Default: 0.05.}
 dataframe/matrix contains sample matadata (row: sample, col: one column contains group information; require \code{trait.col} to generate 0-1 trait matrix).
 Used to calculate gene significance and module-trait association. Default: NULL (skip calculating).}
 
-\item{trait.col}{Column in \code{trait.mat} to generate 0-1 trait matrix. Default: NULL.}
+\item{trait.col}{Column in \code{trait.mat} to generate 0-1 trait matrix. For multiple columns, prepare \code{trait.mat} on yourself. Default: NULL.}
 
 \item{...}{Parameters for \code{WGCNA::blockwiseModules}.}
 }
@@ -61,4 +61,13 @@ hub genes (hub.genes), module-trait association (module.trait), parameters for \
 }
 \description{
 Run WGCNA.
+}
+\examples{
+# library(DEbPeak)
+# trait.mat = as.data.frame(model.matrix( ~ 0 + Condition + ICC.Type , data = meta.data.used))
+# wgcna.res =
+#   RunWGCNA(count.mat = crm.norm.mat,
+#            cor.method = "bicor", net.type = "signed",
+#            maxPOutliers= 0.001, TOMType = "signed", minModuleSize = 250,
+#            trait.mat = trait.mat)
 }

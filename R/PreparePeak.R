@@ -501,6 +501,12 @@ CheckPeak <- function(peak.df, peak.file) {
     if (class(peak.df$chr) == "factor") {
       peak.df$chr <- as.character(peak.df$chr)
     }
+    if (class(peak.df$start) == "numeric") {
+      peak.df$start <- as.integer(peak.df$start)
+    }
+    if (class(peak.df$end) == "numeric") {
+      peak.df$end <- as.integer(peak.df$end)
+    }
     if (class(peak.df$score) == "integer") {
       peak.df$score <- as.numeric(peak.df$score)
     }
@@ -515,6 +521,12 @@ CheckPeak <- function(peak.df, peak.file) {
     colnames(peak.df) <- c("chr", "start", "end")
     if (class(peak.df$chr) == "factor") {
       peak.df$chr <- as.character(peak.df$chr)
+    }
+    if (class(peak.df$start) == "numeric") {
+      peak.df$start <- as.integer(peak.df$start)
+    }
+    if (class(peak.df$end) == "numeric") {
+      peak.df$end <- as.integer(peak.df$end)
     }
     # check data type
     peak.col.types <- sapply(peak.df, class)

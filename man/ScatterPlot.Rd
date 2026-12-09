@@ -79,5 +79,5 @@ da.list <- ConductDA(pca.list$daobj,
 )
 label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
 # label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
-# ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
+ScatterPlot(da.list = da.list, label.df = label.df, label.key = "SYMBOL", point.alpha = 0.8, label.color = c("purple", "green"))
 }

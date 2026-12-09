@@ -20,7 +20,7 @@ Visualize Peak Annotation Results with Pie Plot.
 \examples{
 library(DEbPeak)
 # prepare annotation list
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)

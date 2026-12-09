@@ -2,23 +2,22 @@
 % Please edit documentation in R/IntegrationVisualization.R
 \name{InteNet}
 \alias{InteNet}
-\title{Visualization for Enhancer-Gene Network.}
+\title{Visualize the Enhancer-Gene Network.}
 \usage{
 InteNet(
   inte.res,
-  vis.type,
+  vis.key,
   gene.key = NULL,
-  whole = TRUE,
   subset.gene = NULL,
   subset.peak = NULL,
-  labels = NULL,
-  show.all.labels = FALSE,
+  show.labels = NULL,
+  layout = "igraph::layout_with_fr",
   edge.width = 0.6,
   edge.color = "black",
-  edge.alpha = 0.8,
-  node.size = 3,
-  node.color = c("red", "blue"),
-  node.alpha = 0.5,
+  edge.alpha = 1,
+  node.size.vec = c(3, 4),
+  node.color.vec = c("red", "blue"),
+  node.alpha = 1,
   node.label.size = 2.5,
   node.label.color = "navy",
   node.label.len = 0.5
@@ -27,32 +26,33 @@ InteNet(
 \arguments{
 \item{inte.res}{Dataframe contains integrated results. Can be obtained through \code{RNAbPeak} with \code{enhancer = FALSE}.}
 
-\item{vis.type}{The type of integrated results ("Type" column of \code{inte.res}) to perform visualization.}
+\item{vis.key}{The type of integrated results ("Type" column of \code{inte.res}) to perform visualization.}
 
-\item{gene.key}{Column name in \code{inte.res} to perform visualization. Useful when setting \code{subset.gene}, \code{subset.peak}, \code{labels}.
+\item{gene.key}{Column name in \code{inte.res} to perform visualization. Useful when setting \code{subset.gene}, \code{subset.peak}, \code{show.labels}.
 Default: NULL (Near_Gene column).}
 
-\item{whole}{Logical value, whether to visualize all interactions. Default: TRUE.}
+\item{subset.gene}{Genes used to extract subset of the network. Default: NULL.}
 
-\item{subset.gene}{Genes used to extract subset of the whole network. Default: NULL.}
+\item{subset.peak}{Peaks used to extract subset of the network.
+If \code{subset.gene} and \code{subset.peak} are both NULL, show the whole network.
+IF \code{subset.gene} and \code{subset.peak} are both not NULL, use union instead of intersect. Default: NULL.}
 
-\item{subset.peak}{Peaks used to extract subset of the whole network. Default: NULL.}
+\item{show.labels}{Genes/Peaks to show. If NULL, do not show any labels. If TRUE, show all labels. Default: NULL.}
 
-\item{labels}{Genes/Peaks used to label on the plot. Default: NULL.}
-
-\item{show.all.labels}{Logical value, whether to show all labels, useful when extracting subset of the whole network. Default: FALSE.}
+\item{layout}{The network layout, valid values are igraph::layout_randomly, igraph::layout_in_circle, igraph::layout_on_sphere, igraph::layout_with_drl,
+igraph::layout_with_fr, igraph::layout_with_kk, igraph::layout_with_lgl, igraph::layout_as_tree, igraph::layout_nicely. Default: igraph::layout_with_fr.}
 
 \item{edge.width}{The width of the edge. Default: 0.6.}
 
 \item{edge.color}{The color of the edge. Default: black.}
 
-\item{edge.alpha}{The alpha of the edge. Default: 0.8.}
+\item{edge.alpha}{The alpha of the edge. Default: 1.}
 
-\item{node.size}{The size of the node. Default: 3.}
+\item{node.size.vec}{The size vector for enhancer and gene. Default: c(3, 4).}
 
-\item{node.color}{The color vector for enhancer and gene. Default: c("red", "blue").}
+\item{node.color.vec}{The color vector for enhancer and gene. Default: c("red", "blue").}
 
-\item{node.alpha}{The alpha of the node color. Default: 0.6.}
+\item{node.alpha}{The alpha of the node color. Default: 1.}
 
 \item{node.label.size}{The size of the node label. Default: 2.5.}
 
@@ -64,7 +64,7 @@ Default: NULL (Near_Gene column).}
 A ggplot2 object.
 }
 \description{
-Visualization for Enhancer-Gene Network.
+Visualize the Enhancer-Gene Network.
 }
 \examples{
 library(DEbPeak)
@@ -106,29 +106,16 @@ enhancer.df <- RNAbPeak(
 )
 # gene ID conversion
 enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)
-# visualize
 # whole network
 InteNet(
-  inte.res = enhancer.df, whole = TRUE, vis.type = "Up_Up", gene.key = "SYMBOL",
-  labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
+  inte.res = enhancer.df, vis.key = "Up_Up", gene.key = "SYMBOL", subset.gene = NULL, subset.peak = NULL,
+  show.labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
 )
 # subset with gene and peak
 InteNet(
-  inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
+  inte.res = enhancer.df, vis.key = "Up_Up", gene.key = "SYMBOL",
   subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
   subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE
-)
-# single gene
-InteNet(
-  inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
-  subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-  show.all.labels = TRUE
-)
-# single peak
-InteNet(
-  inte.res = enhancer.df, whole = FALSE, vis.type = "Up_Up", gene.key = "SYMBOL",
-  subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE
+  show.labels = TRUE
 )
 }

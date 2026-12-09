@@ -2,7 +2,7 @@
 % Please edit documentation in R/InferGRN.R
 \name{MEPlot}
 \alias{MEPlot}
-\title{Module Eigengene Expression Plot.}
+\title{Module Eigengene (Module Gene Expression) Plot.}
 \usage{
 MEPlot(
   wgcna.res,
@@ -15,7 +15,7 @@ MEPlot(
 )
 }
 \arguments{
-\item{wgcna.res}{List contains WGCNA results. Can be obtained through \code{RunWGCNA}.}
+\item{wgcna.res}{WGCNA results. Can be obtained through \code{RunWGCNA}.}
 
 \item{trait.df}{Dataframe contains sample trait information.}
 
@@ -34,5 +34,18 @@ Default: NULL.}
 A ggplot object.
 }
 \description{
-Module Eigengene Expression Plot.
+Module Eigengene (Module Gene Expression) Plot.
+}
+\examples{
+# library(DEbPeak)
+# # boxplot
+# MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used,
+#        trait.col = "Condition", # column in meta.data.used represents sample group
+#        type = "boxplot")
+# # violin plot
+# MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used, trait.col = "Condition",
+#        type = "violin")
+# # ridge plot
+# MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used, trait.col = "Condition",
+#        type = "ridge")
 }

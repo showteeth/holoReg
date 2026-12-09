@@ -1,5 +1,5 @@
 ---
-title: "Utils"
+title: "Gene ID Conversion and Count Normalization"
 output: html_document
 ---
 
@@ -8,111 +8,195 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-In RNA-seq analysis, it is common that we need to **convert gene IDs in Gene Symbol, ENSEMBL Gene ID, Entrez Gene ID** and **normalize the count matrix** with different methods for subsequent analysis. `DEbPeak` provides `IDConversion` to perform gene ID conversion, and provides five different normalization methods (**CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**) to normalize the count matrix.
+
+`DEbPeak` provides `IDConversion` to perform gene ID conversion and `CountNormalization` to normalize the count matrix using five different normalization methods (**CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**).
 
 <hr />
 
-## Example data
-We will used the results output by "Quality Control" vignette.
+## Prepare data
 
-```{r load_example}
+```{r load_example, eval=FALSE}
 # library
-suppressWarnings(suppressMessages(library(DESeq2)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
-# load data
-load(file = "/home/songyabing/R/learn/tmp/DEbPeak/example.RData")
-```
+library(DEbPeak)
+# RNA-seq data
+count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+debchip.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file
+)
+debchip.mat <- DESeq2::counts(debchip.dds)
+debchip.mat[1:5, 1:5]
+#               Nf1 Nf2 Nf3 Rx1 Rx2
+# 0610005C13Rik   2   0   0   3   0
+# 0610007P14Rik 241 330 304 211 156
+# 0610009B22Rik 188 293 240 234 322
+# 0610009L18Rik  10  12  13   4  20
+# 0610009O20Rik 430 420 530 396 495
+debchip.res <-
+  ConductDA(debchip.dds,
+    group.key = "condition", ref.group = "NF", min.count = 10,
+    # provide org.anno.list, gene.type, and target.gene.type to perform gene ID conversion
+    org.anno.list = mmu.anno.list, gene.type = "SYMBOL", target.gene.type = c("ENSEMBL", "ENTREZID", "SYMBOL", "GENENAME", "GID"),
+    signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1
+  )
+head(debchip.res$AllResults)
+#          baseMean log2FoldChange    lfcSE     stat       pvalue         padj            ENSEMBL ENTREZID                                             GENENAME
+# Sycp1   12.075262       7.150514 3.910750 1.828425 6.748578e-02 1.729313e-01 ENSMUSG00000027855    20957                       synaptonemal complex protein 1
+# Gm16532 10.070481       6.893909 1.760128 3.916709 8.976586e-05 7.850864e-04                 NA       NA                                                   NA
+# Hs3st4  18.888262       6.828459 1.432375 4.767228 1.867783e-06 2.839954e-05 ENSMUSG00000078591   628779 heparan sulfate (glucosamine) 3-O-sulfotransferase 4
+# Nell1   34.133670       6.808124 1.354807 5.025160 5.030123e-07 9.118919e-06 ENSMUSG00000055409   338352                                           NEL-like 1
+# Sptssb   9.393755       6.785525 1.526857 4.444112 8.825546e-06 1.085038e-04 ENSMUSG00000043461    66183         serine palmitoyltransferase, small subunit B
+# Myo3a    7.200077       6.410671 1.757427 3.647759 2.645376e-04 1.963441e-03 ENSMUSG00000025716   667663                                          myosin IIIA
 
-<hr />
-
-## Differential Expression Analysis
-We will use `DESeq2` as example:
-```{r degs_deseq2, warning=FALSE}
-# set control level
-dds$condition <- relevel(dds$condition, ref = "WT")
-# conduct differential expressed genes analysis
-dds <- DESeq(dds)
-# extract results
-dds.results <- results(dds, contrast = c("condition", "KO", "WT"))
-dds.results.ordered <- dds.results[order(dds.results$log2FoldChange, decreasing = TRUE), ]
-head(dds.results.ordered)
+# ATAC-seq data
+peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+peak.dds <- Load2DDS(
+  meta.file = peak.meta.file, group.key = "condition", count.file = peak.matrix.file
+)
+peak.mat <- DESeq2::counts(peak.dds)
+peak.mat[1:5, 1:5] # the rownames should be peak|geneId|annoType
+#                                290_1_S4 290_2_S5 360_1_S6 360_2_S7 R_1_S2
+# chr1:3131803-3131948|497097|DI        2       15        0        3      4
+# chr1:3210046-3210121|497097|I         0        1        0        1      0
+# chr1:3265577-3265648|497097|I         3        2        0        8      5
+# chr1:3345206-3345286|497097|I         3        2        1        0      2
+# chr1:3505380-3505504|497097|I         3        4        0       12      4
 ```
 
 <hr />
 
 ## Gene ID conversion
-The raw matrix:
-```{r convert_normal_raw, warning=FALSE}
-head(count.matrix)
+
+The key points:
+
+* Gene ID types supported by `IDConversion` depend on the `org.anno.list$OrgDB`. For example, the `keytypes(mmu.anno.list$OrgDB)` (`org.Mm.eg.db`) contain `"ENSEMBL"/"ENTREZID"/"SYMBOL"`, so `IDConversion` can be used to convert gene IDs between these three ID types. 
+* The `IDConversion` is included in `ConductDA` (provide `org.anno.list`, `gene.type`, and `target.gene.type`).
+* `IDConversion` can be applied to ChIP-seq/ATAC-seq, but requires the row names in the format: `peak|geneId|annoType`.
+* For a gene ID with multiple target gene IDs, the target gene IDs will be collapsed with `,,`, e.g. `ENSMUSG00000075569,,ENSMUSG00000079109`.
+* Except for the row names, the column contains gene IDs to convert can be specified by `gene.key` (useful when duplicated genes exist).
+
+**Row names are genes**:
+```{r convert_rownamesgene, eval=FALSE}
+debchip.mat.convert <- IDConversion(
+  df = debchip.mat,
+  org.anno.list = mmu.anno.list,
+  gene.type = "SYMBOL", # the gene ID type of row names is SYMBOL
+  sort.key = NULL
+)
+head(debchip.mat.convert)
+#               Nf1 Nf2 Nf3 Rx1 Rx2 Rx3            ENSEMBL ENTREZID                   GENENAME
+# 0610005C13Rik   2   0   0   3   0   3 ENSMUSG00000109644    71661 RIKEN cDNA 0610005C13 gene
+# 0610007P14Rik 241 330 304 211 156 290                 NA       NA                         NA
+# 0610009B22Rik 188 293 240 234 322 289                 NA       NA                         NA
+# 0610009L18Rik  10  12  13   4  20  12 ENSMUSG00000043644    66838 RIKEN cDNA 0610009L18 gene
+# 0610009O20Rik 430 420 530 396 495 443                 NA       NA                         NA
+# 0610010B08Rik  34  42  35  27  37  39                 NA       NA                         NA
 ```
 
-After gene IDs conversion:
-```{r convert_normal, warning=FALSE}
-count.matrix <- IDConversion(deres = count.matrix, gene.type = "ENSEMBL", sort.key = NULL)
-head(count.matrix)
-```
-
-<hr />
-
-## Get gene length
-The gene length is useful when perfrom count normalization (**RPKM** and **TPM**). Here, we provide `GetGeneLength` to calculate gene length:
-```{r geneLength, warning=FALSE, eval=F}
-# this will get DEbPeak_geneLength.txt file in working directory, you can also provide out.file
-GetGeneLength(gtf.file = "/path/to/gtf", save = TRUE)
+**Row names are `peak|geneId|annoType`**:
+```{r convert_rownamespeak, eval=FALSE}
+peak.mat.convert <- IDConversion(
+  df = peak.mat, org.anno.list = mmu.anno.list,
+  data.type = "ATAC", # the data type is ATAC-seq, the gene ID type of row names is in format: peak|geneId|annoType
+  gene.type = "ENTREZID",
+  sort.key = NULL
+)
+head(peak.mat.convert)
+#                                      290_1_S4 290_2_S5 360_1_S6 360_2_S7 R_1_S2 R_2_S3            ENSEMBL                   GENENAME        SYMBOL
+# chr11:45805340-45805529|100009664|DI        4        1        4        2     15     10                 NA RIKEN cDNA F630206G17 gene F630206G17Rik
+# chr11:45678846-45679086|100009664|DI       20       13       16       17     34     13                 NA RIKEN cDNA F630206G17 gene F630206G17Rik
+# chr11:45752331-45752538|100009664|DI       41       29       58       58     27     36                 NA RIKEN cDNA F630206G17 gene F630206G17Rik
+# chr11:45794499-45795069|100009664|DI      386      264      440      362    237    172                 NA RIKEN cDNA F630206G17 gene F630206G17Rik
+# chr11:45791747-45792072|100009664|DI      145       86      122      108     69     72                 NA RIKEN cDNA F630206G17 gene F630206G17Rik
+# chr4:144156223-144156307|100012|DI         12        2        4        2      3      3 ENSMUSG00000050810                oogenesin 3          Oog3
 ```
 
 <hr />
 
 ## Count normalization
-Here, we provide five different normalization methods: **CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**, of which **RPKM** and **TPM** need to provide gtf files to calculate gene length.
+
+`CountNormalization` implements five different normalization methods: **CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**, of which **RPKM** and **TPM** requires `org.anno.list$TxDb` (the gene ID type of `org.anno.list$TxDb` should match that of `daobj`) to calculate gene length.
+
+<div class="alert alert-success" role="alert">
+**RPKM** and **TPM**, which take into account the **gene length**, **are not applicable to peak count matrix**.
+</div>
 
 ### CPM
+
 *C*ounts *P*er *M*illion reads mapped (CPM) takes into account the **sequencing depth**. For each feature `i`, CPM is the count of sequenced fragments mapping to the feature scaled by the total number of reads times one million (to bring it up to a more convenient number).
 
 $$
 \mathrm{CPM}=\frac{\text { Number of reads mapped to gene } \times 10^{6}}{\text { Total number of mapped reads }}
 $$
 
-```{r cpm ,warning=FALSE}
-cpm.matrix <- NormalizedCount(dds, norm.type = "CPM")
+```{r cpm, eval=FALSE}
+cpm.matrix <- CountNormalization(debchip.dds, norm.type = "CPM")
 head(cpm.matrix)
+#                      Nf1        Nf2        Nf3        Rx1       Rx2        Rx3
+# 0610005C13Rik  0.1440420  0.0000000  0.0000000  0.2411712  0.000000  0.1903444
+# 0610007P14Rik 17.3570624 19.7815707 20.1618720 16.9623747 12.174436 18.3999586
+# 0610009B22Rik 13.5399491 17.5636370 15.9172674 18.8113540 25.129285 18.3365105
+# 0610009L18Rik  0.7202101  0.7193298  0.8621853  0.3215616  1.560825  0.7613776
+# 0610009O20Rik 30.9690326 25.1765445 35.1506321 31.8345990 38.630423 28.1075230
+# 0610010B08Rik  2.4487142  2.5176545  2.3212682  2.1705408  2.887527  2.4744772
 ```
 
 <hr />
 
 ### TMM
-edgeR’s *T*rimmed *M*ean of *M* values (TMM) takes into account the **sequencing depth**, **RNA composition**, and **gene length**. For detailed information, please refer to [A scaling normalization method for differential expression analysis of RNA-seq data](https://genomebiology.biomedcentral.com/articles/10.1186/gb-2010-11-3-r25).
-```{r tmm ,warning=FALSE}
-tmm.matrix <- NormalizedCount(dds, norm.type = "TMM")
+
+edgeR’s *T*rimmed *M*ean of *M* values (TMM) takes into account the **sequencing depth** and **RNA composition**. For detailed information, please refer to [A scaling normalization method for differential expression analysis of RNA-seq data](https://genomebiology.biomedcentral.com/articles/10.1186/gb-2010-11-3-r25).
+
+```{r tmm, eval=FALSE}
+tmm.matrix <- CountNormalization(debchip.dds, norm.type = "TMM")
 head(tmm.matrix)
+#                      Nf1        Nf2        Nf3        Rx1       Rx2        Rx3
+# 0610005C13Rik  0.1394084  0.0000000  0.0000000  0.2405687  0.000000  0.1943717
+# 0610007P14Rik 16.7987148 19.7069371 19.4986902 16.9199960 12.817685 18.7892618
+# 0610009B22Rik 13.1043916 17.4973715 15.3937028 18.7643558 26.457017 18.7244712
+# 0610009L18Rik  0.6970421  0.7166159  0.8338256  0.3207582  1.643293  0.7774867
+# 0610009O20Rik 29.9728106 25.0815564 33.9944270 31.7550636 40.671502 28.7022172
+# 0610010B08Rik  2.3699432  2.5081556  2.2449150  2.1651180  3.040092  2.5268318
 ```
 
 <hr />
 
 ### DESeq2’s median of ratios
+
 DESeq2’s median of ratios takes into account the **sequencing depth** and **RNA composition**. For detailed information, please refer to [Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-014-0550-8).
-```{r deseq2_norm ,warning=FALSE}
-deseq2.matrix <- NormalizedCount(dds, norm.type = "DESeq2")
+
+```{r deseq2_norm, eval=FALSE}
+deseq2.matrix <- CountNormalization(debchip.dds, norm.type = "DESeq2")
 head(deseq2.matrix)
+#                      Nf1       Nf2       Nf3        Rx1       Rx2        Rx3
+# 0610005C13Rik   1.982297   0.00000   0.00000   3.411783   0.00000   2.807149
+# 0610007P14Rik 238.866836 282.78298 282.16314 239.962072 184.80005 271.357724
+# 0610009B22Rik 186.335955 251.07701 222.76037 266.119075 381.44627 270.422008
+# 0610009L18Rik   9.911487  10.28302  12.06619   4.549044  23.69231  11.228595
+# 0610009O20Rik 426.193940 359.90561 491.92916 450.355357 586.38479 414.522317
+# 0610010B08Rik  33.699056  35.99056  32.48589  30.706047  43.83078  36.492935
 ```
 
 <hr />
 
 ### RPKM
+
 *R*eads *P*er *K*ilobase of exon per *M*illion reads mapped (RPKM) takes into account the **sequencing depth** and **gene length**. For each feature `i` as the count scaled by the feature's length times one thousand (to kilobase) and further scaled by the total number of reads times one million.
 
 $$
 \text { RPKM }=\frac{\text { Number of reads mapped to gene } \times 10^{3} \times 10^{6}}{\text { Total number of mapped reads } \times \text { gene length }}
 $$
 
-```{r rpkm, warning=FALSE, eval=F}
-# you can either provide gtf.file or gene.length.file
-rpkm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "RPKM")
+```{r rpkm, eval=FALSE}
+# failed due to the mismatch between gene ID types of mmu.anno.list$TxDb and rownames(debchip.dds)
+rpkm.matrix <- CountNormalization(debchip.dds, org.anno.list = mmu.anno.list, norm.type = "RPKM")
 ```
 
 <hr />
 
 ### TPM
+
 *T*ranscripts *P*er kilobase *M*illion (TPM) takes into account the **sequencing depth** and **gene length**. 
 
 $$
@@ -125,16 +209,9 @@ $$
 \mathrm{TPM}=\frac{R P K M}{\sum(R P K M)} \times 10^{6}
 $$
 
-```{r tpm, warning=FALSE, eval=F}
-# you can either provide gtf.file or gene.length.file
-tpm.matrix <- NormalizedCount(dds, gtf.file = "/path/to/gtf", norm.type = "TPM")
-```
-
-<hr />
-
-## Session info
-```{r session}
-sessionInfo()
+```{r tpm, eval=FALSE}
+# failed due to the mismatch between gene ID types of mmu.anno.list$TxDb and rownames(debchip.dds)
+tpm.matrix <- CountNormalization(debchip.dds, org.anno.list = mmu.anno.list, norm.type = "TPM")
 ```
 
 <hr />

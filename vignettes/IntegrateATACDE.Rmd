@@ -1,5 +1,5 @@
 ---
-title: "IntegrateATACDE"
+title: "Integrate RNA-seq with ATAC-seq (Count Matrix) to Infer TFs and TFs-CREs Network"
 output: html_document
 ---
 
@@ -9,258 +9,420 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-[Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33). Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify cis-regulatory regions (e.g. promoters and enhancers). Thus, combining ATAC-seq with RNA-seq can be used to understanding the role of cis-regulatory regions in regulating gene expression.
+[Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33). Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify *cis*-regulatory regions (CREs, e.g. promoters and enhancers) and TFs involved. Thus, integrating ATAC-seq with RNA-seq can be used to understand the role of CREs in regulating gene expression, reveal potential TFs involved, and further infer the gene regulatory network (GRN).
 
-Different from those in [Integrate RNA-seq with ATAC-seq (intersection)](https://showteeth.github.io/DEbPeak/articles/IntegrateATAC.html), we will integrate RNA-seq and ATAC-seq based on differential expression analysis results. In detail, **integrating differentially expressed genes with differentially accessible peaks**.
+For different application scenarios, `DEbPeak` provides multiple methods:
 
-**In this vignette, we will focus on promoter regions.** For the enhancer regions, we will talk about in [Integrate RNA-seq with ChIP-seq (differential analysis)](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPDE.html).
+* **Infer TFs (implemented in `RNAbPeak`) and TFs-CREs network (implemented in `MapPeak2Motif`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); annotate the DARs to nearest genes or extract a subset of the nearest genes with promoters containing DARs; the overlap between DEGs and the nearest genes or the subset; motif enrichment to identify possible TFs; map peaks (CREs) to the identified motifs.
+* **Infer CREs-Genes network**: the key is how to link peaks (CREs) to their target genes, here, `DEbPeak` provides two strategies:
+  * **distance (implemented in `RNAbPeak` and `enhancer = TRUE`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); extract genes within a given distance from the DARs; the overlap between DEGs and genes near DARs (peak-DEG links).
+  * **distance and correlation (implemented in `GenePeakCor`)**: extract genes within a given distance from the peaks (peak-gene links based on distance); extract valid gene count matrix based on genes near DAR; select background peaks (random or based on GC content and counts) for each peak; calculate correlations between gene count matrix and peak count matrix (peak-gene links based on distance and correlation); calculate p-value using permutation test based on background peaks.
+
+**In this vignette, we will focus on integrating RNA-seq with ATAC-seq to infer TFs and TFs-CREs network.** For the CREs-Genes network inference, we will talk about in [Integrate RNA-seq with H3K4me1 ChIP-seq (Count Matrix) to Infer Enhancer-Gene Network](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPDE.html).
+
+<div class="alert alert-success" role="alert">
+To infer CREs-Genes network based on distance and correlation, the RNA-seq and ATAC-seq samples should match, and a larger sample size will yield more stable results (Pearson correlation coefficient).
+</div>
 
 <hr />
 
-## Example data
+## Prepare data
 
 The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
 
 * **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
 * **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
 
-<hr />
+### Load count matrix
 
-## Load packages
+For RNA-seq data ([GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)):
 
-```{r motif_load_example}
+```{r debatac_atac_loadrna, eval=FALSE}
 # library
-suppressWarnings(suppressMessages(library(DEbPeak)))
-```
+library(DEbPeak)
 
-<hr />
-
-## Prepare ATAC-seq counts
-
-The following is an example with count matrix, if you only have bam files and peak files, please refer to [Integrate RNA-seq with ChIP-seq (differential analysis)](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPDE.html).
-
-Format the count matrix:
-```{r debatac_atac_prepare, eval=FALSE}
-# the GSE149836_combUnionReadsWithLabels.txt is downloaded from https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836
-atac.counts <- read.table(file = "GSE149836_combUnionReadsWithLabels.txt", sep = "\t", header = T)
-# the first three columns should be "CHR", "START", "END"
-colnames(atac.counts) <- c("CHR", "START", "END", "Fli1KO_1", "Fli1KO_2", "Fli1KO_3", "Fli1KO_4", "WT_1", "WT_2")
-# save file
-write.table(x = atac.counts, file = "RA_ATAC_counts_raw.txt", sep = "\t", quote = FALSE, row.names = FALSE)
-```
-
-Annotate the count matrix:
-```{r debatac_atac_prepare2, eval=FALSE}
-# this will save count matrix and annotated results to consensus_peak_matrix.txt and consensus_peak_anno.txt
-PeakMatrix(
-  meta.file = "RA_ATAC_counts_raw.txt",
-  count.matrix = TRUE, species = "Mouse", seq.style = "UCSC",
-  up.dist = 2000, down.dist = 2000
+# load the count matrix to DESeqDataSet
+GSE149838.dds <- ParseGEORNA(
+  acce = "GSE149838",
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1
 )
+GSE149838.dds
+# class: DESeqDataSet
+# dim: 14597 8
+# metadata(1): version
+# assays(1): counts
+# rownames(14597): Gnai3 Cdc45 ... Gm31763 Gm7172
+# rowData names(0):
+# colnames(8): Fli1_290.1_S4 Fli1_290.2_S5 ... Rosa26.2_S2 Rosa26.3_S3
+# colData names(1): condition
+
+# current coldata, the condition is same as sample name
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#                   condition
+#                    <factor>
+# Fli1_290.1_S4 Fli1_290.1_S4
+# Fli1_290.2_S5 Fli1_290.2_S5
+# Fli1_360.1_S6 Fli1_360.1_S6
+# Fli1_360.2_S7 Fli1_360.2_S7
+# Fli1_360.4_S9 Fli1_360.4_S9
+# Rosa26.1_S1   Rosa26.1_S1
+# Rosa26.2_S2   Rosa26.2_S2
+# Rosa26.3_S3   Rosa26.3_S3
+
+# check the metadata to get correct condition
+# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+GSE149838.meta <- ExtractGEOMeta(acce = "GSE149838", timeout = 3600)
+GSE149838.meta[, 1:5]
+#   Platform               title geo_accession source_name_ch1 description
+# 1 GPL21626 RNA-seq_Fli1KO_rep1    GSM4514055     CD8 T cells  Fli1_290-1
+# 2 GPL21626 RNA-seq_Fli1KO_rep2    GSM4514056     CD8 T cells  Fli1_290-2
+# 3 GPL21626 RNA-seq_Fli1KO_rep3    GSM4514057     CD8 T cells  Fli1_360-1
+# 4 GPL21626 RNA-seq_Fli1KO_rep4    GSM4514058     CD8 T cells  Fli1_360-2
+# 5 GPL21626 RNA-seq_Fli1KO_rep5    GSM4514059     CD8 T cells  Fli1_360-4
+# 6 GPL21626     RNA-seq_WT_rep1    GSM4514060     CD8 T cells    Rosa26-1
+# 7 GPL21626     RNA-seq_WT_rep2    GSM4514061     CD8 T cells    Rosa26-2
+# 8 GPL21626     RNA-seq_WT_rep3    GSM4514062     CD8 T cells    Rosa26-3
+
+# change the condition, !!! important should be factor
+GSE149838.dds@colData$condition <- factor(c(rep("KO", 5), rep("WT", 3)))
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#               condition
+#                <factor>
+# Fli1_290.1_S4        KO
+# Fli1_290.2_S5        KO
+# Fli1_360.1_S6        KO
+# Fli1_360.2_S7        KO
+# Fli1_360.4_S9        KO
+# Rosa26.1_S1          WT
+# Rosa26.2_S2          WT
+# Rosa26.3_S3          WT
 ```
 
-Prepare metadata:
-```{r debatac_atac_prepare3, eval=FALSE}
-atac.meta <- data.frame(
-  SampleName = c("Fli1KO_1", "Fli1KO_2", "Fli1KO_3", "Fli1KO_4", "WT_1", "WT_2"),
-  condition = c(rep("KO", 4), rep("WT", 2))
-) %>%
-  tibble::column_to_rownames(var = "SampleName")
-# save file
-write.table(x = atac.meta, file = "RA_ATAC_mata_raw.txt", sep = "\t", quote = FALSE, row.names = TRUE)
-```
+For ATAC-seq ([GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)):
 
-<hr />
+```{r debatac_atac_loadatac, eval=FALSE}
+GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+# process the metadata
+GSE149836.meta.used <- GSE149836.meta[, c("geo_accession", "description")]
+GSE149836.meta.used$sample <- gsub(pattern = "(.*?),.*", replacement = "\\1", x = GSE149836.meta.used$description)
+# important !!! the rownames should match the colnames of count matrix (dds)
+rownames(GSE149836.meta.used) <- gsub(pattern = ".*, (.*)", replacement = "\\1", x = GSE149836.meta.used$description)
+GSE149836.meta.used$condition <- c(rep("KO", 4), rep("WT", 2))
 
-## Differential Analysis 
-
-To simplify the steps of obtaining differential expression analysis results, `DEbPeak` provides `ConductDESeq2` to perfrom all steps of differential expression analysis, including **quality control**, **principal component analysis**, **differential expression analysis** and **functional enrichment analysis**.
-
-### ATAC-seq
-
-With count matrix, we will perform differential analysis:
-```{r debatac_atac_da_peak}
-# RA_ATAC_count.txt is above consensus_peak_matrix.txt
-peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-# RA_ATAC_meta.txt is above RA_ATAC_mata_raw.txt
-peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-ConductDESeq2(
-  count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
-  gene.type = "SYMBOL", outlier.detection = F, min.count = 0,
-  peak.anno.key = "All", group.key = "condition", ref.group = "WT",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/ATACDE",
-  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = ""
+# load the count matrix to DESeqDataSet
+GSE149836.dds <- ParseGEOPeak(
+  acce = "GSE149836", timeout = 3600,
+  data.type = "count", # specific the data type
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  supp.idx = 2, # specify the index of used supplementary file
+  meta.data = GSE149836.meta.used, # provide the above metadata
+  group.key = "condition" # the group key
 )
-```
+GSE149836.dds
+# class: DESeqDataSet
+# dim: 102017 6
+# metadata(1): version
+# assays(1): counts
+# rownames(102017): chr1:3131803-3131948 chr1:3210046-3210121 ... chrY:90828852-90829207
+#   chrY:90833753-90833890
+# rowData names(0):
+# colnames(6): 290_1_S4 290_2_S5 ... R_1_S2 R_2_S3
+# colData names(4): geo_accession description sample condition
 
-
-The structure of result directory:
-```{bash debatac_atac_da_peak_struc}
-tree /home/songyabing/R/learn/tmp/DEbPeak/ATACDE
-```
-
-Load the data:
-```{r debatac_atac_da_peak_data}
-dds.peak.results.ordered <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/ATACDE/DA/Condition_KO_WT_all.csv", row.names = 1)
-head(dds.peak.results.ordered)
-```
-
-<hr />
-
-### RNA-seq 
-
-`DEbPeak` has prepared the differential expression analysis results of RNA-seq:
-```{r debatac_rna_deg}
-rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
-rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
-```
-
-<hr />
-
-## Integrate ATAC-seq and RNA-seq
-
-In this step, we will integrate ATAC-seq and RNA-seq to explore the role of chromatin structure of **promoter region** in regulating target gene expression.
-
-### Integrate
-```{r debatac_integrate}
-debatac.res <- DEbPeak(
-  de.res = rna.diff, peak.res = dds.peak.results.ordered,
-  peak.mode = "diff", peak.anno.key = "Promoter",
-  l2fc.threshold = 0, peak.l2fc.threshold = 0,
-  species = "Mouse", merge.key = "SYMBOL"
+# annotate the peak count matrix
+GSE149836.dds.final <- PreparePeakMatrix(
+  pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+  up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
 )
-head(debatac.res)
+rownames(GSE149836.dds.final)[1:5]
+# [1] "chr1:3131803-3131948|497097|DI" "chr1:3210046-3210121|497097|I"  "chr1:3265577-3265648|497097|I"
+# [4] "chr1:3345206-3345286|497097|I"  "chr1:3505380-3505504|497097|I"
 ```
 
 <hr />
 
-### Integrate summary
+### Differential analysis
+
+```{r debatac_atac_de, eval=FALSE}
+# RNA-seq
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# set the timeout
+options(timeout = 3600)
+# quality control, principal component analysis, differential analysis, functional enrichment analysis
+GSE149838.res <- ConductDESeq2(
+  daobj = GSE149838.dds, org.anno.list = mmu.anno.list, gene.type = "SYMBOL", # the gene ID type of count matrix in count.file
+  group.key = "condition", ref.group = "WT", outlier.detection = TRUE, # remove outlier
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.5
+)
+saveRDS(GSE149838.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838.res.rds")
+
+# ATAC-seq
+GSE149836.dds.final <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds")
+GSE149836.res <- ConductDESeq2(
+  daobj = GSE149836.dds.final, org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
+  data.type = "ATAC", peak.anno.key = "All", outlier.detection = FALSE, min.count = 10,
+  group.key = "condition", ref.group = "WT",
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.25
+)
+saveRDS(GSE149836.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.res.rds")
+```
+
+<hr />
+
+## Integrate ATAC-seq with RNA-seq
+
+Key parameters:
+
+* `peak.mode`: the source of `peak.res`, `peak.mode = "diff"` means the `peak.res` is peak differential analysis results (not annotation results).
+* `peak.anno.key`: the `rownames(GSE149836.res$DA$da.list$AllResults)` are in format `chr:start-end|gene ID|peak annotated region`. `peak.anno.key = "All"` means all peak nearest genes are targets. `peak.anno.key = "Promoter"` means the genes with peaks located in the promoters are targets (nearest genes (TSS ±2 kb, set by `up.dist` and `down.dist` in `PreparePeakMatrix`) are targets).
+* `rna.merge.key = NULL`: Use `rownames(rna.list$AllResults)` (`NULL`) to perform integration. The gene ID type should match that of `peak.merge.key`.
+* `peak.merge.key = "SYMBOL"`: Use column `SYMBOL` in `peak.res` to perform integration. The gene ID type should match that of `rna.merge.key`.
+
+```{r debatac_integrate, eval=FALSE}
+debatac.df <-
+  RNAbPeak(
+    rna.list = GSE149838.res$DA$da.list,
+    peak.res = GSE149836.res$DA$da.list,
+    peak.mode = "diff",
+    peak.anno.key = "Promoter",
+    rna.merge.key = NULL,
+    peak.merge.key = "SYMBOL"
+  )
+head(debatac.df)
+#           SYMBOL                        Peak_Peak Peak_log2FoldChange Peak_abundance Peak_signif
+# 24 2010204K13Rik     chrX:7422716-7423211|68355|P          -0.6849314      77.169059    1.404141
+# 28 2310001H17Rik chr6:129240011-129240226|76432|P          -0.9081098      55.009566    2.063321
+# 45 3110009E18Rik chr1:120162426-120163045|73103|P          -0.9562277      90.868866    3.707641
+# 46 4833411C07Rik   chr8:10901225-10901427|71624|P          -1.8773550      12.316436    1.550734
+# 52 4930486L24Rik chr13:60934936-60935353|214639|P          -1.3129220      87.223813    7.041156
+# 61 4933416M07Rik   chr8:27144411-27144598|71082|P          -2.5838211       8.008969    1.540212
+#    Peak_regulation Peak_Gene RNA_log2FoldChange RNA_abundance RNA_signif RNA_regulation     Type
+# 24  Down_regulated     68355                 NA            NA         NA           <NA> PeakDown
+# 28  Down_regulated     76432                 NA            NA         NA           <NA> PeakDown
+# 45  Down_regulated     73103                 NA            NA         NA           <NA> PeakDown
+# 46  Down_regulated     71624                 NA            NA         NA           <NA> PeakDown
+# 52  Down_regulated    214639                 NA            NA         NA           <NA> PeakDown
+# 61  Down_regulated     71082                 NA            NA         NA           <NA> PeakDown
+```
+
+The values of `Type` column are:
+
+* `Up_Up`: Up-regulated gene (RNA-seq) with increased chromatin accessibility (ATAC-seq) at its promoter
+* `Down_Down`: Down-regulated gene (RNA-seq) with decreased chromatin accessibility (ATAC-seq) at its promoter
+* `Up_Down`: Up-regulated gene (RNA-seq) with decreased chromatin accessibility (ATAC-seq) at its promoter
+* `Down_Up`: Down-regulated gene (RNA-seq) with increased chromatin accessibility (ATAC-seq) at its promoter
+* `RNAUp`: Up-regulated gene (RNA-seq) without DARs (ATAC-seq) at its promoter
+* `RNADown`: Down-regulated gene (RNA-seq) without DARs (ATAC-seq) at its promoter
+* `PeakUp`: Gene with increased chromatin accessibility (ATAC-seq) at its promoter but not DEG (RNA-seq)
+* `PeakDown`: Gene with decreased chromatin accessibility (ATAC-seq) at its promoter but not DEG (RNA-seq)
+
+<hr />
+
+### Summarize the integration results
+
+`DEbPeak` provides two ways to visualize the integration results:
+
+* **venn plot**: shows the number of overlap genes between genes with increased/decreased chromatin accessibility (ATAC-seq) and DEGs (RNA-seq).
+* **quadrant diagram**: shows the relationship between log2 fold change of RNA-seq DEGs and genes with increased/decreased chromatin accessibility (ATAC-seq).
 
 #### Venn plot
 
-```{r debatac_integrate_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-# DE and ATAC venn plot
-# debatac.plot = PlotDEbPeak(de.peak = debatac.res, peak.type = "ATAC", peak.mode = "diff", show_percentage = FALSE)
-# debatac.plot
-debatac.plot <- InteVenn(
-  inte.res = debatac.res, inte.type = "DEbPeak", peak.mode = "diff",
-  peak.type = "ATAC", show_percentage = FALSE
+```{r debatac_integrate_plot, fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+debatac.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.inte.res.rds")
+InteVenn(
+  inte.res = debatac.df,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  peak.type = "ATAC", # ChIP-seq or ATAC-seq
+  peak.mode = "diff" # the peak.res used to run RNAbPeak is differential analysis results
 )
-debatac.plot
 ```
 
 #### Quadrant diagram
 
+For a given gene, there may be multiple points (e.g. Cxcr5). This is because multiple DARs are annotated to the same gene.
+
 ```{r debatac_integrate_quad_plot, fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
+# dataframe contains genes to label, should contain Gene column
 label.df <- data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))
-quad.plot <- InteDiffQuad(
-  inte.res = debatac.res, inte.type = "DEbPeak",
-  label.df = label.df, label.color = "green"
-)
-quad.plot
-```
-
-<hr />
-
-## Functional enrichment
-
-There are **eight categories** for users to choose to perform functional enrichment: `Down_Up`, `Up_Up`, `Down_Down`, `Up_Down`, `RNAUp`, `RNADown`, `PeakUp`, `PeakDown`. Here, we will use `Up_Up` and `Down_Down` as examples.
-
-### Both up-regulated
-
-```{r debatac_integrate_fe_up}
-# debatac.up.fe.results = DEbPeakFE(de.peak = debatac.res, peak.fe.key = "Up_Up",
-#                                   gene.type = "ENTREZID", species="Mouse",save = F)
-debatac.up.fe.results <- InteFE(
-  inte.res = debatac.res, fe.key = "Up_Up", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
+InteDiffQuad(
+  inte.res = debatac.df,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  l2fc.threshold.x = 0.5, # the log2 fold change threshold to show on x-axis (RNA-seq)
+  l2fc.threshold.y = 0.25, # the log2 fold change threshold to show on y-axis (ATAC-seq)
+  show.corr = TRUE, # show pearson correlation coefficient
+  label.df = label.df
 )
 ```
 
-The results:
-```{r debatac_integrate_fe_up_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-head(debatac.up.fe.results[["GO"]][["table"]])
+Interactive plot:
 
-debatac.up.fe.results[["GO"]][["plot"]]
-```
-
-<hr />
-
-### Both down-regulated
-
-```{r debatac_integrate_fe_down}
-# debatac.down.fe.results = DEbPeakFE(de.peak = debatac.res, peak.fe.key = "Down_Down",
-#                                     gene.type = "ENTREZID", species="Mouse",save = F)
-debatac.down.fe.results <- InteFE(
-  inte.res = debatac.res, fe.key = "Down_Down", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
-)
-```
-
-The results:
-```{r debatac_integrate_fe_down_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-head(debatac.down.fe.results[["GO"]][["table"]])
-
-debatac.down.fe.results[["GO"]][["plot"]]
-```
-
-<hr />
-
-## Motif enrichment
-
-[Different from ChIP-seq which profile specific protein–DNA interactions (depends on the antibody provided), ATAC-seq can proflie global chromatin accessibility](https://link.springer.com/article/10.1186/s43556-020-00009-w). Thus, the peaks of ATAC-seq may originate from hundreds of TFs. To reveal the possible TFs involved, motif enrichment analysis is a good solution.
-
-As pointed above, there are **eight categories** for users to choose to motif enrichment, we will use `Up_Up` as example.
-
-### Motif analysis with Homer
-
-```{r debatac_integrate_motif_up, eval = FALSE}
-# debatac.res: similar to debatac.res
-# this step is time consuming!
-FindMotif(
-  inte.res = debatac.res, peak.motif.key = "Up_Up", peak.mode = "diff",
-  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
-  out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25"
+```{r debatac_integrate_quad_ploti, eval=FALSE}
+InteDiffQuadi(
+  inte.res = debatac.df,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  l2fc.threshold.x = 0.5, # the log2 fold change threshold to show on x-axis (RNA-seq)
+  l2fc.threshold.y = 0.25 # the log2 fold change threshold to show on y-axis (ATAC-seq)
 )
 ```
 
 <hr />
 
-### Motif analysis with MEME
+## Functional enrichment analysis
 
-#### de novo motif discovery
+For different categories (`Type` column of `debatac.df`, including `Down_Up`, `Up_Up`, `Down_Down`, `Up_Down`, `RNAUp`, `RNADown`, `PeakUp`, `PeakDown`), `DEbPeak` enables users to perform GO enrichment. 
 
-```{r debatac_integrate_motif_up_denovo, eval = FALSE}
-# this step is time consuming!
-MotifDiscovery(
-  inte.res = debatac.res, peak.motif.key = "Up_Up",
-  genome = "/path/to/genome.fa", peak.mode = "diff",
-  streme.path = "~/data/software/meme-5.5.2/bin/streme",
-  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-  out.folder = "/path/to/denovo/output"
-)
+Here, we will use `Up_Up` (Up-regulated gene (RNA-seq) with increased chromatin accessibility (ATAC-seq) at its promoter) as examples:
+
+```{r debatac_integrate_fe_up, eval=FALSE}
+up.up.fe.results <-
+  InteFE(
+    inte.res = debatac.df,
+    org.anno.list = mmu.anno.list, # annotation list
+    fe.key = "Up_Up", # the category in Type column to perform GO enrichment
+    gene.key = NULL, # the column in debatac.df (NULL means the first column) to perform GO enrichment
+    gene.type = "SYMBOL" # the gene ID type of gene.key
+  )
+head(up.up.fe.results$table)
+#            ONTOLOGY         ID                                          Description GeneRatio   BgRatio
+# GO:0032652       BP GO:0032652               regulation of interleukin-1 production      6/79  98/23328
+# GO:0032612       BP GO:0032612                             interleukin-1 production      6/79 110/23328
+# GO:0071346       BP GO:0071346                cellular response to interferon-gamma      6/79 114/23328
+# GO:0032102       BP GO:0032102 negative regulation of response to external stimulus      9/79 384/23328
+# GO:0002831       BP GO:0002831            regulation of response to biotic stimulus      8/79 291/23328
+# GO:0002237       BP GO:0002237             response to molecule of bacterial origin      9/79 389/23328
+#                  pvalue    p.adjust      qvalue                                                    geneID
+# GO:0032652 1.021784e-06 0.001464912 0.001162601                      Casp8/Ccl3/Cx3cr1/Havcr2/Mndal/Nlrc3
+# GO:0032612 2.013281e-06 0.001464912 0.001162601                      Casp8/Ccl3/Cx3cr1/Havcr2/Mndal/Nlrc3
+# GO:0071346 2.480100e-06 0.001464912 0.001162601                        Capg/Ccl3/Ccl5/Gbp3/Il12rb1/Myo18a
+# GO:0032102 6.022954e-06 0.001710360 0.001357396 Abr/Cd109/Cx3cr1/Dusp10/Havcr2/Nfkb1/Nlrc3/Prdm1/Serpinb9
+# GO:0002831 6.452750e-06 0.001710360 0.001357396     Ccl5/Dusp10/Havcr2/Il12rb1/Mndal/Nlrc3/Prdm1/Serpinb9
+# GO:0002237 6.683626e-06 0.001710360 0.001357396     Abr/Ccl5/Cx3cr1/Dusp10/Havcr2/Itgav/Nfkb1/Nlrc3/Prdm1
+#            Count
+# GO:0032652     6
+# GO:0032612     6
+# GO:0071346     6
+# GO:0032102     9
+# GO:0002831     8
+# GO:0002237     9
 ```
 
-#### Motif comparison
+Visualize the GO enrichment results on `Up_Up`:
+```{r debatac_integrate_fe_up_show,fig.height = 12, fig.width = 6, fig.align = "center", warning=FALSE}
+up.up.fe.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.up.up.res.rds")
+up.up.fe.results$plot
+```
 
-```{r debatac_integrate_motif_up_comparison, eval = FALSE}
-verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
-# this step is time consuming!
-ATAC.denovo.motif <- MotifCompare(
-  motif.folder = "/path/to/denovo/output",
-  known.motif = verteb.motifs, tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
-  out.folder = "/path/to/denovo/output"
-)
+<div class="alert alert-success" role="alert">
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+</div>
+
+<hr />
+
+## Motif enrichment analysis
+
+To identify potential TFs involved based on integration results (`debatac.df`), `MotifDiscovery`
+performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html):
+
+Motif discovery on `Up_Up` using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+```{r debatac_mdhomer, eval=FALSE}
+debatac.up.up.homer <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    inte.res = debatac.df, # the integration result
+    motif.key = "Up_Up", # the category in Type column to perform motif enrichment
+    peak.mode = "diff", # the source of peak.res when performing integration, consensus means the peak.res is peak differential analysis results (not annotation results)
+    method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac_MD_HOMER"
+  )
+head(debatac.up.up.homer)
+#                                                 Motif Name    Consensus P-value
+# 1 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer RCAGGATGTGGT   1e-14
+# 2           ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer   ACAGGAAGTG   1e-13
+# 3               Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer NNAYTTCCTGHN   1e-10
+# 4               Fli1(ETS)/CD8-FLI-ChIP-Seq(GSE20898)/Homer   NRYTTCCGGH   1e-10
+# 5               ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer   ACAGGAAGTG   1e-09
+# 6             Atf3(bZIP)/GBM-ATF3-ChIP-Seq(GSE33912)/Homer DATGASTCATHN   1e-08
+#   Log P-value q-value (Benjamini) # of Target Sequences with Motif(of 92)
+# 1      -32.32                   0                                      13
+# 2      -30.38                   0                                      32
+# 3      -25.14                   0                                      27
+# 4      -24.95                   0                                      31
+# 5      -22.01                   0                                      34
+# 6      -18.71                   0                                      19
+#   % of Target Sequences with Motif
+# 1                           14.13%
+# 2                           34.78%
+# 3                           29.35%
+# 4                           33.70%
+# 5                           36.96%
+# 6                           20.65%
+#   # of Background Sequences with Motif(of 46561)
+# 1                                          265.4
+# 2                                         3510.4
+# 3                                         2981.4
+# 4                                         4027.2
+# 5                                         5420.1
+# 6                                         1952.6
+#   % of Background Sequences with Motif
+# 1                                0.57%
+# 2                                7.51%
+# 3                                6.38%
+# 4                                8.62%
+# 5                               11.60%
+# 6                                4.18%
+```
+
+To perform motif discovery on `Up_Up` using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
+
+```{r debpeak_atac_mdmemechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
+
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+debatac.up.up.memechip <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    inte.res = debatac.df, # the integration result
+    motif.key = "Up_Up", # the category in Type column to perform motif enrichment
+    peak.mode = "diff", # the source of peak.res when performing integration, consensus means the peak.res is peak differential analysis results (not annotation results)
+    method = "MEMEChIP", show.html = FALSE,
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac_MD_MEMEChIP"
+  )
+debatac.up.up.memechip
+#   MOTIF_INDEX MOTIF_SOURCE MOTIF_ID ALT_ID CONSENSUS WIDTH SITES E-VALUE
+# 1           1         MEME GGAWGTGG MEME-1  GGAWGTGG     8    36  0.0091
+#   E-VALUE_SOURCE
+# 1           MEME
+#                                              MOST_SIMILAR_MOTIF_SOURCE
+# 1 ./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+#     MOST_SIMILAR_MOTIF                                                    URL
+# 1 ETS1_MOUSE.H11MO.0.A http://hocomoco.autosome.ru/motif/ETS1_MOUSE.H11MO.0.A
 ```
 
 <hr />
 
-## Session info
+## Map peaks to motifs
 
-```{r session}
-sessionInfo()
-```
+With identified motifs, `DEbPeak` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
+
+<div class="alert alert-success" role="alert">
+The usage is the same as in [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html#map-peaks-to-motifs-1), please refer to [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html#map-peaks-to-motifs-1).
+</div>
 
 <hr />
-
-

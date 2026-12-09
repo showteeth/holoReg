@@ -8,9 +8,11 @@ PreparePeakMatrix(
   pm.obj,
   org.anno.list,
   meta.data = NULL,
-  fmu = NULL,
+  group.key = NULL,
   up.dist = 3000,
   down.dist = 3000,
+  peak.seqstyle = NULL,
+  txdb.seqstyle = NULL,
   ...
 )
 }
@@ -21,11 +23,15 @@ PreparePeakMatrix(
 
 \item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).}
 
-\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
+\item{group.key}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
 
 \item{up.dist}{The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.}
 
 \item{down.dist}{The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.}
+
+\item{peak.seqstyle}{The chromosome seqlevels style of \code{rownames(pm.obj)}. Default: NULL (automatic identification).}
+
+\item{txdb.seqstyle}{The chromosome seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).}
 
 \item{...}{Parameters for \code{\link{annotatePeak}}. Used for peak annotation.}
 }
@@ -34,4 +40,30 @@ DESeqDataSet.
 }
 \description{
 Annotate the Peaks in Peak Count Matrix and Load to DESeq2.
+}
+\examples{
+library(DEbPeak)
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+# process the metadata
+GSE149836.meta.used <- GSE149836.meta[, c("geo_accession", "description")]
+GSE149836.meta.used$sample <- gsub(pattern = "(.*?),.*", replacement = "\\\\1", x = GSE149836.meta.used$description)
+rownames(GSE149836.meta.used) <- gsub(pattern = ".*, (.*)", replacement = "\\\\1", x = GSE149836.meta.used$description)
+GSE149836.meta.used$condition <- c(rep("KO", 4), rep("WT", 2))
+# parse to DESeqDataSet
+GSE149836.dds <- ParseGEOPeak(
+  acce = "GSE149836", timeout = 3600,
+  data.type = "count", # specific the data type
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  supp.idx = 2, # specify the index of used supplementary file
+  meta.data = GSE149836.meta.used, # provide the above metadata
+  group.key = "condition" # the group key
+)
+# annotate peak count matrix
+GSE149836.dds.final <-
+  PreparePeakMatrix(
+    pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+    up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+  )
 }

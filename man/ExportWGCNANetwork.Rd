@@ -14,7 +14,7 @@ ExportWGCNANetwork(
 )
 }
 \arguments{
-\item{wgcna.res}{List contains WGCNA results. Can be obtained through \code{RunWGCNA}.}
+\item{wgcna.res}{WGCNA results. Can be obtained through \code{RunWGCNA}.}
 
 \item{module.vec}{Vector contains modules to export. Default: NULL (all modules).}
 
@@ -32,4 +32,25 @@ List contains TOM matrix and data for Cytoscape/igraph.
 }
 \description{
 Export WGCNA Network to Cytoscape.
+}
+\examples{
+# library(DEbPeak)
+# # export to Cytoscape
+# cyto.res =
+#   ExportWGCNANetwork(wgcna.res = wgcna.res,
+#                      module.vec = NULL, # NULL means all modules
+#                      mode = "separate", # export files for each module
+#                      out.to = "cytoscape",
+#                      out.folder = "/path/to/CRM_2024/Export",
+#                      threshold = 0.02 # threshold for including edges in the output
+#   )
+# # export to igraph
+# library(igraph)
+# igraph.res =
+#   ExportWGCNANetwork(wgcna.res = wgcna.res,
+#                      module.vec = NULL, # NULL means all modules
+#                      mode = "separate", # export files for each module
+#                      out.to = "igraph",
+#                      threshold = 0.02 # threshold for including edges in the output
+#   )
 }

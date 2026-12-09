@@ -1,5 +1,5 @@
 ---
-title: "IdentifyRegulator"
+title: "Infer TFs (RNA-seq or ATAC-seq) and TFs-CREs Network (ATAC-seq)"
 output: html_document
 ---
 
@@ -8,145 +8,759 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, `DEbPeak` provide three methods to identify TFs from gene expression data:
 
-* [BART](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false): only supports human and mouse gene symbols.
-* [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523): only supports human and mouse gene symbols.
-* [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988): only supports mouse.
+Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). [RNA sequencing (RNA-seq) is an indispensable tool for transcriptome-wide analysis of differential gene expression](https://www.nature.com/articles/s41576-019-0150-2). The identified differentially expressed genes (DEGs) from RNA-seq are directly or indirectly regulated by TFs. [Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33). Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify *cis*-regulatory regions (CREs, e.g. promoters and enhancers) and TFs involved.
 
-While [ARACNe-AP](https://academic.oup.com/bioinformatics/article/32/14/2233/1743418?login=true) (another widely used tool) reguires hundreds of samples, it is not included in `DEbPeak`.
+To identify TFs involved, `DEbPeak` provides various methods adapted to different omics data:
+
+* **RNA-seq**:
+  * For **Human/Mouse** (many publicly available ChIP-seq datasets), `InferRegulator` utilizes [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) (*only supports Human/Mouse gene symbols*), [BART2](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false) (*only supports Human/Mouse gene symbols*), [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) (*only supports Mouse*) to perform TF enrichment analysis. 
+  * For **species with known motifs**, `MD4RNA` extracts the promoters and performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html).
+* **ATAC-seq**: 
+  * `RunchromVAR` utilizes [chromVAR](https://www.nature.com/articles/nmeth.4401) to compute motif deviations and variability across samples, and identify condition-specific motifs.
+  * `MotifDiscovery` performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html).
 
 <hr />
 
-## Example data
+## Prepare data
 
 The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
 
 * **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
+* **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
 
-There are also **ATAC-seq datasets** available, users can compare the results obatined from these methods with ATAC-seq data.
+Except for `RunchromVAR`, all other methods require differential analysis.
 
-<hr />
+### Load count matrix
 
-## Load packages
+For RNA-seq data ([GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)):
 
-```{r motif_load_example}
+```{r debatac_loadrna, eval=FALSE}
 # library
-suppressWarnings(suppressMessages(library(tidyverse)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
+library(DEbPeak)
+
+# load the count matrix to DESeqDataSet
+GSE149838.dds <- ParseGEORNA(
+  acce = "GSE149838",
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1
+)
+GSE149838.dds
+# class: DESeqDataSet
+# dim: 14597 8
+# metadata(1): version
+# assays(1): counts
+# rownames(14597): Gnai3 Cdc45 ... Gm31763 Gm7172
+# rowData names(0):
+# colnames(8): Fli1_290.1_S4 Fli1_290.2_S5 ... Rosa26.2_S2 Rosa26.3_S3
+# colData names(1): condition
+
+# current coldata, the condition is same as sample name
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#                   condition
+#                    <factor>
+# Fli1_290.1_S4 Fli1_290.1_S4
+# Fli1_290.2_S5 Fli1_290.2_S5
+# Fli1_360.1_S6 Fli1_360.1_S6
+# Fli1_360.2_S7 Fli1_360.2_S7
+# Fli1_360.4_S9 Fli1_360.4_S9
+# Rosa26.1_S1   Rosa26.1_S1
+# Rosa26.2_S2   Rosa26.2_S2
+# Rosa26.3_S3   Rosa26.3_S3
+
+# check the metadata to get correct condition
+# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+GSE149838.meta <- ExtractGEOMeta(acce = "GSE149838", timeout = 3600)
+GSE149838.meta[, 1:5]
+#   Platform               title geo_accession source_name_ch1 description
+# 1 GPL21626 RNA-seq_Fli1KO_rep1    GSM4514055     CD8 T cells  Fli1_290-1
+# 2 GPL21626 RNA-seq_Fli1KO_rep2    GSM4514056     CD8 T cells  Fli1_290-2
+# 3 GPL21626 RNA-seq_Fli1KO_rep3    GSM4514057     CD8 T cells  Fli1_360-1
+# 4 GPL21626 RNA-seq_Fli1KO_rep4    GSM4514058     CD8 T cells  Fli1_360-2
+# 5 GPL21626 RNA-seq_Fli1KO_rep5    GSM4514059     CD8 T cells  Fli1_360-4
+# 6 GPL21626     RNA-seq_WT_rep1    GSM4514060     CD8 T cells    Rosa26-1
+# 7 GPL21626     RNA-seq_WT_rep2    GSM4514061     CD8 T cells    Rosa26-2
+# 8 GPL21626     RNA-seq_WT_rep3    GSM4514062     CD8 T cells    Rosa26-3
+
+# change the condition, !!! important should be factor
+GSE149838.dds@colData$condition <- factor(c(rep("KO", 5), rep("WT", 3)))
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#               condition
+#                <factor>
+# Fli1_290.1_S4        KO
+# Fli1_290.2_S5        KO
+# Fli1_360.1_S6        KO
+# Fli1_360.2_S7        KO
+# Fli1_360.4_S9        KO
+# Rosa26.1_S1          WT
+# Rosa26.2_S2          WT
+# Rosa26.3_S3          WT
 ```
+
+For ATAC-seq ([GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)):
+
+```{r debatac_loadatac, eval=FALSE}
+GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+# process the metadata
+GSE149836.meta.used <- GSE149836.meta[, c("geo_accession", "description")]
+GSE149836.meta.used$sample <- gsub(pattern = "(.*?),.*", replacement = "\\1", x = GSE149836.meta.used$description)
+# important !!! the rownames should match the colnames of count matrix (dds)
+rownames(GSE149836.meta.used) <- gsub(pattern = ".*, (.*)", replacement = "\\1", x = GSE149836.meta.used$description)
+GSE149836.meta.used$condition <- c(rep("KO", 4), rep("WT", 2))
+
+# load the count matrix to DESeqDataSet
+GSE149836.dds <- ParseGEOPeak(
+  acce = "GSE149836", timeout = 3600,
+  data.type = "count", # specific the data type
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  supp.idx = 2, # specify the index of used supplementary file
+  meta.data = GSE149836.meta.used, # provide the above metadata
+  group.key = "condition" # the group key
+)
+GSE149836.dds
+# class: DESeqDataSet
+# dim: 102017 6
+# metadata(1): version
+# assays(1): counts
+# rownames(102017): chr1:3131803-3131948 chr1:3210046-3210121 ... chrY:90828852-90829207
+#   chrY:90833753-90833890
+# rowData names(0):
+# colnames(6): 290_1_S4 290_2_S5 ... R_1_S2 R_2_S3
+# colData names(4): geo_accession description sample condition
+
+# annotate the peak count matrix
+GSE149836.dds.final <- PreparePeakMatrix(
+  pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+  up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+)
+rownames(GSE149836.dds.final)[1:5]
+# [1] "chr1:3131803-3131948|497097|DI" "chr1:3210046-3210121|497097|I"  "chr1:3265577-3265648|497097|I"
+# [4] "chr1:3345206-3345286|497097|I"  "chr1:3505380-3505504|497097|I"
+```
+
+<div class="alert alert-success" role="alert">
+The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/DEbPeak/articles/LoadData.html).
+</div>
 
 <hr />
 
-## Differential expression analysis
-`DEbPeak` has prepared the differential expression analysis results:
-```{r debatac_rna_deg_infer}
-rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
-rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
+### Differential analysis
+
+```{r debatac_de, eval=FALSE}
+# RNA-seq
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# set the timeout
+options(timeout = 3600)
+# quality control, principal component analysis, differential analysis, functional enrichment analysis
+GSE149838.res <- ConductDESeq2(
+  daobj = GSE149838.dds, org.anno.list = mmu.anno.list, gene.type = "SYMBOL", # the gene ID type of count matrix in count.file
+  group.key = "condition", ref.group = "WT", outlier.detection = TRUE, # remove outlier
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.5
+)
+saveRDS(GSE149838.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838.res.rds")
+
+# ATAC-seq
+GSE149836.dds.final <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds")
+GSE149836.res <- ConductDESeq2(
+  daobj = GSE149836.dds.final, org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
+  data.type = "ATAC", peak.anno.key = "All", outlier.detection = FALSE, min.count = 10,
+  group.key = "condition", ref.group = "WT",
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836",
+  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0.25
+)
+saveRDS(GSE149836.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.res.rds")
 ```
+
+<div class="alert alert-success" role="alert">
+The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html) and [Differential Accessibility/Binding Analysis for Peak-related Data](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysisPeak.html).
+</div>
 
 <hr />
 
-## Prepare gene sets
+### Prepare inputs
 
-[BART](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false) and [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) require differentially expressed genes as input, [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) requires differentially expressed genes and non-differentially expressed genes (as background genes) as inputs.
+[BART2](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false) and [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) require differentially expressed genes as input, [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) requires differentially expressed genes and non-differentially expressed genes (as background genes) as inputs.
 
-```{r debatac_rna_deg_infer_prepare}
+```{r debatac_inputs, eval=FALSE}
+# library
+library(tidyverse)
 # up-regulated genes
-rna.up.sig.df <- rna.diff %>%
-  dplyr::filter(padj < 0.05 & log2FoldChange > 0)
-# non-differentially expressed genes
-rna.contorl.df <- rna.diff %>%
+GSE149838.upsig.df <- GSE149838.res$DA$UpSig
+# non-DEGs (used in TFEA.ChIP)
+GSE149838.contorl.df <- GSE149838.res$DA$AllResults %>%
   dplyr::filter(padj > 0.5 & abs(log2FoldChange) < 0.25)
-```
-
-While [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) only support human genes, we need to convert the mouse genes to their human orthologs.
-
-```{r debatac_rna_deg_infer_convert, eval=FALSE}
-# convert mouse gene symbol to human entrez id
-Mouse2HumanEntrez <- function(x) {
-  require("biomaRt")
-  human <- biomaRt::useMart("ensembl", dataset = "hsapiens_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  mouse <- biomaRt::useMart("ensembl", dataset = "mmusculus_gene_ensembl", host = "https://dec2021.archive.ensembl.org/")
-  m2h <- biomaRt::getLDS(
-    attributes = c("mgi_symbol"), filters = "mgi_symbol", values = x,
-    mart = mouse, attributesL = c("entrezgene_id"), martL = human, uniqueRows = T
-  )
-  m2h.ids <- unique(m2h[, 2])
-  return(m2h.ids)
-}
-# convert mouse gene symbol to human entrez id
-rna.upsig.ids <- Mouse2HumanEntrez(x = rownames(rna.up.sig.df))
-write.table(
-  x = rna.upsig.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt",
-  quote = F, row.names = F, col.names = F
-)
-rna.contorl.ids <- Mouse2HumanEntrez(x = rownames(rna.contorl.df))
-write.table(
-  x = rna.contorl.ids, file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt",
-  quote = F, row.names = F, col.names = F
-)
-```
-
-The above codes are slow, we will load pre-run results:
-```{r debatac_rna_deg_infer_convert_load}
-rna.upsig.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt")
-rna.upsig.ids <- rna.upsig.ids.df$V1
-rna.contorl.ids.df <- read.table("/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt")
-rna.contorl.ids <- rna.contorl.ids.df$V1
+# convert mouse gene symbol to human entrez id (used in TFEA.ChIP)
+mouse2human.all <- data.table::fread("https://raw.githubusercontent.com/AllenInstitute/GeneOrthology/refs/heads/main/csv/mouse_human_marmoset_macaque_orthologs_20231113.csv")
+GSE149838.upsig.ids <- mouse2human.all %>%
+  dplyr::filter(mouse_Symbol %in% GSE149838.upsig.df$Gene) %>%
+  dplyr::pull(human_geneid)
+GSE149838.contorl.ids <- mouse2human.all %>%
+  dplyr::filter(mouse_Symbol %in% rownames(GSE149838.contorl.df)) %>%
+  dplyr::pull(human_geneid)
 ```
 
 <hr />
 
-## Identify TFs with ChEA3
+## RNA-seq
 
-```{r debatac_rna_deg_infer_chea3}
-chea3.res <- InferRegulator(genes = rownames(rna.up.sig.df), method = "ChEA3", species = "Mouse")
-head(chea3.res)
+To identify TFs involved in RNA-seq, `DEbPeak` provides `InferRegulator` to perform TF enrichment analysis for Human/Mouse and `MD4RNA` to perform motif enrichment analysis for species with known motifs.
+
+### TF enrichment analysis (Human/Mouse)
+
+With a large number of public ChIP-seq datasets, `InferRegulator` provides three methods to perform TF enrichment analysis:
+
+* [BART2](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false)
+* [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523)
+* [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988)
+
+#### ChEA3
+
+```{r debatac_rna_infer_chea3, eval=FALSE}
+chea3.res <- InferRegulator(genes = GSE149838.upsig.df$Gene, org.anno.list = mmu.anno.list, method = "ChEA3")
+head(chea3.res[, 1:4])
+#   Query Name Rank     TF Score
+# 1    DEbPeak    1  CENPA   7.0
+# 2    DEbPeak    2 ZNF367 12.67
+# 3    DEbPeak    3  FOXM1  20.0
+# 4    DEbPeak    4   E2F7  25.4
+# 5    DEbPeak    5  ZBED6  26.0
+# 6    DEbPeak    6 ZNF888  35.0
 ```
 
 Visualize the results:
-```{r debatac_rna_deg_infer_chea3_viz, fig.height = 7, fig.width = 8, fig.align = "center", warning=FALSE}
-VizRegulator(infer.res = chea3.res, method = "ChEA3", label.gene = c("RUNX1", "RUNX2", "RUNX3"))
+```{r debatac_rna_infer_chea3_viz, fig.height = 5, fig.width = 6, fig.align = "center", warning=FALSE}
+RegulatorPlot(infer.res = chea3.res, method = "ChEA3", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
 ```
 
 <hr />
 
-## Identify TFs with BART2
+#### BART2
 
-```{r debatac_rna_deg_infer_bart2}
+<div class="alert alert-success" role="alert">
+[BART2](https://github.com/zanglab/bart2) requires **Human or Mouse Data Library**. **You should download the data and update the configure file**. 
+</div>
+
+Installation and configuration:
+```{bash debatac_bart2_install, eval=FALSE}
+# install
+git clone https://github.com/zanglab/bart2.git
+cd bart2
+pip install .
+
+# Human and Mouse libraries
+wget https://virginia.box.com/shared/static/2kqczz9gixetcr9p4bl650uyrio5zd33.gz -O hg38_library.tar.gz
+tar zxf hg38_library.tar.gz
+wget https://virginia.box.com/shared/static/bxdggnhp4bjz2l5h2zjlisnzp0ac7axf.gz -O mm10_library.tar.gz
+tar zxf mm10_library.tar.gz
+
+# modify the configure file
+cat bart.conf 
+# [path]
+# hg38_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded hg38_library.tar.gz
+# mm10_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded mm10_library.tar.gz
+```
+
+Usage:
+```{r debatac_rna_infer_bart2, eval=FALSE}
 bart2.res <- InferRegulator(
-  genes = rownames(rna.up.sig.df), method = "BART2",
-  species = "Mouse", bart2.path = "~/anaconda3/envs/bart2/bin/bart2"
+  genes = GSE149838.upsig.df$Gene, org.anno.list = mmu.anno.list, method = "BART2",
+  bart2.path = "~/anaconda3/bin/bart2"
 )
 head(bart2.res)
+#      TF statistic    pvalue zscore max_auc re_rank irwin_hall_pvalue Rank
+# 1  RAG1     4.972 3.321e-07  1.270   0.934   0.033         0.0001575    1
+# 2 STAT2     4.133 1.787e-05  1.475   0.915   0.034         0.0001841    2
+# 3 KMT2D     5.266 6.967e-08  1.095   0.935   0.044         0.0003783    3
+# 4  RAG2     4.734 1.102e-06  1.344   0.905   0.047         0.0004765    4
+# 5  MEN1     3.664 1.241e-04  1.500   0.904   0.048         0.0004944    5
+# 6 SIN3A     4.104 2.027e-05  1.053   0.924   0.057         0.0008439    6
 ```
 
 Visualize the results:
-```{r debatac_rna_deg_infer_bart2_viz, fig.height = 7, fig.width = 8, fig.align = "center", warning=FALSE}
-VizRegulator(infer.res = bart2.res, method = "BART2", label.gene = c("RUNX1", "RUNX2", "RUNX3"))
+```{r debatac_rna_infer_bart2_viz, fig.height = 5, fig.width = 6, fig.align = "center", warning=FALSE}
+RegulatorPlot(infer.res = bart2.res, method = "BART2", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
 ```
 
 <hr />
 
-## Identify TFs with TFEA.ChIP
+#### TFEA.ChIP
 
-```{r debatac_rna_deg_infer_tfea}
-tfea.res <- InferRegulator(genes = rna.upsig.ids, control.genes = rna.contorl.ids, method = "TFEA.ChIP")
+```{r debatac_rna_infer_tfea, eval=FALSE}
+tfea.res <- InferRegulator(
+  genes = GSE149838.upsig.ids, control.genes = GSE149838.contorl.ids,
+  method = "TFEA.ChIP"
+)
 head(tfea.res)
+#            TF      ES arg.ES pVal numberOfChIPs
+# MEF2C   MEF2C 0.98206     20 0.08             1
+# PRDM1   PRDM1 0.95845     45 0.09             1
+# ATF2     ATF2 0.95225      9 0.05             2
+# MEIS2   MEIS2 0.94806     56 0.12             1
+# NFATC1 NFATC1 0.94712     57 0.13             1
+# MAFG     MAFG 0.94429     60 0.17             1
 ```
 
 Visualize the results:
-```{r debatac_rna_deg_infer_tfea_viz, fig.height = 7, fig.width = 8, fig.align = "center", warning=FALSE}
-VizRegulator(infer.res = tfea.res, method = "TFEA.ChIP", label.gene = c("RUNX1", "RUNX2", "RUNX3"))
+```{r debatac_rna_infer_tfea_viz, fig.height = 5, fig.width = 6, fig.align = "center", warning=FALSE}
+RegulatorPlot(infer.res = tfea.res, method = "TFEA.ChIP", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
 ```
 
 <hr />
 
-## Session info
+### Motif enrichment analysis
 
-```{r session}
-sessionInfo()
+**For species where TF enrichment analysis is not applicable (lack of sufficient ChIP-seq datasets)**, `MD4RNA` performs motif enrichment analysis as follows:
+
+* extracts the promoters of differentially expressed genes.
+* performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html).
+
+<div class="alert alert-success" role="alert">
+To extract promoters, the provided genes should match the gene ID type of `org.anno.list$TxDb`.
+</div>
+
+Motif discovery using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+
+```{r debatac_rna_mdhomer, eval=FALSE}
+# check the gene ID type: Entrez Gene ID
+mmu.anno.list$TxDb
+# TxDb object:
+# # Db type: TxDb
+# # Supporting package: GenomicFeatures
+# # Data source: UCSC
+# # Genome: mm10
+# # Organism: Mus musculus
+# # Taxonomy ID: 10090
+# # UCSC Table: knownGene
+# # UCSC Track: GENCODE VM23
+# # Resource URL: http://genome.ucsc.edu/
+# # Type of Gene ID: Entrez Gene ID
+# # Full dataset: yes
+# # miRBase build ID: NA
+# # transcript_nrow: 142446
+# # exon_nrow: 447558
+# # cds_nrow: 243727
+# # Db created by: GenomicFeatures package from Bioconductor
+# # Creation time: 2019-10-21 20:52:26 +0000 (Mon, 21 Oct 2019)
+# # GenomicFeatures version at creation time: 1.37.4
+# # RSQLite version at creation time: 2.1.2
+# # DBSCHEMAVERSION: 1.2
+
+# use Entrez Gene ID as input
+GSE149838.upsig.homer <-
+  MD4RNA(
+    genes = GSE149838.upsig.df$ENTREZID, org.anno.list = mmu.anno.list,
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    method = "HOMER", up.dist = 3000, down.dist = 3000, # used to extract promoters
+    method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838_MD4RNA_HOMER"
+  )
+# known motif enrichment results
+head(GSE149838.upsig.homer)
+#                                       Motif Name       Consensus P-value
+# 1                         Sp1(Zf)/Promoter/Homer    GGCCCCGCCCCC  1e-114
+# 2  Sp5(Zf)/mES-Sp5.Flag-ChIP-Seq(GSE72989)/Homer    RGKGGGCGGAGC  1e-106
+# 3  KLF1(Zf)/HUDEP2-KLF1-CutnRun(GSE136251)/Homer    VDGGGYGGGGCY   1e-94
+# 4     KLF3(Zf)/MEF-Klf3-ChIP-Seq(GSE44748)/Homer NRGCCCCRCCCHBNN   1e-94
+# 5 Sp2(Zf)/HEK293-Sp2.eGFP-ChIP-Seq(Encode)/Homer    YGGCCCCGCCCC   1e-89
+# 6   Elk4(ETS)/Hela-Elk4-ChIP-Seq(GSE31477)/Homer      NRYTTCCGGY   1e-75
+#   Log P-value q-value (Benjamini) # of Target Sequences with Motif(of 5485)
+# 1      -264.2                   0                                       831
+# 2      -245.6                   0                                      1458
+# 3      -217.3                   0                                      1228
+# 4      -217.3                   0                                       823
+# 5      -205.7                   0                                      1729
+# 6      -173.1                   0                                       749
+#   % of Target Sequences with Motif
+# 1                           15.15%
+# 2                           26.59%
+# 3                           22.39%
+# 4                           15.01%
+# 5                           31.53%
+# 6                           13.66%
+#   # of Background Sequences with Motif(of 39003)
+# 1                                         2492.3
+# 2                                         5874.4
+# 3                                         4813.2
+# 4                                         2699.9
+# 5                                         7810.8
+# 6                                         2596.0
+#   % of Background Sequences with Motif
+# 1                                6.39%
+# 2                               15.05%
+# 3                               12.33%
+# 4                                6.92%
+# 5                               20.02%
+# 6                                6.65%
+```
+
+To identify TFs using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
+
+```{r debatac_rna_mdmemechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
+
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+GSE149838.upsig.memechip <-
+  MD4RNA(
+    genes = GSE149838.upsig.df$ENTREZID, org.anno.list = mmu.anno.list,
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    method = "MEMEChIP", show.html = FALSE, up.dist = 3000, down.dist = 3000, # used to extract promoters
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838_MD4RNA_MEMEChIP"
+  )
+head(GSE149838.upsig.memechip)
+#   MOTIF_INDEX
+# 1           1
+# 2           2
+# 3           3
+# 4           4
+# 5           5
+# 6           6
+#                                                                                                                MOTIF_SOURCE
+# 1                          /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/uniprobe_mouse.meme
+# 2                                                                                                                    STREME
+# 3                                                                                                                      MEME
+# 4 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+# 5                                                                                                                      MEME
+# 6                                                                                                                      MEME
+#               MOTIF_ID           ALT_ID       CONSENSUS WIDTH SITES  E-VALUE
+# 1            UP00065_2 Zfp161_secondary  GYCGCGCARNGCRN    14  5377 5.2e-764
+# 2     6-CGCCGCCGCCGCCG         STREME-6  CGCCGCCGCCGCCG    14   215 3.6e-762
+# 3      CSCSSCCGCSSCGCS           MEME-2 CSCSSCCGCSSCGCS    15  1393 4.3e-761
+# 4 MBD2_MOUSE.H11MO.0.B                      SSGKCCGGMGR    11  4596 9.2e-727
+# 5             GGGCGGGS           MEME-5        GGGCGGGS     8   180 6.3e-707
+# 6      KGCTSCSGGGCYCSG           MEME-8 KGCTSCSGGGCYCSG    15   127 1.4e-689
+#   E-VALUE_SOURCE
+# 1       CENTRIMO
+# 2         STREME
+# 3           MEME
+# 4       CENTRIMO
+# 5           MEME
+# 6           MEME
+#                                                                                                   MOST_SIMILAR_MOTIF_SOURCE
+# 1
+# 2 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+# 3 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+# 4
+# 5 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+# 6 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme
+#     MOST_SIMILAR_MOTIF
+# 1
+# 2 EGR1_MOUSE.H11MO.0.A
+# 3  SP2_MOUSE.H11MO.0.B
+# 4
+# 5  SP1_MOUSE.H11MO.1.A
+# 6  ZFX_MOUSE.H11MO.0.B
+#                                                              URL
+# 1 http://thebrain.bwh.harvard.edu/uniprobe/details2.php?id=00065
+# 2         http://hocomoco.autosome.ru/motif/EGR1_MOUSE.H11MO.0.A
+# 3          http://hocomoco.autosome.ru/motif/SP2_MOUSE.H11MO.0.B
+# 4         http://hocomoco.autosome.ru/motif/MBD2_MOUSE.H11MO.0.B
+# 5          http://hocomoco.autosome.ru/motif/SP1_MOUSE.H11MO.1.A
+# 6          http://hocomoco.autosome.ru/motif/ZFX_MOUSE.H11MO.0.B
+```
+
+<hr />
+
+## ATAC-seq
+
+To identify TFs involved in ATAC-seq, `DEbPeak` provides `RunchromVAR` to identify condition-specific motifs and `MotifDiscovery` to perform motif enrichment analysis. **Both methods are applicable to species with known motifs.**
+
+With identified motifs, `DEbPeak` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
+
+### chromVAR
+
+[chromVAR](https://greenleaflab.github.io/chromVAR/articles/Introduction.html) requires motifs. Currently, `DEbPeak` provides `PrepareMotif` to access motifs stored in  [JASPAR](https://jaspar.elixir.no/) and [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs).
+
+* [JASPAR](https://jaspar.elixir.no/) contains total 2,633 and 1,231 non-redundant motifs from seven taxonomic groups: vertebrates, insects, fungi, plants, nematodes, urochordates, and diatoms.
+* [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs) contains curated/filtered collection of human/mouse motifs from [cisBP database](http://cisbp.ccbr.utoronto.ca/), motifs from [HOMER](http://homer.ucsd.edu/homer/custom.motifs), and motifs from [ENCODE](http://compbio.mit.edu/encode-motifs/).
+
+Prepare motifs:
+
+```{r debatac_atac_preparemotif, eval=FALSE}
+# Homer motifs
+motif <- PrepareMotif(source = "chromVARmotifs", set.name = "homer_pwms")
+motif
+# PWMatrixList of length 332
+# names(332): AP-1(bZIP)/ThioMac-PU.1-ChIP-Seq(GSE21512)/Homer ...
+
+# all motifs from JASPAR2020 R package
+JASPAR.all <- PrepareMotif(source = "JASPAR", JASPAR.db = JASPAR2020::JASPAR2020)
+JASPAR.all
+# PFMatrixList of length 1082
+# names(1082): MA0004.1_Arnt MA0006.1_Ahr::Arnt ... MA1098.1_ARALYDRAFT_484486
+
+# mouse motifs from JASPAR2020 R package
+JASPAR.mouse <- PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", species = "Mus musculus") # species = 9606
+JASPAR.mouse
+# PFMatrixList of length 128
+# names(128): MA0004.1_Arnt MA0006.1_Ahr::Arnt ... MA0912.1_Hoxd3 MA0913.1_Hoxd9
+
+# specific motif from JASPAR2020 R package
+JASPAR.one <- PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020", motif.id = "MA0373.1")
+JASPAR.one
+# PFMatrixList of length 1
+# names(1): MA0373.1
+```
+
+Run `chromVAR`:
+
+```{r debatac_atac_chromvar, eval=FALSE}
+GSE149836.chromvar.res <-
+  RunchromVAR(
+    daobj = GSE149836.dds.final, org.anno.list = mmu.anno.list, motif = motif,
+    group.key = "condition", ref.group = "WT"
+  )
+head(GSE149836.chromvar.res$UpSigResults)
+#                                                                        name
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  ETS:RUNX(ETS,Runt)
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                     ETS1(ETS)
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                  Etv2(ETS)
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                          ERG(ETS)
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   Ets1-distal(ETS)
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                  GABPA(ETS)
+#                                                           meanDeviationZScore_WT
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer               -21.26076
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                         -17.99026
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                      -15.13019
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                             -13.14190
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer              -12.43327
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                       -12.40701
+#                                                           meanDeviationZScore_KO
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer               11.584388
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                         10.332161
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                       8.162553
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                              6.711514
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer               6.789971
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                        6.100973
+#                                                           meanDeviationZScoreDiff
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer                 32.84515
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                           28.32242
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                        23.29274
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                               19.85341
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer                19.22324
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                         18.50799
+#                                                           meanDeviation_WT
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer       -0.03153581
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                 -0.02303889
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)              -0.01980747
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                     -0.01674313
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer      -0.02075708
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer               -0.01875679
+#                                                           meanDeviation_KO
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer       0.012311068
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                 0.009018993
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)              0.007798513
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                     0.006638784
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer      0.008196339
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer               0.007452285
+#                                                           meanDeviationDiff
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer         0.04384687
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                   0.03205788
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                0.02760598
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                       0.02338191
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer        0.02895342
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                 0.02620907
+#                                                                 pvalue
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  8.960564e-05
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer            4.832415e-06
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)         8.902864e-07
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                1.083922e-06
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer 6.894728e-03
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer          2.130233e-06
+#                                                                   padj
+# ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  0.0029749071
+# ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer            0.0004010905
+# Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)         0.0001799311
+# ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                0.0001799311
+# Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer 0.0296267095
+# GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer          0.0002357457
+```
+
+Visualize the results:
+```{r debatac_atac_chromvar_viz, fig.height = 5, fig.width = 6, fig.align = "center", warning=FALSE}
+RegulatorPlot(
+  infer.res = GSE149836.chromvar.res, method = "chromVAR", reg = "Up",
+  label.tf = c("ETS:RUNX(ETS,Runt)", "ETS1(ETS)", "RUNX1(Runt)")
+)
+```
+
+<hr />
+
+### Motif enrichment analysis
+
+With differentially accessible regions (differential peaks), `MotifDiscovery`
+performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html):
+
+Motif discovery using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+```{r debatac_atac_mdhomer, eval=FALSE}
+GSE149836.upsig.homer <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    diff.list = GSE149836.res$DA$da.list, motif.key = "Up_regulated",
+    method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER"
+  )
+head(GSE149836.upsig.homer)
+#                                                  Motif Name    Consensus
+# 1            ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer   ACAGGAAGTG
+# 2  ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer RCAGGATGTGGT
+# 3                Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer NNAYTTCCTGHN
+# 4                Fli1(ETS)/CD8-FLI-ChIP-Seq(GSE20898)/Homer   NRYTTCCGGH
+# 5 Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   MACAGGAAGT
+# 6               ETV4(ETS)/HepG2-ETV4-ChIP-Seq(ENCODE)/Homer   ACCGGAAGTG
+#   P-value Log P-value q-value (Benjamini)
+# 1  1e-630     -1452.0                   0
+# 2  1e-599     -1380.0                   0
+# 3  1e-492     -1135.0                   0
+# 4  1e-469     -1082.0                   0
+# 5  1e-424      -977.3                   0
+# 6  1e-406      -935.1                   0
+#   # of Target Sequences with Motif(of 3533) % of Target Sequences with Motif
+# 1                                      1416                           40.08%
+# 2                                       541                           15.31%
+# 3                                      1194                           33.80%
+# 4                                      1267                           35.86%
+# 5                                       697                           19.73%
+# 6                                      1208                           34.19%
+#   # of Background Sequences with Motif(of 44792)
+# 1                                         3377.3
+# 2                                          221.3
+# 3                                         2999.1
+# 4                                         3605.1
+# 5                                          979.7
+# 6                                         3749.4
+#   % of Background Sequences with Motif
+# 1                                7.54%
+# 2                                0.49%
+# 3                                6.69%
+# 4                                8.04%
+# 5                                2.19%
+# 6                                8.37%
+```
+
+To perform motif discovery using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
+
+```{r debatac_atac_mdmemechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
+
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+GSE149836.upsig.memechip <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    diff.list = GSE149836.res$DA$da.list, motif.key = "Up_regulated",
+    method = "MEMEChIP", show.html = FALSE,
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP"
+  )
+GSE149836.upsig.memechip[1:5, c(1:9, 11)]
+#   MOTIF_INDEX MOTIF_SOURCE        MOTIF_ID ALT_ID       CONSENSUS WIDTH SITES
+# 1           1         MEME     CCACWTCCTGY MEME-1     CCACWTCCTGY    11  1253
+# 2           2         MEME     WRACCACARMN MEME-2     WRACCACARMN    11   591
+# 3           3         MEME TTTTTKTTTTKTTTT MEME-5 TTTTTKTTTTKTTTT    15   127
+# 4           4         MEME CAGATGTCAGGCTGC MEME-3 CAGATGTCAGGCTGC    15    34
+# 5           5         MEME CATGTAGGCTGTGCT MEME-4 CATGTAGGCTGTGCT    15    33
+#    E-VALUE E-VALUE_SOURCE    MOST_SIMILAR_MOTIF
+# 1 3.7e-243           MEME  ETS1_MOUSE.H11MO.0.A
+# 2  1.4e-56           MEME RUNX1_MOUSE.H11MO.0.A
+# 3  8.5e-25           MEME FUBP1_MOUSE.H11MO.0.D
+# 4  8.2e-22           MEME TGIF1_MOUSE.H11MO.0.A
+# 5  3.1e-20           MEME
+```
+
+<hr />
+
+### Map peaks to motifs
+
+The above two methods has identified condition-specific motifs. Here, we will map peaks to the identified motifs to infer the TFs-CREs network. 
+
+```{r debatac_mapmotif, eval=FALSE}
+# prepare motifs based on MotifDiscovery and RunchromVAR
+ets.runx.motifs <- PrepareMotif(source = "chromVARmotifs", set.name = "homer_pwms")[c(80, 76, 77, 247, 248)]
+ets.runx.motifs
+# PWMatrixList of length 5
+# names(5): ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer ...
+names(ets.runx.motifs)
+# [1] "ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer"
+# [2] "ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer"
+# [3] "Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer"
+# [4] "RUNX(Runt)/HPC7-Runx1-ChIP-Seq(GSE22178)/Homer"
+# [5] "RUNX1(Runt)/Jurkat-RUNX1-ChIP-Seq(GSE29180)/Homer"
+
+# map peaks to motifs
+ets.runx.peaks <-
+  MapPeak2Motif(
+    motif.list = ets.runx.motifs, # motif list
+    org.anno.list = mmu.anno.list, # annotation list
+    peak.vec = GSE149836.res$DA$da.list$UpSigResults$Peak, # differential peaks
+    pvalue = 5e-06 # p-value threshold for matching motifs
+  )
+head(ets.runx.peaks)
+#                                 name matchChr matchStart  matchEnd matchStrand
+# 1   chr14:20223406-20223538|16529|DI    chr14   20223434  20223445           +
+# 2    chr17:47376841-47377112|64657|P    chr17   47376985  47376996           -
+# 3 chr8:105874405-105874857|234699|5U     chr8  105874557 105874568           +
+# 4 chr7:28560994-28561185|102466795|P     chr7   28561060  28561071           +
+# 5  chr19:16791037-16791264|271564|DI    chr19   16791184  16791195           -
+# 6  chr8:124295863-124295997|108148|P     chr8  124295951 124295962           +
+#   matchScore matchSequence
+# 1   11.61224  GAAGGAAGTGGG
+# 2   11.24430  CCAGGAAGTGGG
+# 3   12.04166  GGAGGATGTGGG
+# 4   12.12002  AGAGGATGTGGC
+# 5   10.93402  CCAGGAAGTGGC
+# 6   12.73022  ACAGGAAGTGGG
+#                                                      motif
+# 1 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+# 2 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+# 3 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+# 4 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+# 5 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+# 6 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer
+```
+
+<div class="alert alert-success" role="alert">
+The higher the value of matchScore, the better the motif matching.
+</div>
+
+Visualize the results:
+
+```{r debatac_mapmotif_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+ets.runx.peaks <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.upsig.motifMatch.rds")
+# modify the motif name
+ets.runx.peaks$motif <- gsub(pattern = "/.*", replacement = "", x = ets.runx.peaks$motif)
+unique(ets.runx.peaks$motif)
+# [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"
+# [4] "RUNX(Runt)"         "RUNX1(Runt)"
+
+# visualize
+GRNPlot(
+  grn.res = ets.runx.peaks,
+  method = "MapMotif",
+  show.labels = unique(ets.runx.peaks$motif)
+)
 ```
 
 <hr />

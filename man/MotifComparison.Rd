@@ -2,7 +2,7 @@
 % Please edit documentation in R/MotifEnrichment.R
 \name{MotifComparison}
 \alias{MotifComparison}
-\title{Compare a Motif Set with another Motif Set.}
+\title{Compare a Motif Set with Another Motif Set.}
 \usage{
 MotifComparison(
   source.motif,
@@ -30,5 +30,14 @@ MotifComparison(
 Dataframe contains motif mapping results.
 }
 \description{
-Compare a Motif Set with another Motif Set.
+Compare a Motif Set with Another Motif Set.
+}
+\examples{
+# library(DEbPeak)
+# compare.df =
+#   MotifComparison(source.motif = "/path/to/combined.meme",
+#                   target.motif = "/path/to/YEASTRACT_20130918.meme",
+#                   tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
+#                   tomtom.paras = "-no-ssc -min-overlap 5 -dist pearson -evalue -thresh 10.0",
+#                   out.folder = "/path/to/output", show.html = FALSE)
 }

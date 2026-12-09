@@ -1,0 +1,218 @@
+---
+title: "Identify targets (RNA-seq or ChIP-seq)"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). **TF knockout or overexpression RNA-seq** can be used to identify genes whose expression is directly or indirectly affected by TF. By further incorporating motif constraints, potential TF targets can be identified. [Chromatin Immunoprecipitation Sequencing (ChIP-Seq) can be used to profile genome-wide protein–DNA interactions](https://www.nature.com/articles/nrg2641), thus, **TF ChIP-seq** is a powerful tools for target identification.
+
+To identify targets, `DEbPeak` provides various methods adapted to the above different omics data:
+
+* **TF KO/OE RNA-seq**: `DEbPeak` provides `MapGene2Motif` to infer possible targets of the TF.
+* **TF ChIP-seq**: `DEbPeak` provides `PeakAnno` to annotate peak with nearest gene and genomic region where the peak is located using [ChIPseeker](https://github.com/YuLab-SMU/ChIPseeker). 
+
+<div class="alert alert-success" role="alert">
+For multi-omics integration to identify targets (e.g. integrate RNA-seq with ChIP-seq (and ATAC-seq)), please refer to [Integrate RNA-seq with ChIP-seq to Identify Targets](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html).
+</div>
+
+<hr />
+
+## Prepare data
+
+The data used here contains RNA-seq and ChIP-seq datasets from [RUNX represses Pmp22 to drive neurofibromagenesis](https://www.science.org/doi/10.1126/sciadv.aau8389): 
+
+* RNA-seq: two genotypes and three samples per genotype, the raw data are stored in [GSE122774](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122774)
+* ChIP-seq: two genotypes and one sample per genotype, the raw data are stored in [GSE122775](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122775)
+
+```{r targets_prepare, eval=FALSE}
+# library
+library(DEbPeak)
+
+# RNA-seq: processed in https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html
+load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
+
+# ChIP-seq: https://showteeth.github.io/DEbPeak/articles/LoadData.html
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.df <- GetConsensusPeak(peak.file = peak.file)
+head(peak.df)
+#     chr     start       end     name score
+# 1 chr13  51519018  51519164  chr13-5  27.6
+# 2 chr13  21326999  21327145  chr13-6  25.2
+# 3  chr5 151112840 151112986   chr5-2  22.3
+# 4 chr11 104361891 104362037 chr11-98  21.8
+# 5 chr11  70198551  70198697 chr11-88  21.3
+# 6  chr6  29326952  29327098   chr6-4  20.8
+
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+```
+
+<hr />
+
+## RNA-seq
+
+For **TF KO/OE RNA-seq**, `MapGene2Motif` infers possible targets of the TF as follows:
+
+* extracts the promoters of given genes (e.g. differentially expressed genes).
+* match the TF motif among the promoters using [motifmatchr](https://github.com/GreenleafLab/motifmatchr).
+
+```{r identifytargets, eval=FALSE}
+# prepare motif
+runx.motif <- PrepareMotif(source = "chromVARmotifs", set.name = "homer_pwms")[c(80, 247, 248)]
+names(runx.motif)
+# [1] "ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer"
+# [2] "RUNX(Runt)/HPC7-Runx1-ChIP-Seq(GSE22178)/Homer"
+# [3] "RUNX1(Runt)/Jurkat-RUNX1-ChIP-Seq(GSE29180)/Homer"
+
+# up-regulated genes validated by qRT-PCR
+up.reg.genes <- c("Mbp", "Pmp22", "Deptor", "Rnf157", "Syt6")
+# up-regulated genes detected by RNA-seq
+up.degs.df <- da.extract$da.df[da.extract$da.df$regulation == "Up_regulated", ]
+unique(up.degs.df$Gene) %>% length()
+# [1] 1717
+intersect(up.degs.df$Gene, up.reg.genes)
+# [1] "Syt6"   "Rnf157" "Mbp"    "Pmp22"  "Deptor"
+
+# identify targets
+runx.up.targets <- MapGene2Motif(up.degs.df$ENTREZID, # the gene ID type should match that of mmu.anno.list$TxDb
+  motif.list = runx.motif, # input motif list
+  org.anno.list = mmu.anno.list, # should contain TxDb
+  up.dist = 20000, down.dist = 20000, # extract TSS upstream/downstream 20000 to match motif
+  pvalue = 5e-07 # p-value threshold
+)
+# gene ID conversion
+runx.up.targets <- IDConversion(df = runx.up.targets, gene.type = "ENTREZID", gene.key = "gene_id", org.anno.list = mmu.anno.list, sort.key = NULL)
+# genes with motif in the specified region
+unique(runx.up.targets$SYMBOL) %>% length()
+# [1] 989
+intersect(runx.up.targets$SYMBOL, up.reg.genes)
+# [1] "Rnf157" "Pmp22"  "Deptor" "Mbp"    "Syt6"
+```
+
+<div class="alert alert-success" role="alert">
+The gene ID type of input genes should match that of `org.anno.list$TxDb`.
+</div>
+
+<hr />
+
+## ChIP-seq
+
+### Identify targets
+
+For TF ChIP-seq, `PeakAnno` annotates peak with nearest gene and genomic region using [ChIPseeker](https://github.com/YuLab-SMU/ChIPseeker).
+
+```{r identifytargets_chip, eval=FALSE}
+# assign peaks to nearest genes and genomic regions
+peak.anno <- PeakAnno(
+  peak.df = peak.df, org.anno.list = mmu.anno.list,
+  up.dist = 20000, down.dist = 20000 # TSS ±20 kb -> promoter
+)
+# gene ID conversion
+peak.anno.df <- IDConversion(df = peak.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
+# targets within TSS +- 20kb
+peak.anno.used <- peak.anno.df %>% dplyr::filter(anno == "Promoter")
+length(unique(peak.anno.used$SYMBOL))
+# [1] 430
+```
+
+Visualize the results in pie plot (**summarize the genomic region where the peak is located**):
+```{r identifytargets_chip_pie,fig.height = 7, fig.width = 7, fig.align = "center", warning=FALSE}
+# load the results
+peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
+peak.anno$plots$pie
+```
+
+Visualize the results in UpSet plot (**nearest genes with peaks located in their different genomic regions**):
+```{r identifytargets_chip_upset,fig.height = 4, fig.width = 7, fig.align = "center", warning=FALSE}
+peak.anno$plots$upset
+```
+
+Visualize the results in bar plot (**distance from the peak to the TSS of the nearest gene**):
+```{r identifytargets_chip_distribution,fig.height = 2, fig.width = 7, fig.align = "center", warning=FALSE}
+peak.anno$plots$distribution
+```
+
+<hr />
+
+### Motif enrichment analysis
+
+For TF ChIP-seq, motif enrichment analysis can be used to identify the binding motif of the TF and possible collaborating factors.
+
+With annotated peaks (`peak.anno`), `MotifDiscovery`
+performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html):
+
+Motif discovery using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+```{r tf_mdhomer, eval=FALSE}
+GSE122775.homer <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    peak.df = peak.anno$df,
+    method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122775_MD_HOMER"
+  )
+head(GSE122775.homer)
+#                                                Motif Name    Consensus P-value Log P-value q-value (Benjamini)
+# 1          RUNX(Runt)/HPC7-Runx1-ChIP-Seq(GSE22178)/Homer   SAAACCACAG  1e-469     -1082.0                   0
+# 2 RUNX-AML(Runt)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   GCTGTGGTTW  1e-396      -912.1                   0
+# 3          RUNX2(Runt)/PCa-RUNX2-ChIP-Seq(GSE33889)/Homer NWAACCACADNN  1e-387      -892.9                   0
+# 4       RUNX1(Runt)/Jurkat-RUNX1-ChIP-Seq(GSE29180)/Homer   AAACCACARM  1e-378      -870.9                   0
+# 5             Fos(bZIP)/TSC-Fos-ChIP-Seq(GSE110950)/Homer NDATGASTCAYN  1e-106      -244.9                   0
+# 6          Fra1(bZIP)/BT549-Fra1-ChIP-Seq(GSE46166)/Homer NNATGASTCATH  1e-103      -237.8                   0
+#   # of Target Sequences with Motif(of 877) % of Target Sequences with Motif
+# 1                                      592                           67.50%
+# 2                                      529                           60.32%
+# 3                                      569                           64.88%
+# 4                                      603                           68.76%
+# 5                                      215                           24.52%
+# 6                                      206                           23.49%
+#   # of Background Sequences with Motif(of 47068) % of Background Sequences with Motif
+# 1                                         3092.4                                6.57%
+# 2                                         2893.0                                6.15%
+# 3                                         3799.9                                8.08%
+# 4                                         4749.3                               10.09%
+# 5                                         1776.4                                3.78%
+# 6                                         1665.8                                3.54%
+```
+
+To perform motif discovery using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
+
+```{r debatac_atac_mdmemechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
+
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+GSE122775.memechip <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    peak.df = peak.anno$df,
+    method = "MEMEChIP", show.html = FALSE,
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122775_MD_MEMEChIP"
+  )
+GSE122775.memechip[1:4, c(1:9, 11)]
+#   MOTIF_INDEX MOTIF_SOURCE     MOTIF_ID   ALT_ID   CONSENSUS WIDTH SITES  E-VALUE E-VALUE_SOURCE
+# 1           1         MEME  BBYTGTGGTTW   MEME-1 BBYTGTGGTTW    11   774 2.7e-807           MEME
+# 2           2         MEME     TGAGTCAB   MEME-2    TGAGTCAB     8   192 2.8e-064           MEME
+# 3           3         MEME     MAVCCACA   MEME-3    MAVCCACA     8   185 1.2e-051           MEME
+# 4           4       STREME 1-YTGTGGTTWN STREME-1  YTGTGGTTWN    10   681 3.6e-033         STREME
+#      MOST_SIMILAR_MOTIF
+# 1 RUNX1_MOUSE.H11MO.0.A
+# 2  ATF3_MOUSE.H11MO.0.A
+# 3 RUNX2_MOUSE.H11MO.0.A
+# 4 RUNX1_MOUSE.H11MO.0.A
+```
+
+<hr />

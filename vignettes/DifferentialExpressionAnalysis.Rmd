@@ -23,51 +23,51 @@ After the analysis, `DEbPeak` provides **six different charts** to visualize the
 
 ### Perform differential expression analysis
 
-Use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input:
-
-```{r ConductDA}
+```{r ConductDA, warning=FALSE, message=FALSE}
 # library
 library(DEbPeak)
 # load the results
-load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.example.RData")
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 
 # get annotation
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# perform differential analysis
 da.list <-
-  ConductDA(qcpca.res$daobj,
-    group.key = "condition", # column in qcpca.res$daobj contains sample group information
-    ref.group = "EGLWT", # control group
+  ConductDA(GSE122774.dds,
+    group.key = "condition", # column in GSE122774.dds contains sample group information
+    ref.group = "Nf", # control group
     min.count = 10, # remove genes with counts smaller than 10
     org.anno.list = mmu.anno.list, # species specific annotations
-    gene.type = "ENSEMBL", # gene ID type
+    gene.type = "SYMBOL", # gene ID type
     signif = "pvalue", signif.threshold = 0.05, # pvalue < 0.05
     l2fc.threshold = 1 # |log2 foldchange| > 1
   )
 # check the parameter
-da.list$paras$l2fc.threshold
+da.list$paras$signif
 ```
 
 <hr />
 
 ### Extract results and change parameters
 
-Extract the differential analysis results and update/change the significance thresholds:
+Extract the differential analysis results and update/change the significance criterion:
+
 ```{r ExtractDA}
+# extract results
 da.extract <- ExtractDA(
-  da.list = da.list, signif = "pvalue", signif.threshold = 0.05, # pvalue < 0.05
-  l2fc.threshold = 0.3 # |log2 foldchange| > 0.3
+  da.list = da.list, signif = "padj", signif.threshold = 0.05, # padj < 0.05
+  l2fc.threshold = 1 # |log2 foldchange| > 1
 )
 # the differential analysis results: "Up_regulated"/"Down_regulated"/"Not_regulated"
 head(da.extract$da.df)
-# updated significance thresholds
-da.extract$da.list$paras$l2fc.threshold
+# updated significance criterion
+da.extract$da.list$paras$signif
 ```
 
-Besides, you can also manual change the significance thresholds:
+Besides, you can also manual change the significance criterion:
 
-```{r changePara}
-da.list$paras$l2fc.threshold <- 0.3
-da.list$paras$l2fc.threshold
+```{r changePara, eval=FALSE}
+da.list$paras$signif <- "padj"
 ```
 
 <div class="alert alert-success" role="alert">
@@ -79,19 +79,23 @@ The downstream visualization and analysis (e.g. functional enrichment analysis) 
 ### All-in-one wrapper
 
 All-in-one analysis (from count matrix file to functional enrichment analysis):
-```{r ConductDESeq2}
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+
+```{r ConductDESeq2, eval=FALSE}
+# set the timeout
+options(timeout = 3600)
+count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
 # for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
-snon.res <- ConductDESeq2(
-  meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
-  group.key = "condition", ref.group = "EGLWT",
+debchip.res <- ConductDESeq2(
+  meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "SYMBOL", # the gene ID type of count matrix in count.file
+  group.key = "condition", ref.group = "NF",
   count.file = count.file, count.source = "htseq-count", # the source of count matrix
   out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/ConductDESeq2",
-  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.3
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 1
 )
 # returned list
-names(snon.res)
+names(debchip.res)
+# [1] "QC"  "PCA" "DA"
 ```
 
 The structure of result folder:
@@ -109,16 +113,21 @@ A volcano plot shows statistical significance (P value or adjusted P value) vers
 
 ```{r volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
 # prepare dataframe contains genes to highlight, the first column must be Gene
-label.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
-# label.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+# besides, ENSEMBL genes without the version is also supported (e.g. ENSMUSG00000022439.9, ENSMUSG00000022439)
+label.df <- data.frame(Gene = c("Hs3st4", "Nell1", "Ccr3", "Cd209e"))
 
 VolcanoPlot(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = label.df, # highlight genes
-  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  label.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
+```
+
+Interactive volcano plot:
+```{r volcanoploti, eval=FALSE}
+VolcanoPloti(da.list = da.list, point.alpha = 0.8, tick.trans = NULL)
 ```
 
 <hr />
@@ -131,10 +140,15 @@ A scatter plot shows the normalized counts of genes in control group versus the 
 ScatterPlot(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = label.df, # highlight genes
-  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  label.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
+```
+
+Interactive scatter plot:
+```{r ScatterPloti, eval=FALSE}
+ScatterPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
 ```
 
 <hr />
@@ -147,10 +161,15 @@ A MA plot shows the relationship between log2 transformed fold change and mean a
 MAPlot(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = label.df, # highlight genes
-  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  label.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for highlight genes (up and down regulated)
 )
+```
+
+Interactive MA plot:
+```{r MAPloti, eval=FALSE}
+MAPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
 ```
 
 <hr />
@@ -163,10 +182,15 @@ A scatter plot shows the order of significant genes based on the log2 transforme
 RankPlot(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = label.df, # highlight genes
-  label.key = "SYMBOL", # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  label.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for up-regulated and down-regulated genes
 )
+```
+
+Interactive plot:
+```{r RankPloti, eval=FALSE}
+RankPloti(da.list = da.list, label.key = "SYMBOL", point.alpha = 0.8)
 ```
 
 <hr />
@@ -177,12 +201,12 @@ A gene boxplot shows the gene expression level in control and treatment groups.
 
 ```{r FeatureBoxPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # prepare dataframe contains genes to plot, the first column must be Gene
-feature.df <- data.frame(Gene = c("ENSMUSG00000022439.9", "ENSMUSG00000097814.5", "ENSMUSG00000061099.12", "ENSMUSG00000027849.18"))
-# feature.df <- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported
+# besides, ENSEMBL genes without the version is also supported (e.g. ENSMUSG00000022439.9, ENSMUSG00000022439)
+feature.df <- data.frame(Gene = c("Hs3st4", "Nell1", "Ccr3", "Cd209e"))
 FeatureBoxPlot(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   feature.df = feature.df, # genes to plot
-  feature.key = "SYMBOL" # column in da.list$AllResults or feature.df, use this instead of rownames(da.list$AllResults) as label
+  feature.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
 )
 ```
 
@@ -196,7 +220,7 @@ A Heatmap shows the overall expression profile of differentially expressed genes
 DAHeatmap(
   da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = label.df, # highlight genes
-  label.key = "SYMBOL" # column in da.list$AllResults or label.df, use this instead of rownames(da.list$AllResults) as label
+  label.key = NULL, # column in da.list$AllResults or label.df, if not NULL, use this instead of rownames(da.list$AllResults) as label
 )
 ```
 

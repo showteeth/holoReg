@@ -1,3 +1,23 @@
+# DEbPeak 2.0.5
+## New features
+* Added functions for interactive plots (`PCA3Di`, `VolcanoPloti`, `ScatterPloti`, `MAPloti`, `RankPloti`, `RegulatorPloti`, and `InteDiffQuadi`).
+* Updated docs.
+
+## Minor changes
+* Fixed bugs.
+
+-------------
+
+# DEbPeak 2.0.4
+## New features
+* Added `ModuleTF` and `ModuleTFPlot`.
+* Added `CorHeatmap` and `CorScatter`.
+
+## Minor changes
+* Fixed bugs when building vignettes.
+
+-------------
+
 # DEbPeak 2.0.3
 ## New features
 * Added `ParseGEOPeak`.
@@ -6,6 +26,7 @@
 ## Minor changes
 * Changed `ParseGEO` to `ParseGEORNA`.
 * Modified `ExtractGEOMeta` to support multiple descriptions.
+* Changed `load2R` to `load2dds`.
 
 -------------
 

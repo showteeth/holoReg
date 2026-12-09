@@ -1,5 +1,5 @@
 ---
-title: "IntegrateChIPDE"
+title: "Integrate RNA-seq with H3K4me1 ChIP-seq (Count Matrix) to Infer Enhancer-Gene Network"
 output: html_document
 ---
 
@@ -9,15 +9,20 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-The gene expression can also be regulated by *cis*-regulatory elements, such as enhancers. Different from promoters which are typically located directly upstream or downstream of the transcription initiation sites (TSSs), [enhancers can act independent of orientation, distance, and location with respect to the target gene and can be located over as much as a million base pairs away](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-021-02322-1). This characteristic determines that annotating peak to its nearest gene for analysis is inaccurate. Here, we adopted the following strategies:
+The gene expression can be regulated by *cis*-regulatory elements (CREs), such as enhancers. Different from promoters which are typically located directly upstream or downstream of the transcription initiation sites (TSSs), [enhancers can act independent of orientation, distance, and location with respect to the target gene and can be located over as much as a million base pairs away](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-021-02322-1). This characteristic determines that annotating peak to its nearest gene is inaccurate. 
 
-* Step1: Extract differential binding peaks and differential expressed genes (both are based on hard-threshold)
-* Step2: Annotate differential binding peaks to genes within a given distance threshold
-* Step3: Merge the annotated genes with differential expressed genes
+As listed in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Infer TFs and TFs-CREs Network](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html), to infer CREs-Genes network, `DEbPeak` provides two strategies:
+
+* **distance (implemented in `RNAbPeak` and `enhancer = TRUE`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); extract genes within a given distance from the DARs; the overlap between DEGs and genes near DARs (peak-DEG links).
+* **distance and correlation (implemented in `GenePeakCor`)**: extract genes within a given distance from the peaks (peak-gene links based on distance); extract valid gene count matrix based on genes near DAR; select background peaks (random or based on GC content and counts) for each peak; calculate correlations between gene count matrix and peak count matrix (peak-gene links based on distance and correlation); calculate p-value using permutation test based on background peaks.
+
+<div class="alert alert-success" role="alert">
+To infer CREs-Genes network based on distance and correlation, the RNA-seq and ATAC-seq samples should match, and a larger sample size will yield more stable results (Pearson correlation coefficient).
+</div>
 
 <hr />
 
-## Example data
+## Prepare data
 
 The data used here are from [Persistent Alterations in Microglial Enhancers in a Model of Chronic Pain](https://doi.org/10.1016/j.celrep.2016.04.063):
 
@@ -26,315 +31,298 @@ The data used here are from [Persistent Alterations in Microglial Enhancers in a
 
 [Histone H3K4me1 and H3K27ac are enhancer-specific modifications and are required for enhancers to activate transcription of target genes](https://faseb.onlinelibrary.wiley.com/doi/epdf/10.1096/fj.202100488R). 
 
-<hr />
+### Load count matrix
 
-## Load packages
+For RNA-seq data:
 
-```{r dechip_load_example}
+```{r enhancer_load_rna, eval=FALSE}
 # library
-suppressWarnings(suppressMessages(library(DEbPeak)))
+library(DEbPeak)
+
+# load the count matrix to DESeqDataSet
+count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+enhancer.rna.dds <- Load2DDS(
+  meta.file = meta.file, group.key = "condition", count.file = count.file
+)
+enhancer.rna.dds
+# class: DESeqDataSet
+# dim: 55573 8
+# metadata(1): version
+# assays(1): counts
+# rownames(55573): ENSMUSG00000000001 ENSMUSG00000000003 ... ENSMUSG00000118487 ENSMUSG00000118488
+# rowData names(0):
+# colnames(8): SHAM_rep1 SHAM_rep2 ... SNL_rep3 SNL_rep4
+# colData names(1): condition
+```
+
+For H3K4me1 ChIP-seq (`bam` files):
+```{r peakcnt_bam, eval=FALSE}
+meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+meta.df <- utils::read.table(file = meta.file, sep = "\t", header = T)
+head(meta.df)
+#   SampleID Condition
+# 1    SNL27       SNL
+# 2    SNL45       SNL
+# 3   SHAM24      SHAM
+# 4   SHAM35      SHAM
+#                                                                                                  bamReads    ControlID
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
+#                                                                                                  bamControl
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
+#                                                                                               Peaks PeakCaller
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
+
+# create count matrix and load to DESeqDataSet
+enhancer.chip.dds <-
+  CreatePeakMatrix(
+    meta.file = meta.file,
+    summits = 0, # the summits will be calculated but the peaksets will be unaffected
+    group.key = "Condition" # column in meta.file contains sample group information
+  )
+enhancer.chip.dds
+# class: DESeqDataSet
+# dim: 56889 4
+# metadata(1): version
+# assays(1): counts
+# rownames(56889): 1:4468504-4469208 1:4491627-4492693 ...
+#   X:167211957-167212500 X:167522997-167523396
+# rowData names(0):
+# colnames(4): SNL27 SNL45 SHAM24 SHAM35
+# colData names(7): SampleID Condition ... Peaks PeakCaller
+
+# annotate the peak count matrix (optional step)
+enhancer.chip.dds.final <- PreparePeakMatrix(
+  pm.obj = enhancer.chip.dds, org.anno.list = mmu.anno.list,
+  up.dist = 250000, down.dist = 250000,
+  peak.seqstyle = "Ensembl" # the automatic identification failed
+)
+rownames(enhancer.chip.dds.final)[1:5] # chr:start-end|nearest gene|annotated region (P: within up.dist and down.dist)
+# [1] "1:4468504-4469208|20671|P" "1:4491627-4492693|20671|P"
+# [3] "1:4493058-4493674|20671|P" "1:4496224-4497546|20671|P"
+# [5] "1:4571573-4572127|20671|P"
 ```
 
 <hr />
 
-## Prepare ChIP-seq counts
+### Differential analysis
 
-To perform differential binding analysis, we need to prepare count matrix of ChIP-seq samples. `DEbPeak` provides `PeakMatrix` to do this, it contains two steps:
-
-* get read counts in each bin with `DiffBind` 
-* annotate the peak to its nearest gene with `ChIPseeker` (in the downstream analysis, we will not use this information)
-
-```{r dechip_chip_matrix, eval=FALSE}
-chip.peak.meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
-# this will save count matrix, annotated results and peak sample metadata to consensus_peak_matrix.txt, consensus_peak_anno.txt and peak_metadata.txt
-peak.matrix.list <- PeakMatrix(
-  meta.file = chip.peak.meta.file, species = "Mouse", seq.style = "Ensembl",
-  summits = 0, up.dist = 250000, down.dist = 250000
+```{r enhancer_de, eval=FALSE}
+# RNA-seq
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+options(timeout = 3600)
+enhancer.rna.res <- ConductDESeq2(
+  daobj = enhancer.rna.dds, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
+  group.key = "condition", ref.group = "SHAM", min.count = 10, outlier.detection = FALSE,
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/Enhancer_RNA",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.5
 )
-```
+saveRDS(enhancer.rna.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/enhancer.rna.res.rds")
 
-<hr />
-
-## Differential Expression Analysis 
-
-To simplify the steps of obtaining differential expression analysis results, `DEbPeak` provides `ConductDESeq2` to perfrom all steps of differential expression analysis, including **quality control**, **principal component analysis**, **differential expression analysis** and **functional enrichment analysis**.
-
-### RNA-seq
-
-In this step, we will perform differetial expression analysis for RNA-seq:
-
-```{r dechip_rna_de, eval=FALSE}
-count.matrix.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-meta.info.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
-gmt.file <- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")
-ConductDESeq2(
-  count.matrix.file = count.matrix.file, meta.file = meta.info.file, data.type = "RNA",
-  gene.type = "ENSEMBL", outlier.detection = F, min.count = 10,
-  group.key = "condition", ref.group = "SHAM",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq",
-  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = gmt.file
+# ChIP-seq
+options(timeout = 3600)
+enhancer.chip.res <- ConductDESeq2(
+  daobj = enhancer.chip.dds.final, org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # the gene ID type of count matrix in count.file
+  group.key = "Condition", ref.group = "SHAM", min.count = 0, outlier.detection = FALSE,
+  data.type = "ATAC", peak.anno.key = "All",
+  out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/Enhancer_ChIP",
+  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0.5
 )
-```
-
-
-The structure of result directory:
-```{bash dechip_rna_de_struc}
-tree /home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq
-```
-
-
-Load the data:
-```{r dechip_rna_de_data}
-enhancer.rna.res <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/enhancer/RNA-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
-head(enhancer.rna.res)
-```
-
-<hr />
-
-### ChIP-seq
-
-With the count matrix and sample metadata generated above, we will perform differential binding analysis:
-```{r dechip_chip_de, eval=FALSE}
-peak.matrix.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-peak.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
-ConductDESeq2(
-  count.matrix.file = peak.matrix.file, meta.file = peak.meta.file, data.type = "ATAC",
-  gene.type = "SYMBOL", outlier.detection = F, min.count = 0, loding.pc = 1:3,
-  peak.anno.key = "All", group.key = "Condition", ref.group = "SHAM",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq",
-  signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0, gmt.file = ""
-)
-```
-
-The output structure is same as above.
-
-Load the data:
-```{r dechip_chip_de_data}
-all.enhancer.res <- read.csv("/home/songyabing/R/learn/tmp/DEbPeak/enhancer/ChIP-seq/DA/Condition_SNL_SHAM_all.csv", row.names = 1)
-head(all.enhancer.res)
+saveRDS(enhancer.chip.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/enhancer.chip.res.rds")
 ```
 
 <hr />
 
 ## Integrate ChIP-seq and RNA-seq
 
-Here, we will integrate RNA-seq with **H3K4me1 ChIP-seq** data to explore the enhancers and their candidate targets.
+Here, we will integrate RNA-seq with **H3K4me1 ChIP-seq** data to explore the enhancers and their candidate targets. [Previous work on latent enhancers indicates that 80% of binding sites emerge at this distance, and many are within 250 kb or less](https://doi.org/10.1016/j.celrep.2016.04.063). Here, we will use **250 kb** as a distance threshold (controlled by `dis.threshold`).
 
 ### Integrate
 
-[Previous work on latent enhancers indicates that 80% of binding sites emerge at this distance, and many are within 250 kb or less](https://doi.org/10.1016/j.celrep.2016.04.063). Here, we will use 250kb as a threshold, user can change this value with `dis.threshold`.
+Key parameters:
 
-```{r dechip_de_integrate}
+* `peak.mode`: the source of `peak.res`, `peak.mode = "diff"` means the `peak.res` is peak differential analysis results (not annotation results).
+* `enhancer`: use genes within the given `dis.threshold` as targets, not the nearest genes.
+* `org.anno.list`: species-specific annotation list, should contain `TxDb`, used to extract potential targets.
+* `rna.merge.key`: column name in `rna.list$AllResults` represents the gene ID type (should match the gene ID type of `org.anno.list$TxDb`) used for integration.
+* `dis.threshold`: distance threshold used to extract potential targets (genes within this distance are considered potential targets).
+* `n.cores`: number of cores used.
+* `peak.seqstyle`: the chromosome seqlevels style of `org.anno.list$TxDb`.
+
+```{r dechip_de_integrate, eval=FALSE}
 # set enhancer = TRUE to use enhancer mode
-debchip.res <- DEbPeak(
-  de.res = enhancer.rna.res, peak.res = all.enhancer.res, peak.mode = "diff", enhancer = TRUE,
-  signif = "pvalue", signif.threshold = 0.05, l2fc.threshold = 0,
-  peak.signif = "pvalue", label.key = NULL,
-  peak.signif.threshold = 0.05, peak.l2fc.threshold = 0, species = "Mouse",
-  merge.key = "SYMBOL", n.cores = 5,
-  seq.style = "Ensembl", gtf.file = NULL, dis.threshold = 250000
+enhancer.inte.res <- RNAbPeak(
+  rna.list = enhancer.rna.res$DA$da.list,
+  peak.res = enhancer.chip.res$DA$da.list,
+  peak.mode = "diff",
+  enhancer = TRUE,
+  org.anno.list = mmu.anno.list,
+  rna.merge.key = "ENTREZID",
+  dis.threshold = 250000,
+  n.cores = 4,
+  peak.seqstyle = "Ensembl"
 )
+head(enhancer.inte.res)
+#   Near_Gene                         Peak_Peak Peak_log2FoldChange Peak_abundance Peak_signif
+# 1 100038464   3:96566492-96568839|100038464|P           0.7947033      172.63224    2.822076
+# 2 100039795 1:166253880-166254202|100039795|P          -1.9102843       26.44290    1.722246
+# 3 100042056   6:54429324-54430254|100042056|P          -0.7990801      122.89306    2.207290
+# 4 100294583  12:30883832-30884893|100294583|P          -0.8107262      103.18694    1.814727
+# 5    100340    4:132756725-132757667|100340|P          -0.9526993       65.93371    1.532298
+# 6    100609    5:135370133-135371569|100609|P          -0.7725721      118.47390    1.448264
+#   Peak_regulation Peak_Near_Distance           RNA_Gene RNA_log2FoldChange RNA_abundance
+# 1    Up_regulated                  0               <NA>                 NA            NA
+# 2  Down_regulated                  0 ENSMUSG00000040612          0.8547405       168.003
+# 3  Down_regulated                  0               <NA>                 NA            NA
+# 4  Down_regulated                  0               <NA>                 NA            NA
+# 5  Down_regulated                  0               <NA>                 NA            NA
+# 6  Down_regulated                  0               <NA>                 NA            NA
+#   RNA_signif RNA_regulation     Type            ENSEMBL
+# 1         NA           <NA>   PeakUp ENSMUSG00000074398
+# 2   1.738788   Up_regulated  Up_Down ENSMUSG00000040612
+# 3         NA           <NA> PeakDown ENSMUSG00000073067
+# 4         NA           <NA> PeakDown ENSMUSG00000054204
+# 5         NA           <NA> PeakDown ENSMUSG00000028885
+# 6         NA           <NA> PeakDown ENSMUSG00000000916
+#                                           GENENAME        SYMBOL
+# 1                             predicted gene 15441       Gm15441
+# 2 immunoglobulin-like domain containing receptor 2         Ildr2
+# 3                       RIKEN cDNA 9130019P16 gene 9130019P16Rik
+# 4                             ALK and LTK ligand 2        Alkal2
+# 5    sphingomyelin phosphodiesterase, acid-like 3B       Smpdl3b
+# 6            NOL1/NOP2/Sun domain family, member 5         Nsun5
 ```
+
+The values of `Type` column are: 
+
+* `Up_Up`: Up-regulated gene (RNA-seq) with up-regulated peak (ChIP-seq) within 250 kb
+* `Down_Down`: Down-regulated gene (RNA-seq) with down-regulated peak (ChIP-seq) within 250 kb
+* `Up_Down`: Up-regulated gene (RNA-seq) with down-regulated peak (ChIP-seq) within 250 kb
+* `Down_Up`: Down-regulated gene (RNA-seq) with up-regulated peak (ChIP-seq) within 250 kb
+* `RNAUp`: Up-regulated gene (RNA-seq) without differentially bound peak (ChIP-seq) within 250 kb
+* `RNADown`: Down-regulated gene (RNA-seq) without differentially bound peak (ChIP-seq) within 250 kb
+* `PeakUp`: Gene with up-regulated peak (ChIP-seq) within 250 kb but not DEG (RNA-seq)
+* `PeakDown`: Gene with down-regulated peak (ChIP-seq) within 250 kb but not DEG (RNA-seq)
 
 <hr />
 
 ### Integrate summary
 
+`DEbPeak` provides two ways to visualize the integration results:
+
+* **venn plot**: shows the number of overlap genes between genes with differentially bound peaks (ChIP-seq) and DEGs (RNA-seq) (within given distance).
+* **quadrant diagram**: shows the relationship between log2 fold change of RNA-seq DEGs and genes with differentially bound peaks (ChIP-seq) (within given distance).
+
 #### Venn plot
 
 ```{r debchip_de_integrate_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-debchip.plot <- InteVenn(
-  inte.res = debchip.res, inte.type = "DEbPeak", peak.mode = "diff",
-  peak.type = "ChIP", show_percentage = FALSE
+enhancer.inte.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/enhancer.inte.res.rds")
+
+InteVenn(
+  inte.res = enhancer.inte.res,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  peak.type = "ChIP", # ChIP-seq or ATAC-seq
+  peak.mode = "diff", # the peak.res used to run RNAbPeak is differential analysis results
+  gene.key = "SYMBOL" # use SYMBOL in inte.res to stat
 )
-debchip.plot
 ```
+
+<hr />
 
 #### Quadrant diagram
 
+For a given gene, there may be multiple points (e.g. C4b). This is because multiple differentially bound peaks are within 250 kb of the gene.
+
+<div class="alert alert-success" role="alert">
+* The results if a little different from the [original paper](https://doi.org/10.1016/j.celrep.2016.04.063), this is because the original text designates the nearest genes within a given distance as targets (the `Peak_Peak` column of `enhancer.inte.res` is in format: chr:start-end|nearest gene|annotated region (`P`: within `up.dist` and `down.dist`)).
+* The correlation is relatively weak, possibly due to the significant noise introduced by all differentially bound peaks within the given distance.
+</div>
+
 ```{r debchip_de_integrate_quad_plot, fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
+# dataframe contains genes to label, should contain Gene column
 label.df <- data.frame(Gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"))
-quad.plot <- InteDiffQuad(
-  inte.res = debchip.res, inte.type = "DEbPeak",
-  label.df = label.df, label.color = "green"
+InteDiffQuad(
+  inte.res = enhancer.inte.res,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  l2fc.threshold.x = 0.5, # the log2 fold change threshold to show on x-axis (RNA-seq)
+  l2fc.threshold.y = 0.5, # the log2 fold change threshold to show on y-axis (ChIP-seq)
+  gene.key = "SYMBOL", # the gene ID type should match that of label.df$Gene
+  label.df = label.df,
+  label.color = "green"
 )
-quad.plot
+```
+
+Interactive plot:
+
+```{r debchip_de_integrate_quad_ploti, eval=FALSE}
+InteDiffQuadi(
+  inte.res = enhancer.inte.res,
+  inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
+  gene.key = "SYMBOL", # column to use as label
+  l2fc.threshold.x = 0.5, # the log2 fold change threshold to show on x-axis (RNA-seq)
+  l2fc.threshold.y = 0.5 # the log2 fold change threshold to show on y-axis (ChIP-seq)
+)
 ```
 
 <hr />
 
 ## Functional enrichment
 
-There are **eight categories** for users to choose to perform functional enrichment: `Down_Up`, `Up_Up`, `Down_Down`, `Up_Down`, `RNAUp`, `RNADown`, `PeakUp`, `PeakDown`. Here, we will use `Up_Up` and `Down_Down` as examples.
-
-### Both up-regulated
-
-```{r debchip_de_integrate_fe_up}
-debchip.up.fe.results <- InteFE(
-  inte.res = debchip.res, fe.key = "Up_Up", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
-)
-```
-
-The results:
-```{r debchip_de_integrate_fe_up_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-head(debchip.up.fe.results[["GO"]][["table"]])
-
-debchip.up.fe.results[["GO"]][["plot"]]
-```
+<div class="alert alert-success" role="alert">
+The usage is the same as in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html), please refer to [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html).
+</div>
 
 <hr />
 
-### Both down-regulated
+## Enhancer-gene network visualization 
 
-```{r debchip_de_integrate_fe_down}
-debchip.down.fe.results <- InteFE(
-  inte.res = debchip.res, fe.key = "Down_Down", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
-)
-```
+[Multiple enhancers often regulate a single gene, and multiple genes can be regulated by a single enhancer](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6061867/). Through the aforementioned integration, we have inferred the potential regulatory relationships between genes and enhancers. Here, we will visualize the enhancer-gene network.
 
-The results:
-```{r debchip_de_integrate_fe_down_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-head(debchip.down.fe.results[["GO"]][["table"]])
-
-debchip.down.fe.results[["GO"]][["plot"]]
-```
-
-<hr />
-
-## Motif enrichment
-
-[Different from ChIP-seq which profile specific protein–DNA interactions (depends on the antibody provided), ATAC-seq can proflie global chromatin accessibility](https://link.springer.com/article/10.1186/s43556-020-00009-w). Thus, the peaks of ATAC-seq may originate from hundreds of TFs. To reveal the possible TFs involved, motif enrichment analysis is a good solution.
-
-As pointed above, there are **eight categories** for users to choose to motif enrichment, we will use `Up_Up` as example.
-
-### Motif analysis with Homer
-
-```{r debchip_de_integrate_motif_up, eval = FALSE}
-# debchip.res: similar to debchip.res
-# this step is time consuming!
-FindMotif(
-  inte.res = debchip.res, peak.motif.key = "Up_Up", peak.mode = "diff",
-  homer.motif.path = "~/anaconda3/bin/findMotifsGenome.pl",
-  out.folder = "/path/to/out/folder", other.paras = "-len 8,10,12 -size -100,50 -S 25"
-)
-```
-
-<hr />
-
-### Motif analysis with MEME
-
-#### de novo motif discovery
-
-```{r debchip_de_integrate_motif_up_denovo, eval = FALSE}
-# this step is time consuming!
-MotifDiscovery(
-  inte.res = debchip.res, peak.motif.key = "Up_Up",
-  genome = "/path/to/genome.fa", peak.mode = "diff",
-  streme.path = "~/data/software/meme-5.5.2/bin/streme",
-  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-  out.folder = "/path/to/denovo/output"
-)
-```
-
-#### Motif comparison
-
-```{r debchip_de_integrate_motif_up_comparison, eval = FALSE}
-verteb.motifs <- system.file("extdata", "homer_verteb.motifs.meme", package = "DEbPeak")
-# this step is time consuming!
-chip.denovo.motif <- MotifCompare(
-  motif.folder = "/path/to/denovo/output",
-  known.motif = verteb.motifs, tomtom.path = "~/data/software/meme-5.5.2/bin/tomtom",
-  out.folder = "/path/to/denovo/output"
-)
-```
-
-<hr />
-
-## Enhancer-gene network 
-
-[Multiple enhancers often regulate a single gene, and multiple genes can be regulated by a single enhancer](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6061867/). Here, we will create the regulatory network.
-
-### Whole category
-
-Here, we will show the whole enhancer-gene network of **Up_Up** category:
+Visualize the whole network (use `Up_Up` as an example):
 ```{r debchip_de_integrate_whole_network, warning=FALSE, fig.height = 10, fig.width = 11, fig.align = "center"}
 suppressWarnings(suppressMessages(library(igraph)))
-NetViz(
-  inte.res = debchip.res, whole = TRUE, type = "Up_Up",
-  labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"), seed = 1001
+InteNet(
+  inte.res = enhancer.inte.res,
+  vis.key = "Up_Up", # the category in Type column to visualize
+  gene.key = "SYMBOL", # the gene ID type should match that of show.labels
+  subset.gene = NULL, # do not extract a subset of genes
+  subset.peak = NULL, # do not extract a subset of peaks
+  show.labels = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5")
 )
 ```
 
-We can extract subset of the whole network:
-```{r debchip_de_integrate_subset_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(
-  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-  gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-  peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE, seed = 1001
+Extract a subset of genes and peaks:
+```{r debchip_de_integrate_subset_network, warning=FALSE, fig.height = 6, fig.width = 6, fig.align = "center"}
+InteNet(
+  inte.res = enhancer.inte.res, vis.key = "Up_Up", gene.key = "SYMBOL",
+  subset.gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
+  subset.peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
+  show.labels = TRUE
 )
 ```
 
-<hr />
+`InteNet` provides `layout` parameter to change the layout algorithms ([igraph](https://r.igraph.org/articles/igraph.html#layouts-and-plotting)), available names and corresponding descriptions:
 
-### Gene-based
-
-Here, we will show enhancer-specific gene network of **Up_Up** category:
-```{r debchip_de_integrate_gene_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(
-  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-  gene = c("Ripor2", "C4b", "Ccl12", "Fcgr2b", "Ly86", "Ccl5", "Ccr5"),
-  show.all.labels = TRUE, seed = 1001
-)
-```
-
-
-<hr />
-
-### Peak-based
-
-Here, we will show specific enhancer-gene network of **Up_Up** category:
-```{r debchip_de_integrate_peak_network, warning=FALSE, fig.height = 10, fig.width = 10, fig.align = "center"}
-NetViz(
-  inte.res = debchip.res, whole = FALSE, type = "Up_Up",
-  peak = c("15:74931074-74931694|Ly6e|P", "9:124012191-124012495|Ccr3|P", "7:141122254-141122774|Ptdss2|P", "1:170985190-170986301|Fcgr2b|P"),
-  show.all.labels = TRUE, seed = 1001
-)
-```
+| Method name        | Algorithm description                                                                                          |
+|--------------------|----------------------------------------------------------------------------------------------------------------|
+| `layout_randomly`  | Places the vertices completely randomly                                                                        |
+| `layout_in_circle` | Deterministic layout that places the vertices on a circle                                                      |
+| `layout_on_sphere` | Deterministic layout that places the vertices evenly on the surface of a sphere                                |
+| `layout_with_drl`  | The Drl (Distributed Recursive Layout) algorithm for large graphs                                              |
+| `layout_with_fr`   | Fruchterman-Reingold force-directed algorithm                                                                  |
+| `layout_with_kk`   | Kamada-Kawai force-directed algorithm                                                                          |
+| `layout_with_lgl`  | The LGL (Large Graph Layout) algorithm for large graphs                                                        |
+| `layout_as_tree`   | Reingold-Tilford tree layout, useful for (almost) tree-like graphs                                             |
+| `layout_nicely`    | Layout algorithm that automatically picks one of the other algorithms based on certain properties of the graph |
 
 <hr />
-
-## Session info
-
-```{r session}
-sessionInfo()
-```
-
-<hr />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

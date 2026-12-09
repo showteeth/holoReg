@@ -1062,7 +1062,7 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
                   legend.bg = "white", legend.bty = "n", legend.ncol = NULL, main = NULL, ...) {
   # get plot info and meta info
   pca.rotated <- pca$rotated
-  pca.meta <- pca$metadata
+  pca.meta <- pca$metadata %>% as.data.frame()
   if (is.null(group.key)) {
     group.key <- colnames(pca.meta)[1]
   } else if (!group.key %in% colnames(pca.meta)) {
@@ -1147,7 +1147,7 @@ PCA3Di <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
                    color = NULL) {
   # get plot info and meta info
   pca.rotated <- pca$rotated
-  pca.meta <- pca$metadata
+  pca.meta <- pca$metadata %>% as.data.frame()
   if (is.null(group.key)) {
     group.key <- colnames(pca.meta)[1]
   } else if (!group.key %in% colnames(pca.meta)) {
@@ -1171,7 +1171,7 @@ PCA3Di <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
   pca.used <- pca.rotated[c(x, y, z)]
   colnames(pca.used) <- c("x", "y", "z")
   # add metadata
-  pca.plot <- merge(pca.used, pca.meta, by = 0) %>%
+  pca.plot <- merge(pca.used, pca.meta[, group.key, drop = FALSE], by = 0) %>%
     as.data.frame() %>%
     purrr::set_names(c("Sample", "x", "y", "z", "group"))
   # create plot

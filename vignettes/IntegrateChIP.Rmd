@@ -1,5 +1,5 @@
 ---
-title: "IntegrateChIP"
+title: "Integrate RNA-seq with ChIP-seq to Identify Targets"
 output: html_document
 ---
 
@@ -8,202 +8,270 @@ knitr::opts_chunk$set(echo = TRUE)
 ```
 
 ## Introduction
-Gene expression is controlled by transcription factors (TFs), which [binding to DNA recognition sites located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). [Chromatin Immunoprecipitation Sequencing (ChIP-Seq) can be used to profile genome-wide protein–DNA interactions](https://www.nature.com/articles/nrg2641), such as identifying sites of TFs binding. Therefore, ChIP-Seq can be used to [reveal mechanisms involved in differential gene regulation](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4614920/).
 
-`DEbPeak` implements functions to integrate RNA-seq and ChIP-seq, which can be used to investigate the direct and indirect targets of a TF, thus revealing the regulation network of gene expression.
+Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). **TF knockout or overexpression RNA-seq** can be used to identify genes whose expression is directly or indirectly affected by TF. [Chromatin Immunoprecipitation Sequencing (ChIP-Seq) can be used to profile genome-wide protein–DNA interactions](https://www.nature.com/articles/nrg2641), thus, **TF ChIP-seq** is a powerful tools for target identification. **Integrating TF KO/OE RNA-seq and TF ChIP-seq enables the identification of genes whose expression has significant changes and is directly regulated by transcription factors (TFs) under specific conditions.**
+
+`DEbPeak` provides two fundamentally different methods for the integration:
+ 
+* the overlap between differentially expressed genes (DEGs) and TF targets (implemented in `RNAbPeak` with `peak.mode = "consensus"`).
+* [BETA](https://www.nature.com/articles/nprot.2013.150) (implemented in `RunBETA`): Instead of assigning one-to-one mapping between binding sites and genes, `BETA` models the influence of a binding site on the expression of a gene with a monotonically decreasing function that is based on the distance between the binding site and transcription start site. The regulatory potential of a gene is scored as the sum of the contribution of individual sites. `BETA` ranks genes on the basis of both regulatory potential of factor binding and differential expression upon factor binding, and then it calculates the rank product of the two to predict direct targets.
+
+<div class="alert alert-success" role="alert">
+* `DEbPeak` enables users identify targets with TF KO/OE RNA-seq only or TF ChIP-seq only, please refer to [Identify targets (RNA-seq and ChIP-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html).
+* the original `BETA` only supports Human (hg38, hg19, hg18) and Mouse (mm10, mm9), `RunBETA` has modified it to support other species.
+* ATAC-seq is a technique used to assess genome-wide chromatin accessibility. It can also be used to reveal the potential TFs involved, users can replace the ChIP-seq with ATAC-seq (peak set, not peak count matrix).
+</div>
 
 <hr />
 
-## Example data
+## Prepare data
+
 The data used here contains RNA-seq and ChIP-seq datasets from [RUNX represses Pmp22 to drive neurofibromagenesis](https://www.science.org/doi/10.1126/sciadv.aau8389): 
 
 * RNA-seq: two genotypes and three samples per genotype, the raw data are stored in [GSE122774](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122774)
 * ChIP-seq: two genotypes and one sample per genotype, the raw data are stored in [GSE122775](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122775)
 
-## Differential Expression Analysis (RNA-seq)
-```{r debchip_degs}
+```{r intechip_prepare, eval=FALSE}
 # library
-suppressWarnings(suppressMessages(library(DESeq2)))
-suppressWarnings(suppressMessages(library(DEbPeak)))
+library(DEbPeak)
 
-# prepare count matrix and metadata
-debchip.count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-debchip.meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
-debchip.count.matrix <- read.table(file = debchip.count.file, header = T, sep = "\t")
-debchip.meta.info <- read.table(file = debchip.meta.file, header = T)
-# create DESeqDataSet object
-debchip.dds <- DESeq2::DESeqDataSetFromMatrix(
-  countData = debchip.count.matrix,
-  colData = debchip.meta.info,
-  design = ~condition
+# RNA-seq: processed in https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html
+load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
+
+# ChIP-seq: processed in https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html
+peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
+
+# prepare annotation list
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+```
+
+<div class="alert alert-success" role="alert">
+* The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/DEbPeak/articles/LoadData.html).
+* The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html).
+</div>
+
+<hr />
+
+## Overlap between DEGs and TF targets
+
+Key parameters:
+
+* `peak.res`: dataframe contains peak annotation results.
+* `peak.mode`: the source of `peak.res`, `peak.mode = "consensus"` means the `peak.res` is peak annotation results (not differential analysis results).
+* `peak.anno.key = "Promoter"`: In `PeakAnno`, the `up.dist` and `down.dist` are both set to 20000. This means TSSs ±20 kb are treated as promoters, the genes with peaks located in the promoters are targets (nearest genes (TSS ±20 kb) are TF targets).
+* `rna.merge.key = "ENTREZID"`: Use column `ENTREZID` in `rna.list$AllResults` to perform integration. The gene ID type should match that of `peak.merge.key`.
+* `peak.merge.key = NULL`: Use column `geneId` (`NULL`) in `peak.res` to perform integration. The gene ID type should match that of `rna.merge.key`.
+
+```{r debchip_integrate, eval=FALSE}
+debchip.df <- RNAbPeak(
+  rna.list = da.list,
+  peak.res = peak.anno$df,
+  peak.mode = "consensus",
+  peak.anno.key = "Promoter",
+  rna.merge.key = "ENTREZID",
+  peak.merge.key = NULL
 )
-
-# set control level
-debchip.dds$condition <- relevel(debchip.dds$condition, ref = "NF")
-# conduct differential expressed genes analysis
-debchip.dds <- DESeq(debchip.dds)
-# extract results
-debchip.dds.results <- results(debchip.dds, contrast = c("condition", "RX", "NF"))
-debchip.dds.results.ordered <- debchip.dds.results[order(debchip.dds.results$log2FoldChange, decreasing = TRUE), ]
-head(debchip.dds.results.ordered)
+debchip.df <- debchip.df[order(debchip.df$Type, decreasing = TRUE), ]
+head(debchip.df)
+#      geneId                      Peak         annotation     anno  Gene log2FoldChange  abundance
+# 372   11899  chr1:158606310-158606455  Promoter (9-10kb) Promoter Astn1       1.811096   848.2503
+# 403   12217  chr9:108120794-108120939 Promoter (10-11kb) Promoter   Bsn       2.372106  2675.8849
+# 426   12313 chr12:100201960-100202105   Promoter (1-2kb) Promoter Calm1       1.369217 16954.4732
+# 589   13196   chr15:64363968-64364113 Promoter (14-15kb) Promoter Asap1       1.117372  2467.2911
+# 966   16574    chr2:49720201-49720346   Promoter (2-3kb) Promoter Kif5c       2.354737  3320.1410
+# 1061 171382    chr1:88278083-88278228   Promoter (<=1kb) Promoter Trpm8       2.717485   107.4611
+#         signif   regulation    Type
+# 372  11.689757 Up_regulated UPbPeak
+# 403   8.623354 Up_regulated UPbPeak
+# 426   7.294406 Up_regulated UPbPeak
+# 589   5.024175 Up_regulated UPbPeak
+# 966  10.752533 Up_regulated UPbPeak
+# 1061  6.041353 Up_regulated UPbPeak
 ```
 
-<hr />
+The values of `Type` column are:
 
-## Process ChIP-seq data
-### Consensus peaks
-Due to the high noise of ChIP-seq experiments, control samples can be used to remove possible nonspecific interactions. Besides control samples, [replicates are another way to separate actual biological events from variability resulting from random chance](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3962196/). The peaks which have high consistency between replicates are likely to be genuine signals, and we call these peaks consensus peaks. In this step, we will get consensus peaks with [MSPC](https://genometric.github.io/MSPC/docs/quick_start/) when multiple peak files are available, but when there is only one peak file, we will use it directly (**make sure this peak file contains five columns: "chr", "start", "stop", "name", "score"**).
-```{r debchip_consensus_peak}
-# get consensus peak
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
-peak.df <- GetConsensusPeak(peak.file = peak.file)
-head(peak.df)
-```
+* `UPbPeak`: Up-regulated gene (RNA-seq) with peak located to its promoter (ChIP-seq)
+* `DOWNbPeak`: Down-regulated gene (RNA-seq) with peak located to its promoter (ChIP-seq)
+* `UP`: Up-regulated genes (RNA-seq) without peak located to its promoter (ChIP-seq)
+* `DOWN`: Down-regulated genes (RNA-seq) without peak located to its promoter (ChIP-seq)
+* `Peak`: Gene with peak located to its promoter (ChIP-seq) but not DEG (RNA-seq)
 
-<hr />
+The integration summary:
 
-### Peak profile
-Check the profle of consensus peaks:
-```{r debchip_peak_profile, fig.height = 6, fig.width = 10, fig.align = "center", warning=FALSE}
-# peak profile plot
-peak.profile <- PeakProfile(peak.df, species = "Mouse", by = "gene", region.type = "body", nbin = 800)
-peak.profile$profile.plot
-```
-
-Check the reads profile with [deepTools](https://deeptools.readthedocs.io/en/latest/index.html):
-```{r debchip_read_profile, eval=FALSE}
-ReadProfile(
-  bw.folder = "/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq", species = "Mouse",
-  deeptools.path = "~/anaconda3/bin",
-  out.folder = "/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq"
-)
-```
-
-```{r debchip_read_profile_plot, out.height = 500, out.width=300, include=TRUE, fig.align="center", warning=FALSE, echo=FALSE}
-knitr::include_graphics("/home/songyabing/R/learn/tmp/DEbPeak/deeptools/ChIP-seq/matrix_tss.png")
-```
-
-<hr />
-
-### Peak annotation
-In this step, we will perform peak annotation with [ChIPseeker](https://bioconductor.org/packages/release/bioc/vignettes/ChIPseeker/inst/doc/ChIPseeker.html). This will include annotating peaks with its nearby genes, assigning genomic region of the peaks, et al.
-```{r debchip_peak_annotation_df}
-# peak annotation
-peak.anno <- AnnoPeak(peak.df = peak.df, species = "Mouse", seq.style = "UCSC", up.dist = 20000, down.dist = 20000)
-peak.anno.df <- peak.anno$df
-head(peak.anno.df)
-```
-
-```{r debchip_peak_annotation_plot, fig.height = 14, fig.width = 14, fig.align = "center", warning=FALSE}
-peak.anno$plots
-```
-
-The above pie plot is not based on `ggplot2`, here we provide function to create pie plot based on `ggplot2`:
-```{r debchip_peak_annotation_pie, fig.height = 10, fig.width = 10, fig.align = "center", warning=FALSE}
-PeakAnnoPie(peak.anno$anno.obj)
-```
-
-<hr />
-
-### Motif analysis
-Here, we will perform *de novo* motif discovery to illustrate the binding motif:
-
-```{r debchip_peak_denovo, eval = FALSE}
-# this step is time consuming!
-MotifDiscovery(
-  peak.df = peak.df, genome = "/path/to/genome.fa",
-  streme.path = "~/data/software/meme-5.5.2/bin/streme",
-  samtools.path = "/home/songyabing/data/software/samtools-1.17/samtools",
-  out.folder = "/path/to/output", show.html = FALSE
-)
-# after running, there will be a browser pop-up window to show the results.
-```
-
-<hr />
-
-## Integrate ChIP-seq and RNA-seq
-In this step, we will integrate ChIP-seq and RNA-seq to get plausible direct targets of TF (in this example, Runx).
-### Integrate
-```{r debchip_integrate}
-debchip.res <- DEbPeak(de.res = debchip.dds.results.ordered, peak.res = peak.anno.df, peak.anno.key = "Promoter", merge.key = "SYMBOL", species = "Mouse")
-head(debchip.res)
-```
-
-<hr />
-
-### Integrate summary
-```{r debchip_integrate_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-# DE and ChIP venn plot
-# debchip.plot = PlotDEbPeak(debchip.res, peak.type = "ChIP", show_percentage=FALSE)
-# debchip.plot
-debchip.plot <- InteVenn(
-  inte.res = debchip.res, inte.type = "DEbPeak", peak.type = "ChIP",
-  peak.mode = "consensus", gene.col = "SYMBOL", show_percentage = FALSE
-)
-debchip.plot
-```
-
-<hr />
-
-## Functional enrichment
-There are **five categories** for users to choose to perform functional enrichment: `UP`, `Peak`, `DOWN`, `DOWNbPeak`, `UPbPeak`. Here, we will use `DOWNbPeak` and `UPbPeak` as examples.
-
-### UPbPeak
-```{r debchip_integrate_fe_up}
-# functional enrichment on direct targets
-# debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak",
-#                                   gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.up.fe.results <- InteFE(
-  inte.res = debchip.res, fe.key = "UPbPeak", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
+```{r debchip_summary_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
+debchip.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.overlap.inte.res.rds")
+InteVenn(
+  inte.res = debchip.df,
+  inte.type = "RNAbPeak", # the debchip.df is from RNAbPeak
+  peak.type = "ChIP", # ChIP-seq or ATAC-seq
+  peak.mode = "consensus" # the peak.res used to run RNAbPeak is peak annotation results
 )
 ```
 
-The results:
-```{r debchip_integrate_fe_up_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-# the result table
-head(debchip.up.fe.results[["GO"]][["table"]])
-# the result plot
-debchip.up.fe.results[["GO"]][["plot"]]
+<hr />
+
+## BETA
+
+Key parameters:
+
+* `genome`: the genome used, in-built genomes include `hg38`, `hg19`, `hg18`, `mm10`, `mm9`. **For other species**, set `genome = "custom"` and `gtf.file = "/path/to/gtf"`.
+* `rna.status`: the RNA-seq is TF knockdown/knockout/inhibition (`knockdown`) or activating/stimulating (`activation`).
+* `beta.paras`:
+  * `--gname2`: required when the `rownames(rna.list)` are gene symbols.
+  * `--pn 10000000`: by default, only the top 10000 peaks (order by score, if available) will be used, here, we change this value to 10000000.
+  * `--distance 20000`: maximum distance (default: 100000 bp) from TSS to consider peaks, here, we change this value to 20000.
+  * `-n debchip`: prefix for output files (default: NA), here, we change this value to debchip.
+  * `-c 0.01`: p-value cutoff for target gene selection (KS test, default: 0.001), here, we change this value to 0.01.
+  * `--da 0.5`: fraction (0-1) or number (>1) of top DE genes to consider (default: 0.5).
+  * `--df 1`: FDR threshold for differential expression (0-1, default: 1.0).
+
+```{r debchip_integrate_beta, eval=FALSE}
+debchip.beta.res <-
+  RunBETA(
+    rna.list = da.list, peak.res = peak.anno$df, genome = "mm10",
+    beta.path = "~/anaconda3/bin/beta", rna.status = "knockdown",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/BETA_debchip",
+    beta.paras = "--gname2 --pn 10000000 --distance 20000 -n debchip -c 0.01"
+  )
+debchip.beta.res
+# $UpTargets
+# data frame with 0 columns and 0 rows
+#
+# $UpTargetsPeak
+# data frame with 0 columns and 0 rows
+#
+# $DownTargets
+# data frame with 0 columns and 0 rows
+#
+# $DownTargetsPeak
+# data frame with 0 columns and 0 rows
 ```
 
 <hr />
 
-### DOWNbPeak
-```{r debchip_integrate_fe_down}
-# functional enrichment on direct targets
-# debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak",
-#                                     gene.type = "ENTREZID", species="Mouse",save = F)
-debchip.down.fe.results <- InteFE(
-  inte.res = debchip.res, fe.key = "DOWNbPeak", inte.type = "DEbPeak",
-  gene.type = "ENTREZID", species = "Mouse", save = F
-)
+## Functional enrichment analysis
+
+With targets in different categories (`Type` column of `debchip.df`, including `UP`, `Peak`, `DOWN`, `DOWNbPeak`, `UPbPeak`), `DEbPeak` enables users to perform GO enrichment. 
+
+Here, we will use `UPbPeak` (up-regulated gene (RNA-seq) with peak located to its promoter (ChIP-seq)) as examples:
+
+```{r debchip_integrate_fe_up, eval=FALSE}
+upbpeak.go.res <-
+  InteFE(
+    inte.res = debchip.df,
+    org.anno.list = mmu.anno.list, # annotation list
+    fe.key = "UPbPeak", # the category in Type column to perform GO enrichment
+    gene.key = "Gene", # the column in debchip.df to perform GO enrichment
+    gene.type = "SYMBOL" # the gene ID type of gene.key
+  )
+head(upbpeak.go.res$table)
+#            ONTOLOGY         ID                                    Description GeneRatio   BgRatio
+# GO:0032288       BP GO:0032288                                myelin assembly      2/24  23/23328
+# GO:0043951       BP GO:0043951 negative regulation of cAMP-mediated signaling      2/24  30/23328
+# GO:0019233       BP GO:0019233                     sensory perception of pain      3/24 146/23328
+# GO:0022011       BP GO:0022011       myelination in peripheral nervous system      2/24  31/23328
+# GO:0032292       BP GO:0032292    peripheral nervous system axon ensheathment      2/24  31/23328
+# GO:0014044       BP GO:0014044                       Schwann cell development      2/24  34/23328
+#                  pvalue   p.adjust     qvalue           geneID Count
+# GO:0032288 0.0002532734 0.03479306 0.02318208        Pmp22/Prx     2
+# GO:0043951 0.0004335592 0.03479306 0.02318208     Npy2r/Rnf157     2
+# GO:0019233 0.0004413687 0.03479306 0.02318208 Npy2r/Prx/Kcnip3     3
+# GO:0022011 0.0004631688 0.03479306 0.02318208        Pmp22/Prx     2
+# GO:0032292 0.0004631688 0.03479306 0.02318208        Pmp22/Prx     2
+# GO:0014044 0.0005577388 0.03479306 0.02318208        Pmp22/Prx     2
 ```
 
-The results:
-```{r debchip_integrate_fe_down_show, warning=FALSE, fig.height = 20, fig.width = 8, fig.align = "center"}
-# the result table
-head(debchip.down.fe.results[["GO"]][["table"]])
-# the result plot
-debchip.down.fe.results[["GO"]][["plot"]]
+Visualize the GO enrichment results on `UPbPeak`:
+```{r debchip_integrate_fe_up_show,fig.height = 12, fig.width = 6, fig.align = "center", warning=FALSE}
+upbpeak.go.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.upbpeak.go.res.rds")
+upbpeak.go.res$plot
 ```
+
+<div class="alert alert-success" role="alert">
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+</div>
 
 <hr />
 
-## Save results
-Save results for downstream analysis:
-```{r save_image}
-save.image(file = "/home/songyabing/R/learn/tmp/DEbPeak/RNAandChIP.RData")
+## Motif enrichment analysis
+
+With integration results (`debchip.df`), `MotifDiscovery`
+performs motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html):
+
+Motif discovery on `UPbPeak` using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html):
+```{r debchip_mdhomer, eval=FALSE}
+debchip.homer <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    inte.res = debchip.df, # the integration result
+    motif.key = "UPbPeak", # the category in Type column to perform motif enrichment
+    peak.mode = "consensus", # the source of peak.res when performing integration, consensus means the peak.res is peak annotation results (not differential analysis results)
+    method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+    method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_MD_HOMER"
+  )
+head(debchip.homer)
+#                                                Motif Name    Consensus P-value Log P-value
+# 1          RUNX(Runt)/HPC7-Runx1-ChIP-Seq(GSE22178)/Homer   SAAACCACAG   1e-15     -34.580
+# 2          RUNX2(Runt)/PCa-RUNX2-ChIP-Seq(GSE33889)/Homer NWAACCACADNN   1e-10     -24.770
+# 3       RUNX1(Runt)/Jurkat-RUNX1-ChIP-Seq(GSE29180)/Homer   AAACCACARM   1e-10     -24.360
+# 4 RUNX-AML(Runt)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   GCTGTGGTTW   1e-09     -22.730
+# 5          TEAD2(TEA)/Py2T-Tead2-ChIP-Seq(GSE55709)/Homer   CCWGGAATGY   1e-04      -9.935
+# 6           TEAD3(TEA)/HepG2-TEAD3-ChIP-Seq(Encode)/Homer   TRCATTCCAG   1e-03      -8.032
+#   q-value (Benjamini) # of Target Sequences with Motif(of 26) % of Target Sequences with Motif
+# 1              0.0000                                      18                           69.23%
+# 2              0.0000                                      16                           61.54%
+# 3              0.0000                                      17                           65.38%
+# 4              0.0000                                      14                           53.85%
+# 5              0.0097                                       7                           26.92%
+# 6              0.0545                                       9                           34.62%
+#   # of Background Sequences with Motif(of 45836) % of Background Sequences with Motif
+# 1                                         3130.6                                6.83%
+# 2                                         3900.1                                8.51%
+# 3                                         4793.0                               10.46%
+# 4                                         3026.0                                6.60%
+# 5                                         1797.6                                3.92%
+# 6                                         4185.7                                9.13%
+```
+
+To perform motif discovery on `UPbPeak` using [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html), `motif.db` (known motif database, map identified motifs against `motif.db`) is required. 
+
+```{r debatac_atac_mdmemechip, eval=FALSE}
+# download motif database: https://meme-suite.org/meme/doc/download.html
+# wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz
+# tar -zxvf motif_databases.12.27.tgz
+# ls
+#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST
+#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv
+
+setwd("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes")
+debchip.memechip <-
+  MotifDiscovery(
+    genome = "/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa",
+    inte.res = debchip.df, # the integration result
+    motif.key = "UPbPeak", # the category in Type column to perform motif enrichment
+    peak.mode = "consensus", # the source of peak.res when performing integration, consensus means the peak.res is peak annotation results (not differential analysis results)
+    method = "MEMEChIP", show.html = FALSE,
+    method.path = "~/data/software/meme-5.5.2/bin/meme-chip",
+    method.paras = "-minw 4 -meme-nmotifs 25 -meme-p 4",
+    motif.db = "./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme", # two databases
+    bedtools.path = "~/anaconda3/bin/bedtools", perl.lib.path = "/home/songyabing/perl5/lib/perl5",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_MD_MEMEChIP"
+  )
+debchip.memechip[1:5, c(1:9, 11)]
+#   MOTIF_INDEX MOTIF_SOURCE      MOTIF_ID   ALT_ID   CONSENSUS WIDTH SITES E-VALUE E-VALUE_SOURCE
+# 1           1         MEME     WAACCRCAR   MEME-1   WAACCRCAR     9    26 1.1e-09           MEME
+# 2           2       STREME     1-AACCRCA STREME-1     AACCRCA     7    25 1.1e-09         STREME
+# 3           3       STREME 2-AATTCCAWGAA STREME-2 AATTCCAWGAA    11    12 4.7e-05         STREME
+# 4           4       STREME   3-ATRMTSACT STREME-3   ATRMTSACT     9    13 1.6e-04         STREME
+# 5           5       STREME      4-GAGTCA STREME-4      GAGTCA     6     9 8.5e-04         STREME
+#         MOST_SIMILAR_MOTIF
+# 1    RUNX1_MOUSE.H11MO.0.A
+# 2     PEBB_MOUSE.H11MO.0.C
+# 3  UP00012_1 (Bbx_primary)
+# 4 UP00219_2 (Cutl1_3494.2)
+# 5      JUN_MOUSE.H11MO.0.A
 ```
 
 <hr />
-
-## Session info
-```{r session}
-sessionInfo()
-```
-
-<hr />
-
-
-

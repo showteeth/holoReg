@@ -15,7 +15,9 @@ RNAbPeak(
   enhancer = FALSE,
   org.anno.list = NULL,
   dis.threshold = 250000,
-  n.cores = 1
+  n.cores = 1,
+  peak.seqstyle = NULL,
+  txdb.seqstyle = NULL
 )
 }
 \arguments{
@@ -47,6 +49,10 @@ use gene ID in \code{org.anno.list$TxDb} when \code{enhancer} is TRUE).}
 \item{dis.threshold}{Distance threshold to identify nearby gene. Used when \code{enhancer} is TRUE. Default: 250000.}
 
 \item{n.cores}{The number of cores to be used. Used when \code{enhancer} is TRUE. Default: 1.}
+
+\item{peak.seqstyle}{The chromosome seqlevels style of \code{rownames(peak.res$AllResults)}. Used when \code{enhancer} is TRUE. Default: NULL (automatic identification).}
+
+\item{txdb.seqstyle}{The chromosome seqlevels style of \code{org.anno.list$TxDb}. Used when \code{enhancer} is TRUE. Default: NULL (automatic identification).}
 }
 \value{
 Dataframe contains integration results. The results will contain five categories: UPbPeak, DOWNbPeak, UP, DOWN, Peak when \code{peak.mode} is consensus

@@ -9,7 +9,9 @@ ProcessEnhancer(
   org.anno.list,
   gene.key = NULL,
   dis.threshold = 250000,
-  n.cores = 1
+  n.cores = 1,
+  peak.seqstyle = NULL,
+  txdb.seqstyle = NULL
 )
 }
 \arguments{
@@ -23,6 +25,10 @@ up-regulated results, down-regulated results, and parameter list (required). Can
 \item{dis.threshold}{Distance threshold to identify nearby gene. Default: 250000.}
 
 \item{n.cores}{The number of cores to be used. Default: 1.}
+
+\item{peak.seqstyle}{The chromosome seqlevels style of \code{rownames(peak.list$AllResults)}. Default: NULL (automatic identification).}
+
+\item{txdb.seqstyle}{The chromosome seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).}
 }
 \value{
 Dataframe contains differential peaks and their near genes.

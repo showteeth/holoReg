@@ -20,7 +20,7 @@ QCPCA(
 )
 }
 \arguments{
-\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.}
 
 \item{var.feature.num}{The number of features with larger variance for PCA. Default: NULL (all features).}
 

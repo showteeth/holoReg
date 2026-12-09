@@ -17,3 +17,44 @@ List contains ggplot2 objects.
 \description{
 Stat Genomic Regions of Differential Peaks with Pie Plot.
 }
+\examples{
+# library(DEbPeak)
+# # prepare annotation list
+# mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# # parse GEO
+# GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+# # process the metadata
+# GSE149836.meta.used = GSE149836.meta[,c("geo_accession", "description")]
+# GSE149836.meta.used$sample = gsub(pattern = "(.*?),.*", replacement = "\1", x = GSE149836.meta.used$description)
+# # important !!! the rownames should match the colnames of count matrix (dds)
+# rownames(GSE149836.meta.used) = gsub(pattern = ".*, (.*)", replacement = "\1", x = GSE149836.meta.used$description)
+# GSE149836.meta.used$condition = c(rep("KO", 4), rep("WT", 2))
+# # load the count matrix to DESeqDataSet
+# GSE149836.dds <- ParseGEOPeak(
+#   acce = "GSE149836", timeout = 3600,
+#   data.type = "count", # specific the data type
+#   load2dds = TRUE, # load the count matrix to DESeqDataSet
+#   supp.idx = 2, # specify the index of used supplementary file
+#   meta.data = GSE149836.meta.used, # provide the above metadata
+#   group.key = "condition" # the group key
+# )
+# # annotate the peak count matrix
+# GSE149836.dds.final =
+#   PreparePeakMatrix(pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+#                     up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+#   )
+# # differential analysis
+# atac.da.list <-
+#   ConductDA(GSE149836.dds.final,
+#             group.key = "condition", # column in GSE149836.dds.final@colData contains sample group information
+#             ref.group = "WT", # control group
+#             min.count = 0, # skip filter peaks with counts
+#             data.type = "ATAC", peak.anno.key = "All", # skip filter with peak annotated region.
+#             org.anno.list = mmu.anno.list, # species specific annotations
+#             gene.type = "ENTREZID", # gene ID type in rownames(GSE149836.dds.final): peak region, nearest gene, annotated region.
+#             signif = "padj", signif.threshold = 0.05, # adjusted pvalue < 0.05
+#             l2fc.threshold = 0 # |log2 foldchange| > 0
+#   )
+# # stat the differential peaks
+# diff.peak.pie.list = DiffPeakPie(atac.da.list)
+}

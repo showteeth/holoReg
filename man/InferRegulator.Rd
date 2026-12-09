@@ -17,11 +17,11 @@ InferRegulator(
 )
 }
 \arguments{
-\item{genes}{Input genes, can be a set of differentially expressed genes. When \code{method} is ChEA3/BART2,
+\item{genes}{Input genes, can be differentially expressed genes. When \code{method} is ChEA3/BART2,
 the genes should be human/mouse genes (if not SYMBOL, automatically convert to SYMBOL). When \code{method} is TFEA.ChIP, the genes should be
 human genes (if not ENTREZID, automatically convert to ENTREZID).}
 
-\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Required when \code{method} is ChEA3/BART2. Default: NULL.}
+\item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}. Used when \code{method} is ChEA3/BART2. Default: NULL.}
 
 \item{control.genes}{Human genes (if not ENTREZID, automatically convert to ENTREZID) as control set, can be a set of non-differentially expressed genes.
 Required when \code{method} is TFEA.ChIP. Default: NULL.}
@@ -46,5 +46,7 @@ Identify TFs from Gene Expression Results.
 }
 \examples{
 # library(DEbPeak)
-# InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", species = "Human")
+# # prepare annotation
+# hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+# InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", org.anno.list = hsa.anno.list)
 }

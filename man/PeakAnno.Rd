@@ -4,7 +4,15 @@
 \alias{PeakAnno}
 \title{Peak Annotation.}
 \usage{
-PeakAnno(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...)
+PeakAnno(
+  peak.df,
+  org.anno.list,
+  up.dist = 3000,
+  down.dist = 3000,
+  peak.seqstyle = NULL,
+  txdb.seqstyle = NULL,
+  ...
+)
 }
 \arguments{
 \item{peak.df}{Dataframe contains all peaks. Can be obtained through \code{GetConsensusPeak}.}
@@ -14,6 +22,10 @@ PeakAnno(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, ...)
 \item{up.dist}{The upstream distance from the TSS. Default: 3000bp.}
 
 \item{down.dist}{The downstream distance from the TSS. Default: 3000bp.}
+
+\item{peak.seqstyle}{The seqlevels style of \code{peak.df$chr}. Default: NULL (automatic identification).}
+
+\item{txdb.seqstyle}{The seqlevels style of \code{org.anno.list$TxDb}. Default: NULL (automatic identification).}
 
 \item{...}{Parameters for \code{\link{annotatePeak}}.}
 }
@@ -26,7 +38,7 @@ Peak Annotation.
 \examples{
 library(DEbPeak)
 # prepare annotation list
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)

@@ -15,7 +15,7 @@ CountQC(
 )
 }
 \arguments{
-\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.}
 
 \item{group.key}{Sample group information. When set NULL, select first column of metadata. Default: NULL.}
 

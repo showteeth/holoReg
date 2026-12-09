@@ -1,0 +1,80 @@
+---
+title: "Quality Control for Peak-related Data"
+output: html_document
+date: "2026-09-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+All [quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) aspects applicable to RNA-seq count matrix also apply to peak count matrix. **Here, we focus on quality control (QC) for peak sets.**
+
+`DEbPeak` enables users to check the read profile using [computeMatrix](https://deeptools.readthedocs.io/en/latest/content/tools/computeMatrix.html) and peak profile using [ChIPseeker](https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html). All the profiles can be used to evaluate the relative enrichment across different genomic regions and compare this to what we expect for enrichment for the protein of interest.
+
+<hr />
+
+## Read profile
+
+The read profile heatmap shows the signals around transcription start sites (TSSs). For transcription factors, the signals show enrichment around TSSs. 
+
+```{r read_profile, eval=FALSE}
+# library
+library(DEbPeak)
+
+# prepare bigwig files (GSM9327441_NFE2wt_treatment_NFE2.bigwig from GSE311576)
+ReadProfile(
+  bw.folder = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE311576",
+  org.anno.list = mmu.anno.list,
+  deeptools.path = "~/anaconda3/bin",
+  out.folder = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE311576"
+)
+# tree ~/Gaolab/07_dev/debpeak/build_vignettes/GSE311576
+# /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE311576
+# ├── GSM9327441_NFE2wt_treatment_NFE2.bigwig
+# ├── matrix_tss.gz
+# └── matrix_tss.pdf
+#
+# 0 directories, 3 files
+```
+
+<hr />
+
+## Peak profile
+
+The peak profile plots show the peak enrichment across different genomic regions.
+
+```{r peak_profile, warning=FALSE, message=FALSE}
+# prepare peaks
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.df <- GetConsensusPeak(peak.file = peak.file)
+# peak profile plots
+peak.profile <- PeakProfile(peak.df,
+  org.anno.list = mmu.anno.list,
+  by = "gene", # One of gene, transcript, exon, intron, 3UTR, 5UTR.
+  region.type = "body", # One of start_site, end_site, body
+  nbin = 800
+)
+```
+
+Peak profile around TSSs in heatmap:
+
+```{r peak_profile_heatmap, message=FALSE, warning=FALSE, fig.height = 6, fig.width = 4, fig.align = "center"}
+peak.profile$peak.heatmap
+```
+
+Peak profile around TSSs in line plot:
+
+```{r peak_profile_line, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 5, fig.align = "center"}
+peak.profile$avg.profile.plot
+```
+
+Peak profile across gene body (controlled by `by` and `region.type`):
+
+```{r peak_profile_line2, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 5, fig.align = "center"}
+peak.profile$peak.type.profile
+```
+
+<hr />

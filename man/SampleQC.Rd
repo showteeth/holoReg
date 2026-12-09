@@ -14,7 +14,7 @@ SampleQC(
 )
 }
 \arguments{
-\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}.}
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}.}
 
 \item{used.feature}{Features (genes/peaks) used. Default: NULL.}
 

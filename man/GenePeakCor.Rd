@@ -9,10 +9,13 @@ GenePeakCor(
   peak.list,
   org.anno.list,
   cor.method = c("pearson", "spearman"),
+  cor.threshold = 0.2,
   dis.threshold = 250000,
-  bg.method = c("random", "chromVAR"),
-  bg.num = 5000,
   n.cores = 1,
+  peak.seqstyle = NULL,
+  txdb.seqstyle = NULL,
+  bg.method = c("random", "chromVAR", "none"),
+  bg.num = 5000,
   padj.method = c("BH", "holm", "hochberg", "hommel", "bonferroni", "BY", "fdr", "none")
 )
 }
@@ -28,22 +31,46 @@ The chromosome information of \code{org.anno.list$BSgenome} should match \code{p
 
 \item{cor.method}{The method used to calculate correlation, chosen from pearson and spearman. Default: pearson.}
 
+\item{cor.threshold}{The correlation threshold used to filter the results. Default: 0.2.}
+
 \item{dis.threshold}{Distance threshold to identify nearby gene. Default: 250000.}
 
+\item{n.cores}{The number of cores to be used. Used to extract nearby genes. Default: 1.}
+
+\item{peak.seqstyle}{The chromosome seqlevels style of \code{rownames(peak.list$daobj)}. Used to extract nearby genes. Default: NULL (automatic identification).}
+
+\item{txdb.seqstyle}{The chromosome seqlevels style of \code{org.anno.list$TxDb}. Used to extract nearby genes. Default: NULL (automatic identification).}
+
 \item{bg.method}{The method used to generate background peaks for p-value calculation (permutation test).
-Chosen from random and chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}).
+Chosen from random, chromVAR (taking GC content and counts into consideration, \code{chromVAR::getBackgroundPeaks}), and none (do not calculate p-value).
 Default: random.}
 
-\item{bg.num}{The number of background peaks used for permutation test. Default: 5000.}
+\item{bg.num}{The number of background peaks used for permutation test. Used when \code{bg.method} is random/chromVAR. Default: 5000.}
 
-\item{n.cores}{The number of cores to be used. Default: 1.}
-
-\item{padj.method}{The method used to adjust p-value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
+\item{padj.method}{The method used to adjust p value，Chosen from holm, hochberg, hommel, bonferroni, BH, BY, fdr, none.
 Default: BH.}
 }
 \value{
-Dataframe contains gene-peak correlations.
+List contains used normalized count matrix and gene-peak correlations.
 }
 \description{
 Gene-Peak Correlations based on Count Matrix.
+}
+\examples{
+# library(DEbPeak)
+# # without p-value
+# rna.atac.cor =
+#   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#               bg.method = "none", n.cores = 4)
+# # randomly select background peaks
+# rna.atac.cor.random =
+#   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#               bg.method = "random", bg.num = 1000, n.cores = 4)
+# # select background peaks via chromVAR
+# rna.atac.cor.chromvar =
+#   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
+#               org.anno.list = rice.list, cor.method = "pearson", dis.threshold = 250000,
+#               bg.method = "chromVAR", bg.num = 500, n.cores = 4)
 }

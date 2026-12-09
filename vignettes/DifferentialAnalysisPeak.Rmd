@@ -19,35 +19,6 @@ After the analysis, `DEbPeak` provides `DiffPeakPie` to show genomic regions of 
 
 <hr />
 
-## Example data
-
-The data used here are from [In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer](https://doi.org/10.1016/j.cell.2021.02.019):
-
-* **RNA-seq data**: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in [GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838)
-* **ATAC-seq data**: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836)
-
-The way to generate count matrix for peak-related data has been demonstrated in [Principal Component Analysis for Peak-related Data](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html).
-
-Load the processed count matrix to `DESeqDataSet`:
-```{r atac_create_dds}
-library(DESeq2)
-
-# metadata contains sample group information
-atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
-# processed peak count matrix, the feature is consist of peak region, gene, and annotated region.
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-dds.atac <- Load2DDS(
-  meta.file = atac.meta.file, # sample metadata
-  group.key = "condition", # column in meta.file contains sample group information
-  count.file = atac.counts.file, # single file contains count matrix of all samples
-  count.folder = NULL, # folder contains count matrix file of every sample
-  return.dds = TRUE
-)
-dds.atac
-```
-
-<hr />
-
 ## Differential Accessibility/Binding Analysis
 
 <div class="alert alert-success" role="alert">
@@ -57,20 +28,23 @@ Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](htt
 
 ### Perform differential analysis
 
-Use the above `dds.atac` as input:
+```{r atac_ConductDA, warning=FALSE, message=FALSE}
+# library
+library(DEbPeak)
+# load the results, without quality control
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.example.RData")
 
-```{r atac_ConductDA}
 # get annotation
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# differential analysis
 atac.da.list <-
-  ConductDA(dds.atac,
-    group.key = "condition", # column in dds.atac@colData contains sample group information
+  ConductDA(GSE149836.dds.final,
+    group.key = "condition", # column in GSE149836.dds.final@colData contains sample group information
     ref.group = "WT", # control group
     min.count = 0, # skip filter peaks with counts
     data.type = "ATAC", peak.anno.key = "All", # skip filter with peak annotated region.
     org.anno.list = mmu.anno.list, # species specific annotations
-    gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
+    gene.type = "ENTREZID", # gene ID type in rownames(GSE149836.dds.final): peak region, nearest gene, annotated region.
     signif = "padj", signif.threshold = 0.05, # adjusted pvalue < 0.05
     l2fc.threshold = 0 # |log2 foldchange| > 0
   )
@@ -97,13 +71,12 @@ atac.da.extract$da.list$paras$l2fc.threshold
 
 Besides, you can also manual change the parameters:
 
-```{r atac_changePara}
+```{r atac_changePara, eval=FALSE}
 atac.da.list$paras$peak.anno.key <- "All"
-atac.da.list$paras$peak.anno.key
 ```
 
 <div class="alert alert-success" role="alert">
-The downstream visualization and analysis (e.g. functional enrichment analysis) rely on the parameters stored in `da.list$paras` (simplify parameters), you can change these parameters via `ExtractDA` or manually.
+The downstream visualization and analysis (e.g. functional enrichment analysis) rely on the parameters stored in `atac.da.list$paras` (simplify parameters), you can change these parameters via `ExtractDA` or manually.
 </div>
 
 <hr />
@@ -111,7 +84,11 @@ The downstream visualization and analysis (e.g. functional enrichment analysis) 
 ### All-in-one wrapper
 
 All-in-one analysis (from count matrix file to functional enrichment analysis):
-```{r atac_ConductDESeq2}
+```{r atac_ConductDESeq2, eval=FALSE}
+# set the timeout
+options(timeout = 3600)
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
 atac.res <- ConductDESeq2(
   meta.file = atac.meta.file, count.file = atac.counts.file,
   data.type = "ATAC", peak.anno.key = "All", org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.
@@ -121,6 +98,7 @@ atac.res <- ConductDESeq2(
 )
 # returned list
 names(atac.res)
+# [1] "QC"  "PCA" "DA"
 ```
 
 The structure of result folder:
@@ -148,7 +126,7 @@ A volcano plot shows statistical significance (P value or adjusted P value) vers
 
 ```{r atac_volcanoplot,warning=FALSE ,fig.height = 6, fig.width = 5, fig.align = "center"}
 # prepare dataframe contains peaks to highlight, the first column must be Gene
-atac.label.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr19:29945732-29945891|77125|P", "chr11:54542520-54542632|192786|I", "chr14:20562133-20562240|75602|E"))
+atac.label.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr3:105628355-105628501|53975|I", "chr14:70627082-70627212|13829|P", "chr11:54542520-54542632|192786|I"))
 
 VolcanoPlot(
   da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
@@ -157,6 +135,11 @@ VolcanoPlot(
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for highlight peaks (up and down regulated)
 )
+```
+
+Interactive volcano plot:
+```{r atac_volcanoploti, eval=FALSE}
+VolcanoPloti(da.list = atac.da.list, point.alpha = 0.8, tick.trans = NULL)
 ```
 
 <hr />
@@ -175,6 +158,11 @@ ScatterPlot(
 )
 ```
 
+Interactive scatter plot:
+```{r atac_ScatterPloti, eval=FALSE}
+ScatterPloti(da.list = atac.da.list, point.alpha = 0.8)
+```
+
 <hr />
 
 ### MAPlot
@@ -189,6 +177,11 @@ MAPlot(
   point.alpha = 0.8, # the transparency of points
   label.color = c("purple", "green") # colors for highlight peaks (up and down regulated)
 )
+```
+
+Interactive MA plot:
+```{r atac_MAPloti, eval=FALSE}
+MAPloti(da.list = atac.da.list, point.alpha = 0.8)
 ```
 
 <hr />
@@ -207,6 +200,11 @@ RankPlot(
 )
 ```
 
+Interactive plot:
+```{r atac_RankPloti, eval=FALSE}
+RankPloti(da.list = atac.da.list, point.alpha = 0.8)
+```
+
 <hr />
 
 ### FeatureBoxPlot
@@ -215,7 +213,7 @@ A peak boxplot shows the peak accessibility/binding level in control and treatme
 
 ```{r atac_FeatureBoxPlot,warning=FALSE ,fig.height = 6, fig.width = 6, fig.align = "center"}
 # prepare dataframe contains peaks to plot, the first column must be Gene
-atac.feature.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr19:29945732-29945891|77125|P", "chr11:54542520-54542632|192786|I", "chr14:20562133-20562240|75602|E"))
+atac.feature.df <- data.frame(Gene = c("chr8:94825359-94825432|109006|P", "chr3:105628355-105628501|53975|I", "chr14:70627082-70627212|13829|P", "chr11:54542520-54542632|192786|I"))
 
 FeatureBoxPlot(
   da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
@@ -230,7 +228,7 @@ FeatureBoxPlot(
 
 A Heatmap shows the overall accessibility/binding profile of differential peaks.
 
-```{r atac_DAHeatmap,warning=FALSE ,fig.height = 10, fig.width = 10, fig.align = "center"}
+```{r atac_DAHeatmap,warning=FALSE ,fig.height = 10, fig.width = 15, fig.align = "center"}
 DAHeatmap(
   da.list = atac.da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
   label.df = atac.label.df, # highlight peaks

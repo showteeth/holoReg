@@ -15,7 +15,7 @@ Load2DDS(
 )
 }
 \arguments{
-\item{meta.file}{File contains sample metadata (rownames: sample).}
+\item{meta.file}{File contains sample metadata (rownames: sample, tab separated).}
 
 \item{group.key}{Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).}
 

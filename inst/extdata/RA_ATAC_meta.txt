@@ -1,7 +1,7 @@
-condition
-Fli1KO_1	KO
-Fli1KO_2	KO
-Fli1KO_3	KO
-Fli1KO_4	KO
-WT_1	WT
-WT_2	WT
+geo_accession	description	sample	condition
+290_1_S4	GSM4514043	Fli1KO_rep1, 290_1_S4	Fli1KO_rep1	KO
+290_2_S5	GSM4514044	Fli1KO_rep2, 290_2_S5	Fli1KO_rep2	KO
+360_1_S6	GSM4514045	Fli1KO_rep3, 360_1_S6	Fli1KO_rep3	KO
+360_2_S7	GSM4514046	Fli1KO_rep4, 360_2_S7	Fli1KO_rep4	KO
+R_1_S2	GSM4514047	WT_rep1, R_1_S2	WT_rep1	WT
+R_2_S3	GSM4514048	WT_rep2, R_2_S3	WT_rep2	WT

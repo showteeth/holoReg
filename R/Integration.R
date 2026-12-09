@@ -966,6 +966,12 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
     if (class(peak.df$chrom) == "factor") {
       peak.df$chrom <- as.character(peak.df$chrom)
     }
+    if (class(peak.df$chromStart) == "numeric") {
+      peak.df$chromStart <- as.integer(peak.df$chromStart)
+    }
+    if (class(peak.df$chromEnd) == "numeric") {
+      peak.df$chromEnd <- as.integer(peak.df$chromEnd)
+    }
     if (class(peak.df$score) == "integer") {
       peak.df$score <- as.numeric(peak.df$score)
     }
@@ -982,6 +988,12 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
     colnames(peak.df) <- c("chrom", "chromStart", "chromEnd")
     if (class(peak.df$chrom) == "factor") {
       peak.df$chrom <- as.character(peak.df$chrom)
+    }
+    if (class(peak.df$chromStart) == "numeric") {
+      peak.df$chromStart <- as.integer(peak.df$chromStart)
+    }
+    if (class(peak.df$chromEnd) == "numeric") {
+      peak.df$chromEnd <- as.integer(peak.df$chromEnd)
     }
     # check data type
     peak.col.types <- sapply(peak.df, class)

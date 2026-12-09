@@ -1,0 +1,501 @@
+---
+title: "Load and Preprocess RNA-seq and Peak-related Data"
+output: html_document
+date: "2026-09-03"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+`DEbPeak` enable users to load and preprocess RNA-seq (count matrix) or peak-related data (peak set or count matrix):
+
+* **RNA-seq**: 
+  * [ParseGEORNA](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO RNA-seq count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+  * `Load2DDS` is used to load **local count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+* **peak-related data**:
+  * **peak set(s)**:
+    * [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO peak set (for multiple peak sets, `GetConsensusPeak` is required to get consensus peaks) to `data.frame`**.
+    * `GetConsensusPeak` is used to load **local peak set(s) to `data.frame`** (for multiple peak sets, `GetConsensusPeak` utilizes [MSPC](https://genometric.github.io/MSPC/docs/) to get consensus peaks).
+  * **peak count matrix**:
+    * [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO peak count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+    * `CreatePeakMatrix` is used to **generate [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html) from `bam` files using [DiffBind](https://bioconductor.org/packages/release/bioc/html/DiffBind.html)**.
+    * `Load2DDS` is used to load **local peak count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+    * `PreparePeakMatrix` is used to **annotate the peak count matrix (row name format: `chr:start-end|nearest gene|annotation type`) for downstream analysis**.
+
+The detailed usage of `ParseGEORNA`/`ParseGEOPeak` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
+
+<hr />
+
+## RNA-seq
+
+### GEO
+
+Provide the metadata before loading the count matrix:
+
+```{r parseGEO, eval=FALSE}
+# library
+library(DEbPeak)
+
+# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+GSE122774.meta <- ExtractGEOMeta(acce = "GSE122774", timeout = 3600)
+# process the metadata: get geo_accession and condition
+GSE122774.meta.used <- GSE122774.meta[, c("geo_accession", "title")]
+GSE122774.meta.used$condition <- gsub(pattern = "[0-9]*$", replacement = "", x = GSE122774.meta.used$title)
+# important !!! the rownames should match the colnames of count matrix (dds)
+rownames(GSE122774.meta.used) <- GSE122774.meta.used$geo_accession
+
+# load the count matrix to DESeqDataSet
+GSE122774.dds <- ParseGEORNA(
+  acce = "GSE122774",
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1, # specify the index of used supplementary file
+  meta.data = GSE122774.meta.used, # provide the above metadata
+  group.key = "condition" # the group key
+)
+GSE122774.dds
+# class: DESeqDataSet
+# dim: 24062 6
+# metadata(1): version
+# assays(1): counts
+# rownames(24062): 0610005C13Rik 0610007P14Rik ... Zzef1 Zzz3
+# rowData names(0):
+# colnames(6): GSM3484767 GSM3484768 ... GSM3484771 GSM3484772
+# colData names(3): geo_accession title condition
+```
+
+Modify the metadata after loading the count matrix (**in general, a more universal approach**):
+
+```{r parseGEO2, eval=FALSE}
+# load the count matrix to DESeqDataSet
+GSE149838.dds <- ParseGEORNA(
+  acce = "GSE149838",
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  down.supp = TRUE, # extract count matrix from supplementary file
+  supp.idx = 1
+)
+GSE149838.dds
+# class: DESeqDataSet
+# dim: 14597 8
+# metadata(1): version
+# assays(1): counts
+# rownames(14597): Gnai3 Cdc45 ... Gm31763 Gm7172
+# rowData names(0):
+# colnames(8): Fli1_290.1_S4 Fli1_290.2_S5 ... Rosa26.2_S2 Rosa26.3_S3
+# colData names(1): condition
+
+# current coldata, the condition is same as sample name
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#                   condition
+#                    <factor>
+# Fli1_290.1_S4 Fli1_290.1_S4
+# Fli1_290.2_S5 Fli1_290.2_S5
+# Fli1_360.1_S6 Fli1_360.1_S6
+# Fli1_360.2_S7 Fli1_360.2_S7
+# Fli1_360.4_S9 Fli1_360.4_S9
+# Rosa26.1_S1   Rosa26.1_S1
+# Rosa26.2_S2   Rosa26.2_S2
+# Rosa26.3_S3   Rosa26.3_S3
+
+# check the metadata to get correct condition
+# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+GSE149838.meta <- ExtractGEOMeta(acce = "GSE149838", timeout = 3600)
+GSE149838.meta[, 1:5]
+#   Platform               title geo_accession source_name_ch1 description
+# 1 GPL21626 RNA-seq_Fli1KO_rep1    GSM4514055     CD8 T cells  Fli1_290-1
+# 2 GPL21626 RNA-seq_Fli1KO_rep2    GSM4514056     CD8 T cells  Fli1_290-2
+# 3 GPL21626 RNA-seq_Fli1KO_rep3    GSM4514057     CD8 T cells  Fli1_360-1
+# 4 GPL21626 RNA-seq_Fli1KO_rep4    GSM4514058     CD8 T cells  Fli1_360-2
+# 5 GPL21626 RNA-seq_Fli1KO_rep5    GSM4514059     CD8 T cells  Fli1_360-4
+# 6 GPL21626     RNA-seq_WT_rep1    GSM4514060     CD8 T cells    Rosa26-1
+# 7 GPL21626     RNA-seq_WT_rep2    GSM4514061     CD8 T cells    Rosa26-2
+# 8 GPL21626     RNA-seq_WT_rep3    GSM4514062     CD8 T cells    Rosa26-3
+
+# change the condition, !!! important should be factor
+GSE149838.dds@colData$condition <- factor(c(rep("KO", 5), rep("WT", 3)))
+GSE149838.dds@colData
+# DataFrame with 8 rows and 1 column
+#               condition
+#                <factor>
+# Fli1_290.1_S4        KO
+# Fli1_290.2_S5        KO
+# Fli1_360.1_S6        KO
+# Fli1_360.2_S7        KO
+# Fli1_360.4_S9        KO
+# Rosa26.1_S1          WT
+# Rosa26.2_S2          WT
+# Rosa26.3_S3          WT
+```
+
+The detailed usage of `ParseGEORNA` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
+
+<hr />
+
+### Local count matrix file
+
+`DEbPeak` provides `Load2DDS` to load count matrix file(s) to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html). The key parameters of `Load2DDS` are:
+
+* `count.source`: the source of the count matrix file(s), possible values: `htseq-count`, `featureCounts`, `STAR`.
+  * `htseq-count`: the count matrix contains useless features (`__no_feature`, `__ambiguous`, `__too_low_aQual`, `__not_aligned`, `__alignment_not_unique`).
+  * `featureCounts`: the count matrix contains useless columns (`Chr`, `Start`, `End`, `Strand`, `Length`).
+  * `STAR`: the count matrix contains useless features (`N_unmapped`, `N_multimapping`, `N_noFeature`, `N_ambiguous`) and stranded-specific count column (2nd column: counts for unstranded RNA-seq; 3rd column: counts for the 1st read strand aligned with RNA (`htseq-count` option `-s yes`); 4th column: counts for the 2nd read strand aligned with RNA (`htseq-count` option `-s reverse`)).
+* `count.col`: the valid count column, used when `count.source = "STAR"`.
+
+```{r load_local, eval=FALSE}
+count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+debchip.dds <- Load2DDS(
+  meta.file = meta.file, # sample metadata
+  group.key = "condition", # column in meta.file contains sample group information
+  count.file = count.file, # single file contains count matrix of all samples
+  count.folder = NULL, # folder contains count matrix file of every sample
+  count.source = "htseq-count", # the source of the count matrix file(s), possible values: htseq-count, featureCounts, STAR
+  return.dds = TRUE
+)
+debchip.dds
+# class: DESeqDataSet
+# dim: 24062 6
+# metadata(1): version
+# assays(1): counts
+# rownames(24062): 0610005C13Rik 0610007P14Rik ... Zzef1 Zzz3
+# rowData names(0):
+# colnames(6): Nf1 Nf2 ... Rx2 Rx3
+# colData names(1): condition
+```
+
+<hr />
+
+## Peak-related data
+
+### Peak set(s)
+
+#### GEO
+
+For single peak set, `ParseGEOPeak` returns `data.frame`:
+
+```{r load_geo_peakset, eval=FALSE}
+GSE298228.peak <- ParseGEOPeak(
+  acce = "GSE298228", timeout = 3600,
+  supp.idx = 2, # specify the index of used supplementary file
+  data.type = "peak", # specific the data type
+  load2dds = FALSE
+)
+head(GSE298228.peak)
+#     chr     start       end
+# 1 chr18  63296436  63296663
+# 2 chr16  56342223  56342578
+# 3 chr16  87364377  87365048
+# 4 chr10  22957929  22958191
+# 5 chr13 114856099 114856745
+# 6  chr9  75532534  75533632
+```
+
+For multiple peak sets, `ParseGEOPeak` returns the file status and saves the peak files under `out.folder`:
+
+```{r load_geo_peakset2, eval=FALSE}
+# peak set (multiple files)
+GSE149836.peakset <- ParseGEOPeak(
+  acce = "GSE149836", timeout = 3600, supp.idx = 1,
+  data.type = "peak", out.folder = "./GSE149836" # out folder to save the peak files
+)
+# tree ./GSE149836
+# ./GSE149836/
+# ├── GSM4514043_290_1_S4_peaks.bed
+# ├── GSM4514044_290_2_S5_peaks.bed
+# ├── GSM4514045_360_1_S6_peaks.bed
+# ├── GSM4514046_360_2_S7_peaks.bed
+# ├── GSM4514047_R_1_S2_peaks.bed
+# └── GSM4514048_R_2_S3_peaks.bed
+#
+# 0 directories, 6 files
+
+# head GSM4514048_R_2_S3_peaks.bed
+# chr1	4188271	4188359
+# chr1	4233552	4233646
+# chr1	4346324	4346437
+# chr1	4496410	4496506
+# chr1	4608809	4608884
+# chr1	4748281	4748390
+# chr1	4768518	4768591
+# chr1	4780225	4780323
+# chr1	4785432	4785895
+# chr1	4786075	4786181
+```
+
+`GetConsensusPeak` is required to get consensus peaks from the saved peak files. **The peak files should have at least five columns and the fifth column represents the p-value.**
+
+```{r geo_consensus, eval=FALSE}
+# the peak files only have three columns, no valid peaks detected
+peak.df <- GetConsensusPeak(peak.folder = "./test", mspc.path = "~/data/software/MSPC/mspc")
+nrow(peak.df)
+# [1] 0
+```
+
+Another example:
+
+```{r geo_consensus2, eval=FALSE}
+# get peak sets
+GSE275351.peakset <- ParseGEOPeak(
+  acce = "GSE275351", timeout = 3600, supp.idx = 1,
+  data.type = "peak", out.folder = "./GSE275351" # out folder to save the peak files
+)
+# tree GSE275351
+# GSE275351
+# ├── GSM8475449_Neuron_WT_ATAC_Rep1.narrowPeak
+# ├── GSM8475450_Neuron_WT_ATAC_Rep2.narrowPeak
+# ├── GSM8475451_Neuron_WT_ATAC_Rep3.narrowPeak
+# ├── GSM8475452_Neuron_KO_ATAC_Rep1.narrowPeak
+# ├── GSM8475453_Neuron_KO_ATAC_Rep2.narrowPeak
+# ├── GSM8475454_Neuron_KO_ATAC_Rep3.narrowPeak
+# ├── GSM8475455_293T_Ctrl_ATAC_Rep1.narrowPeak
+# ├── GSM8475456_293T_Ctrl_ATAC_Rep2.narrowPeak
+# ├── GSM8475457_293T_Ctrl_ATAC_Rep3.narrowPeak
+# ├── GSM8475458_293T_sgSET_ATAC_Rep1.narrowPeak
+# ├── GSM8475459_293T_sgSET_ATAC_Rep2.narrowPeak
+# ├── GSM8475460_293T_sgSET_ATAC_Rep3.narrowPeak
+# ├── GSM8475461_Astrocyte_WT_ATAC_Rep1.narrowPeak
+# ├── GSM8475462_Astrocyte_WT_ATAC_Rep2.narrowPeak
+# ├── GSM8475463_Astrocyte_KO_ATAC_Rep1.narrowPeak
+# └── GSM8475464_Astrocyte_KO_ATAC_Rep2.narrowPeak
+#
+# 0 directories, 16 files
+
+# head GSM8475455_293T_Ctrl_ATAC_Rep1.narrowPeak
+# chr1	9932	10638	293T_atac_3EWT1_hg38_merge_peak_1	412	.	8.20734	45.123	41.2064	156
+# chr1	17425	17625	293T_atac_3EWT1_hg38_merge_peak_2	26	.	2.31959	4.72793	2.66795	122
+# chr1	28870	30114	293T_atac_3EWT1_hg38_merge_peak_3	230	.	5.05443	26.1658	23.0035	477
+# chr1	34767	35103	293T_atac_3EWT1_hg38_merge_peak_4	52	.	2.89855	7.56977	5.2719	46
+# chr1	131966	132278	293T_atac_3EWT1_hg38_merge_peak_5	36	.	3.2491	5.83445	3.66255	154
+# chr1	180841	181113	293T_atac_3EWT1_hg38_merge_peak_6	77	.	3.28152	10.2469	7.789	189
+# chr1	181346	181995	293T_atac_3EWT1_hg38_merge_peak_7	141	.	4.07348	16.9515	14.166	524
+# chr1	184059	184259	293T_atac_3EWT1_hg38_merge_peak_8	19	.	2.06795	3.93931	1.97092	56
+# chr1	199291	200435	293T_atac_3EWT1_hg38_merge_peak_9	610	.	9.1222	65.8569	61.0769	627
+# chr1	266599	267065	293T_atac_3EWT1_hg38_merge_peak_10	58	.	3.97727	8.2139	5.87286	108
+
+# get consensus peaks
+peak.df <- GetConsensusPeak(
+  peak.folder = "./GSE275351",
+  mspc.path = "~/data/software/MSPC/mspc",
+  min.overlap.num = 2 # the minimum number of samples required to consider a valid peak
+)
+dim(peak.df)
+# [1] 194372      5
+head(peak.df)
+#    chr  start    end            name   score
+# 1 chr1   9932  10638 MSPC_Peak_69257     Inf
+# 2 chr1  11160  11498 MSPC_Peak_69256     Inf
+# 3 chr1  17358  17625 MSPC_Peak_69255  70.772
+# 4 chr1  28820  30114 MSPC_Peak_69254     Inf
+# 5 chr1  34709  35134 MSPC_Peak_69253     Inf
+# 6 chr1 131966 132281 MSPC_Peak_69252 100.623
+```
+
+<hr />
+
+#### Local peak file(s)
+
+For single file, read directly; for multiple files, get consensus peaks using [MSPC](https://genometric.github.io/MSPC/docs/).
+
+```{r local_consensus, eval=FALSE}
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.df <- GetConsensusPeak(peak.file = peak.file)
+head(peak.df)
+#     chr     start       end     name score
+# 1 chr13  51519018  51519164  chr13-5  27.6
+# 2 chr13  21326999  21327145  chr13-6  25.2
+# 3  chr5 151112840 151112986   chr5-2  22.3
+# 4 chr11 104361891 104362037 chr11-98  21.8
+# 5 chr11  70198551  70198697 chr11-88  21.3
+# 6  chr6  29326952  29327098   chr6-4  20.
+```
+
+<hr />
+
+### Peak count matrix
+
+For various application scenarios, `DEbPeak` provides diverse functions to load peak count matrix:
+
+* **For GEO datasets**: [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) + `PreparePeakMatrix`.
+* **For local datasets**:
+  * **existing peak count matrix**: `Load2DDS` + `PreparePeakMatrix`
+  * **`bam` files**: `CreatePeakMatrix` + `PreparePeakMatrix`
+
+#### GEO
+
+```{r geo_peakmat, eval=FALSE}
+GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
+# process the metadata
+GSE149836.meta.used <- GSE149836.meta[, c("geo_accession", "description")]
+GSE149836.meta.used$sample <- gsub(pattern = "(.*?),.*", replacement = "\\1", x = GSE149836.meta.used$description)
+# important !!! the rownames should match the colnames of count matrix (dds)
+rownames(GSE149836.meta.used) <- gsub(pattern = ".*, (.*)", replacement = "\\1", x = GSE149836.meta.used$description)
+GSE149836.meta.used$condition <- c(rep("KO", 4), rep("WT", 2))
+
+# load the count matrix to DESeqDataSet
+GSE149836.dds <- ParseGEOPeak(
+  acce = "GSE149836", timeout = 3600,
+  data.type = "count", # specific the data type
+  load2dds = TRUE, # load the count matrix to DESeqDataSet
+  supp.idx = 2, # specify the index of used supplementary file
+  meta.data = GSE149836.meta.used, # provide the above metadata
+  group.key = "condition" # the group key
+)
+GSE149836.dds
+# class: DESeqDataSet
+# dim: 102017 6
+# metadata(1): version
+# assays(1): counts
+# rownames(102017): chr1:3131803-3131948 chr1:3210046-3210121 ... chrY:90828852-90829207
+#   chrY:90833753-90833890
+# rowData names(0):
+# colnames(6): 290_1_S4 290_2_S5 ... R_1_S2 R_2_S3
+# colData names(4): geo_accession description sample condition
+
+# annotate the peak count matrix
+GSE149836.dds.final <- PreparePeakMatrix(
+  pm.obj = GSE149836.dds, org.anno.list = mmu.anno.list,
+  up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+)
+rownames(GSE149836.dds.final)[1:5]
+# [1] "chr1:3131803-3131948|497097|DI" "chr1:3210046-3210121|497097|I"  "chr1:3265577-3265648|497097|I"
+# [4] "chr1:3345206-3345286|497097|I"  "chr1:3505380-3505504|497097|I"
+```
+
+In addition to directly adding metadata, `colData` can also be modified later, as we did in `ParseGEORNA`.
+
+<hr />
+
+#### Existing peak count matrix
+
+The example used here is from [GSE149836](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836).
+
+```{r peakcnt_local, eval=FALSE}
+# prepare the count matrix
+peak.mat <- data.table::fread("~/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_combUnionReadsWithLabels.txt")
+peak.mat <- as.data.frame(peak.mat)
+rownames(peak.mat) <- paste(peak.mat$chr, paste(peak.mat$start, peak.mat$end, sep = "-"), sep = ":")
+peak.mat[, c("chr", "start", "end")] <- NULL
+head(peak.mat)
+#                      290_1_S4 290_2_S5 360_1_S6 360_2_S7 R_1_S2 R_2_S3
+# chr1:3131803-3131948        2       15        0        3      4      0
+# chr1:3210046-3210121        0        1        0        1      0      0
+# chr1:3265577-3265648        3        2        0        8      5      2
+# chr1:3345206-3345286        3        2        1        0      2      1
+# chr1:3505380-3505504        3        4        0       12      4      2
+# chr1:3513642-3513745        0        0        2        3     13      2
+meta.info <- data.frame(row.names = colnames(peak.mat), condition = c(rep("KO", 4), rep("WT", 2)))
+write.table(peak.mat, file = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_peakMat.txt", sep = "\t", quote = FALSE)
+write.table(meta.info, file = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_meta.txt", sep = "\t", quote = FALSE)
+
+# load to DESeqDataSet
+peak.dds <- Load2DDS(
+  meta.file = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_meta.txt", # sample metadata
+  group.key = "condition", # column in meta.file contains sample group information
+  count.file = "~/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_peakMat.txt", # single file contains count matrix of all samples
+  count.folder = NULL, # folder contains count matrix file of every sample
+  count.source = "htseq-count", # the source of the count matrix file(s), possible values: htseq-count, featureCounts, STAR
+  return.dds = TRUE
+)
+peak.dds
+# class: DESeqDataSet
+# dim: 102017 6
+# metadata(1): version
+# assays(1): counts
+# rownames(102017): chr1:3131803-3131948 chr1:3210046-3210121 ... chrY:90828852-90829207
+#   chrY:90833753-90833890
+# rowData names(0):
+# colnames(6): 290_1_S4 290_2_S5 ... R_1_S2 R_2_S3
+# colData names(1): condition
+rownames(peak.dds)[1:5]
+# [1] "chr1:3131803-3131948" "chr1:3210046-3210121" "chr1:3265577-3265648" "chr1:3345206-3345286" "chr1:3505380-3505504"
+
+# annotate the peak count matrix
+peak.dds.final <- PreparePeakMatrix(
+  pm.obj = peak.dds, org.anno.list = mmu.anno.list,
+  up.dist = 2000, down.dist = 2000 # promoter region: TSS upstream/downstream 2000bp
+)
+rownames(peak.dds.final)[1:5]
+# [1] "chr1:3131803-3131948|497097|DI" "chr1:3210046-3210121|497097|I"  "chr1:3265577-3265648|497097|I"
+# [4] "chr1:3345206-3345286|497097|I"  "chr1:3505380-3505504|497097|I"
+```
+
+<hr />
+
+#### bam files
+
+For `bam` files, `CreatePeakMatrix` utilizes [DiffBind](https://bioconductor.org/packages/release/bioc/html/DiffBind.html) to generate peak count matrix. The required parameter is `meta.file`, which should contain columns:
+
+* `SampleID`: sample name.
+* `bamReads`: path of the `BAM`/`BED` file containing the aligned reads for the **treatment/IP** used for the peakset being added.
+* `bamControl`: path of the `BAM`/`BED` file containing the aligned reads for the **control** used for the peakset being added.
+* `Peaks`: path for the file containing peaks for every sample. Format determined by `PeakCaller` field (e.g. peaks called by MACS2, out peak file is in `.narrowPeak` format, `PeakCaller` is `narrow`).
+* `PeakCaller`: 
+  * `raw`: text file, peak score is in fourth column
+  * `bed`: `.bed` file, peak score is in fifth column
+  * `narrow`: **default peak format**, `narrowPeaks` file
+  * `macs`: MACS `.xls` file
+  * `swembl`: SWEMBL `.peaks` file
+  * `bayes`: bayesPeak file
+  * `peakset`: peakset written out using `pv.writepeakset`
+  * `fp4`: FindPeaks v4
+
+```{r peakcnt_bam, eval=FALSE}
+meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+meta.df <- utils::read.table(file = meta.file, sep = "\t", header = T)
+head(meta.df)
+#   SampleID Condition
+# 1    SNL27       SNL
+# 2    SNL45       SNL
+# 3   SHAM24      SHAM
+# 4   SHAM35      SHAM
+#                                                                                                  bamReads    ControlID
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
+#                                                                                                  bamControl
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
+#                                                                                               Peaks PeakCaller
+# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
+# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
+# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
+# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
+
+# create count matrix and load to DESeqDataSet
+enhancer.chip.dds <-
+  CreatePeakMatrix(
+    meta.file = meta.file,
+    summits = 0, # the summits will be calculated but the peaksets will be unaffected
+    group.key = "Condition" # column in meta.file contains sample group information
+  )
+enhancer.chip.dds
+# class: DESeqDataSet
+# dim: 56889 4
+# metadata(1): version
+# assays(1): counts
+# rownames(56889): 1:4468504-4469208 1:4491627-4492693 ...
+#   X:167211957-167212500 X:167522997-167523396
+# rowData names(0):
+# colnames(4): SNL27 SNL45 SHAM24 SHAM35
+# colData names(7): SampleID Condition ... Peaks PeakCaller
+
+# annotate the peak count matrix
+enhancer.chip.dds.final <- PreparePeakMatrix(
+  pm.obj = enhancer.chip.dds, org.anno.list = mmu.anno.list,
+  up.dist = 250000, down.dist = 250000,
+  peak.seqstyle = "Ensembl" # the automatic identification failed
+)
+rownames(enhancer.chip.dds.final)[1:5]
+# [1] "1:4468504-4469208|20671|P" "1:4491627-4492693|20671|P"
+# [3] "1:4493058-4493674|20671|P" "1:4496224-4497546|20671|P"
+# [5] "1:4571573-4572127|20671|P"
+```
+
+<hr />

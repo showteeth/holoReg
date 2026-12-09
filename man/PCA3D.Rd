@@ -2,7 +2,7 @@
 % Please edit documentation in R/PrincipalComponentAnalysis.R
 \name{PCA3D}
 \alias{PCA3D}
-\title{3D PCA plot.}
+\title{3D PCA Plot.}
 \usage{
 PCA3D(
   pca,
@@ -92,7 +92,7 @@ Default: NULL (set the legend horizontally).}
 3D PCA plot.
 }
 \description{
-3D PCA plot.
+3D PCA Plot.
 }
 \examples{
 library(DESeq2)

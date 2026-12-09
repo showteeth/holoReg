@@ -39,7 +39,9 @@ Visualize the Identified TFs.
 }
 \examples{
 # library(DEbPeak)
+# prepare annotations
+# hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
-#                            method = "ChEA3", species = "Human")
+#                            method = "ChEA3", org.anno.list = hsa.anno.list)
 # infer.plot = RegulatorPlot(infer.res = infer.res, method = "ChEA3")
 }

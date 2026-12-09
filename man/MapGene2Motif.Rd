@@ -36,3 +36,17 @@ A dataframe contains motifs and corresponding genes.
 \description{
 Identify Genes with Given Motif in Their Promoter Regions.
 }
+\examples{
+# library(DEbPeak)
+# # prepare annotation list
+# mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
+# # identify targets
+# runx.up.targets = MapGene2Motif(up.degs.df$ENTREZID, # the gene ID type should match that of mmu.anno.list$TxDb
+#                                 motif.list = runx.motif, # input motif list
+#                                 org.anno.list = mmu.anno.list, # should contain TxDb
+#                                 up.dist = 20000, down.dist = 20000, # extract TSS upstream/downstream 20000 to match motif
+#                                 pvalue = 5e-07 # p-value threshold
+# )
+# # gene ID conversion
+# runx.up.targets <- IDConversion(df = runx.up.targets, gene.type = "ENTREZID", gene.key = "gene_id", org.anno.list = mmu.anno.list, sort.key = NULL)
+}

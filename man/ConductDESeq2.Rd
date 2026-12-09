@@ -5,8 +5,9 @@
 \title{One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.}
 \usage{
 ConductDESeq2(
-  meta.file,
   org.anno.list,
+  daobj = NULL,
+  meta.file = NULL,
   gene.type = "ENSEMBL",
   group.key = NULL,
   ref.group = NULL,
@@ -33,9 +34,12 @@ ConductDESeq2(
 )
 }
 \arguments{
-\item{meta.file}{File contains sample metadata (rownames: sample).}
-
 \item{org.anno.list}{List contains OrgDB, Code. Can be obtained through \code{PrepareOrgAnno}.}
+
+\item{daobj}{Object created by DESeq2 or edgeR. Can be obtained through \code{Load2DDS}, \code{ParseGEORNA}, \code{ParseGEOPeak}. Default: NULL.}
+
+\item{meta.file}{File contains sample metadata (rownames: sample, tab separated).
+\code{daobj} and \code{meta.file} cannot be NULL at the same time. Default: NULL.}
 
 \item{gene.type}{The gene name type of count matrix. For peak-related data, corresponding to the gene name type of second field (peak|(gene)|annoType).
 Valid values should be in \code{AnnotationDbi::columns(org.anno.list$OrgDB)}.
@@ -50,16 +54,16 @@ Default: ENSEMBL.}
 
 \item{count.file}{File contains count matrix of all samples, the colnames should be consistent with rownames of \code{meta.file}
 (for count matrix file from featureCounts, delete the command line starting with #).
-If provided, use this instead of \code{count.folder}. Default: NULL.}
+If provided, use this instead of \code{count.folder}. Used when \code{meta.file} is not NULL. Default: NULL.}
 
 \item{count.folder}{Folder contains sample count matrix files. The names of count matrix file should be consistent with rownames of \code{meta.file}.
-Default: NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time.}
+Used when \code{meta.file} is not NULL. \code{count.file} and \code{count.folder} cannot be NULL at the same time. Default: NULL.}
 
-\item{count.source}{The source of count file, chosen from htseq-count, featureCounts, STAR. Default: htseq-count.}
+\item{count.source}{The source of count file, chosen from htseq-count, featureCounts, STAR. Used when \code{meta.file} is not NULL. Default: htseq-count.}
 
 \item{count.col}{The column index used when \code{count.source} is STAR. 2: counts for unstranded RNA-seq;
 3: counts for the 1st read strand aligned with RNA (htseq-count option -s yes);
-4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Default: 2.}
+4: counts for the 2nd read strand aligned with RNA (htseq-count option -s reverse). Used when \code{meta.file} is not NULL. Default: 2.}
 
 \item{min.count}{A feature is considered to be detected if the corresponding number of read counts is > \code{min.count}. Default: 10.}
 

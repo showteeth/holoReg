@@ -37,7 +37,7 @@ Prepare Motifs for chromVAR.
 }
 \examples{
 # motif set from chromVARmotifs
-PrepareMotif(source = "chromVARmotifs", name = "mouse_pwms_v1")
+PrepareMotif(source = "chromVARmotifs", set.name = "mouse_pwms_v1")
 # motif set from JASPAR2020 R package
 PrepareMotif(source = "JASPAR", JASPAR.db = JASPAR2020::JASPAR2020)
 PrepareMotif(source = "JASPAR", JASPAR.db = "JASPAR2020::JASPAR2020")

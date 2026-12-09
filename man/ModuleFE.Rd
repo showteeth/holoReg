@@ -21,7 +21,7 @@ ModuleFE(
 )
 }
 \arguments{
-\item{wgcna.res}{List contains WGCNA results. Can be obtained through \code{RunWGCNA}.}
+\item{wgcna.res}{WGCNA results. Can be obtained through \code{RunWGCNA}.}
 
 \item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
@@ -53,4 +53,12 @@ If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else
 }
 \description{
 GO Enrichment on Module Genes.
+}
+\examples{
+# library(DEbPeak)
+# hsa.org.list = PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+# module.go.list =
+#   ModuleFE(wgcna.res = wgcna.res, org.anno.list = hsa.org.list,
+#            module.vec = NULL, # all modules
+#            gene.type = "SYMBOL")
 }

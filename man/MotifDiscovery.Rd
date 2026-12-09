@@ -58,7 +58,7 @@ For \code{peakbpeak} is TRUE, valid values when \code{peak.mode} is "consensus":
 "-minw 4 -meme-nmotifs 25 -meme-p 4" for \code{meme-chip}.}
 
 \item{motif.db}{Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when \code{method} is MEMEChIP.
-Default: NULL (skip mapping).}
+For multiple databases, use databaseA -db databaseB -db databaseC. Default: NULL (skip mapping).}
 
 \item{bedtools.path}{Path to bedtools, required when \code{method} is MEMEChIP. Default: NULL (conduct automatic detection).}
 
@@ -73,4 +73,36 @@ Dataframe contains known motif enrichment results (\code{method} is HOMER) or mo
 }
 \description{
 Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
+}
+\examples{
+# library(DEbPeak)
+# # differential peaks
+# upsig.homer =
+#   MotifDiscovery(genome = "/path/to/fasta",
+#                  diff.list = da.list, motif.key = "Up_regulated",
+#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#                  out.folder = "/path/to/output")
+# # peak set
+# peakset.homer =
+#   MotifDiscovery(genome = "/path/to/fasta",
+#                  peak.df = peak.anno$df,
+#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#                  out.folder = "/path/to/output")
+# # integration results
+# inte.homer =
+#   MotifDiscovery(genome = "/path/to/fasta",
+#                  inte.res = debchip.df, motif.key = "UPbPeak", peak.mode = "consensus",
+#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#                  out.folder = "/path/to/output")
+# # integration results (RNA-seq, ChIP-seq, and ATAC-seq)
+# rnbca.homer =
+#   MotifDiscovery(genome = "/path/to/fasta",
+#                  inte.res = rna.chip.atac, motif.key = "DOWNbPeak", rnabca = TRUE,
+#                  peak.col = "Peak_ChIP", peak.mode = "consensus",
+#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",
+#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,
+#                  out.folder = "/path/to/output")
 }

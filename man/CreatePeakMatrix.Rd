@@ -13,12 +13,12 @@ CreatePeakMatrix(
   blacklist = TRUE,
   sub.control = TRUE,
   load2dds = TRUE,
-  fmu = NULL
+  group.key = NULL
 )
 }
 \arguments{
-\item{meta.file}{Sample metadata contains peak-related information, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller.
-Should be tab-separated.}
+\item{meta.file}{Sample metadata contains peak-related information, required columns: SampleID, bamReads (path), Peaks (path), PeakCaller.
+Should be tab-separated. Column bamControl (path) is generally required for ChIP-seq.}
 
 \item{min.overlap}{Only include peaks in at least this many peaksets in the main binding matrix.
 Parameter of \code{\link{dba}}. Default: 2.}
@@ -41,11 +41,11 @@ Parameter of \code{\link{dba.count}}. Default: 1.}
 Parameter of \code{\link{dba.blacklist}}. Default: TRUE.}
 
 \item{sub.control}{Logical value, whether Control read counts are subtracted for each site in each sample.
-Parameter of \code{\link{dba.count}}. Default: TRUE.}
+If \code{meta.file} does not contain bamControl column, \code{meta.file} is FALSE by default. Parameter of \code{\link{dba.count}}. Default: TRUE.}
 
 \item{load2dds}{Logical value, whether to load the count matrix to DESeq2. Default: TRUE.}
 
-\item{fmu}{Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).}
+\item{group.key}{Column of \code{meta.file} contains group information. Default: NULL (use the SampleID column).}
 }
 \value{
 If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
@@ -55,8 +55,6 @@ Create Peak Count Matrix from bam Files and Load to DESeq2.
 }
 \examples{
 # library(DEbPeak)
-# prepare annotation list
-# mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # metadata file contains peak and bam information
 # beaware of the PeakCaller type (determine the score column)
 # meta.file = 'path/to/metadata'

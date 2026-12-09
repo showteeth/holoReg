@@ -15,7 +15,7 @@ PP4GRN(
   remove.sample = NULL,
   outlier.detection = TRUE,
   rpca.method = c("PcaGrid", "PcaHubert"),
-  k = 2,
+  rpca.pc.num = 2,
   batch = NULL,
   gene.count.filter = 0,
   transform.method = c("rlog", "vst", "ntd"),
@@ -26,7 +26,7 @@ PP4GRN(
 )
 }
 \arguments{
-\item{meta.file}{File contains sample metadata (rownames: sample).}
+\item{meta.file}{File contains sample metadata (rownames: sample, tab separated).}
 
 \item{group.key}{Column in \code{meta.file} that represents sample group information. Default: NULL (the first column).}
 
@@ -52,7 +52,7 @@ When using normalized count matrix, skip quality control steps, only perform fil
 
 \item{rpca.method}{Robust PCA method, chosen from \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: PcaGrid.}
 
-\item{k}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: 2.}
+\item{rpca.pc.num}{Number of principal components to compute, for \code{\link{PcaGrid}}, \code{\link{PcaHubert}}. Used when \code{count.type} is raw and \code{outlier.detection} is TRUE. Default: 2.}
 
 \item{batch}{Column in \code{meta.file} that represents batch information. Used when \code{count.type} is raw. Default value is NULL (do not conduct batch correction).}
 
@@ -77,13 +77,13 @@ filtered count matrix (if \code{return.raw} is FALSE, transformed count matrix; 
 Preprocess for Inferring Gene Regulatory Network.
 }
 \examples{
-library(DEbPeak)
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-snon4grn <- PP4GRN(
-  meta.file = meta.file, group.key = "condition", count.file = count.file,
-  count.folder = NULL, count.type = "raw", gene.count.filter = 10,
-  transform.method = "vst", gene.frac.filter = 0.8,
-  gene.var.filter = 0.5, sample.frac.filter = 0.5
-)
+# library(DEbPeak)
+# count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+# meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+# snon4grn <- PP4GRN(
+#   meta.file = meta.file, group.key = "condition", count.file = count.file,
+#   count.folder = NULL, count.type = "raw", gene.count.filter = 10,
+#   transform.method = "vst", gene.frac.filter = 0.8,
+#   gene.var.filter = 0.5, sample.frac.filter = 0.5
+# )
 }

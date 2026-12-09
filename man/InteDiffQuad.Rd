@@ -9,8 +9,8 @@ InteDiffQuad(
   inte.type = c("RNAbPeak", "PeakbPeak", "RNAbRNA"),
   point.alpha = 0.6,
   point.size.vec = c(2, 4),
-  f1.l2fc.threshold = 0,
-  f2.l2fc.threshold = 0,
+  l2fc.threshold.x = 0,
+  l2fc.threshold.y = 0,
   linetype = 2,
   point.color.vec = c("grey", "red", "blue", "grey"),
   legend.pos = "top",
@@ -32,9 +32,9 @@ InteDiffQuad(
 \item{point.size.vec}{Point size for regular and(or) labeled points (specified by \code{label.df} or \code{label.num}).
 Default: 2 for regular and 4 for labeled points.}
 
-\item{f1.l2fc.threshold}{Log2 fold change threshold for file1 to get differential analysis results. Default: 0.}
+\item{l2fc.threshold.x}{Log2 fold change threshold to show on x-axis. Default: 0.}
 
-\item{f2.l2fc.threshold}{Log2 fold change threshold for file2 to get differential analysis results. Default: 0.}
+\item{l2fc.threshold.y}{Log2 fold change threshold to show on y-axis. Default: 0.}
 
 \item{linetype}{Threshold linetype. Default: 2.}
 
@@ -68,14 +68,14 @@ Create Quadrant Diagram for Two Differential Analysis Integration Results.
 library(DEbPeak)
 # RNA-seq and RNA-seq
 rna.inte.quad <- InteDiffQuad(
-  inte.res = rna.inte, inte.type = "RNAbRNA", f1.l2fc.threshold = 1, f2.l2fc.threshold = 1,
+  inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,
   show.corr = FALSE, label.num = 2
 )
 # RNA-seq and ATAC-seq (diff mode)
 diff.label.df <- data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))
 diff.quad <- InteDiffQuad(
-  inte.res = diff.df, inte.type = "RNAbPeak", f1.l2fc.threshold = 0,
-  f2.l2fc.threshold = 0, show.corr = TRUE, label.df = diff.label.df
+  inte.res = diff.df, inte.type = "RNAbPeak", l2fc.threshold.x = 0,
+  l2fc.threshold.y = 0, show.corr = TRUE, label.df = diff.label.df
 )
 # enhancer (with gene ID conversion)
 enhancer.df <- IDConversion(df = enhancer.df, gene.type = "ENTREZID", gene.key = "Near_Gene", org.anno.list = mmu.anno.list, sort.key = NULL)

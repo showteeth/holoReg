@@ -312,7 +312,7 @@ PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL
       message("Load existing OrgDB from Bioconductor.")
       if (!require(org.db, quietly = TRUE, character.only = TRUE)) {
         message("Install OrgDB: ", org.db)
-        BiocManager::install(org.db)
+        BiocManager::install(org.db, update = FALSE)
       }
       suppressWarnings(suppressMessages(library(org.db, character.only = TRUE)))
       org.db.obj <- get(org.db)
@@ -332,7 +332,7 @@ PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL
       message("Load existing txdb from Bioconductor.")
       if (!require(txdb, quietly = TRUE, character.only = TRUE)) {
         message("Install TxDb: ", txdb)
-        BiocManager::install(txdb)
+        BiocManager::install(txdb, update = FALSE)
       }
       suppressWarnings(suppressMessages(library(txdb, character.only = TRUE)))
       txdb.obj <- get(txdb)
@@ -358,7 +358,7 @@ PrepareOrgAnno <- function(organism.code, ah.orgdb.df = NULL, emapper.out = NULL
       message("Load existing BSgenome from Bioconductor.")
       if (!require(bsgenome, quietly = TRUE, character.only = TRUE)) {
         message("Install BSgenome: ", bsgenome)
-        BiocManager::install(bsgenome)
+        BiocManager::install(bsgenome, update = FALSE)
       }
       suppressWarnings(suppressMessages(library(bsgenome, character.only = TRUE)))
       bsgenome.obj <- get(bsgenome)

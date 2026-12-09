@@ -8,9 +8,9 @@ DAHeatmap(
   da.list,
   label.df = NULL,
   label.key = NULL,
-  group.color = c("blue", "red"),
-  exp.range = c(-2, 2),
-  exp.color = c("green", "black", "red"),
+  group.color.vec = c("blue", "red"),
+  exp.range.vec = c(-2, 2),
+  exp.color.vec = c("green", "black", "red"),
   heatmap.height = 20,
   heatmap.width = 20,
   col.gap = 2,
@@ -28,11 +28,11 @@ Can be obtained through \code{ConductDA}, \code{ExtractDA$da.list}, \code{Conduc
 \item{label.key}{Which column to use as label. Can be columns of \code{da.list$AllResults} or \code{feature.df}.
 Default: NULL (use Gene column of \code{feature.df}).}
 
-\item{group.color}{Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").}
+\item{group.color.vec}{Color for different sample group, the length should be the same as the length of the value of \code{da.list$paras$group.key}. Default: c("blue", "red").}
 
-\item{exp.range}{Z-score range to plot. Default: c(-2,2).}
+\item{exp.range.vec}{Z-score range to plot. Default: c(-2,2) (represent min and max).}
 
-\item{exp.color}{Color map used for heatmap. Default: c("green","black","red").}
+\item{exp.color.vec}{Color map used for heatmap. Default: c("green","black","red") (represent min, 0, max).}
 
 \item{heatmap.height}{The height of whole heatmap. Default: 20cm.}
 

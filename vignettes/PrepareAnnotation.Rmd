@@ -1,7 +1,6 @@
 ---
-title: "PrepareAnnotation"
+title: "Prepare Genome and Annotations"
 output: html_document
-date: "2026-06-29"
 ---
 
 ```{r setup, include=FALSE}
@@ -10,36 +9,38 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-`DEbPeak` needs annotations and organism code to perform downstream analysis:
+`DEbPeak` requires genome and annotations to perform downstream analysis:
 
-* `OrgDB`: Organism-level packages contain **mappings between a central identifier (e.g., Entrez gene ids) and other identifiers (e.g. Ensembl gene ids, gene symbol, GO terms, KEGG pathways, etc.)**. Used in principal component analysis (GO enrichment), differential expression analysis (gene ID conversion), functional enrichment analysis, peak annotation (gene ID conversion), infer regulator/TFs, multi-omics integration (GO enrichment), infer gene regulatory networks.
-* `TxDb`: `TxDb` stores the gene models and transcript annotations. Used in peak-related analysis (e.g. `PeakProfile`, `PeakAnno`, `ReadProfile`, `PeakMatrix`, ...), multi-omics integration (`enhancer = TRUE`).
-* `organism.code`: Organism code in KEGG (e.g., the organism code for Homo sapiens is hsa). Used in KEGG enrichment.
+* `OrgDB`: the organism-level package contains **mappings between a central identifier (e.g., Entrez gene ids) and other identifiers (e.g. Ensembl gene ids, gene symbol, GO terms, KEGG pathways, etc.)**. Used in principal component analysis (GO enrichment), differential expression analysis (gene ID conversion), functional enrichment analysis, peak annotation (gene ID conversion), infer TFs, multi-omics integration (GO enrichment), and infer gene regulatory network.
+* `TxDb`: `TxDb` stores the gene models and transcript annotations. Used in peak-related analysis (e.g. `PeakProfile`, `PeakAnno`, `ReadProfile`, `PeakMatrix`, ...), multi-omics integration (`enhancer = TRUE` (`RNAbPeak`) and `GenePeakCor`), and identify targets (`MapGene2Motif`).
+* `BSgenome`: `BSgenome` stores the full genome sequences of a given organism. Used in multi-omics integration (`GenePeakCor`) and identify targets (`MapGene2Motif`).
+* `organism.code` (KEGG mappings): Organism code in KEGG (e.g., the organism code for Homo sapiens is `hsa`). Used in KEGG enrichment.
 
-For model organisms, the above three information are usually available, but this is not the case for non-model organisms. Here, we will prepare annotations for both model and non-model organisms.
+For well-studied species, the above information are usually available, but this is not the case for less-studied species. Here, we will prepare annotations for both well-studied and less-studied species.
 
 <hr />
 
-## Model organisms
+## Well-studied species
 
-For model organisms:
+For well-studied species:
 
 * the `OrgDB` can be accessed via [Bioconductor](https://bioconductor.org/packages/release/BiocViews.html#___OrgDb). 
 * the `TxDb` can be accessed via [Bioconductor](https://bioconductor.org/packages/devel/BiocViews.html#___AnnotationData). 
+* the `BSgenome` can be accessed via [Bioconductor](https://bioconductor.org/packages/devel/BiocViews.html#___AnnotationData). 
 * the `organism.code` can be accessed via [KEGG](https://www.genome.jp/kegg/tables/br08606.html). 
 
 <div class="alert alert-success" role="alert">
-If not available or inconsistent with your genome/strain version, please see the section for non-model organisms.
+If not available or inconsistent with your genome/strain version, please see the section for less-studied species.
 </div>
 
 ### Bioconductor
 
-Access `OrgDB` and `TxDb` from Bioconductor:
+Access `OrgDB`, `TxDb` and `BSgenome` from Bioconductor:
 ```{r mmu_bioc, eval=FALSE}
 # library
 library(DEbPeak)
 
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 mmu.anno.list$OrgDB
 # OrgDb object:
 # | DBSCHEMAVERSION: 2.1
@@ -48,54 +49,75 @@ mmu.anno.list$OrgDB
 # | DBSCHEMA: MOUSE_DB
 # | ORGANISM: Mus musculus
 # | SPECIES: Mouse
-# | EGSOURCEDATE: 2024-Sep20
+# | EGSOURCEDATE: 2020-Sep23
 # | EGSOURCENAME: Entrez Gene
 # | EGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
 # | CENTRALID: EG
 # | TAXID: 10090
-# | GOSOURCENAME:
-# | GOSOURCEURL:
-# | GOSOURCEDATE:
-# | GOEGSOURCEDATE: 2024-Sep20
+# | GOSOURCENAME: Gene Ontology
+# | GOSOURCEURL: http://current.geneontology.org/ontology/go-basic.obo
+# | GOSOURCEDATE: 2020-09-10
+# | GOEGSOURCEDATE: 2020-Sep23
 # | GOEGSOURCENAME: Entrez Gene
 # | GOEGSOURCEURL: ftp://ftp.ncbi.nlm.nih.gov/gene/DATA
 # | KEGGSOURCENAME: KEGG GENOME
 # | KEGGSOURCEURL: ftp://ftp.genome.jp/pub/kegg/genomes
 # | KEGGSOURCEDATE: 2011-Mar15
 # | GPSOURCENAME: UCSC Genome Bioinformatics (Mus musculus)
-# | GPSOURCEURL: ftp://hgdownload.cse.ucsc.edu/goldenPath/mm39/database
-# | GPSOURCEDATE: 2024-Sep22
-# | ENSOURCEDATE: 2024-May14
+# | GPSOURCEURL:
+# | GPSOURCEDATE: 2020-Aug27
+# | ENSOURCEDATE: 2020-Aug18
 # | ENSOURCENAME: Ensembl
 # | ENSOURCEURL: ftp://ftp.ensembl.org/pub/current_fasta
 # | UPSOURCENAME: Uniprot
 # | UPSOURCEURL: http://www.UniProt.org/
-# | UPSOURCEDATE: Mon Sep 23 16:04:35 2024
+# | UPSOURCEDATE: Mon Oct  5 00:23:44 2020
 #
 # Please see: help('select') for usage information
 
 mmu.anno.list$TxDb
 # TxDb object:
-# Db type: TxDb
-# Supporting package: GenomicFeatures
-# Data source: UCSC
-# Genome: mm10
-# Organism: Mus musculus
-# Taxonomy ID: 10090
-# UCSC Table: knownGene
-# UCSC Track: GENCODE VM23
-# Resource URL: http://genome.ucsc.edu/
-# Type of Gene ID: Entrez Gene ID
-# Full dataset: yes
-# miRBase build ID: NA
-# transcript_nrow: 142446
-# exon_nrow: 447558
-# cds_nrow: 243727
-# Db created by: GenomicFeatures package from Bioconductor
-# Creation time: 2019-10-21 20:52:26 +0000 (Mon, 21 Oct 2019)
-# GenomicFeatures version at creation time: 1.37.4
-# RSQLite version at creation time: 2.1.2
-# DBSCHEMAVERSION: 1.2
+# # Db type: TxDb
+# # Supporting package: GenomicFeatures
+# # Data source: UCSC
+# # Genome: mm10
+# # Organism: Mus musculus
+# # Taxonomy ID: 10090
+# # UCSC Table: knownGene
+# # UCSC Track: GENCODE VM23
+# # Resource URL: http://genome.ucsc.edu/
+# # Type of Gene ID: Entrez Gene ID
+# # Full dataset: yes
+# # miRBase build ID: NA
+# # transcript_nrow: 142446
+# # exon_nrow: 447558
+# # cds_nrow: 243727
+# # Db created by: GenomicFeatures package from Bioconductor
+# # Creation time: 2019-10-21 20:52:26 +0000 (Mon, 21 Oct 2019)
+# # GenomicFeatures version at creation time: 1.37.4
+# # RSQLite version at creation time: 2.1.2
+# # DBSCHEMAVERSION: 1.2
+
+mmu.anno.list$BSgenome
+# Mouse genome:
+# # organism: Mus musculus (Mouse)
+# # genome: mm10
+# # provider: UCSC
+# # release date: Dec. 2011
+# # 66 sequences:
+# #   chr1                 chr2                 chr3                 chr4
+# #   chr5                 chr6                 chr7                 chr8
+# #   chr9                 chr10                chr11                chr12
+# #   chr13                chr14                chr15                chr16
+# #   chr17                chr18                chr19                chrX
+# #   ...                  ...                  ...                  ...
+# #   chrUn_GL456367       chrUn_GL456368       chrUn_GL456370       chrUn_GL456372
+# #   chrUn_GL456378       chrUn_GL456379       chrUn_GL456381       chrUn_GL456382
+# #   chrUn_GL456383       chrUn_GL456385       chrUn_GL456387       chrUn_GL456389
+# #   chrUn_GL456390       chrUn_GL456392       chrUn_GL456393       chrUn_GL456394
+# #   chrUn_GL456396       chrUn_JH584304
+# # (use 'seqnames()' to see all the sequence names, use the '$' or '[[' operator to access a given
+# # sequence)
 
 mmu.anno.list$Code
 # [1] "mmu"
@@ -105,7 +127,7 @@ mmu.anno.list$Code
 
 ### AnnotationHub
 
-Alternatively, access `OrgDB` and `TxDb` vis [AnnotationHub](https://bioconductor.org/packages/release/bioc/html/AnnotationHub.html):
+Alternatively, access `OrgDB`, `TxDb` and `BSgenome` via [AnnotationHub](https://bioconductor.org/packages/release/bioc/html/AnnotationHub.html). Check the existing annotations:
 ```{r hsa_ah, eval=FALSE}
 # all available annotations
 all.anno.list <- ExistOrgAnno()
@@ -117,8 +139,12 @@ all.anno.list$TxDb$species %>%
   unique() %>%
   length()
 # [1] 14
+all.anno.list$BSgenome$organism %>%
+  unique() %>%
+  length()
+# [1] 33
 
-# check existing OrgDB and TxDb for homo sapiens (case-insensitive)
+# check existing OrgDB, TxDb and BSgenome for homo sapiens (case-insensitive)
 hs.anno.list <- ExistOrgAnno(species = "homo sapiens")
 # BioC.maintain is TRUE, only keep annotation resources maintained by Bioconductor.
 # There are more than one TxDb for species: homo sapiens. Please select one!
@@ -130,15 +156,26 @@ head(hs.anno.list$TxDb[, c(1:5, 10)])
 # 15 AH52259 TxDb.Hsapiens.UCSC.hg19.lincRNAsTranscripts.sqlite         UCSC Homo sapiens       9606     2016-12-22
 # 16 AH52260           TxDb.Hsapiens.UCSC.hg38.knownGene.sqlite         UCSC Homo sapiens       9606     2016-12-22
 # 85 AH70591           TxDb.Hsapiens.UCSC.hg38.knownGene.sqlite         UCSC Homo sapiens       9606     2019-05-01
+
+# hs.anno.list$BSgenome provides all available BSgenomes. Please select the right one!
+head(hs.anno.list$BSgenome)
+#                                   pkgname     organism provider     genome masked
+# 1                 BSgenome.Alyrata.JGI.v1      Alyrata      JGI         v1  FALSE
+# 2   BSgenome.Amellifera.BeeBase.assembly4   Amellifera  BeeBase  assembly4  FALSE
+# 3     BSgenome.Amellifera.NCBI.AmelHAv3.1   Amellifera     NCBI AmelHAv3.1  FALSE
+# 4        BSgenome.Amellifera.UCSC.apiMel2   Amellifera     UCSC    apiMel2  FALSE
+# 5 BSgenome.Amellifera.UCSC.apiMel2.masked   Amellifera     UCSC    apiMel2   TRUE
+# 6           BSgenome.Aofficinalis.NCBI.V1 Aofficinalis     NCBI         V1  FALSE
 ```
 
-
+Create annotation list:
 ```{r hsa_ah, eval=FALSE}
 # prepare the annotaion list
 ah.list <-
   PrepareOrgAnno(
     organism.code = "hsa",
-    ah.orgdb.df = hs.anno.list$OrgDB, # hs.anno.list$OrgDB only has one row
+    ah.orgdb.df = hs.anno.list$OrgDB, # hs.anno.list$OrgDB only has one row,
+    bsgenome.df = hs.anno.list$BSgenome[hs.anno.list$BSgenome$pkgname == "BSgenome.Hsapiens.UCSC.hg38", ], # hs.anno.list$BSgenome lists all available BSgenomes
     ah.txdb.df = hs.anno.list$TxDb[hs.anno.list$TxDb$ah_id == "AH117076", ] # hs.anno.list$TxDb has multiple rows
   )
 ah.list$OrgDB
@@ -177,24 +214,46 @@ ah.list$OrgDB
 
 ah.list$TxDb
 # TxDb object:
-# Db type: TxDb
-# Supporting package: GenomicFeatures
-# Data source: UCSC
-# Genome: hg38
-# Organism: Homo sapiens
-# Taxonomy ID: 9606
-# UCSC Table: knownGene
-# UCSC Track: GENCODE V46
-# Resource URL: https://genome.ucsc.edu/
-# Type of Gene ID: Entrez Gene ID
-# Full dataset: yes
-# miRBase build ID: NA
-# Nb of transcripts: 278220
-# Db created by: txdbmaker package from Bioconductor
-# Creation time: 2024-09-24 16:26:51 +0000 (Tue, 24 Sep 2024)
-# txdbmaker version at creation time: 1.1.1
-# RSQLite version at creation time: 2.3.7
-# DBSCHEMAVERSION: 1.2
+# # Db type: TxDb
+# # Supporting package: GenomicFeatures
+# # Data source: UCSC
+# # Genome: hg38
+# # Organism: Homo sapiens
+# # Taxonomy ID: 9606
+# # UCSC Table: knownGene
+# # UCSC Track: GENCODE V46
+# # Resource URL: https://genome.ucsc.edu/
+# # Type of Gene ID: Entrez Gene ID
+# # Full dataset: yes
+# # miRBase build ID: NA
+# # Nb of transcripts: 278220
+# # Db created by: txdbmaker package from Bioconductor
+# # Creation time: 2024-09-24 16:26:51 +0000 (Tue, 24 Sep 2024)
+# # txdbmaker version at creation time: 1.1.1
+# # RSQLite version at creation time: 2.3.7
+# # DBSCHEMAVERSION: 1.2
+
+ah.list$BSgenome
+# | BSgenome object for Human
+# | - organism: Homo sapiens
+# | - provider: UCSC
+# | - genome: hg38
+# | - release date: 2023/01/31
+# | - 711 sequence(s):
+# |     chr1                    chr2                    chr3                    chr4                    chr5                    chr6                    chr7                    chr8
+# |     chr9                    chr10                   chr11                   chr12                   chr13                   chr14                   chr15                   chr16
+# |     chr17                   chr18                   chr19                   chr20                   chr21                   chr22                   chrX                    chrY
+# |     chrM                    chr1_GL383518v1_alt     chr1_GL383519v1_alt     chr1_GL383520v2_alt     chr1_KI270759v1_alt     chr1_KI270760v1_alt     chr1_KI270761v1_alt     chr1_KI270762v1_alt
+# |     chr1_KI270763v1_alt     chr1_KI270764v1_alt     chr1_KI270765v1_alt     chr1_KI270766v1_alt     chr1_KI270892v1_alt     chr2_GL383521v1_alt     chr2_GL383522v1_alt     chr2_GL582966v2_alt
+# |     ...                     ...                     ...                     ...                     ...                     ...                     ...                     ...
+# |     chr14_KZ208919v1_alt    chr14_ML143368v1_alt    chr15_KQ031389v1_alt    chr15_MU273375v1_alt    chr16_KQ031390v1_alt    chr16_KQ090026v1_alt    chr16_KQ090027v1_alt    chr16_KZ208921v1_alt
+# |     chr17_KV766197v1_alt    chr17_KV766198v1_alt    chr17_KZ559114v1_alt    chr17_MU273378v1_alt    chr18_KQ458385v1_alt    chr18_KZ559116v1_alt    chr19_KV575246v1_alt    chr19_KV575247v1_alt
+# |     chr19_KV575248v1_alt    chr19_KV575249v1_alt    chr19_KV575250v1_alt    chr19_KV575251v1_alt    chr19_KV575252v1_alt    chr19_KV575253v1_alt    chr19_KV575254v1_alt    chr19_KV575255v1_alt
+# |     chr19_KV575256v1_alt    chr19_KV575257v1_alt    chr19_KV575258v1_alt    chr19_KV575259v1_alt    chr19_KV575260v1_alt    chr19_MU273387v1_alt    chr22_KN196485v1_alt    chr22_KN196486v1_alt
+# |     chr22_KQ458387v1_alt    chr22_KQ458388v1_alt    chr22_KQ759761v1_alt    chrX_KV766199v1_alt     chrX_MU273395v1_alt     chrX_MU273396v1_alt     chrX_MU273397v1_alt
+# |
+# | Tips: call 'seqnames()' on the object to get all the sequence names, call 'seqinfo()' to get the full sequence info, use the '$' or '[[' operator to access a given sequence, see '?BSgenome' for more
+# | information.
 
 ah.list$Code
 # [1] "hsa"
@@ -202,11 +261,11 @@ ah.list$Code
 
 <hr />
 
-## Non-model organisms
+## Less-studied species
 
-For non-model organisms, to create `OrgDB`, `DEbPeak` uses the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) as input, which contains transferred GO terms and KEGG pathways. However, running [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) locally may be complicated, and the [eggNOG-mapper server](http://mapper.eggnogdb.org/) cannot be accessed. **As an alternative, we recommend [Galaxy](https://usegalaxy.eu/root?tool_id=eggnog_mapper), which is very simple and convenient.**
+For less-studied species, to create `OrgDB`, `DEbPeak` uses the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) as input, which contains transferred GO terms and KEGG pathways. However, running [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) locally may be complicated, and the [eggNOG-mapper server](http://mapper.eggnogdb.org/) cannot be accessed. **As an alternative, we recommend [Galaxy](https://usegalaxy.eu/root?tool_id=eggnog_mapper), which is very simple and convenient.**
 
-To create `TxDb`, `DEbPeak` uses the **GTF file** as input. As for `organism.code`, users can set `organism.code = "ko"` when using the KEGG pathways from the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper).
+To create `TxDb`, `DEbPeak` uses the **GTF file** as input. To create `BSgenome`, `DEbPeak` uses the **FASTA file** as input. As for `organism.code`, users can set `organism.code = "ko"` when using the KEGG pathways from the output of [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper).
 
 ```{r non_model_organism, eval=FALSE}
 denovo.list <-
@@ -214,6 +273,7 @@ denovo.list <-
     organism.code = "ko", # to use KEGG information in emapper.out, set organism.code to "ko"
     emapper.out = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/Galaxy-[eggNOG Mapper on dataset 1_ annotations]_candida_glabrata.tabular",
     tax.id = 5478, species = "Candida glabrata",
+    fa.file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/C_glabrata_CBS138_current_chromosomes.fasta",
     out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/CreateDB",
     gtf.file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/C_glabrata_CBS138_current_features.gff"
   )
@@ -232,19 +292,34 @@ denovo.list$OrgDB
 
 denovo.list$TxDb
 # TxDb object:
-# Db type: TxDb
-# Supporting package: GenomicFeatures
-# Data source: F:/dev/DEbPeak_related/CreateDB/C_glabrata_CBS138_current_features.gff
-# Organism: NA
-# Taxonomy ID: NA
-# miRBase build ID: NA
-# Genome: NA
-# Nb of transcripts: 5614
-# Db created by: txdbmaker package from Bioconductor
-# Creation time: 2026-06-30 16:02:11 +0800 (Tue, 30 Jun 2026)
-# txdbmaker version at creation time: 1.2.1
-# RSQLite version at creation time: 2.3.9
-# DBSCHEMAVERSION: 1.2
+# # Db type: TxDb
+# # Supporting package: GenomicFeatures
+# # Data source: /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/C_glabrata_CBS138_current_features.gff
+# # Organism: NA
+# # Taxonomy ID: NA
+# # miRBase build ID: NA
+# # Genome: NA
+# # Nb of transcripts: 5614
+# # Db created by: txdbmaker package from Bioconductor
+# # Creation time: 2026-09-05 22:31:26 +0800 (Sat, 05 Sep 2026)
+# # txdbmaker version at creation time: 1.2.1
+# # RSQLite version at creation time: 2.3.9
+# # DBSCHEMAVERSION: 1.2
+
+denovo.list$BSgenome
+# DNAStringSet object of length 14:
+#        width seq                                                                                                                                                                              names
+#  [1]  527800 TCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCACAGCACCCAGACCCCACAGCACCCAGACC...CTGGGTGCTGTGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTC ChrA_C_glabrata_C...
+#  [2]  512655 ACCCAGACCCCACAGCACCCAGACCCCAGACCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCA...TGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGTCTGGGTGCTGTGGGTCTGGTGCTGTGGGGTCTGGGTGCTGTGGT ChrB_C_glabrata_C...
+#  [3]  594526 TAGACCCACAGCACCCAGACCCACAGCACCAGACCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACA...TGCTGTGGGTCTGGTGCTGTGGGTCGGGCTGTGGGTCTGGGTGCTGTGGTGCTGTGGGGTGCTGTGGGTCTGGGTGCTGTGGTCTG ChrC_C_glabrata_C...
+#  [4]  667900 GACCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCACA...GCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGTCTATCTCTCTCTT ChrD_C_glabrata_C...
+#  [5]  707423 AAGAGAGAGATCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCACAGCACCCAGACCCCACAGC...CTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGTCTGGGTGCTGTGGGT ChrE_C_glabrata_C...
+#  ...     ... ...
+# [10] 1247563 CCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGC...GCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGTCTGGGTGCTGTGA ChrJ_C_glabrata_C...
+# [11] 1307090 AAAAGAGAGAGATAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACA...GGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTG ChrK_C_glabrata_C...
+# [12] 1528264 AGAGATACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCA...GGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTG ChrL_C_glabrata_C...
+# [13] 1465272 AACCCAGACCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGACCCCACAGCACCCAGA...GGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTGGGTGCTGTGGGGTCTG ChrM_C_glabrata_C...
+# [14]   20063 AAAATATTTTAAACTTGTATAGTTTAAATGGTTAAAACATTTGTCTCATAAACAAATAATGTAAGGTTCAAATCCTTCTACAAGTAT...ATTAATTAATGCGAAGTTGAAATACAGTTACTGTAGGGGAACCTGCAGTGGGATTATAAAACTCTTTAATATTCTTTATAAATAAA mito_C_glabrata_C...
 
 denovo.list$Code
 # [1] "ko"

@@ -23,7 +23,7 @@ InferGRN(
 }
 \arguments{
 \item{count.mat}{Count matrix (row: gene, col: sample).
-Can be obtained through \code{PP4GRN}(for \code{GENIE3}, use \code{return.raw = TRRUE}, for \code{ARACNe-AP/ARACNe}, use \code{return.raw = FALSE}).}
+Can be obtained through \code{PP4GRN}(for \code{GENIE3}, use \code{return.raw = TRUE}, for \code{ARACNe-AP/ARACNe}, use \code{return.raw = FALSE}).}
 
 \item{regulators}{Vector contains transcription factors of interest. Default: NULL (rownames of \code{count.mat}).}
 
@@ -56,4 +56,29 @@ Dataframe contains significant interactions.
 }
 \description{
 Infer Gene Regulatory Network with GENIE3/ARACNe-AP/ARACNe.
+}
+\examples{
+# library(DEbPeak)
+# # GENIE3
+# genie3.grn =
+#   InferGRN(count.mat = crm.raw.mat,
+#            regulators = Human.TFs, # TFs
+#            method = "GENIE3", nCores = 4 # parameter for GENIE3
+#   )
+# ARACNe
+# aracne.grn =
+#   InferGRN(count.mat = crm.norm.mat, regulators = Human.TFs,
+#            method = "ARACNe", eps = 0 # threshold used when removing the weakest edge of triplet
+#   )
+# ARACNe-AP
+# aracneap.grn =
+#   InferGRN(count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
+#            java.path = "/path/to/jre1.8.0_77/bin/java",
+#            out.folder = "/path/to/CRM_2024/ARACNeAP",
+#            mi.pvalue = "1E-8", # p-value threshold for the MI to be significant
+#            bootstrap.num = 100, # bootstrap number
+#            consolidate.pvalue = "0.05", # p-value threshold for the Poisson test of edge significance in multi-bootstrap mode
+#            consolidate.correction = TRUE, # whether to perform Bonferroni correction
+#            threads = 4 # number of threads
+#   )
 }

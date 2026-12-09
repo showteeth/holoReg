@@ -25,9 +25,10 @@ up-regulated results, down-regulated results, and parameter list (required). Can
 When \code{use.peak.cols} is 5, the first five columns should be chrom", "chromStart", "chromEnd", "name", "score".
 Can be obtained through \code{GetConsensusPeak} (\code{use.peak.cols} is 3 or 5), \code{PeakAnno$df} (\code{use.peak.cols} is 3).}
 
-\item{gene.key}{Column name in \code{rna.list$AllResults} to use, should match #name or name2 (add \code{--gname2} in \code{beta.paras}) of corresponding \code{genome} file.
-For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (ENSEMBl or ENTREZID), should set \code{gene.key} to "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
-For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to NULL and add \code{--gname2} in \code{beta.paras}. Default: NULL.}
+\item{gene.key}{Column name in \code{rna.list$AllResults} to use.
+For hg38/hg19/hg18/mm10/mm9, if rownames of \code{rna.list$AllResults} are not transcript names (e.g. ENSEMBL and ENTREZID), should set \code{gene.key} to column representing "SYMBOL" and add \code{--gname2} in \code{beta.paras}.
+For other species, if rownames of \code{rna.list$AllResults} are not transcript names, should set \code{gene.key} to column matching gene ID type of gene_id in \code{--gtf.file} and
+add \code{--gname2} in \code{beta.paras}. Default: NULL (use row names).}
 
 \item{rna.status}{The type of RNA-seq, TF activation/overexpression/stimulation (activation) vs control or TF knockdown/knockout/inhibition (knockdown).
 For knockdown, the sign of log2FC values is flipped. Default: activation.}
@@ -39,7 +40,7 @@ For knockdown, the sign of log2FC values is flipped. Default: activation.}
 \item{genome}{Genome used, chosen from hg38, hg19, hg18, mm10, mm9, custom.
 For hg38/hg19/hg18/mm10/mm9, valid chromosomes are: chr1-22, chrX, chrY. For other species, please use custom and provide \code{gtf.file}. Default: hg38.}
 
-\item{gtf.file}{The GTF file used to extract transcripts, should contains mRNA or transcript in the third column. Required when \code{genome} is custom.Default: NULL.}
+\item{gtf.file}{The GTF file used to extract transcripts, should contain mRNA or transcript in the third column. Required when \code{genome} is custom. Default: NULL.}
 
 \item{out.folder}{Folder to save results. Default: NULL (current wording directory).}
 
@@ -50,4 +51,17 @@ List contains up-regulated direct target genes, up-targets associate peaks, down
 }
 \description{
 Integrate RNA-seq and ChIP-seq with BETA2.
+}
+\examples{
+# library(DEbPeak)
+# # custom genome
+# beta.res =
+#   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",
+#           beta.path = "~/anaconda3/bin/beta", beta.paras = "--gname2 -d 3000 --cutoff 0.05 --da 500",
+#           genome = "custom", gtf.file = "/path/to/gtf", out.folder = "./BETA")
+# # hg38/hg19/hg18/mm10/mm9
+# beta.res =
+#   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",
+#           beta.path = "~/anaconda3/bin/beta", beta.paras = "--gname2 -d 3000 --cutoff 0.05 --da 500",
+#           genome = "hg38", out.folder = "./BETA")
 }

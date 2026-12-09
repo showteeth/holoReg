@@ -26,3 +26,14 @@ List contains comparison/preservation results and plot.
 \description{
 Module Comparison/Preservation.
 }
+\examples{
+# library(DEbPeak)
+# # Jaccard similarity
+# compare.js.res =
+#   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+#                    method = "Similarity", ref.net = 1)
+# # modulePreservation
+# compare.mp.res =
+#   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+#                    method = "Preservation", ref.net = 1)
+}

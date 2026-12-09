@@ -1,5 +1,5 @@
 ---
-title: "FunctionalEnrichmentAnalysis"
+title: "Functional Enrichment Analysis"
 output: html_document
 ---
 
@@ -24,11 +24,11 @@ After differential expression analysis, functional enrichment analysis is often 
 ```{r go, message=FALSE, warning=FALSE}
 # library
 library(DEbPeak)
-# load the results
-load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.example.RData")
 
+# load the results
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 # get annotation
-mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # save results to working directory
 # ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
 #           org.anno.list = mmu.anno.list, # species specific annotations
@@ -61,7 +61,7 @@ head(up.go.res.table)
 
 #### Visualization
 
-```{r go_up_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r go_up_plot,fig.height = 17, fig.width = 6, fig.align = "center", warning=FALSE}
 up.go.res[["plot"]]
 ```
 
@@ -73,24 +73,24 @@ Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r go_up_select}
-# get all go results
+# get go results of up-regulated genes
 all.up.go.fe.res <- all.go.results$Up$GO$table
-# extract MF
-up.go.mf.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "MF", ]
+# extract BP
+up.go.bp.fe.res <- all.up.go.fe.res[all.up.go.fe.res$ONTOLOGY == "BP", ]
 # select terms to plot
-up.go.mf.selected <- up.go.mf.fe.res[up.go.mf.fe.res$ID %in% c("GO:0015631", "GO:0003712", "GO:0003713", "GO:0008017", "GO:0140297"), ]
+up.go.bp.selected <- up.go.bp.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r go_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
-EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"))
+Visualize the selected terms in bar plot:
+```{r go_up_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
+EnrichPlot(fe.res = up.go.bp.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r go_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
-EnrichPlot(fe.res = up.go.mf.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
+Visualize the selected terms in dot plot:
+```{r go_up_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
+EnrichPlot(fe.res = up.go.bp.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
 <hr />
@@ -109,7 +109,7 @@ head(down.go.res.table)
 
 #### Visualization
 
-```{r go_down_plot,fig.height = 12, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r go_down_plot,fig.height = 17, fig.width = 6, fig.align = "center", warning=FALSE}
 down.go.res[["plot"]]
 ```
 
@@ -121,23 +121,23 @@ Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r go_down_select}
-# get all go results
+# get go results of down-regulated genes
 all.down.go.fe.res <- all.go.results$Down$GO$table
-# extract MF
+# extract CC
 down.go.cc.fe.res <- all.down.go.fe.res[all.down.go.fe.res$ONTOLOGY == "CC", ]
 # select terms to plot
-down.go.cc.selected <- down.go.cc.fe.res[1:5, ]
+down.go.cc.selected <- down.go.cc.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r go_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r go_down_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r go_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r go_down_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
@@ -150,6 +150,8 @@ For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For exa
 </div>
 
 ```{r kegg, message=FALSE, warning=FALSE}
+# set the timeout
+options(timeout = 3600)
 # save results to working directory
 # ConductFE(da.list = da.list, # output by ConductDA, ExtractDA$da.list, ConductDESeq2$DA$da.list
 #           org.anno.list = mmu.anno.list, # species specific annotations
@@ -182,7 +184,7 @@ head(up.kegg.res.table)
 
 #### Visualization
 
-```{r kegg_up_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r kegg_up_plot,fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
 up.kegg.res[["plot"]]
 ```
 
@@ -194,21 +196,21 @@ Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r kegg_up_select}
-# get all kegg results
+# get kegg results of up-regulated genes
 all.up.kegg.fe.res <- all.kegg.results$Up$KEGG$table
 # select terms to plot
-up.kegg.selected <- all.up.kegg.fe.res[all.up.kegg.fe.res$ID %in% c("mmu04723", "mmu04520", "mmu04519", "mmu04015", "mmu04720"), ]
+up.kegg.selected <- all.up.kegg.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r kegg_up_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r kegg_up_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r kegg_up_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r kegg_up_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = up.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
@@ -228,7 +230,7 @@ head(down.kegg.res.table)
 
 #### Visualization
 
-```{r kegg_down_plot,fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
+```{r kegg_down_plot,fig.height = 8, fig.width = 6, fig.align = "center", warning=FALSE}
 down.kegg.res[["plot"]]
 ```
 
@@ -240,21 +242,21 @@ Here, we can visualize selected terms with `EnrichPlot`.
 
 Extract results:
 ```{r kegg_down_select}
-# get all kegg results
+# get kegg results of down-regulated genes
 all.down.kegg.fe.res <- all.kegg.results$Down$KEGG$table
 # select terms to plot
-down.kegg.selected <- all.down.kegg.fe.res[1:5, ]
+down.kegg.selected <- all.down.kegg.fe.res[1:10, ]
 ```
 
-Create bar plot:
-```{r kegg_down_select_plot_bar,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create bar plot
+Visualize the selected terms in bar plot:
+```{r kegg_down_select_plot_bar,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# bar plot
 EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"))
 ```
 
-Create dot plot:
-```{r kegg_down_select_plot_dot,fig.height = 6, fig.width = 5, fig.align = "center", warning=FALSE}
-# create dot plot
+Visualize the selected terms in dot plot:
+```{r kegg_down_select_plot_dot,fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+# dot plot
 EnrichPlot(fe.res = down.kegg.selected, grad.col.vec = c("grey", "red"), plot.type = "dot")
 ```
 
@@ -312,8 +314,8 @@ head(gsea.results.table)
 
 ### Visualization
 
-```{r gsea_plot, fig.height = 6, fig.width = 8, fig.align = "center", warning=FALSE}
-GSEAPlot(gsea.res = gsea.results$gsea, gs.id = c("GOBP_RESPONSE_TO_CHEMOKINE", "GOBP_EPITHELIAL_CELL_PROLIFERATION"))
+```{r gsea_plot, fig.height = 5, fig.width = 8, fig.align = "center", warning=FALSE}
+GSEAPlot(gsea.res = gsea.results$gsea, gs.id = c("HALLMARK_INTERFERON_GAMMA_RESPONSE", "GOBP_ADAPTIVE_IMMUNE_RESPONSE"))
 ```
 
 <hr />

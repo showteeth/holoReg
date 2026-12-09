@@ -12,9 +12,9 @@ ParseGEOPeak(
   data.type = c("count", "peak"),
   extra.cols = c("length", "width"),
   out.folder = NULL,
-  load2R = TRUE,
+  load2dds = TRUE,
   meta.data = NULL,
-  fmu = NULL
+  group.key = NULL
 )
 }
 \arguments{
@@ -35,14 +35,14 @@ Default: c("length", "width").}
 \item{out.folder}{Output folder used to save multiple peak files.
 Used when \code{supp.idx} is tar/tar.gz containing more than one file. Default: NULL (current wording directory).}
 
-\item{load2R}{Logical value, whether to load the peak count matrix to R. Default: TRUE.}
+\item{load2dds}{Logical value, whether to load the peak count matrix to R. Default: TRUE.}
 
 \item{meta.data}{Dataframe contains sample information for DESeqDataSet. Default: NULL (use sample name as group information).}
 
-\item{fmu}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
+\item{group.key}{Column of \code{meta.data} contains group information. Default: NULL (use the first column).}
 }
 \value{
-If \code{load2R} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
+If \code{load2dds} is TRUE and \code{data.type} is count (not multiple files), return DESeqDataSet; else return dataframe when \code{supp.idx} only contains one file,
 logical vector (when \code{supp.idx} contains multiple files) indicating the file status.
 }
 \description{
@@ -65,7 +65,7 @@ GSE149836.meta.used <- GSE149836.meta \%>\%
   tibble::column_to_rownames(var = "sample")
 GSE149836.dds <- ParseGEOPeak(
   acce = "GSE149836", timeout = 3600, supp.idx = 2, data.type = "count",
-  meta.data = GSE149836.meta.used, fmu = "condition"
+  meta.data = GSE149836.meta.used, group.key = "condition"
 )
 # count matrix with default metadata
 GSE318435.dds <- ParseGEOPeak(acce = "GSE318435", timeout = 3600, supp.idx = 1, data.type = "count")

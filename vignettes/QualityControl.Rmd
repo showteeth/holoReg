@@ -21,69 +21,18 @@ knitr::opts_chunk$set(echo = TRUE)
 
 <hr />
 
-## Prepare DESeqDataSet
-
-`DEbPeak` provides two ways to load count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html):
-
-* [ParseGEO](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load GEO datasets.
-* `Load2DDS` is used to load local datasets.
-
-### GEO
-
-```{r parseGEO, eval=FALSE}
-library(DEbPeak)
-
-# the default timeout for downloading files is 3600s, for large files, you'd better increase the value
-GSE120279.meta <- ExtractGEOMeta(acce = "GSE120279", timeout = 3600)
-# process the metadata: get geo_accession and condition
-GSE120279.meta.used <- GSE120279.meta[, c("geo_accession", "title")]
-GSE120279.meta.used$condition <- gsub(pattern = "[0-9]$", replacement = "", x = GSE120279.meta.used$title)
-GSE120279.meta.used <- GSE120279.meta.used[GSE120279.meta.used$condition %in% c("EGLWT", "EGLKO"), ]
-# important !!! set the rownames of metadata to geo_accession
-rownames(GSE120279.meta.used) <- GSE120279.meta.used$geo_accession
-
-GSE120279.dds <- ParseGEO(
-  acce = "GSE120279",
-  load2R = TRUE, # load the count matrix to DESeqDataSet
-  down.supp = TRUE, # extract count matrix from supplementary file
-  supp.idx = 1, # specify the index of used supplementary file
-  meta.data = GSE120279.meta.used, # provide the above metadata
-  fmu = "condition" # the group key
-)
-colnames(GSE120279.dds) <- gsub(pattern = "EGL", replacement = "", x = GSE120279.meta.used$title)
-```
-
-The detailed usage of `ParseGEO` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
-
-<hr />
-
-### Count matrix file
-
-```{r load_local, eval=FALSE}
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
-snon.dds <- Load2DDS(
-  meta.file = meta.file, # sample metadata
-  group.key = "condition", # column in meta.file contains sample group information
-  count.file = count.file, # single file contains count matrix of all samples
-  count.folder = NULL, # folder contains count matrix file of every sample
-  return.dds = TRUE
-)
-snon.dds
-```
-
-<hr />
-
 ## QC on count matrix
 
 ### Genes detected
 
 This plot shows proportion of genes detected in different samples at different CPM thresholds. Theoretically, all samples should be similarly distributed, so as to avoid false positive results obtained from detection problems.
-```{r qc_counts_cpm, warning=FALSE,fig.height = 5, fig.width = 7, fig.align = "center"}
-# load example data
-GSE120279.dds <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.dds.rds")
 
-CountQC(daobj = GSE120279.dds, group.key = "condition", type = "cpm")
+```{r qc_counts_cpm, message=FALSE, warning=FALSE, fig.height = 4, fig.width = 7, fig.align = "center"}
+# library
+library(DEbPeak)
+# load example data
+GSE122774.dds <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.dds.rds")
+CountQC(daobj = GSE122774.dds, group.key = "condition", type = "cpm")
 ```
 
 <hr />
@@ -91,8 +40,9 @@ CountQC(daobj = GSE120279.dds, group.key = "condition", type = "cpm")
 ### Sequencing saturation
 
 This plot shows the proportion of genes detected at different sequencing depths. If the proportion is too low, it indicates that many genes are not detected and therefore some important information may be missing, and increasing the sequencing volume can effectively solve this problem.
-```{r qc_counts_saturation, warning=FALSE,fig.height = 5, fig.width = 7, fig.align = "center"}
-CountQC(daobj = GSE120279.dds, group.key = "condition", type = "saturation")
+
+```{r qc_counts_saturation, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 5, fig.align = "center"}
+CountQC(daobj = GSE122774.dds, group.key = "condition", type = "saturation")
 ```
 
 <hr />
@@ -108,42 +58,46 @@ QC on samples including four aspects:
 
 ### Euclidean distance and pearson correlation coefficient
 
-```{r qc_samples_sr, warning=FALSE,fig.height = 5, fig.width = 14, fig.align = "center"}
+```{r qc_samples_sr, message=FALSE, warning=FALSE, fig.height = 6, fig.width = 14, fig.align = "center"}
 # remove genes with counts smaller than 10
-keep.genes <- rowSums(DESeq2::counts(GSE120279.dds, normalized = FALSE)) >= 10
-GSE120279.dds <- GSE120279.dds[keep.genes, ]
-SampleQC(daobj = GSE120279.dds, transform.method = "rlog", group.key = "condition")
+keep.genes <- rowSums(DESeq2::counts(GSE122774.dds, normalized = FALSE)) >= 10
+GSE122774.dds <- GSE122774.dds[keep.genes, ]
+SampleQC(
+  daobj = GSE122774.dds,
+  transform.method = "rlog", # data transformation method
+  group.key = "condition"
+)
 ```
 
 <hr />
 
 ### PCA
 
-```{r qc_samples_pca, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
-qc.pca.res <- PCA(daobj = GSE120279.dds, transform.method = "rlog")
+```{r qc_samples_pca, message=FALSE, warning=FALSE}
+qc.pca.res <- PCA(daobj = GSE122774.dds, transform.method = "rlog")
 ```
 
 `SCREE plot` (help to select the useful PCs):
 * the `bar` shows the explained variance of every PC.
 * the `line` shows the cumulative explained variance (the `explain.threshold` is the cumulative explained variance).
 
-```{r qc_samples_pca_scree, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
+```{r qc_samples_pca_scree, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 3, fig.align = "center"}
 # visualize the PCA results
-qc.pca.plots <- PCAPlot(qc.pca.res, group.key = "condition", loading.num = 1)
+qc.pca.plots <- PCAPlot(qc.pca.res, group.key = "condition", feature.num = 1)
 qc.pca.plots$scree
 ```
 
 `biplot` (simultaneously display sample similarity and the top contributing features):
 * use `loading.num` to control the number of top contributing features.
 
-```{r qc_samples_pca_biplot, warning=FALSE,fig.height = 6, fig.width = 6, fig.align = "center"}
+```{r qc_samples_pca_biplot, message=FALSE, warning=FALSE, fig.height = 4, fig.width = 4, fig.align = "center"}
 qc.pca.plots$biplot
 ```
 
 `PC pairs plot` (sample similarity under different PC combinations):
 * use `pair.pc` to show the number of PCs used. 
 
-```{r qc_samples_pca_pairs, warning=FALSE,fig.height = 12, fig.width = 12, fig.align = "center"}
+```{r qc_samples_pca_pairs, message=FALSE, warning=FALSE, fig.height = 8, fig.width = 8, fig.align = "center"}
 qc.pca.plots$pairs
 ```
 
@@ -151,25 +105,24 @@ qc.pca.plots$pairs
 
 ### Outlier detection
 
-```{r qc_samples_outlier, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
-outlier.res <- OutlierDetection(daobj = GSE120279.dds, transform.method = "rlog")
+```{r qc_samples_outlier, message=FALSE, warning=FALSE, }
+outlier.res <- OutlierDetection(daobj = GSE122774.dds, transform.method = "rlog")
 # vector contains outlier samples
 outlier.res$outlier
+```
+
+Plot shows the outliers:
+```{r qc_samples_outlierplot, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 4, fig.align = "center"}
 # plot shows the outlier samples
 outlier.res$plot
-
-# remove outlier samples
-valid.sample <- setdiff(colnames(GSE120279.dds), outlier.res$outlier)
-GSE120279.dds <- GSE120279.dds[, valid.sample]
-GSE120279.dds
 ```
 
 To use PCA for quality control (batch correction and outlier detection), `DEbPeak` provides a wrapper function `QCPCA`:
 
-```{r qc_samples_outlier_qcpca, warning=FALSE,fig.height = 6, fig.width = 7, fig.align = "center"}
+```{r qc_samples_outlier_qcpca, eval=FALSE}
 # outlier detection
 qcpca.res <- QCPCA(
-  daobj = GSE120279.dds, group.key = "condition", transform.method = "rlog",
+  daobj = GSE122774.dds, group.key = "condition", transform.method = "rlog",
   outlier.detection = TRUE, # perform outlier detection
   rpca.method = "PcaGrid", min.count = 10 # remove genes with count smaller than 10
 )
@@ -177,8 +130,68 @@ qcpca.res <- QCPCA(
 qcpca.res$daobj
 ```
 
+Another example for outlier detection:
+
+```{r qc_samples_outlier3, message=FALSE, warning=FALSE}
+# # the default timeout for downloading files is 3600s, for large files, you'd better increase the value
+# GSE120279.meta <- ExtractGEOMeta(acce = "GSE120279", timeout = 3600)
+# # process the metadata: get geo_accession and condition
+# GSE120279.meta.used <- GSE120279.meta[, c("geo_accession", "title")]
+# GSE120279.meta.used$condition <- gsub(pattern = "[0-9]$", replacement = "", x = GSE120279.meta.used$title)
+# GSE120279.meta.used <- GSE120279.meta.used[GSE120279.meta.used$condition %in% c("EGLWT", "EGLKO"), ]
+# # important !!! the rownames should match the colnames of count matrix (dds)
+# rownames(GSE120279.meta.used) <- GSE120279.meta.used$geo_accession
+#
+# # extract count matrix and load to DESeqDataSet
+# GSE120279.dds <- ParseGEORNA(
+#   acce = "GSE120279",
+#   load2dds = TRUE, # load the count matrix to DESeqDataSet
+#   down.supp = TRUE, # extract count matrix from supplementary file
+#   supp.idx = 1, # specify the index of used supplementary file
+#   meta.data = GSE120279.meta.used, # provide the above metadata
+#   group.key = "condition" # the group key
+# )
+# colnames(GSE120279.dds) = gsub(pattern = "EGL", replacement = "", x = GSE120279.meta.used$title)
+# GSE120279.dds
+# # class: DESeqDataSet
+# # dim: 53379 12
+# # metadata(1): version
+# # assays(1): counts
+# # rownames(53379): ENSMUSG00000000001.4 ENSMUSG00000000003.15 ... ENSMUSG00000115849.1
+# #   ENSMUSG00000115850.1
+# # rowData names(0):
+# # colnames(12): WT1 WT3 ... KO8 KO4
+# # colData names(3): geo_accession title condition
+
+# load example data
+GSE120279.dds <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE120279.dds.rds")
+
+outlier.res2 <- OutlierDetection(daobj = GSE120279.dds, transform.method = "rlog")
+# vector contains outlier samples
+outlier.res2$outlier
+```
+
+Plot shows the outliers:
+
+```{r qc_samples_outlier4, message=FALSE, warning=FALSE, fig.height = 3, fig.width = 4, fig.align = "center"}
+# plot shows the outlier samples
+outlier.res2$plot
+```
+
+```{r qc_samples_outlier5, message=FALSE, warning=FALSE}
+# remove outlier samples
+valid.sample <- setdiff(colnames(GSE120279.dds), outlier.res2$outlier)
+GSE120279.dds <- GSE120279.dds[, valid.sample]
+GSE120279.dds
+```
+
+<hr />
+
+### Batch correction
+
 Demo for batch correction:
-```{r qc_samples_box, warning=FALSE,eval=FALSE}
+
+```{r qc_samples_box, eval=FALSE}
 # batch effect correction -- this is a demo
 batch.res <- QCPCA(
   daobj = dds, transform.method = "rlog",

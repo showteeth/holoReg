@@ -1,0 +1,976 @@
+---
+title: "Infer Gene Regulatory Network from RNA-seq"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Introduction
+
+To infer gene regulatory network (GRN) for RNA-seq, `DEbPeak` provides three fundamentally different algorithms based on different principles:
+
+* [GENIE3](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012776): `GENIE3` decomposes the prediction of a regulatory network between *p* genes into *p* different **regression problems**. In each of the regression problems, the expression pattern of one of the genes (target gene) is predicted from the expression patterns of all the other genes (input genes), using **tree-based ensemble methods (Random Forests or Extra-Trees)**.
+* [ARACNe](https://pmc.ncbi.nlm.nih.gov/articles/PMC1810318/) and [ARACNe-AP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937200/): `ARACNe` uses an **information theoretic framework**, based on the data processing inequality theorem, to infer direct regulatory relationships between transcriptional regulator proteins and target genes. `ARACNe-AP` introduces a complete redesign of `ARACNe` to leverage efficient **Adaptive Partitioning (AP) Mutual Information estimators**.
+* [WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/): WGCNA is used to find **clusters (or modules) of genes** which are **highly correlated and usually represent tightly regulated genes** involved in similar biological pathways or functions.
+
+<div class="alert alert-success" role="alert">
+`DEbPeak` also enables users to combine `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` to determine the chain of TF -> target gene -> trait.
+</div>
+
+[GENIE3](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012776), [ARACNe](https://pmc.ncbi.nlm.nih.gov/articles/PMC1810318/), and [ARACNe-AP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937200/) are implemented in `InferGRN`. [WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/) is implemented in `RunWGCNA`. Combining `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` is implemented in `ModuleTF`.
+
+<hr />
+
+## Prepare data
+
+The data used here is from [An integrative multiparametric approach stratifies putative distinct phenotypes of blast phase chronic myelomonocytic leukemia](https://www.sciencedirect.com/science/article/pii/S2666379125000060). `DEbPeak` implements `PP4GRN` to perform data preprocessing:
+
+* For normalized count matrix:
+  * remove specific sample(s)
+  * filter genes with total normalized counts smaller than given threshold
+  * filter genes with percent expressed
+  * filter samples with expressed gene percent
+  * filter genes with low variance
+* For raw count matrix:
+  * quality control on count matrix
+  * filter genes with total raw counts smaller than given threshold
+  * quality control on sample
+  * outlier detection and removal, batch effect detection and correction
+  * filter genes with percent expressed
+  * filter samples with expressed gene percent
+  * filter genes with low variance
+
+```{r grn_process, eval=FALSE}
+# download data
+# wget https://data.mendeley.com/public-files/datasets/vcsyd7ns8f/files/b557a3ee-1054-4270-82ee-2aa78cd820cb/file_downloaded -O Data.zip
+# unzip Data.zip
+
+# library
+library(DEbPeak)
+library(tidyverse)
+
+setwd("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024")
+# prepare metadata
+meta.data <- read.csv("Data/RNASeq/InHouse/Metadata/Samples_Metadata.csv")
+meta.data.used <- meta.data[, c("Patient.ID", "Condition", "ICC.classification")]
+meta.data.used <- meta.data.used %>%
+  dplyr::mutate(
+    ICC.classification =
+      dplyr::case_when(
+        ICC.classification == "AML with CEBPA" ~ "AML: CEBPA",
+        ICC.classification == "AML with MDS-related cytogenetic abnormalities" ~ "AML: MDS-cyto",
+        ICC.classification == "AML with MDS-related gene mutations" ~ "AML: MDS-mut",
+        ICC.classification == "AML with NPM1" ~ "AML: NPM1",
+        ICC.classification == "AML not otherwise specified" ~ "AML: NOS",
+        ICC.classification == "BPDCN" ~ "BPDCN",
+        ICC.classification == "Control" ~ "Control"
+      )
+  ) %>%
+  dplyr::mutate(Patient.ID = paste0("S", Patient.ID)) %>%
+  tibble::column_to_rownames(var = "Patient.ID")
+colnames(meta.data.used) <- c("Condition", "ICC.Type")
+meta.file <- "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/CRM_2024_meta.txt"
+write.table(meta.data.used,
+  file = meta.file,
+  quote = F, row.names = T, col.names = T, sep = "\t"
+)
+head(meta.data.used)
+#      Condition     ICC.Type
+# S55    BP-CMML AML: MDS-mut
+# S136   BP-CMML    AML: NPM1
+# S171   BP-CMML AML: MDS-mut
+# S246   BP-CMML AML: MDS-mut
+# S279   BP-CMML     AML: NOS
+# S293   BP-CMML    AML: NPM1
+
+# the downloaded data contains raw/processed count matrix and TF list
+# preprocess the raw count matrix
+# prepare raw count matrix (the sample names are number, error occurs when reading directly)
+raw.mat <- read.csv("./Data/RNASeq/InHouse/Counts/Raw_counts/Grouped/Tximport_raw_countmat.csv",
+  row.names = 1, check.names = F
+)
+colnames(raw.mat) <- paste0("S", colnames(raw.mat))
+raw.mat <- round(raw.mat) # convert to integer
+raw.count.file <- "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/CRM_2024_rawCount.txt"
+write.table(raw.mat,
+  file = raw.count.file,
+  quote = F, row.names = T, col.names = T, sep = "\t"
+)
+# preprocess
+crm.raw.grn <- PP4GRN(
+  meta.file = meta.file, group.key = "Condition", count.file = raw.count.file,
+  count.type = "raw", # the input is raw count matrix
+  outlier.detection = FALSE, # the BPDCN samples are identified as outliers
+  gene.count.filter = 10, # filter genes with total raw counts smaller than 10
+  transform.method = "vst", # data transform method: DESeq2's varianceStabilizingTransformation
+  gene.frac.filter = 0.5, # filter genes with percent expressed < 50%
+  gene.var.filter = 0.5, # filter genes with bottom 50% variance
+  sample.frac.filter = 0.5, # filter samples with expressed gene percent < 50%
+  return.raw = TRUE # return raw count matrix
+)
+names(crm.raw.grn)
+# [1] "CPM"               "Saturation"        "SampleCorrelation" "PCA"
+# [5] "mat"
+crm.raw.grn$mat[1:5, 1:5]
+#                     S55 S136 S171 S246 S279
+# ENSG00000000938.13 5112 2249 1027  418 4886
+# ENSG00000000971.17  184   39  360    3   34
+# ENSG00000001036.14  671 1093 1316  515 1752
+# ENSG00000001461.17  468  939 1141  358 1425
+# ENSG00000001561.7   386  997  456   47  119
+
+# preprocess the normalized count matrix
+# prepare normalized count matrix (the sample names are number, error occurs when reading directly)
+normalized.mat <- read.csv("./Data/RNASeq/InHouse/Counts/Processed_counts/Grouped/DESeq2_vst_normalised_countmat.csv",
+  row.names = 1, check.names = F
+)
+normalized.mat <- normalized.mat %>% dplyr::select(-c(GeneSymbol, GeneBiotype))
+colnames(normalized.mat) <- paste0("S", colnames(normalized.mat))
+normalized.count.file <- "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/CRM_2024_normCount.txt"
+write.table(normalized.mat,
+  file = normalized.count.file,
+  quote = F, row.names = T, col.names = T, sep = "\t"
+)
+# preprocess
+crm.normalized.grn <- PP4GRN(
+  meta.file = meta.file, group.key = "Condition", count.file = normalized.count.file,
+  count.type = "normalized", # the input is normalized count matrix
+  gene.count.filter = 10, # filter genes with total normalized counts smaller than 10
+  gene.frac.filter = 0.5, # filter genes with percent expressed < 50%
+  gene.var.filter = 0.75, # filter genes with bottom 75% variance
+  sample.frac.filter = 0.5 # filter samples with expressed gene percent < 50%
+)
+crm.normalized.grn[1:5, 1:5]
+#                          S55      S136      S171     S246      S279
+# ENSG00000000938.13 12.434903 11.023368  9.876040 9.726875 11.870660
+# ENSG00000000971.17  8.971557  8.072509  9.033181 7.572467  8.012059
+# ENSG00000001036.14  9.905113 10.196556 10.251442 9.958902 10.743032
+# ENSG00000001561.7   9.484861 10.219053  9.304763 8.288000  8.406703
+# ENSG00000002587.10  8.598132  7.414760  7.414760 8.243733  7.657534
+
+# convert gene ID type, you can also use IDConversion, here in line with CRM paper
+anno.info <- read.csv("./Data/Resources/RNASeq/Annotation_files/GENCODE_v42.gene_metadata.csv")
+crm.raw.mat <- merge(crm.raw.grn$mat, anno.info[, c("gene_id", "gene_name")],
+  by.x = 0, by.y = "gene_id"
+) %>%
+  dplyr::select(-Row.names) %>%
+  dplyr::group_by(gene_name) %>%
+  dplyr::summarise(across(where(is.numeric), sum, na.rm = TRUE)) %>%
+  tibble::column_to_rownames(var = "gene_name") %>%
+  as.data.frame()
+crm.norm.mat <- merge(crm.normalized.grn, anno.info[, c("gene_id", "gene_name")],
+  by.x = 0, by.y = "gene_id"
+) %>%
+  dplyr::select(-Row.names) %>%
+  dplyr::group_by(gene_name) %>%
+  dplyr::summarise(across(where(is.numeric), sum, na.rm = TRUE)) %>%
+  tibble::column_to_rownames(var = "gene_name") %>%
+  as.data.frame()
+
+# load the TF list
+Human.TFs <- read.table("./Data/Resources/RNASeq/Gene_Metadata/Lambert2018_TFs.txt", sep = "\t", header = F) %>%
+  dplyr::pull(V1)
+head(Human.TFs)
+# [1] "TFAP2A" "TFAP2B" "TFAP2C" "TFAP2D" "TFAP2E" "ARID3A"
+```
+
+The input data type (raw or normalized count matrix):
+
+* **`GENIE3` requires raw count matrix as input**. [The expression data does not need to be normalised in any particular way (but whether it is normalized/filtered/log-transformed WILL affect the results!).](https://bioconductor.org/packages/release/bioc/vignettes/GENIE3/inst/doc/GENIE3.html)
+* **`ARACNe-AP` and `ARACNe` typically use normalized count matrix as input**. [Normalize a gene expression profile for sequencing depth in each sample (CPM, TPM, etc.).](https://github.com/califano-lab/ARACNe3), [ARACNe-AP was run on RNA-Seq datasets normalized using Variance-Stabilizing Transformation.](https://www.bioconductor.org/packages//3.18/data/experiment/html/aracne.networks.html)
+* **`WGCNA` requires normalized count matrix as input**. [As far as WGCNA is concerned, working with (properly normalized) RNA-seq data isn't really any different from working with (properly normalized) microarray data. We then recommend a variance-stabilizing transformation. For example, package DESeq2 implements the function varianceStabilizingTransformation which we have found useful, but one could also start with normalized counts (or RPKM/FPKM data) and log-transform them using log2(x+1). For highly expressed features, the differences between full variance stabilization and a simple log transformation are small. Whether one uses RPKM, FPKM, or simply normalized counts doesn't make a whole lot of difference for WGCNA analysis as long as all samples were processed the same way.](https://edo98811.github.io/WGCNA_official_documentation/faq.html)
+
+The sample size:
+
+* **`GENIE3`: Not clearly stated, but [GENIE3 demonstrated greater improvement with increasing sample size.](https://doi.org/10.1093/bib/bbaf621)**
+* **`ARACNe-AP` and `ARACNe`: at least 100 samples**. [ARACNE: An Algorithm for the Reconstruction of Gene Regulatory Networks in a Mammalian Cellular Context](ARACNE: An Algorithm for the Reconstruction of Gene Regulatory Networks in a Mammalian Cellular Context)
+* **`WGCNA`: more than 15 samples.** [We do not recommend attempting WGCNA on a data set consisting of fewer than 15 samples. In a typical high-throughput setting, correlations on fewer than 15 samples will simply be too noisy for the network to be biologically meaningful. If at all possible, one should have at least 20 samples; as with any analysis methods, more samples usually lead to more robust and refined results.](https://edo98811.github.io/WGCNA_official_documentation/faq.html)
+
+When providing a TF list,  `GENIE3`, `ARACNe-AP`, and `ARACNe` will output the TF-target links. Otherwise, all genes will be treated as TFs.
+
+<hr />
+
+## GENIE3
+
+`InferGRN` enables users to filter the results with two criterions:
+
+* specify `select.top` to get top links (arrange by `weight`).
+* specify `select.threshold` to get links with weights bigger than `select.threshold`.
+
+<div class="alert alert-success" role="alert">
+Higher weights corresponding to more likely regulatory links. 
+</div>
+
+```{r genie3, eval=FALSE}
+# GENIE3
+genie3.grn <-
+  InferGRN(
+    count.mat = crm.raw.mat,
+    regulators = Human.TFs, # TFs
+    method = "GENIE3", nCores = 4 # parameter for GENIE3
+  )
+head(genie3.grn)
+#   regulatoryGene targetGene     weight
+# 1            ZFY       XGY2 0.11270054
+# 2            ZFY      DDX3Y 0.11151731
+# 3            ZFY     RPS4Y1 0.10686611
+# 4           SOX6     SLC4A1 0.10117267
+# 5            ZFY       PRKY 0.09735469
+# 6           SOX6     TRIM10 0.09371804
+```
+
+Visualize the GRN:
+
+```{r genie3_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+suppressWarnings(suppressMessages(library(igraph)))
+genie3.grn <- readRDS("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024_GENIE3.rds")
+GRNPlot(
+  grn.res = genie3.grn, method = "GENIE3",
+  subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"), # select edges with genes
+  weight.threshold = quantile(genie3.grn$weight, 0.99), # filter by weight
+  show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367") # show label
+)
+```
+
+<hr />
+
+## ARACNe/ARACNe-AP
+
+<div class="alert alert-success" role="alert">
+The output `weight` is `MI` (mutual information).
+</div>
+
+`ARACNe`:
+```{r aracne, eval=FALSE}
+aracne.grn <-
+  InferGRN(
+    count.mat = crm.norm.mat, regulators = Human.TFs,
+    method = "ARACNe", eps = 0 # threshold used when removing the weakest edge of triplet
+  )
+head(aracne.grn)
+#    regulatoryGene targetGene    weight
+# 14          MYBL2      ZWINT 1.1175801
+# 25          HOXB5   HOXB-AS3 1.0392739
+# 59           KLF1      GATA1 0.9630188
+# 60          GATA1       KLF1 0.9630188
+# 77          MYBL2      CCNA2 0.9300276
+# 80          MYBL2       RRM2 0.9288245
+```
+
+Visualize the GRN generated by `ARACNe`:
+
+```{r aracne_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+aracne.grn <- readRDS("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024_ARACNe.rds")
+GRNPlot(
+  grn.res = aracne.grn, method = "ARACNe",
+  subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"), # select edges with genes
+  weight.threshold = 0, # filter by weight
+  show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367") # show label
+)
+```
+
+`ARACNe-AP`:
+```{r aracne_ap, eval=FALSE}
+aracneap.grn <-
+  InferGRN(
+    count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
+    java.path = "/home/songyabing/data/software/jre1.8.0_77/bin/java",
+    out.folder = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/CRM_2024/ARACNeAP",
+    mi.pvalue = "1E-8", # p-value threshold for the MI to be significant
+    bootstrap.num = 100, # bootstrap number
+    consolidate.pvalue = "0.05", # p-value threshold for the Poisson test of edge significance in multi-bootstrap mode
+    consolidate.correction = TRUE, # whether to perform Bonferroni correction
+    threads = 4 # number of threads
+  )
+head(aracneap.grn)
+#   regulatoryGene targetGene    weight
+# 1           KLF9      HOXA7 0.5533415
+# 2         ANKZF1      PCLAF 0.5249906
+# 3         STAT5A      CPXM1 0.5527829
+# 4         ZNF616     CDKN1A 0.6134841
+# 5           CBX2       PRLR 0.5731483
+# 6         CAMTA2      PFDN2 0.5196008
+```
+
+Visualize the GRN generated by `ARACNe-AP`:
+
+```{r aracne_ap_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+aracneap.grn <- readRDS("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024_ARACNeAP.rds")
+GRNPlot(
+  grn.res = aracneap.grn, method = "ARACNe-AP",
+  subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"), # select edges with genes
+  weight.threshold = quantile(aracneap.grn$weight, 0.9), # filter by weight
+  show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367") # show label
+)
+```
+
+<hr />
+
+## WGCNA
+
+[Glossary of WGCNA Terminology](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/):
+
+* **Module**: Modules are clusters of highly interconnected genes. In an **unsigned co-expression network**, modules correspond to clusters of genes with **high absolute correlations**. In a **signed network**, modules correspond to **positively correlated genes**.
+* **Module eigengene (ME, E)**: The module eigengene is defined as the **first principal component of a given module**. It can be considered **a representative of the gene expression profiles in a module**.
+* **Connectivity**: For each gene, the connectivity (also known as degree) is defined as the sum of connection strengths with the other network genes. In co-expression networks, the connectivity measures how correlated a gene is with all other network genes.
+* **Module Membership (MM)**: **Measures how strongly a gene’s expression correlates with the module eigengene**. The **sign** of module membership encodes whether the gene has a **positive or a negative relationship** with the blue module eigengene. The module membership measure can be defined for all input genes (irrespective of their original module membership). It turns out that the module membership measure is highly related to the intramodular connectivity. **Highly connected intramodular hub genes tend to have high module membership values to the respective module**.
+
+### Run WGCNA
+
+When providing `trait.mat`, `RunWGCNA` will perform module-Trait association analysis. The `trait.mat` can consist of discrete variables (e.g. control and treatment -> 0, 1) and continuous variables (e.g. height).
+
+```{r run_wgcna, eval=FALSE}
+# prepare the trait matrix
+trait.mat <- as.data.frame(model.matrix(~ 0 + Condition + ICC.Type, data = meta.data.used))
+trait.mat[1:5, 1:3]
+#      ConditionBP-CMML ConditionControl ICC.TypeAML: MDS-cyto
+# S55                 1                0                     0
+# S136                1                0                     0
+# S171                1                0                     0
+# S246                1                0                     0
+# S279                1                0                     0
+wgcna.res <-
+  RunWGCNA(
+    count.mat = crm.norm.mat,
+    cor.method = "bicor", # use bidweight midcorrelation instead of Pearson
+    net.type = "signed", # network type
+    maxPOutliers = 0.001, # used when cor.method = "bicor", specifies the maximum percentile of data that can be considered outliers on either side of the median separately
+    TOMType = "signed", # Topological Overlap Matrix (TOM) type
+    minModuleSize = 250, # minimum module size for module detection
+    trait.mat = trait.mat
+  )
+names(wgcna.res)
+# [1] "count.mat.used"     "sft.threshold.plot" "net"                "net.stat"
+# [5] "module.gene.df"     "mm.connectivity.gs" "hub.genes"          "module.trait"
+# [9] "args"
+
+# genes in each module
+head(wgcna.res$module.gene.df)
+#        Module      Gene
+# 1      MEgrey 5_8S_rRNA
+# 2      MEgrey       7SK
+# 3     MEbrown    A4GALT
+# 4       MEred     AADAT
+# 5 MEturquoise      AAK1
+# 6       MEred     AARS1
+```
+
+<hr />
+
+### Module summary
+
+<div class="alert alert-success" role="alert">
+The grey module (MEgrey) was a set of genes not allocated to other modules
+</div>
+
+The gene number in each module:
+```{r wgcna_summary_number, eval=FALSE}
+wgcna.res$net.stat$module.gene.stat
+#        Module  Num
+# 1      MEgrey 2128
+# 2 MEturquoise 1138
+# 3      MEblue  812
+# 4     MEbrown  621
+# 5    MEyellow  612
+# 6     MEgreen  561
+# 7       MEred  536
+# 8     MEblack  324
+```
+
+Visualize the gene number in each module:
+
+```{r wgcna_summary_number_plot, fig.height = 3, fig.width = 4, fig.align = "center", warning=FALSE}
+# load results
+load("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024_GRN.RData")
+wgcna.res$net.stat$module.gene.stat.plot
+```
+
+The pearson correlation coefficient of module eigengenes:
+
+```{r wgcna_summary_me, eval=FALSE}
+wgcna.res$net.stat$MEs.cor
+#                  MEblack     MEblue    MEgreen MEturquoise    MEyellow     MEbrown
+# MEblack      1.000000000  0.5705286  0.2486434 -0.30047073 -0.80611197 -0.31534333
+# MEblue       0.570528568  1.0000000 -0.2991179 -0.79102956 -0.40935910 -0.12418178
+# MEgreen      0.248643423 -0.2991179  1.0000000  0.44719710 -0.16874595 -0.26468178
+# MEturquoise -0.300470735 -0.7910296  0.4471971  1.00000000  0.19426712  0.05671618
+# MEyellow    -0.806111965 -0.4093591 -0.1687460  0.19426712  1.00000000  0.05893643
+# MEbrown     -0.315343329 -0.1241818 -0.2646818  0.05671618  0.05893643  1.00000000
+# MEred        0.006805707  0.5237115 -0.2942067 -0.32004538  0.10513147  0.40231717
+#                    MEred
+# MEblack      0.006805707
+# MEblue       0.523711484
+# MEgreen     -0.294206668
+# MEturquoise -0.320045381
+# MEyellow     0.105131467
+# MEbrown      0.402317171
+# MEred        1.000000000
+```
+
+Visualize the pearson correlation coefficient of module eigengenes:
+```{r wgcna_summary_meplot, fig.height = 5, fig.width = 5, fig.align = "center", warning=FALSE}
+wgcna.res$net.stat$MEs.cor.heatmap
+```
+
+<hr />
+
+### Hub gene identification
+
+To identify hub genes, `RunWGCNA` adopts two criterions:
+
+* **intramodular connectivity (kWithin)**, specified by `connectivity.threshold`. Other connectivity columns, `kTotal` = whole network connectivity (adjacency), `kOut = kTotal - kWithin`, `kDiff = kWithin - kOut`.
+* **module membership**, specified by `mm.threshold`.
+
+**Another important criterion is gene significance (GS), it is used to measure how strongly a gene’s expression correlates with the trait of interest**.
+
+All genes' connectivity, module membership and gene significance:
+
+```{r wgcna_hub_df, eval=FALSE}
+head(wgcna.res$mm.connectivity.gs)
+#        Module ModuleMembership ModuleMembership.pvalue   kTotal  kWithin     kOut     kDiff
+# NOP53 MEblack        0.8069254            2.539536e-12 232.8184 48.64856 184.1698 -135.5213
+# EIF3E MEblack        0.7964357            7.773577e-12 220.0797 50.57988 169.4998 -118.9199
+# CASP4 MEblack        0.7961828            7.979612e-12 240.1749 44.30452 195.8704 -151.5659
+# MSRB3 MEblack        0.7938863            1.010312e-11 222.0698 43.89868 178.1711 -134.2724
+# TPT1  MEblack        0.7845646            2.555840e-11 197.5030 47.67193 149.8311 -102.1591
+# RPS3  MEblack        0.7735491            7.228274e-11 212.1521 51.62491 160.5272 -108.9023
+#       ConditionBP-CMML.GS ConditionBP-CMML.GSpvalue ConditionControl.GS
+# NOP53          0.06882958                0.63840715         -0.06882958
+# EIF3E          0.12739384                0.38304600         -0.12739384
+# CASP4          0.12519041                0.39139559         -0.12519041
+# MSRB3          0.03749594                0.79811632         -0.03749594
+# TPT1           0.26254390                0.06838202         -0.26254390
+# RPS3          -0.02257391                0.87764314          0.02257391
+#       ConditionControl.GSpvalue ICC.TypeAML: MDS-cyto.GS ICC.TypeAML: MDS-cyto.GSpvalue
+# NOP53                0.63840715               0.20931327                      0.1489043
+# EIF3E                0.38304600               0.06533891                      0.6555667
+# CASP4                0.39139559               0.04524998                      0.7575261
+# MSRB3                0.79811632               0.08484541                      0.5621625
+# TPT1                 0.06838202               0.07148126                      0.6254954
+# RPS3                 0.87764314               0.13832001                      0.3432256
+#       ICC.TypeAML: MDS-mut.GS ICC.TypeAML: MDS-mut.GSpvalue ICC.TypeAML: NOS.GS
+# NOP53              0.11309543                    0.43909750         -0.08671543
+# EIF3E              0.26524776                    0.06548257         -0.03951631
+# CASP4              0.34985760                    0.01373163         -0.01216658
+# MSRB3              0.09734724                    0.50578028          0.07613657
+# TPT1               0.27014614                    0.06048025          0.06563580
+# RPS3               0.12232384                    0.40241661         -0.01637322
+#       ICC.TypeAML: NOS.GSpvalue ICC.TypeAML: NPM1.GS ICC.TypeAML: NPM1.GSpvalue
+# NOP53                 0.5535455           0.09474506                  0.5172738
+# EIF3E                 0.7874845           0.05416851                  0.7116339
+# CASP4                 0.9338750           0.05289440                  0.7181329
+# MSRB3                 0.6030961           0.06433542                  0.6605329
+# TPT1                  0.6541002           0.09890778                  0.4989505
+# RPS3                  0.9110920           0.04049400                  0.7823532
+#       ICC.TypeBPDCN.GS ICC.TypeBPDCN.GSpvalue ICC.TypeControl.GS ICC.TypeControl.GSpvalue
+# NOP53       -0.4058967           3.808204e-03        -0.06882958               0.63840715
+# EIF3E       -0.4595297           8.951179e-04        -0.12739384               0.38304600
+# CASP4       -0.6960718           2.811911e-08        -0.12519041               0.39139559
+# MSRB3       -0.4436960           1.406719e-03        -0.03749594               0.79811632
+# TPT1        -0.3983570           4.584188e-03        -0.26254390               0.06838202
+# RPS3        -0.5609219           2.762367e-05         0.02257391               0.87764314
+```
+
+Identified hub genes (`connectivity.threshold = 0.1` and `mm.threshold = 0.8`):
+
+```{r wgcna_hub_genes, eval=FALSE}
+head(wgcna.res$hub.genes)
+#                Module ModuleMembership ModuleMembership.pvalue   kTotal  kWithin     kOut
+# FBP1      MEturquoise        0.9047242            4.867013e-19 421.5119 260.9765 160.5354
+# LGALS3    MEturquoise        0.9244712            2.589117e-21 419.7190 259.1552 160.5639
+# RASSF4    MEturquoise        0.9078285            2.314194e-19 414.5059 254.5625 159.9434
+# ARHGEF10L MEturquoise        0.9213016            6.566109e-21 407.4803 253.2671 154.2132
+# NCF2      MEturquoise        0.8282319            2.090943e-13 401.9223 239.4645 162.4578
+# PSAP      MEturquoise        0.8752793            1.951509e-16 398.1414 237.8995 160.2419
+#               kDiff ConditionBP-CMML.GS ConditionBP-CMML.GSpvalue ConditionControl.GS
+# FBP1      100.44113           0.1111293                0.44714561          -0.1111293
+# LGALS3     98.59128           0.1979467                0.17275937          -0.1979467
+# RASSF4     94.61910           0.2229056                0.12368215          -0.2229056
+# ARHGEF10L  99.05392           0.2291234                0.11328311          -0.2291234
+# NCF2       77.00676           0.3622215                0.01053979          -0.3622215
+# PSAP       77.65764           0.1462015                0.31615535          -0.1462015
+#           ConditionControl.GSpvalue ICC.TypeAML: MDS-cyto.GS ICC.TypeAML: MDS-cyto.GSpvalue
+# FBP1                     0.44714561               -0.1590400                      0.2750506
+# LGALS3                   0.17275937               -0.1728993                      0.2348241
+# RASSF4                   0.12368215               -0.1752701                      0.2283697
+# ARHGEF10L                0.11328311               -0.1792860                      0.2177173
+# NCF2                     0.01053979               -0.1950714                      0.1792090
+# PSAP                     0.31615535               -0.3462486                      0.0148064
+#           ICC.TypeAML: MDS-mut.GS ICC.TypeAML: MDS-mut.GSpvalue ICC.TypeAML: NOS.GS
+# FBP1                   0.08790968                     0.5480754           0.1982656
+# LGALS3                 0.15206463                     0.2969231           0.1790254
+# RASSF4                 0.12479596                     0.3929015           0.1311867
+# ARHGEF10L              0.17439095                     0.2307487           0.1961452
+# NCF2                   0.22548711                     0.1192805           0.1669891
+# PSAP                   0.23527600                     0.1036626           0.2148188
+#           ICC.TypeAML: NOS.GSpvalue ICC.TypeAML: NPM1.GS ICC.TypeAML: NPM1.GSpvalue
+# FBP1                      0.1720545          0.116753530                  0.4243401
+# LGALS3                    0.2183980          0.140344141                  0.3361404
+# RASSF4                    0.3689234          0.168093820                  0.2482877
+# ARHGEF10L                 0.1767804          0.102800240                  0.4821240
+# NCF2                      0.2514552          0.132342703                  0.3646820
+# PSAP                      0.1382660         -0.004523531                  0.9753912
+#           ICC.TypeBPDCN.GS ICC.TypeBPDCN.GSpvalue ICC.TypeControl.GS
+# FBP1           -0.15926840              0.2743527         -0.1111293
+# LGALS3         -0.15060187              0.3016488         -0.1979467
+# RASSF4          0.01276492              0.9306308         -0.2229056
+# ARHGEF10L      -0.04124333              0.7784265         -0.2291234
+# NCF2            0.02129871              0.8845068         -0.3622215
+# PSAP           -0.04821450              0.7421707         -0.1462015
+#           ICC.TypeControl.GSpvalue
+# FBP1                    0.44714561
+# LGALS3                  0.17275937
+# RASSF4                  0.12368215
+# ARHGEF10L               0.11328311
+# NCF2                    0.01053979
+# PSAP                    0.31615535
+```
+
+<hr />
+
+### Module eigengene visualization
+
+As a representative of the module gene expression, `MEPlot` provides three kind of plots to visualize the module eigengene: `boxplot`, `violin`, `ridge`.
+
+Visualize the module eigengene in `violin`:
+```{r wgcna_me_violin, fig.height = 3, fig.width = 6, fig.align = "center", warning=FALSE}
+MEPlot(
+  wgcna.res = wgcna.res, trait.df = meta.data.used,
+  trait.col = "Condition", # column in meta.data.used represents sample group
+  type = "violin"
+)
+```
+
+Visualize the module eigengene in `boxplot`:
+```{r wgcna_me_box, fig.height = 3, fig.width = 6, fig.align = "center", warning=FALSE}
+MEPlot(
+  wgcna.res = wgcna.res, trait.df = meta.data.used,
+  trait.col = "Condition", # column in meta.data.used represents sample group
+  type = "boxplot"
+)
+```
+
+Visualize the module eigengene in `ridge`:
+```{r wgcna_me_ridge, fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
+MEPlot(
+  wgcna.res = wgcna.res, trait.df = meta.data.used,
+  trait.col = "Condition", # column in meta.data.used represents sample group
+  type = "ridge"
+)
+```
+
+<hr />
+
+### Module-Trait association
+
+One of the most powerful features of WGCNA is correlating modules with experimental conditions. When providing `trait.mat`, `RunWGCNA` will perform module-Trait association analysis. The `trait.mat` can consist of discrete variables (e.g. control and treatment -> 0, 1) and continuous variables (e.g. height).
+
+Modules with strong positive correlations are upregulated in that condition; strong negative correlations indicate downregulation. The p-values tell us whether these associations are statistically significant. For example, module "MEbrown" has positive and significant correlations with "Control" condition, this means genes in MEbrown are collectively upregulated in control samples.
+
+The pearson correlation coefficient of module and trait:
+```{r wgcna_mta, eval=FALSE}
+wgcna.res$module.trait$module.trait.pcc
+#             ConditionBP-CMML ConditionControl ICC.TypeAML: MDS-cyto ICC.TypeAML: MDS-mut
+# MEblack            0.1947357       -0.1947357             0.1168225            0.2624657
+# MEblue            -0.1341537        0.1341537             0.2495861            0.1385011
+# MEgreen            0.4553322       -0.4553322            -0.0114901            0.3438778
+# MEturquoise        0.2671393       -0.2671393            -0.2191877            0.1561654
+# MEyellow           0.0251226       -0.0251226            -0.1383127           -0.1488963
+# MEbrown           -0.6088134        0.6088134            -0.1275919           -0.1254082
+# MEred             -0.3401831        0.3401831             0.0699456            0.2193349
+# MEgrey             0.4620248       -0.4620248             0.2421708            0.2710897
+#             ICC.TypeAML: NOS ICC.TypeAML: NPM1 ICC.TypeBPDCN ICC.TypeControl
+# MEblack          -0.03937118        0.18676321 -0.6679098201      -0.1947357
+# MEblue           -0.26815281       -0.21559189 -0.3208164777       0.1341537
+# MEgreen           0.03054064        0.13029646 -0.1593169211      -0.4553322
+# MEturquoise       0.20542856        0.15922262  0.0005515846      -0.2671393
+# MEyellow         -0.08052494       -0.18721596  0.9255074053      -0.0251226
+# MEbrown          -0.05204176       -0.24339193 -0.1051177520       0.6088134
+# MEred            -0.26090592       -0.47989134 -0.0265335712       0.3401831
+# MEgrey           -0.04933614        0.02475185 -0.2486852818      -0.4620248
+```
+
+Student asymptotic p-value for correlation:
+```{r wgcna_mta_pvalue, eval=FALSE}
+wgcna.res$module.trait$module.trait.pvalue
+#             ConditionBP-CMML ConditionControl ICC.TypeAML: MDS-cyto ICC.TypeAML: MDS-mut
+# MEblack         1.799734e-01     1.799734e-01            0.42406478           0.06846740
+# MEblue          3.580973e-01     3.580973e-01            0.08372171           0.34258811
+# MEgreen         1.011218e-03     1.011218e-03            0.93754418           0.01555077
+# MEturquoise     6.351317e-02     6.351317e-02            0.13023580           0.28393178
+# MEyellow        8.639522e-01     8.639522e-01            0.34325138           0.30721957
+# MEbrown         3.459689e-06     3.459689e-06            0.38230080           0.39056556
+# MEred           1.677427e-02     1.677427e-02            0.63295972           0.12997143
+# MEgrey          8.319123e-04     8.319123e-04            0.09364193           0.05955279
+#             ICC.TypeAML: NOS ICC.TypeAML: NPM1 ICC.TypeBPDCN ICC.TypeControl
+# MEblack           0.78824694      0.1988155920  1.581354e-07    1.799734e-01
+# MEblue            0.06247756      0.1368188386  2.460711e-02    3.580973e-01
+# MEgreen           0.83498375      0.3722095422  2.742047e-01    1.011218e-03
+# MEturquoise       0.15676639      0.2744924987  9.969988e-01    6.351317e-02
+# MEyellow          0.58230725      0.1977096019  1.893211e-21    8.639522e-01
+# MEbrown           0.72249310      0.0919483965  4.722494e-01    3.459689e-06
+# MEred             0.07018756      0.0004843749  8.563896e-01    1.677427e-02
+# MEgrey            0.73638624      0.8659414620  8.488088e-02    8.319123e-04
+```
+
+Visualize the correlation and p-value:
+```{r wgcna_mta_plot, fig.height = 7, fig.width = 6, fig.align = "center", warning=FALSE}
+wgcna.res$module.trait$module.trait.plot
+```
+
+<hr />
+
+### Functional enrichment
+
+`ModuleFE` enables users to perform GO enrichment on module genes.
+
+```{r wgcna_fe, eval=FALSE}
+# prepare annotation list
+hsa.org.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
+module.go.list <-
+  ModuleFE(
+    wgcna.res = wgcna.res, org.anno.list = hsa.org.list,
+    module.vec = NULL, # NULL means all modules
+    gene.type = "SYMBOL"
+  )
+names(module.go.list)
+# [1] "MEblack"     "MEblue"      "MEbrown"     "MEgreen"     "MEgrey"      "MEred"
+# [7] "MEturquoise" "MEyellow"
+
+# GO enrichment results on MEbrown genes
+module.go.list$MEbrown$table[1:5, 1:5]
+#            ONTOLOGY         ID
+# GO:0006958       BP GO:0006958
+# GO:0002455       BP GO:0002455
+# GO:0006260       BP GO:0006260
+# GO:0030449       BP GO:0030449
+# GO:0016064       BP GO:0016064
+#                                                               Description GeneRatio
+# GO:0006958                       complement activation, classical pathway    49/584
+# GO:0002455 humoral immune response mediated by circulating immunoglobulin    50/584
+# GO:0006260                                                DNA replication    63/584
+# GO:0030449                            regulation of complement activation    44/584
+# GO:0016064                        immunoglobulin mediated immune response    56/584
+#              BgRatio
+# GO:0006958 141/18866
+# GO:0002455 155/18866
+# GO:0006260 273/18866
+# GO:0030449 115/18866
+# GO:0016064 227/18866
+```
+
+Visualize the GO enrichment results on MEbrown genes:
+```{r wgcna_fe_plot,fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+module.go.list$MEbrown$plot
+```
+
+<div class="alert alert-success" role="alert">
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+</div>
+
+<hr />
+
+### Export and visualize the network
+
+#### Export to Cytoscape/igraph
+
+`ExportWGCNANetwork` supports exporting the network to [Cytoscape](http://cytoscape.org/) and [igraph](https://cran.r-project.org/package=igraph).
+
+Export to [Cytoscape](http://cytoscape.org/):
+```{r wgcna_export_cyto, eval=FALSE}
+cyto.res <-
+  ExportWGCNANetwork(
+    wgcna.res = wgcna.res,
+    module.vec = NULL, # NULL means all modules
+    mode = "separate", # export files for each module
+    out.to = "cytoscape",
+    out.folder = "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/Export",
+    threshold = 0.02 # threshold for including edges in the output
+  )
+head(cyto.res$OutData$MEbrown$edgeData)
+#   fromNode       toNode     weight  direction fromAltName toAltName
+# 1   A4GALT ABHD14A-ACY1 0.02461925 undirected          NA        NA
+# 2   A4GALT         ACHE 0.10698257 undirected          NA        NA
+# 3   A4GALT       ACSBG1 0.06022423 undirected          NA        NA
+# 4   A4GALT        ACSL6 0.05790254 undirected          NA        NA
+# 5   A4GALT      ADAMTS3 0.04039133 undirected          NA        NA
+# 6   A4GALT         ADD2 0.04867841 undirected          NA        NA
+head(cyto.res$OutData$MEbrown$nodeData)
+#       nodeName altName nodeAttr[nodesPresent, ]
+# 1       A4GALT      NA                    brown
+# 2 ABHD14A-ACY1      NA                    brown
+# 3         ACHE      NA                    brown
+# 4        ACOX2      NA                    brown
+# 5       ACSBG1      NA                    brown
+# 6        ACSL6      NA                    brown
+
+# tree /Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/Export
+# /Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/Export
+# ├── MEblack_edges4cytoscape.txt
+# ├── MEblack_nodes4cytoscape.txt
+# ├── MEblue_edges4cytoscape.txt
+# ├── MEblue_nodes4cytoscape.txt
+# ├── MEbrown_edges4cytoscape.txt
+# ├── MEbrown_nodes4cytoscape.txt
+# ├── MEgreen_edges4cytoscape.txt
+# ├── MEgreen_nodes4cytoscape.txt
+# ├── MEgrey_edges4cytoscape.txt
+# ├── MEgrey_nodes4cytoscape.txt
+# ├── MEred_edges4cytoscape.txt
+# ├── MEred_nodes4cytoscape.txt
+# ├── MEturquoise_edges4cytoscape.txt
+# ├── MEturquoise_nodes4cytoscape.txt
+# ├── MEyellow_edges4cytoscape.txt
+# └── MEyellow_nodes4cytoscape.txt
+#
+# 0 directories, 16 files
+```
+
+Export to [igraph](https://cran.r-project.org/package=igraph):
+```{r wgcna_export_igraph, eval=FALSE}
+suppressWarnings(suppressMessages(library(igraph)))
+igraph.res <-
+  ExportWGCNANetwork(
+    wgcna.res = wgcna.res,
+    module.vec = NULL, # NULL means all modules
+    mode = "separate", # export files for each module
+    out.to = "igraph",
+    threshold = 0.02 # threshold for including edges in the output
+  )
+```
+
+```{r wgcna_export_igraph_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+load("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/export.RData")
+# MEbrown module
+MEbrown.igraph.res <- igraph.res$OutData$MEbrown
+# further filtering weights
+MEbrown.igraph.res <- igraph::subgraph.edges(
+  MEbrown.igraph.res,
+  which(igraph::E(MEbrown.igraph.res)$weight > 0.15)
+)
+# plot
+plot(MEbrown.igraph.res,
+  layout = igraph::layout_with_fr(MEbrown.igraph.res),
+  vertex.size = ifelse(names(igraph::V(MEbrown.igraph.res)) %in% c("MYBL2", "ZNF367"),
+    3, 1
+  ),
+  vertex.label = ifelse(names(igraph::V(MEbrown.igraph.res)) %in% c("MYBL2", "ZNF367"),
+    names(igraph::V(MEbrown.igraph.res)), NA
+  )
+)
+```
+
+<hr />
+
+#### Visualize the network
+
+To visualize the network, `DEbPeak` provides two ways:
+
+* **igraph**: the output of `ExportWGCNANetwork` contains `igraph` object, uses can visualize the network using `plot(igraph.res$OutData$MEblack)`.
+* **[ggnetwork](https://github.com/briatte/ggnetwork)**: visualize the network via `ggplot2` based on the output of `ExportWGCNANetwork` (the following is an example).
+
+```{r wgcna_netviz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
+GRNPlot(
+  grn.res = igraph.res$OutData$MEbrown, # visualize the MEbrown module
+  method = "WGCNA",
+  layout = "igraph::layout_with_lgl", # the layout
+  subset.genes = c("E2F1", "MYBL2", "FOXM1", "ZNF367"), # select edges with genes
+  weight.threshold = quantile(E(igraph.res$OutData$MEbrown)$weight, 0.95), # filter by weight
+  tf.vec = c("E2F1", "MYBL2", "FOXM1", "ZNF367"), # mark these genes as TFs
+  show.labels = c("E2F1", "MYBL2", "FOXM1", "ZNF367") # show label
+)
+```
+
+<hr />
+
+### Module comparison/preservation
+
+In the previous sections, we have demonstrated the use of Module-Trait association analysis to find condition-specific modules. Here, we use another method: **Module comparison/preservation between two or more WGCNA networks**.
+
+`ModuleComparison` provides two methods:
+
+* **Jaccard similarity**: It's a statistical measure used to quantify how similar two sets are. It equals the ratio of the intersection size to the union size.
+* **`modulePreservation`**: It's from `WGCNA`, can be used to calculate module preservation statistics between independent data sets.
+  * the **Median Rank** of the modules close to zero indicates a high degree of module preservation
+  * the **Zsummary > 10** means strong preservation, the **2 < Zsummary <= 10** means moderate preservation, the **Zsummary <= 2** means no preservation.
+
+Here is a demo (only 7 control samples):
+```{r wgcna_mp, eval=FALSE}
+# control and AML normalized count matrix
+normalized.mat.ctrl <- normalized.mat[, rownames(meta.data.used[meta.data.used$Condition == "Control", ])]
+normalized.count.ctrl.file <- "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/CRM_2024_normCount_ctrl.txt"
+write.table(normalized.mat.ctrl,
+  file = normalized.count.ctrl.file,
+  quote = F, row.names = T, col.names = T, sep = "\t"
+)
+normalized.mat.aml <- normalized.mat[, rownames(meta.data.used[meta.data.used$Condition == "BP-CMML", ])]
+normalized.count.aml.file <- "/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024/CRM_2024_normCount_aml.txt"
+write.table(normalized.mat.aml,
+  file = normalized.count.aml.file,
+  quote = F, row.names = T, col.names = T, sep = "\t"
+)
+
+# preprocess
+crm.normalized.ctrl.grn <- PP4GRN(
+  meta.file = meta.file, group.key = "Condition", count.file = normalized.count.ctrl.file,
+  count.type = "normalized", # the input is normalized count matrix
+  gene.count.filter = 10, # filter genes with total normalized counts smaller than 10
+  gene.frac.filter = 0.5, # filter genes with percent expressed < 50%
+  gene.var.filter = 0.75, # filter genes with bottom 75% variance
+  sample.frac.filter = 0.5 # filter samples with expressed gene percent < 50%
+)
+crm.normalized.aml.grn <- PP4GRN(
+  meta.file = meta.file, group.key = "Condition", count.file = normalized.count.aml.file,
+  count.type = "normalized", # the input is normalized count matrix
+  gene.count.filter = 10, # filter genes with total normalized counts smaller than 10
+  gene.frac.filter = 0.5, # filter genes with percent expressed < 50%
+  gene.var.filter = 0.75, # filter genes with bottom 75% variance
+  sample.frac.filter = 0.5 # filter samples with expressed gene percent < 50%
+)
+# convert gene ID type
+crm.norm.mat.ctrl <- merge(crm.normalized.ctrl.grn, anno.info[, c("gene_id", "gene_name")],
+  by.x = 0, by.y = "gene_id"
+) %>%
+  dplyr::select(-Row.names) %>%
+  dplyr::group_by(gene_name) %>%
+  dplyr::summarise(across(where(is.numeric), sum, na.rm = TRUE)) %>%
+  tibble::column_to_rownames(var = "gene_name") %>%
+  as.data.frame()
+crm.norm.mat.aml <- merge(crm.normalized.aml.grn, anno.info[, c("gene_id", "gene_name")],
+  by.x = 0, by.y = "gene_id"
+) %>%
+  dplyr::select(-Row.names) %>%
+  dplyr::group_by(gene_name) %>%
+  dplyr::summarise(across(where(is.numeric), sum, na.rm = TRUE)) %>%
+  tibble::column_to_rownames(var = "gene_name") %>%
+  as.data.frame()
+
+# run WGCNA
+ctrl.wgcna.res <-
+  RunWGCNA(
+    count.mat = crm.norm.mat.ctrl,
+    cor.method = "bicor", net.type = "signed", soft.threshold = 12,
+    maxPOutliers = 0.001, TOMType = "signed", minModuleSize = 250,
+    trait.mat = NULL
+  )
+aml.wgcna.res <-
+  RunWGCNA(
+    count.mat = crm.norm.mat.aml,
+    cor.method = "bicor", net.type = "signed",
+    maxPOutliers = 0.001, TOMType = "signed", minModuleSize = 250,
+    trait.mat = NULL
+  )
+
+# Jaccard similarity
+compare.js.res <-
+  ModuleComparison(
+    wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+    method = "Similarity", ref.net = 1
+  )
+head(compare.js.res$JaccardSimilarity)
+#             RefModule       TrtModule JaccardSimilarity
+# 1   Control_MEmagenta      AML_MEblue            0.0702
+# 2       Control_MEred       AML_MEred            0.0645
+# 3     Control_MEgreen AML_MEturquoise            0.0640
+# 4      Control_MEpink AML_MEturquoise            0.0537
+# 5 Control_MEturquoise     AML_MEbrown            0.0509
+# 6      Control_MEblue     AML_MEblack            0.0454
+#   JaccardSimilarityPvalue
+# 1               13.959981
+# 2                9.833786
+# 3                7.744495
+# 4                5.064935
+# 5                2.260134
+# 6                2.651588
+
+# modulePreservation
+compare.mp.res <-
+  ModuleComparison(
+    wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
+    method = "Preservation", ref.net = 1
+  )
+compare.mp.res$module.preservation.data
+#           Module ModuleSizes    Zsummary MedianRank ModuleColors
+# 1        MEblack         246 -0.69771497         15        black
+# 2         MEblue         348  4.05212593          8         blue
+# 3        MEbrown         314  1.78336116         10        brown
+# 4         MEcyan         168  0.05810756         10         cyan
+# 5        MEgreen         273  7.29765020          2        green
+# 6  MEgreenyellow         173  0.21275802         13  greenyellow
+# 7      MEmagenta         236 13.83228099          1      magenta
+# 8         MEpink         259  3.03993153          4         pink
+# 9       MEpurple         190  2.60757621          7       purple
+# 10         MEred         272  6.29772085          4          red
+# 11      MEsalmon         141  1.61158029          7       salmon
+# 12         MEtan         171  0.61575564          8          tan
+# 13   MEturquoise         441  1.47895347         12    turquoise
+# 14      MEyellow         347  1.08596343         11       yellow
+```
+
+Visualize the Jaccard similarity results:
+```{r wgcna_mp_js,fig.height = 6, fig.width = 7, fig.align = "center", warning=FALSE}
+compare.js.res$JaccardSimilarity.plot
+```
+
+Visualize the `modulePreservation` results:
+```{r wgcna_mp_mp,fig.height = 6, fig.width = 9, fig.align = "center", warning=FALSE}
+compare.mp.res$module.preservation.plot
+```
+
+<hr />
+
+## Combine GENIE3/ARACNe/ARACNe-AP with WGCNA
+
+[WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/) identifies gene modules with similar expression patterns and reveals module-trait association, cannot reflect the regulatory relationship. [GENIE3](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012776)/[ARACNe](https://pmc.ncbi.nlm.nih.gov/articles/PMC1810318/)/[ARACNe-AP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937200/) infers regulatory relationships. Thus, **combining `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` can be used to determine the chain of TF -> target gene -> trait.**
+
+The detailed process (use `GENIE3` as example):
+
+* get TF -> targets from `GENIE3` results
+* gGet module -> genes from `WGCNA` results
+* get TF -> targets (in given `WGCNA` module)
+* calculate `sum`/`median`/`mean` weights of targets (in given `WGCNA` module)
+
+Combine `GENIE3` and `WGCNA`:
+
+```{r wgcna_genie3, eval=FALSE}
+wgcna.genie3.res <- ModuleTF(
+  wgcna.res = wgcna.res,
+  reg.res = genie3.grn,
+  method = "median"
+)
+head(wgcna.genie3.res)
+#             MEblack       MEblue      MEbrown      MEgreen       MEgrey        MEred
+# ADNP   0.0005442179 0.0007841822 0.0011389321 0.0006608628 0.0008866216 0.0008810536
+# ADNP2  0.0008416861 0.0006272767 0.0006648835 0.0019890274 0.0008367072 0.0006102997
+# AEBP1  0.0005794800 0.0007779612 0.0005928956 0.0006076966 0.0009278530 0.0011004376
+# AHCTF1 0.0005637858 0.0005062380 0.0011035982 0.0010055409 0.0006943781 0.0005540898
+# AHDC1  0.0010258014 0.0014391075 0.0007300579 0.0008629507 0.0009882801 0.0008320417
+# AHR    0.0005540069 0.0004837339 0.0005060263 0.0015109699 0.0007197880 0.0005168614
+#         MEturquoise     MEyellow
+# ADNP   0.0009025562 0.0046602188
+# ADNP2  0.0006352327 0.0005192865
+# AEBP1  0.0010607176 0.0102479687
+# AHCTF1 0.0007340228 0.0002743151
+# AHDC1  0.0012529778 0.0017641164
+# AHR    0.0027835656 0.0003229147
+```
+
+Visualize the results in bar plot:
+```{r wgcna_genie3_bar,fig.height = 4, fig.width = 5, fig.align = "center", warning=FALSE}
+ModuleTFPlot(
+  combine.res = wgcna.genie3.res, module = "MEbrown",
+  show.tf.num = 15, plot.type = "bar"
+)
+```
+
+Visualize the results in dot plot:
+```{r wgcna_genie3_dot,fig.height = 4, fig.width = 5, fig.align = "center", warning=FALSE}
+ModuleTFPlot(
+  combine.res = wgcna.genie3.res, module = "MEbrown",
+  show.tf.num = 15, plot.type = "dot"
+)
+```
+
+<hr />
