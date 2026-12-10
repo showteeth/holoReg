@@ -2,7 +2,7 @@
 % Please edit documentation in R/MotifEnrichment.R
 \name{MotifComparison}
 \alias{MotifComparison}
-\title{Compare a Motif Set with Another Motif Set.}
+\title{Compare Two Motif Sets.}
 \usage{
 MotifComparison(
   source.motif,
@@ -30,7 +30,7 @@ MotifComparison(
 Dataframe contains motif mapping results.
 }
 \description{
-Compare a Motif Set with Another Motif Set.
+Compare Two Motif Sets.
 }
 \examples{
 # library(DEbPeak)

@@ -382,7 +382,7 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
   return(list(peak = used.peak.final, name = name.tag))
 }
 
-#' Compare a Motif Set with Another Motif Set.
+#' Compare Two Motif Sets.
 #'
 #' @param source.motif Motif file (source) in meme format.
 #' @param target.motif Motif file (target) in meme format.
