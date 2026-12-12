@@ -10,7 +10,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Here, we group all vignettes into paths that correspond to different analysis purposes.
 
-## Omics-data analyses
+<div align="center">
+<img src="../man/figures/holoReg_combination.png"  title="holoReg_combination"  alt="holoReg_combination" />
+</div>
+
+**QC**: quality control; **PCA**: principal component analysis; **DA**: differential analysis; **FEA**: functional enrichment analysis; **MEA**: motif enrichment analysis; **TFs**: transcription factors; **GRN**: gene regulatory network.
+
+## Basic data analyses
 
 ### RNA-seq analyses
 

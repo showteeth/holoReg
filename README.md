@@ -87,6 +87,8 @@ If you use [DEbPeak](https://showteeth.github.io/DEbPeak/) in published research
 <img src="man/figures/holoReg_overview.png"  title="holoReg_overview"  alt="holoReg_overview" />
 </div>
 
+**KEGG**: Kyoto Encyclopedia of Genes and Genomes; **GEO**: Gene Expression Omnibus; **PCs**: principal components; **GO**: Gene Ontology; **GSEA**: Gene Set Enrichment Analysis; **TFs**: transcription factors; **DEGs**: differentially expressed genes; **GRN**: gene regulatory network; **DRs**: differential regions; **CRE**: *cis*-regulatory element; **DA**: differential analysis.
+
 <hr />
 
 ## Installation
