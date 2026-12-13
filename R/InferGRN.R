@@ -1113,7 +1113,7 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 #' @importFrom magrittr %>%
 #' @importFrom tibble rownames_to_column
 #' @importFrom WGCNA TOMsimilarityFromExpr exportNetworkToCytoscape
-#' @importFrom igraph .igraph.status graph_from_adjacency_matrix subgraph.edges delete.vertices E degree V
+#' @importFrom igraph graph_from_adjacency_matrix subgraph.edges delete.vertices E degree V
 #' @export
 #'
 #' @examples

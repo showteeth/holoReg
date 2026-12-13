@@ -6,6 +6,7 @@ date: "2026-12-09"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(holoReg)
 ```
 
 Here, we group all vignettes into paths that correspond to different analysis purposes.
