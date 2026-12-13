@@ -46,3 +46,4 @@ GSE149836.peakset <- ExtractGEOPeak(
   data.type = "peak", out.folder = "/path/to/out"
 )
 }
+\keyword{internal}

@@ -19,3 +19,4 @@ A dataframe.
 \description{
 Extract Sample Metadata from Supplementary Files.
 }
+\keyword{internal}

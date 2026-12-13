@@ -81,3 +81,4 @@ Prepare Count Matrix and Sample Metadata for Peak-related data.
 # PeakMatrix(meta.file = meta.file, org.anno.list = mmu.anno.list,
 #            up.dist = 20000, down.dist = 20000)
 }
+\keyword{internal}

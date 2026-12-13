@@ -38,7 +38,7 @@
 #' @importFrom ChIPseeker annotatePeak plotAnnoPie upsetplot plotDistToTSS
 #' @importFrom DiffBind dba dba.count dba.blacklist DBA_SCORE_READS_MINUS DBA_SCORE_READS dba.peakset DBA_DATA_FRAME
 #'
-#' @export
+#' @keywords internal
 #'
 #' @examples
 #' # library(holoReg)

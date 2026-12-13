@@ -15,3 +15,4 @@ A dataframe.
 \description{
 Extract Sample Metadata.
 }
+\keyword{internal}

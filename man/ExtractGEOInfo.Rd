@@ -17,3 +17,4 @@ A dataframe.
 \description{
 Extract GEO Study Information.
 }
+\keyword{internal}

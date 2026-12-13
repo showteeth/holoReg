@@ -42,3 +42,4 @@ Count matrix.
 \description{
 Extract Raw Count Matrix.
 }
+\keyword{internal}

@@ -249,7 +249,7 @@ ExtractGEOMeta <- function(acce, platform = NULL, down.supp = FALSE, supp.idx = 
 #' @param supp.idx The index of supplementary files to download. Default: 1.
 #'
 #' @return A dataframe.
-#'
+#' @keywords internal
 ExtractGEOMetaSupp <- function(acce, timeout = 3600, supp.idx = 1) {
   # create tmp folder
   tmp.folder <- tempdir()
@@ -315,7 +315,7 @@ ExtractGEOMetaSupp <- function(acce, timeout = 3600, supp.idx = 1) {
 #' @param sample.wise Logical value, whether to extract sample-wise information. Default: FALSE.
 #'
 #' @return A dataframe.
-#'
+#' @keywords internal
 ExtractGEOInfo <- function(pf.obj, sample.wise = FALSE) {
   # platform information
   pf.info <- Biobase::experimentData(pf.obj)
@@ -365,7 +365,7 @@ ExtractGEOInfo <- function(pf.obj, sample.wise = FALSE) {
 #' @param pf.obj GEO object of platform.
 #'
 #' @return A dataframe.
-#'
+#' @keywords internal
 ExtractGEOSubMeta <- function(pf.obj) {
   # extract sample detail information
   pf.info <- as.data.frame(Biobase::pData(Biobase::phenoData(pf.obj)))
@@ -625,7 +625,7 @@ ReadFile <- function(
 #' @param transpose Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns.
 #'
 #' @return A dataframe.
-#'
+#' @keywords internal
 ExtractGEOExpSupp <- function(acce, timeout = 3600, supp.idx = 1, file.regex = NULL,
                               extra.cols = c(
                                 "chr", "start", "end", "strand", "length",
@@ -741,7 +741,7 @@ ExtractGEOExpSupp <- function(acce, timeout = 3600, supp.idx = 1, file.regex = N
 #' @param transpose Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.
 #'
 #' @return Count matrix.
-#'
+#' @keywords internal
 ExtractGEOExp <- function(pf.obj, acce, supp.idx = 1, down.supp = FALSE, timeout = 3600,
                           file.regex = NULL, extra.cols = c(
                             "chr", "start", "end", "strand", "length",
@@ -919,7 +919,7 @@ ReadFilePeak <- function(file.path, data.type = c("count", "peak"), extra.cols =
 #'
 #' @return Dataframe when \code{supp.idx} only contains one file,
 #' logical vector (when \code{supp.idx} contains multiple files) indicating the file status.
-#'
+#' @keywords internal
 #' @examples
 #' GSE149836.mat <- ExtractGEOPeak(acce = "GSE149836", timeout = 3600, supp.idx = 2, data.type = "count")
 #' GSE298228.peak <- ExtractGEOPeak(acce = "GSE298228", timeout = 3600, supp.idx = 2, data.type = "peak")
