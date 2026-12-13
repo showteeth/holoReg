@@ -9,16 +9,16 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-Similar to that in [Principal Component Analysis for RNA-seq](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html), we will perform principal component analysis (PCA) on **peak count matrix** (eg: `ChIP-seq`, `ATAC-seq`, `m6a-seq` et al.)
+Similar to that in [Principal Component Analysis for RNA-seq](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html), we will perform principal component analysis (PCA) on **peak count matrix** (eg: `ChIP-seq`, `ATAC-seq`, `m6a-seq` et al.)
 
 <hr />
 
 ## PCA
 
-`DEbPeak` performs PCA based on `prcomp`:
+`holoReg` performs PCA based on `prcomp`:
 ```{r atac_pca, message=FALSE, warning=FALSE, fig.align = "center"}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load example data
 GSE149836.dds.final <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds")
@@ -77,7 +77,7 @@ pca.plots$pairs
 
 PCA loadings are the coefficients of the linear combination of the original variables from which the PCs are constructed, which are simply the weights of the original variables. Here, loading indicates how strongly each peak influences a PC (Similar to vector in `biplot`, but here we will evaluate each individual PC). The loading values range from -1 to 1, a high absolute value indicates that the peak strongly influences the component, and the sign of a loading indicates whether a peak and a PC are positively or negatively correlated. 
 
-The loading-related analysis in `DEbPeak` contains four aspects: 
+The loading-related analysis in `holoReg` contains four aspects: 
 
 * **Loading bar plot**: Visualize the peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
 * **Loading heatmap**: Log2-normalized counts of the peaks with top n (controlled by `feature.num`) positive or negative loadings of given PCs across samples.
@@ -87,7 +87,7 @@ The loading-related analysis in `DEbPeak` contains four aspects:
 ### Loading bar plot
 
 <div class="alert alert-success" role="alert">
-Different from those in RNA-seq [Principal Component Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are used for analysis, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
+Different from those in RNA-seq [Principal Component Analysis (RNA-seq)](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are used for analysis, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
 </div>
 
 ```{r atac_pca_loading_bar, message=FALSE, warning=FALSE,fig.height = 16, fig.width = 10, fig.align = "center"}
@@ -164,7 +164,7 @@ pc1.negative.go[["plot"]]
 
 ## 3D visualization
 
-To visualize three PCs simultaneously, `DEbPeak` provides `PCA3D` to create 3D PCA plot:
+To visualize three PCs simultaneously, `holoReg` provides `PCA3D` to create 3D PCA plot:
 
 ```{r atac_pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
 PCA3D(pca = pca.res, group.key = "condition", main = "3D PCA")

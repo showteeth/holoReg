@@ -52,11 +52,11 @@ NULL or list contains GSEA object ('gsea'), GSEA table (table), sorted genes for
 Conduct Gene Set Enrichment Analysis (GSEA).
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 snon.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE

@@ -52,7 +52,7 @@ A dataframe contains all consensus peak.
 Get Consensus Peak with MSPC.
 }
 \examples{
-library(DEbPeak)
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+library(holoReg)
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 }

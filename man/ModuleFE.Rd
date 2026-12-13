@@ -55,7 +55,7 @@ If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else
 GO Enrichment on Module Genes.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # hsa.org.list = PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # module.go.list =
 #   ModuleFE(wgcna.res = wgcna.res, org.anno.list = hsa.org.list,

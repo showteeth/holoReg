@@ -105,11 +105,11 @@ All results (quality control, principal component analysis, differential analysi
 One-command Wrapper for Quality Control, Principal Component Analysis, Differential Analysis, Functional Enrichment Analysis.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # prepare annotation
 # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-# count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-# meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+# count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+# meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 # # for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
 # snon.res = ConductDESeq2(meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", # the gene ID type of count matrix in count.file
 #                          group.key = "condition", ref.group = "WT",

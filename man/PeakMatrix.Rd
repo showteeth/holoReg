@@ -71,7 +71,7 @@ all save the corresponding results to consensus_peak_matrix.txt, consensus_peak_
 Prepare Count Matrix and Sample Metadata for Peak-related data.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # library(DESeq2)
 # prepare annotation list
 # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")

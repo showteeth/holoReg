@@ -31,7 +31,7 @@ PrepareVenn <- function(key, named.vec) {
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # consensus mode
 #' InteVenn(inte.res = consensus.df, inte.type = "RNAbPeak", peak.type = "ChIP", peak.mode = "consensus")
 #' # diff mode
@@ -249,7 +249,7 @@ InteVenn <- function(inte.res, inte.type = c("RNAbPeak", "RNAbCA", "RNAbRNA", "P
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # RNA-seq and RNA-seq
 #' rna.inte.quad <- InteDiffQuad(
 #'   inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,
@@ -421,7 +421,7 @@ InteDiffQuad <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAbR
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # RNA-seq and RNA-seq
 #' rna.inte.quad <- InteDiffQuad(
 #'   inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,
@@ -527,10 +527,10 @@ InteDiffQuadi <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAb
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # ChIP-seq data
-#' enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-#' enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+#' enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+#' enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
 #' enhancer.dds <- Load2DDS(
 #'   meta.file = enhancer.meta.file, group.key = "Condition", count.file = enhancer.count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -546,8 +546,8 @@ InteDiffQuadi <- function(inte.res, inte.type = c("RNAbPeak", "PeakbPeak", "RNAb
 #' # get nearby genes around peaks, to check the gene name type (Near_Gene column), useful for rna.merge.key selection
 #' enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
 #' # RNA-seq data
-#' count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "holoReg")
 #' rna.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -708,7 +708,7 @@ InteNet <- function(inte.res, vis.key, gene.key = NULL, subset.gene = NULL, subs
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # without p-value
 #' # rna.atac.cor =
 #' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
@@ -846,7 +846,7 @@ CorHeatmap <- function(cor.res, mark.genes = NULL, mark.peaks = NULL, group.colo
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # without p-value
 #' # rna.atac.cor =
 #' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),

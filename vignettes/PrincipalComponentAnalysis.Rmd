@@ -18,7 +18,7 @@ Principal component analysis (PCA) is an unsupervised linear dimensionality redu
   - Find gene expression signatures ([ref1](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5317117/), [ref2](https://link.springer.com/article/10.1007/s13238-019-0648-6), [ref3](https://www.biorxiv.org/content/10.1101/2020.10.26.355750v3.full))
   - Reveal underlying population heterogeneity, such as cell differentiation trajectory ([ref1](https://insight.jci.org/articles/view/159093), [ref2](https://www.pnas.org/doi/10.1073/pnas.1908180116)).
 
-For "Quality Control", we have already covered in the [previous vignette](https://showteeth.github.io/DEbPeak/articles/QualityControl.html), here, we will focus on the "Reveal biologically relevant information"!
+For "Quality Control", we have already covered in the [previous vignette](https://showteeth.github.io/holoReg/articles/QualityControl.html), here, we will focus on the "Reveal biologically relevant information"!
 
 <hr />
 
@@ -26,11 +26,11 @@ For "Quality Control", we have already covered in the [previous vignette](https:
 
 This vignette follows the previous "Quality Control" vignette, so we will used the results output by "Quality Control" vignette.
 
-`DEbPeak` performs PCA based on `prcomp`:
+`holoReg` performs PCA based on `prcomp`:
 
 ```{r load_example, warning=FALSE, message=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load data
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
@@ -89,7 +89,7 @@ pca.plots$pairs
 
 PCA loadings are the coefficients of the linear combination of the original variables from which the PCs are constructed, which are simply the weights of the original variables. Here, loading indicates how strongly each gene influences a PC (Similar to vector in `biplot`, but here we will evaluate each individual PC). The loading values range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a gene and a PC are positively or negatively correlated. 
 
-The loading-related analysis in `DEbPeak` contains four aspects: 
+The loading-related analysis in `holoReg` contains four aspects: 
 
 * **Loading bar plot**: Visualize the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs.
 * **Loading heatmap**: Log2-normalized counts of the genes with top n (controlled by `feature.num`) positive or negative loadings of given PCs across samples.
@@ -166,7 +166,7 @@ pc1.negative.go[["plot"]]
 
 ## 3D visualization
 
-To visualize three PCs simultaneously, `DEbPeak` provides `PCA3D` to create 3D PCA plot:
+To visualize three PCs simultaneously, `holoReg` provides `PCA3D` to create 3D PCA plot:
 
 ```{r pca_3d, warning=FALSE ,fig.height = 5, fig.width = 5, fig.align = "center"}
 PCA3D(pca = pca.res, group.key = "condition", main = "3D PCA")

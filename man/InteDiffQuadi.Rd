@@ -43,7 +43,7 @@ A plotly object.
 Create Interactive Quadrant Diagram for Two Differential Analysis Integration Results.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # RNA-seq and RNA-seq
 rna.inte.quad <- InteDiffQuad(
   inte.res = rna.inte, inte.type = "RNAbRNA", l2fc.threshold.x = 1, l2fc.threshold.y = 1,

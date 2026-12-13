@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEbPeak - Analyze and integrate multi-omics to unravel the regulation of gene expression • DEbPeak</title>
+<title>holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="bootstrap-toc.css">
 <script src="bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
-<script src="pkgdown.js"></script><meta property="og:title" content="DEbPeak - Analyze and integrate multi-omics to unravel the regulation of gene expression">
-<meta property="og:description" content="DEbPeak aims to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by
+<script src="pkgdown.js"></script><meta property="og:title" content="holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression">
+<meta property="og:description" content="holoReg aims to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by
     combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains nine functional panels:
     Parse GEO, Quality Control (QC), Principal Component Analysis (PCA), Differential Analysis (DA), Functional Enrichment Analysis (FEA),
     Integrate RNA-seq with peak-related data (support the simultaneous integration of two kinds of peak-related data),
@@ -34,7 +34,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="index.html">DEbPeak</a>
+        <a class="navbar-link" href="index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -116,7 +116,7 @@
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
 
   </a>
@@ -135,13 +135,13 @@
   <div class="contents col-md-9">
 <div id="debpeak---analyze-and-integrate-multi-omics-to-unravel-the-regulation-of-gene-expression" class="section level1">
 <div class="page-header"><h1 class="hasAnchor">
-<a href="#debpeak---analyze-and-integrate-multi-omics-to-unravel-the-regulation-of-gene-expression" class="anchor"></a>DEbPeak - Analyze and integrate multi-omics to unravel the regulation of gene expression.</h1></div>
-<p><img src="reference/figures/DEbPeak.png" align="right" width="200"></p>
-<p><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License"><a href="https://github.com/showteeth/DEbPeak"><img src="https://img.shields.io/github/languages/code-size/showteeth/DEbPeak.svg" alt="CODE_SIZE"></a></p>
+<a href="#debpeak---analyze-and-integrate-multi-omics-to-unravel-the-regulation-of-gene-expression" class="anchor"></a>holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression.</h1></div>
+<p><img src="reference/figures/holoReg.png" align="right" width="200"></p>
+<p><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License"><a href="https://github.com/showteeth/holoReg"><img src="https://img.shields.io/github/languages/code-size/showteeth/holoReg.svg" alt="CODE_SIZE"></a></p>
 <div id="introduction" class="section level2">
 <h2 class="hasAnchor">
 <a href="#introduction" class="anchor"></a>Introduction</h2>
-<p><code>DEbPeak</code> aims to <strong>explore</strong>, <strong>visualize</strong>, <strong>interpret</strong> multi-omics data and <strong>unravel the regulation of gene expression</strong> by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains <strong>ten functional modules</strong>:</p>
+<p><code>holoReg</code> aims to <strong>explore</strong>, <strong>visualize</strong>, <strong>interpret</strong> multi-omics data and <strong>unravel the regulation of gene expression</strong> by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains <strong>ten functional modules</strong>:</p>
 <ul>
 <li>
 <strong>Parse GEO</strong>: Extract study information, raw count matrix and metadata from GEO database.</li>
@@ -170,7 +170,7 @@
 </ul>
 </li>
 <li>
-<strong>Predict transcription factors (PredictTFs)</strong>: Identify transcription factors with differentially expressed genes, <code>DEbPeak</code> provides three methods (<a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> and <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>).</li>
+<strong>Predict transcription factors (PredictTFs)</strong>: Identify transcription factors with differentially expressed genes, <code>holoReg</code> provides three methods (<a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> and <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>).</li>
 <li>
 <strong>Integrate RNA-seq with peak-related data</strong>:
 <ul>
@@ -201,7 +201,7 @@
 <li>
 <strong>Utils</strong>: useful functions, including creating enrichment plot for selected enrichment terms, gene ID conversion and count normalization(DESeq2’s median of ratios, TMM, CPM, TPM, RPKM).</li>
 </ul>
-<p>To enhance the ease of use of the tool, we have also developed an <strong>web server</strong> for <code>DEbPeak</code> that allows users to submit files to the web page and set parameters to get the desired results. Unlike the standalone R package, <em>the web server has built-in <code>DESeq2</code> for differential analysis</em>, while the R package can accept user input results from <code>DESeq2</code> or <code>edgeR</code>, which will be <strong>more flexible</strong>.</p>
+<p>To enhance the ease of use of the tool, we have also developed an <strong>web server</strong> for <code>holoReg</code> that allows users to submit files to the web page and set parameters to get the desired results. Unlike the standalone R package, <em>the web server has built-in <code>DESeq2</code> for differential analysis</em>, while the R package can accept user input results from <code>DESeq2</code> or <code>edgeR</code>, which will be <strong>more flexible</strong>.</p>
 <p>By the way, all plots generated are <strong>publication-ready</strong> , and most of them are based on <code>ggplot2</code>, so that users can easily modify them according to their needs. We also provide <strong>various color palettes</strong>, including <strong>discrete</strong> and <strong>continuous</strong>, <strong>color blind friendly</strong> and <strong>multiple categorical variables</strong>.</p>
 <hr>
 </div>
@@ -218,8 +218,8 @@
 <p>You can install the package via the Github repository:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># install.package("remotes")   #In case you have not installed it.</span>
-<span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/DEbPeak"</span><span class="op">)</span></code></pre></div>
-<p>In general, it is <strong>recommended</strong> to install from <a href="https://github.com/showteeth/DEbPeak">Github repository</a> (update more timely).</p>
+<span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/holoReg"</span><span class="op">)</span></code></pre></div>
+<p>In general, it is <strong>recommended</strong> to install from <a href="https://github.com/showteeth/holoReg">Github repository</a> (update more timely).</p>
 <hr>
 </div>
 <div id="usage" class="section level2">
@@ -228,44 +228,44 @@
 <div id="vignette" class="section level3">
 <h3 class="hasAnchor">
 <a href="#vignette" class="anchor"></a>Vignette</h3>
-<p>Detailed usage is available in <a href="https://showteeth.github.io/DEbPeak/">here</a>. We divide these vignettes into four categories:</p>
+<p>Detailed usage is available in <a href="https://showteeth.github.io/holoReg/">here</a>. We divide these vignettes into four categories:</p>
 <ul>
 <li>For parse <strong>GEO</strong>:
 <ul>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/ParseGEO.html">Parse GEO</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/ParseGEO.html">Parse GEO</a></li>
 </ul>
 </li>
 <li>For analyzing <strong>RNA-seq</strong>:
 <ul>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/QualityControl.html">Quality Control</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/Utils.html">Utils</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/QualityControl.html">Quality Control</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/Utils.html">Utils</a></li>
 </ul>
 </li>
 <li>For analyzing <strong>peak-related data</strong>:
 <ul>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/QualityControl.html">Quality Control</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/MotifEnrichment.html">Motif enrichment (Peak-related)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/QualityControl.html">Quality Control</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/MotifEnrichment.html">Motif enrichment (Peak-related)</a></li>
 </ul>
 </li>
 <li>
 <strong>Integrating RNA-seq (differential expression analysis) with peak-related data (consensus peak)</strong>:
 <ul>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a></li>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/IntegrateChIPATAC.html">Integrate RNA-seq ChIP-seq and ATAC-seq</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a></li>
+<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateChIPATAC.html">Integrate RNA-seq ChIP-seq and ATAC-seq</a></li>
 </ul>
 </li>
 <li>
 <strong>Integrating RNA-seq (differential expression analysis) with peak-related data (differential accessible/binding analysis)</strong>:
 <ul>
-<li><a href="https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a></li>
-<li>Integrate RNA-seq with ChIP-seq (differential analysis) is almost the same as <a href="https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>.</li>
+<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a></li>
+<li>Integrate RNA-seq with ChIP-seq (differential analysis) is almost the same as <a href="https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>.</li>
 </ul>
 </li>
 </ul>
@@ -631,7 +631,7 @@ HOMER
 Integrate RNA-seq with Peak-related Data
 </td>
 <td>
-DEbPeak
+holoReg
 </td>
 <td>
 Integrate differential expression results and peak annotation/differential analysis results.
@@ -645,7 +645,7 @@ tidyverse
 InteVenn
 </td>
 <td>
-Create venn diagram for integration results (support <code>DEbPeak</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
+Create venn diagram for integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
 </td>
 <td>
 ggvenn
@@ -656,7 +656,7 @@ ggvenn
 InteDiffQuad
 </td>
 <td>
-Create quadrant diagram for integration results (support <code>DEbPeak</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
+Create quadrant diagram for integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
 </td>
 <td>
 ggplot2
@@ -667,7 +667,7 @@ ggplot2
 InteFE
 </td>
 <td>
-GO enrichment on integration results (support <code>DEbPeak</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
+GO enrichment on integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
 </td>
 <td>
 clusterProfiler
@@ -814,7 +814,7 @@ DESeq2, edgeR, tidyverse
 <div id="code-of-conduct" class="section level2">
 <h2 class="hasAnchor">
 <a href="#code-of-conduct" class="anchor"></a>Code of Conduct</h2>
-<p>Please note that the DEbPeak project is released with a <a href="https://contributor-covenant.org/version/2/0/CODE_OF_CONDUCT.html">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
+<p>Please note that the holoReg project is released with a <a href="https://contributor-covenant.org/version/2/0/CODE_OF_CONDUCT.html">Contributor Code of Conduct</a>. By contributing to this project, you agree to abide by its terms.</p>
 <hr>
 </div>
 </div>

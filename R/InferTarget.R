@@ -21,7 +21,7 @@
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation list
 #' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # # prepare motifs
@@ -185,7 +185,7 @@ Match2MotifPosition <- function(match.res, genome, peaks.gr) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation list
 #' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # # identify targets

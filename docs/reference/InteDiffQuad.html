@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Create Quadrant Diagram for Two Differential Analysis Integration Results. — InteDiffQuad • DEbPeak</title>
+<title>Create Quadrant Diagram for Two Differential Analysis Integration Results. — InteDiffQuad • holoReg</title>
 
 
 <!-- jquery -->
@@ -71,7 +71,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -153,7 +153,7 @@
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -182,7 +182,7 @@
 
     <pre class="usage"><span class='fu'>InteDiffQuad</span><span class='op'>(</span>
   <span class='va'>inte.res</span>,
-  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"DEbPeak"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"DEbDE"</span><span class='op'>)</span>,
+  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"holoReg"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"DEbDE"</span><span class='op'>)</span>,
   point.alpha <span class='op'>=</span> <span class='fl'>0.6</span>,
   point.size.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='fl'>2</span>, <span class='fl'>4</span><span class='op'>)</span>,
   f1.l2fc.threshold <span class='op'>=</span> <span class='fl'>0</span>,
@@ -201,11 +201,11 @@
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
       <th>inte.res</th>
-      <td><p>Integration results, can be output of <code>DEbPeak</code>, <code>PeakbPeak</code>, <code>DEbDE</code>.</p></td>
+      <td><p>Integration results, can be output of <code>holoReg</code>, <code>PeakbPeak</code>, <code>DEbDE</code>.</p></td>
     </tr>
     <tr>
       <th>inte.type</th>
-      <td><p>The integration type, choose from "DEbDE", "PeakbPeak", "DEbPeak". Default: "DEbPeak".</p></td>
+      <td><p>The integration type, choose from "DEbDE", "PeakbPeak", "holoReg". Default: "holoReg".</p></td>
     </tr>
     <tr>
       <th>point.alpha</th>
@@ -272,7 +272,7 @@ When provided, the second column should not be in <code>de.peak</code>.</p></td>
 <span class='co'>#                               f2.l2fc.threshold = 0.5, show.corr = TRUE, label.df = peak.peak.label.df)</span>
 <span class='co'># RNA-seq and Peak</span>
 <span class='co'># de.peak.label.df = data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))</span>
-<span class='co'># de.peak.quad = InteDiffQuad(inte.res = debatac.res, inte.type = "DEbPeak", f1.l2fc.threshold = 0,</span>
+<span class='co'># de.peak.quad = InteDiffQuad(inte.res = debatac.res, inte.type = "holoReg", f1.l2fc.threshold = 0,</span>
 <span class='co'>#                             f2.l2fc.threshold = 0, show.corr = TRUE, label.df = de.peak.label.df)</span>
 </div></pre>
   </div>

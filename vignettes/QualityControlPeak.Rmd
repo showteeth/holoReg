@@ -10,9 +10,9 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-All [quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) aspects applicable to RNA-seq count matrix also apply to peak count matrix. **Here, we focus on quality control (QC) for peak sets.**
+All [quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html) aspects applicable to RNA-seq count matrix also apply to peak count matrix. **Here, we focus on quality control (QC) for peak sets.**
 
-`DEbPeak` enables users to check the read profile using [computeMatrix](https://deeptools.readthedocs.io/en/latest/content/tools/computeMatrix.html) and peak profile using [ChIPseeker](https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html). All the profiles can be used to evaluate the relative enrichment across different genomic regions and compare this to what we expect for enrichment for the protein of interest.
+`holoReg` enables users to check the read profile using [computeMatrix](https://deeptools.readthedocs.io/en/latest/content/tools/computeMatrix.html) and peak profile using [ChIPseeker](https://bioconductor.org/packages/release/bioc/html/ChIPseeker.html). All the profiles can be used to evaluate the relative enrichment across different genomic regions and compare this to what we expect for enrichment for the protein of interest.
 
 <hr />
 
@@ -22,7 +22,7 @@ The read profile heatmap shows the signals around transcription start sites (TSS
 
 ```{r read_profile, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # prepare bigwig files (GSM9327441_NFE2wt_treatment_NFE2.bigwig from GSE311576)
 ReadProfile(
@@ -48,7 +48,7 @@ The peak profile plots show the peak enrichment across different genomic regions
 
 ```{r peak_profile, warning=FALSE, message=FALSE}
 # prepare peaks
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 # peak profile plots
 peak.profile <- PeakProfile(peak.df,

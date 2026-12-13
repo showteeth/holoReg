@@ -63,9 +63,9 @@ PreparePCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, tran
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -121,9 +121,9 @@ PCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform.m
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -204,9 +204,9 @@ OutlierDetection <- function(daobj, var.feature.num = NULL, remove.sample = NULL
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -369,9 +369,9 @@ QCPCA <- function(daobj, var.feature.num = NULL, remove.sample = NULL, transform
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -630,9 +630,9 @@ Pairplot <- function(pca, components, group.key, pair.label.size = 4, point.size
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -815,9 +815,9 @@ LoadingHeat <- function(daobj, pca, data.type = c("RNA", "ChIP", "ATAC"),
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -898,11 +898,11 @@ LoadingPlot <- function(pca, type = c("bar", "heat"), daobj = NULL,
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1043,9 +1043,9 @@ LoadingGO <- function(pca, org.anno.list, pc = 1:5, feature.num = 200, gene.type
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1131,9 +1131,9 @@ PCA3D <- function(pca, x = "PC1", y = "PC2", z = "PC3", group.key = NULL,
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE

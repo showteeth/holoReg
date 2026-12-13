@@ -38,20 +38,20 @@
 #' @importFrom BiocParallel register MulticoreParam bplapply
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' ### consensus mode
 #' # prepare annotations
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # ChIP-seq
-#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
 #' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
 #' # RNA-seq data
-#' count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 #' rna.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file
 #' )
@@ -67,8 +67,8 @@
 #' )
 #' ### diff mode
 #' # ATAC-seq data
-#' peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-#' peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+#' peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
+#' peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 #' peak.dds <- Load2DDS(
 #'   meta.file = peak.meta.file, group.key = "condition", count.file = peak.matrix.file
 #' )
@@ -79,7 +79,7 @@
 #'     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0
 #'   )
 #' # RNA-seq data
-#' rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
+#' rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "holoReg")
 #' rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 #' rna.list <- list(AllResults = rna.diff, paras = list(signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0))
 #' # integrate
@@ -89,8 +89,8 @@
 #' )
 #' ### enhancer
 #' # ChIP-seq data
-#' enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-#' enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+#' enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+#' enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
 #' enhancer.dds <- Load2DDS(
 #'   meta.file = enhancer.meta.file, group.key = "Condition", count.file = enhancer.count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -106,8 +106,8 @@
 #' # get nearby genes around peaks, to check the gene name type (Near_Gene column), useful for rna.merge.key selection
 #' enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
 #' # RNA-seq data
-#' count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "holoReg")
 #' rna.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -373,13 +373,13 @@ RNAbPeak <- function(rna.list, peak.res, peak.mode = c("consensus", "diff"),
 #' @importFrom rlang .data
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' # count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-#' count.file <- "F:/dev/DEbPeak/inst/extdata/consensus_peak_matrix.txt"
-#' # meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
-#' meta.file <- "F:/dev/DEbPeak/inst/extdata/peak_metadata.txt"
+#' # count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+#' count.file <- "F:/dev/holoReg/inst/extdata/consensus_peak_matrix.txt"
+#' # meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
+#' meta.file <- "F:/dev/holoReg/inst/extdata/peak_metadata.txt"
 #' enhancer.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "Condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -568,7 +568,7 @@ Region2Gene <- function(x.df, gene.gr, dis.threshold) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # without p-value
 #' # rna.atac.cor =
 #' #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),
@@ -827,11 +827,11 @@ ExtractCount <- function(daobj, normalized = TRUE) {
 #' @importFrom BiocParallel register MulticoreParam bplapply
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotations
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # ChIP-seq
-#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
 #' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
@@ -840,8 +840,8 @@ ExtractCount <- function(daobj, normalized = TRUE) {
 #' # gene id conversion
 #' chip.anno.df <- IDConversion(df = chip.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
 #' # RNA-seq data
-#' count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 #' rna.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file
 #' )
@@ -852,7 +852,7 @@ ExtractCount <- function(daobj, normalized = TRUE) {
 #'     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1
 #'   )
 #' # ATAC-seq data
-#' atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+#' atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "holoReg")
 #' atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
 #' atac.peak.anno <- PeakAnno(
 #'   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,
@@ -1126,7 +1126,7 @@ PrepareBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("act
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # custom genome
 #' # beta.res =
 #' #   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",
@@ -1256,7 +1256,7 @@ RunBETA <- function(rna.list, peak.res, gene.key = NULL, rna.status = c("activat
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotations
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # RNA-seq and RNA-seq

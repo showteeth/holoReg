@@ -48,7 +48,7 @@ A \code{\link{Heatmap-class}}.
 Heatmap for the Gene-Peak Correlation Results.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # without p-value
 # rna.atac.cor =
 #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),

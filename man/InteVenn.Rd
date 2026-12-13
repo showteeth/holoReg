@@ -34,7 +34,7 @@ A ggplot2 object.
 Create Venn Diagram for Two Integration Results.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # consensus mode
 InteVenn(inte.res = consensus.df, inte.type = "RNAbPeak", peak.type = "ChIP", peak.mode = "consensus")
 # diff mode

@@ -75,7 +75,7 @@ Dataframe contains known motif enrichment results (\code{method} is HOMER) or mo
 Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # differential peaks
 # upsig.homer =
 #   MotifDiscovery(genome = "/path/to/fasta",

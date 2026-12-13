@@ -38,7 +38,7 @@ A ggplot2 object.
 Visualize the Identified TFs.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # prepare annotations
 # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),

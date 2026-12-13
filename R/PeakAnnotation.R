@@ -57,10 +57,10 @@ GetSpeciesAnno <- function(species) {
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation list
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
-#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 3000, down.dist = 3000,
@@ -160,10 +160,10 @@ PeakProfile <- function(peak.df, org.anno.list, weight.col = NULL, up.dist = 300
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation list
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
-#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 #' peak.anno <- PeakAnno(
@@ -244,10 +244,10 @@ PeakAnno <- function(peak.df, org.anno.list, up.dist = 3000, down.dist = 3000, p
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation list
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
-#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 #' peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 #' peak.anno <- PeakAnno(
@@ -288,7 +288,7 @@ PeakAnnoPie <- function(peak.obj, ...) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # ReadProfile(bw.folder = path/to/bigWigs, org.anno.list = mmu.anno.list, deeptools.path = "~/anaconda3/bin")
 ReadProfile <- function(bw.folder, org.anno.list, up.dist = 3000, down.dist = 3000,

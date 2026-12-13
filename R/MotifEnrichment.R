@@ -39,7 +39,7 @@
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # differential peaks
 #' # upsig.homer =
 #' #   MotifDiscovery(genome = "/path/to/fasta",
@@ -395,7 +395,7 @@ PrepareMotifPeak <- function(peak.df = NULL, diff.list = NULL, inte.res = NULL, 
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # compare.df =
 #' #   MotifComparison(source.motif = "/path/to/combined.meme",
 #' #                   target.motif = "/path/to/YEASTRACT_20130918.meme",

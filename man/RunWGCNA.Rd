@@ -63,7 +63,7 @@ hub genes (hub.genes), module-trait association (module.trait), parameters for \
 Run WGCNA.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # trait.mat = as.data.frame(model.matrix( ~ 0 + Condition + ICC.Type , data = meta.data.used))
 # wgcna.res =
 #   RunWGCNA(count.mat = crm.norm.mat,

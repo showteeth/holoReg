@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 After differential analysis, functional enrichment analysis is often performed to interpret the results. 
 
-`DEbPeak` provides two kinds of functional enrichment analysis based on `clusterProfiler` for peak-related data:
+`holoReg` provides two kinds of functional enrichment analysis based on `clusterProfiler` for peak-related data:
 
 * Gene ontology (GO) analysis with DA peak binding genes
 * Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway enrichment analysis with DA peak binding genes
@@ -26,7 +26,7 @@ Gene Set Enrichment Analysis (GSEA) is not available for peak-related data.
 
 ```{r atac_go, message=FALSE, warning=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 # load the results
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.example.RData")
 

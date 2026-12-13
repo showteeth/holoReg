@@ -21,6 +21,6 @@ Dataframe contains TFs (row) and target genes sum/median/mean weight in modules 
 Combine GENIE3/ARACNe/ARACNe-AP with WGCNA.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # wgcna.genie3.res = ModuleTF(wgcna.res = wgcna.res, reg.res = genie3.grn, method = "median")
 }

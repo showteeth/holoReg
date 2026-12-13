@@ -7,7 +7,7 @@
 #' @param control.genes Human genes (if not ENTREZID, automatically convert to ENTREZID) as control set, can be a set of non-differentially expressed genes.
 #' Required when \code{method} is TFEA.ChIP. Default: NULL.
 #' @param method The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP. Default: ChEA3.
-#' @param projet.name The name of the project. Default: NULL (DEbPeak).
+#' @param projet.name The name of the project. Default: NULL (holoReg).
 #' @param library The output library type, chosen from meanRank, topRank, GTEx, ReMap,
 #' Enrichr, ENCODE, ARCHS4, Literature. Used when \code{method} is ChEA3. Default: meanRank.
 #' @param bart2.path BART2 path. Used when \code{method} is BART2. Default: NULL (conduct automatic detection).
@@ -30,7 +30,7 @@
 #' @importFrom TFEA.ChIP GeneID2entrez contingency_matrix getCMstats rankTFs
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation
 #' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", org.anno.list = hsa.anno.list)
@@ -90,7 +90,7 @@ CheckGeneType <- function(genes) {
 #'
 #' @param genes Human/Mouse genes (if not SYMBOL, automatically convert to SYMBOL), can be a set of differentially expressed genes.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
-#' @param projet.name The name of the project used as Query Name. Default: NULL (DEbPeak).
+#' @param projet.name The name of the project used as Query Name. Default: NULL (holoReg).
 #' @param library The output library type, choose from "meanRank", "topRank", "GTEx", "ReMap",
 #' "Enrichr", "ENCODE", "ARCHS4", "Literature". Default: "meanRank".
 #'
@@ -108,7 +108,7 @@ CheckGeneType <- function(genes) {
 #' @importFrom tidyr separate_rows
 #' @importFrom rlang .data
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # # prepare annotation
 #' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # RunChEA3(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list)
@@ -144,7 +144,7 @@ RunChEA3 <- function(genes, org.anno.list, projet.name = NULL,
     }
     # prepare project name
     if (is.null(projet.name)) {
-      projet.name <- "DEbPeak"
+      projet.name <- "holoReg"
     }
     payload <- list(query_name = projet.name, gene_set = genes)
     # POST to ChEA3 server
@@ -177,7 +177,7 @@ RunChEA3 <- function(genes, org.anno.list, projet.name = NULL,
 #' @param genes Human/Mouse genes (if not SYMBOL, automatically convert to SYMBOL), can be a set of differentially expressed genes.
 #' @param org.anno.list List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.
 #' @param bart2.path BART2 path. Default: NULL (conduct automatic detection).
-#' @param projet.name The name of the project used as Query Name. Default: NULL (DEbPeak).
+#' @param projet.name The name of the project used as Query Name. Default: NULL (holoReg).
 #'
 #' @return Dataframe contains identified TFs.
 #' @export
@@ -192,7 +192,7 @@ RunChEA3 <- function(genes, org.anno.list, projet.name = NULL,
 #' @importFrom utils read.table
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation
 #' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # RunBART2(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list,
@@ -245,7 +245,7 @@ RunBART2 <- function(genes, org.anno.list, bart2.path = NULL, projet.name = NULL
     }
     # prepare project name
     if (is.null(projet.name)) {
-      projet.name <- "DEbPeak"
+      projet.name <- "holoReg"
     }
     # prepare BART2 cmd
     out.folder <- file.path(tmp.folder, "bart2")
@@ -291,7 +291,7 @@ RunBART2 <- function(genes, org.anno.list, bart2.path = NULL, projet.name = NULL
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # genes = c("EGLN3","NFYA","ALS2","MYC","ARNT" )
 #' # control.genes = c("MTX1", "OSTF1", "HDAC3", "MTG2", "OPA3")
 #' # RunTFEA(genes = genes, control.genes = control.genes)
@@ -352,7 +352,7 @@ RunTFEA <- function(genes, control.genes) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation
 #' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # the genes should match the gene ID type of org.anno.list$TxDb
@@ -491,16 +491,16 @@ PrepareMotif <- function(source = c("chromVARmotifs", "JASPAR"), set.name = NULL
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotations
 #' mmu.anno.list <- PrepareOrgAnno(
 #'   org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene",
 #'   organism.code = "mmu", bsgenome = "BSgenome.Mmusculus.UCSC.mm10"
 #' )
 #' # metadata contains sample group information
-#' atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+#' atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 #' # processed peak count matrix, the feature is consist of peak region, gene, and annotated region.
-#' atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+#' atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
 #' dds.atac <- Load2DDS(
 #'   meta.file = atac.meta.file, # sample metadata
 #'   group.key = "condition", # column in meta.file contains sample group information
@@ -691,7 +691,7 @@ RunchromVAR <- function(daobj, org.anno.list, motif, min.count = 1, group.key = 
 #' @importFrom ggrepel geom_text_repel
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # prepare annotations
 #' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),
@@ -789,7 +789,7 @@ RegulatorPlot <- function(infer.res, method = c("ChEA3", "BART2", "TFEA.ChIP", "
 #' @importFrom plotly ggplotly
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # prepare annotations
 #' # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # infer.res = InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"),

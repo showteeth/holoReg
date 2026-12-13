@@ -62,20 +62,20 @@ and Down_Up, Up_Up, Down_Down, Up_Down when \code{peak.mode} is diff or \code{en
 Integrate Differential Expression Results with Peak Annotation/Differential Expression Results.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 ### consensus mode
 # prepare annotations
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # ChIP-seq
-chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 chip.df <- GetConsensusPeak(peak.file = chip.file)
 chip.anno <- PeakAnno(
   peak.df = chip.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )
 # RNA-seq data
-count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 rna.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file
 )
@@ -91,8 +91,8 @@ consensus.df <- RNAbPeak(
 )
 ### diff mode
 # ATAC-seq data
-peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
+peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 peak.dds <- Load2DDS(
   meta.file = peak.meta.file, group.key = "condition", count.file = peak.matrix.file
 )
@@ -103,7 +103,7 @@ peak.list <-
     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0
   )
 # RNA-seq data
-rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
+rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "holoReg")
 rna.diff <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 rna.list <- list(AllResults = rna.diff, paras = list(signif = "padj", signif.threshold = 0.05, l2fc.threshold = 0))
 # integrate
@@ -113,8 +113,8 @@ diff.df <- RNAbPeak(
 )
 ### enhancer
 # ChIP-seq data
-enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
 enhancer.dds <- Load2DDS(
   meta.file = enhancer.meta.file, group.key = "Condition", count.file = enhancer.count.file,
   count.folder = NULL, return.dds = TRUE
@@ -130,8 +130,8 @@ peak.list <-
 # get nearby genes around peaks, to check the gene name type (Near_Gene column), useful for rna.merge.key selection
 enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
 # RNA-seq data
-count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "holoReg")
 rna.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE

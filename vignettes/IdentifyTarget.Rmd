@@ -11,13 +11,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). **TF knockout or overexpression RNA-seq** can be used to identify genes whose expression is directly or indirectly affected by TF. By further incorporating motif constraints, potential TF targets can be identified. [Chromatin Immunoprecipitation Sequencing (ChIP-Seq) can be used to profile genome-wide protein–DNA interactions](https://www.nature.com/articles/nrg2641), thus, **TF ChIP-seq** is a powerful tools for target identification.
 
-To identify targets, `DEbPeak` provides various methods adapted to the above different omics data:
+To identify targets, `holoReg` provides various methods adapted to the above different omics data:
 
-* **TF KO/OE RNA-seq**: `DEbPeak` provides `MapGene2Motif` to infer possible targets of the TF.
-* **TF ChIP-seq**: `DEbPeak` provides `PeakAnno` to annotate peak with nearest gene and genomic region where the peak is located using [ChIPseeker](https://github.com/YuLab-SMU/ChIPseeker). 
+* **TF KO/OE RNA-seq**: `holoReg` provides `MapGene2Motif` to infer possible targets of the TF.
+* **TF ChIP-seq**: `holoReg` provides `PeakAnno` to annotate peak with nearest gene and genomic region where the peak is located using [ChIPseeker](https://github.com/YuLab-SMU/ChIPseeker). 
 
 <div class="alert alert-success" role="alert">
-For multi-omics integration to identify targets (e.g. integrate RNA-seq with ChIP-seq (and ATAC-seq)), please refer to [Integrate RNA-seq with ChIP-seq to Identify Targets](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html).
+For multi-omics integration to identify targets (e.g. integrate RNA-seq with ChIP-seq (and ATAC-seq)), please refer to [Integrate RNA-seq with ChIP-seq to Identify Targets](https://showteeth.github.io/holoReg/articles/IntegrateChIP.html).
 </div>
 
 <hr />
@@ -31,13 +31,13 @@ The data used here contains RNA-seq and ChIP-seq datasets from [RUNX represses P
 
 ```{r targets_prepare, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
-# RNA-seq: processed in https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html
+# RNA-seq: processed in https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html
 load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 
-# ChIP-seq: https://showteeth.github.io/DEbPeak/articles/LoadData.html
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+# ChIP-seq: https://showteeth.github.io/holoReg/articles/LoadData.html
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 head(peak.df)
 #     chr     start       end     name score

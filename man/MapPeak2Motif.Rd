@@ -36,7 +36,7 @@ A dataframe contains motifs and corresponding genes.
 Identify Peaks with Given Motif (Create TF-CRE network).
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation list
 # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # # prepare motifs

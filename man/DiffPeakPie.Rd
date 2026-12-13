@@ -18,7 +18,7 @@ List contains ggplot2 objects.
 Stat Genomic Regions of Differential Peaks with Pie Plot.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation list
 # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # # parse GEO

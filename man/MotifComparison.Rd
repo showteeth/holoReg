@@ -33,7 +33,7 @@ Dataframe contains motif mapping results.
 Compare Two Motif Sets.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # compare.df =
 #   MotifComparison(source.motif = "/path/to/combined.meme",
 #                   target.motif = "/path/to/YEASTRACT_20130918.meme",

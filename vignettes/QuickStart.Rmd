@@ -20,35 +20,35 @@ Here, we group all vignettes into paths that correspond to different analysis pu
 
 ### RNA-seq analyses
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4: [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5: [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6: [Functional enrichment analysis](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html)
-* step 7: [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4: [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5: [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6: [Functional enrichment analysis](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html)
+* step 7: [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
 
 <hr />
 
 ### Peak count matrix analyses
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4: [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html)
-* step 5: [Differential binding/accessibility analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialAnalysisPeak.html)
-* step 6: [Functional enrichment analysis](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysisPeak.html)
-* step 7: [Motif enrichment analysis and comparison](https://showteeth.github.io/DEbPeak/articles/MotifAnalysis.html)
-* step 8: [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4: [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html)
+* step 5: [Differential binding/accessibility analysis](https://showteeth.github.io/holoReg/articles/DifferentialAnalysisPeak.html)
+* step 6: [Functional enrichment analysis](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysisPeak.html)
+* step 7: [Motif enrichment analysis and comparison](https://showteeth.github.io/holoReg/articles/MotifAnalysis.html)
+* step 8: [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
 
 <hr />
 
 ### Peak set analyses
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControlPeak.html)
-* step 4: [Infer targets from ChIP-seq data](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html#chip-seq-1)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControlPeak.html)
+* step 4: [Infer targets from ChIP-seq data](https://showteeth.github.io/holoReg/articles/IdentifyTarget.html#chip-seq-1)
 
 <hr />
 
@@ -56,34 +56,34 @@ Here, we group all vignettes into paths that correspond to different analysis pu
 
 ### Infer TFs from RNA-seq data
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4: [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5: [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6: [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* <span style="color: red;">**step 7**</span>: [Infer TFs from RNA-seq data](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4: [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5: [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6: [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* <span style="color: red;">**step 7**</span>: [Infer TFs from RNA-seq data](https://showteeth.github.io/holoReg/articles/IdentifyRegulator.html)
 
 <hr />
 
 ### Infer direct targets from RNA-seq data
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4: [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5: [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6: [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* <span style="color: red;">**step 7**</span>: [Infer targets from RNA-seq data](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4: [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5: [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6: [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* <span style="color: red;">**step 7**</span>: [Infer targets from RNA-seq data](https://showteeth.github.io/holoReg/articles/IdentifyTarget.html)
 
 <hr />
 
 ### Infer GRN from RNA-seq data
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3 (*optional*): [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* <span style="color: red;">**step 4**</span>: [Infer GRN from RNA-seq data](https://showteeth.github.io/DEbPeak/articles/BuildGRN.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3 (*optional*): [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* <span style="color: red;">**step 4**</span>: [Infer GRN from RNA-seq data](https://showteeth.github.io/holoReg/articles/BuildGRN.html)
 
 <hr />
 
@@ -91,19 +91,19 @@ Here, we group all vignettes into paths that correspond to different analysis pu
 
 **Based on motif enrichment analysis**:
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4: [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html)
-* step 5: [Differential binding/accessibility analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialAnalysisPeak.html)
-* <span style="color: red;">**step 6**</span>: [Motif enrichment analysis and comparison](https://showteeth.github.io/DEbPeak/articles/MotifAnalysis.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4: [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html)
+* step 5: [Differential binding/accessibility analysis](https://showteeth.github.io/holoReg/articles/DifferentialAnalysisPeak.html)
+* <span style="color: red;">**step 6**</span>: [Motif enrichment analysis and comparison](https://showteeth.github.io/holoReg/articles/MotifAnalysis.html)
 
 **Based on `chromVAR`**:
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3 (*optional*): [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* <span style="color: red;">**step 4**</span>: [Infer TFs from ATAC-seq data](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html#atac-seq-1)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3 (*optional*): [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* <span style="color: red;">**step 4**</span>: [Infer TFs from ATAC-seq data](https://showteeth.github.io/holoReg/articles/IdentifyRegulator.html#atac-seq-1)
 
 <hr />
 
@@ -111,32 +111,32 @@ Here, we group all vignettes into paths that correspond to different analysis pu
 
 ### Integrate RNA-seq with peak-based data to infer direct targets
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3 (*RNA-seq data*): [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* step 7 (*peak-based data*): [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControlPeak.html)
-* step 8 (*peak-based data*): [Infer targets from ChIP-seq data](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html#chip-seq-1)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3 (*RNA-seq data*): [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* step 7 (*peak-based data*): [Quality control](https://showteeth.github.io/holoReg/articles/QualityControlPeak.html)
+* step 8 (*peak-based data*): [Infer targets from ChIP-seq data](https://showteeth.github.io/holoReg/articles/IdentifyTarget.html#chip-seq-1)
 * <span style="color: red;">**step 9**</span>:
-  * [Integrate RNA-seq with peak-based data to infer direct targets](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html)
-  * [Integrate RNA-seq with **two** peak-based data to infer direct targets](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPATAC.html)
+  * [Integrate RNA-seq with peak-based data to infer direct targets](https://showteeth.github.io/holoReg/articles/IntegrateChIP.html)
+  * [Integrate RNA-seq with **two** peak-based data to infer direct targets](https://showteeth.github.io/holoReg/articles/IntegrateChIPATAC.html)
 
 <hr />
 
 ### Integrate RNA-seq with peak count matrix to infer TFs
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* step 7 (*peak count matrix*): [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html)
-* step 8 (*peak count matrix*): [Differential binding/accessibility analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialAnalysisPeak.html)
-* step 9 (*peak count matrix*): [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* <span style="color: red;">**step 10**</span>: [Integrate RNA-seq with peak count matrix to infer TFs](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* step 7 (*peak count matrix*): [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html)
+* step 8 (*peak count matrix*): [Differential binding/accessibility analysis](https://showteeth.github.io/holoReg/articles/DifferentialAnalysisPeak.html)
+* step 9 (*peak count matrix*): [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* <span style="color: red;">**step 10**</span>: [Integrate RNA-seq with peak count matrix to infer TFs](https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html)
 
 <hr />
 
@@ -144,25 +144,25 @@ Here, we group all vignettes into paths that correspond to different analysis pu
 
 **Identify targets of differential peaks based on distance (not nearest genes)**:
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
-* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysis.html)
-* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html)
-* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* step 7 (*peak count matrix*): [Principal component analysis](https://showteeth.github.io/DEbPeak/articles/PrincipalComponentAnalysisPeak.html)
-* step 8 (*peak count matrix*): [Differential binding/accessibility analysis](https://showteeth.github.io/DEbPeak/articles/DifferentialAnalysisPeak.html)
-* step 9 (*peak count matrix*): [Gene ID conversion and count normalization](https://showteeth.github.io/DEbPeak/articles/Utils.html)
-* <span style="color: red;">**step 10**</span>: [Integrate RNA-seq with peak count matrix to infer GRN](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPDE.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
+* step 4 (*RNA-seq data*): [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html)
+* step 5 (*RNA-seq data*): [Differential expression analysis](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html)
+* step 6 (*RNA-seq data*): [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* step 7 (*peak count matrix*): [Principal component analysis](https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html)
+* step 8 (*peak count matrix*): [Differential binding/accessibility analysis](https://showteeth.github.io/holoReg/articles/DifferentialAnalysisPeak.html)
+* step 9 (*peak count matrix*): [Gene ID conversion and count normalization](https://showteeth.github.io/holoReg/articles/Utils.html)
+* <span style="color: red;">**step 10**</span>: [Integrate RNA-seq with peak count matrix to infer GRN](https://showteeth.github.io/holoReg/articles/IntegrateChIPDE.html)
 
 **Gene-peak correlation**:
 
-* step 1: [Prepare genome and annotations](https://showteeth.github.io/DEbPeak/articles/PrepareAnnotation.html)
-* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/DEbPeak/articles/LoadData.html)
-* step 3: [Quality control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html)
+* step 1: [Prepare genome and annotations](https://showteeth.github.io/holoReg/articles/PrepareAnnotation.html)
+* step 2: [Load and preprocess data from the local disk and GEO database](https://showteeth.github.io/holoReg/articles/LoadData.html)
+* step 3: [Quality control](https://showteeth.github.io/holoReg/articles/QualityControl.html)
 * <span style="color: red;">**step 4**</span>: Gene-peak correlation:
-  * [Calculation](https://showteeth.github.io/DEbPeak/reference/GenePeakCor.html)
-  * [Heatmap](https://showteeth.github.io/DEbPeak/reference/CorHeatmap.html)
-  * [Scatter plot for a gene-peak pair](https://showteeth.github.io/DEbPeak/reference/CorScatter.html)
+  * [Calculation](https://showteeth.github.io/holoReg/reference/GenePeakCor.html)
+  * [Heatmap](https://showteeth.github.io/holoReg/reference/CorHeatmap.html)
+  * [Scatter plot for a gene-peak pair](https://showteeth.github.io/holoReg/reference/CorScatter.html)
 
 <hr />

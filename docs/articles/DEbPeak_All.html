@@ -5,16 +5,16 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEbPeak User Guide
- • DEbPeak</title>
+<title>holoReg User Guide
+ • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
 <script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
-<script src="../pkgdown.js"></script><meta property="og:title" content="DEbPeak User Guide
+<script src="../pkgdown.js"></script><meta property="og:title" content="holoReg User Guide
 ">
-<meta property="og:description" content="DEbPeak">
+<meta property="og:description" content="holoReg">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -32,7 +32,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -114,7 +114,7 @@
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -135,7 +135,7 @@
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
       <h1 data-toc-skip></h1>
-<p>DEbPeak User Guide</p>
+<p>holoReg User Guide</p>
                         <h4 class="author">Yabing Song</h4>
             <address class="author_afil">
       School of Life Sciences, Tsinghua University<br><a class="author_email" href="mailto:#"></a><a href="mailto:songyb18@mails.tsinghua.edu.cn" class="email">songyb18@mails.tsinghua.edu.cn</a>
@@ -151,7 +151,7 @@
     
         <div class="abstract">
       <p class="abstract">Abstract</p>
-      <p>The goal of <code>DEbPeak</code> is to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains nine functional modules: Parse GEO (extract study information, raw count matrix and metadata), Quality Control (QC) on count matrix and samples, Principal Component Analysis (PCA) ,Differential Analysis and Visualization (Volcano Plot, Scatter Plot, MA Plot, Rank Plot, Gene Plot, Heatmap, Pie Plot for peak-related data), Functional Enrichment Analysis (GO enrichment analysis, KEGG enrichment analysis, Gene Set Enrichment Analysis), Integrate RNA-seq with peak-related data (Get consensus peaks, Peak profile plots, Peak annotaion, Integrate RNA-seq with peak-related data, Integrate summary, GO enrichment on integrated results, Find motif on integrated results), Integrate RNA-seq with RNA-seq (Integrate summary, GO enrichment on integrated results), Integrate peak-related data with peak-related data (Integrate summary, GO enrichment on integrated results), Utils (useful functions when dealing with RNA-seq data, including gene name conversion and count normalization).</p>
+      <p>The goal of <code>holoReg</code> is to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains nine functional modules: Parse GEO (extract study information, raw count matrix and metadata), Quality Control (QC) on count matrix and samples, Principal Component Analysis (PCA) ,Differential Analysis and Visualization (Volcano Plot, Scatter Plot, MA Plot, Rank Plot, Gene Plot, Heatmap, Pie Plot for peak-related data), Functional Enrichment Analysis (GO enrichment analysis, KEGG enrichment analysis, Gene Set Enrichment Analysis), Integrate RNA-seq with peak-related data (Get consensus peaks, Peak profile plots, Peak annotaion, Integrate RNA-seq with peak-related data, Integrate summary, GO enrichment on integrated results, Find motif on integrated results), Integrate RNA-seq with RNA-seq (Integrate summary, GO enrichment on integrated results), Integrate peak-related data with peak-related data (Integrate summary, GO enrichment on integrated results), Utils (useful functions when dealing with RNA-seq data, including gene name conversion and count normalization).</p>
     </div>
     
 <script type="text/javascript">
@@ -168,21 +168,21 @@ document.addEventListener("DOMContentLoaded", function() {
 </script><div id="getting-started" class="section level1">
 <h1 class="hasAnchor">
 <a href="#getting-started" class="anchor"></a>Getting started</h1>
-<p><code>DEbPeak</code> is an R package distributed on <a href="https://github.com/showteeth/DEbPeak">Github</a>. To install the package, start R and enter:</p>
+<p><code>holoReg</code> is an R package distributed on <a href="https://github.com/showteeth/holoReg">Github</a>. To install the package, start R and enter:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># install via Github</span>
 <span class="co"># install.package("remotes")   #In case you have not installed it.</span>
-<span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/DEbPeak"</span><span class="op">)</span></code></pre></div>
-<p>Once <em>DEbPeak</em> is installed, it can be loaded by the following command.</p>
+<span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/holoReg"</span><span class="op">)</span></code></pre></div>
+<p>Once <em>holoReg</em> is installed, it can be loaded by the following command.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"DEbPeak"</span><span class="op">)</span></code></pre></div>
+<code class="sourceCode R"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"holoReg"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 <div id="introduction" class="section level1">
 <h1 class="hasAnchor">
 <a href="#introduction" class="anchor"></a>Introduction</h1>
-<p><img src="../man/figures/DEbPeak.png" align="right" width="200"></p>
-<p><code>DEbPeak</code> aims to <strong>explore</strong>, <strong>visualize</strong>, <strong>interpret</strong> multi-omics data and <strong>unravel the regulation of gene expression</strong> by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains <strong>nine functional modules</strong>:</p>
+<p><img src="../man/figures/holoReg.png" align="right" width="200"></p>
+<p><code>holoReg</code> aims to <strong>explore</strong>, <strong>visualize</strong>, <strong>interpret</strong> multi-omics data and <strong>unravel the regulation of gene expression</strong> by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains <strong>nine functional modules</strong>:</p>
 <ul>
 <li>
 <strong>Parse GEO</strong>: Extract study information, raw count matrix and metadata from GEO database.</li>
@@ -226,7 +226,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <li>
 <strong>Utils</strong>: useful functions, including creating enrichment plot for selected enrichment terms, gene ID conversion and count normalization(DESeq2’s median of ratios, TMM, CPM, TPM, RPKM).</li>
 </ul>
-<p>To enhance the ease of use of the tool, we have also developed an <strong>web server</strong> for <code>DEbPeak</code> that allows users to submit files to the web page and set parameters to get the desired results. Unlike the standalone R package, <em>the web server has built-in <code>DESeq2</code> for differential analysis</em>, while the R package can accept user input results from <code>DESeq2</code> or <code>edgeR</code>, which will be <strong>more flexible</strong>.</p>
+<p>To enhance the ease of use of the tool, we have also developed an <strong>web server</strong> for <code>holoReg</code> that allows users to submit files to the web page and set parameters to get the desired results. Unlike the standalone R package, <em>the web server has built-in <code>DESeq2</code> for differential analysis</em>, while the R package can accept user input results from <code>DESeq2</code> or <code>edgeR</code>, which will be <strong>more flexible</strong>.</p>
 <p>By the way, all plots generated are <strong>publication-ready</strong> , and most of them are based on <code>ggplot2</code>, so that users can easily modify them according to their needs. We also provide <strong>various color palettes</strong>, including <strong>discrete</strong> and <strong>continuous</strong>, <strong>color blind friendly</strong> and <strong>multiple categorical variables</strong>.</p>
 <hr>
 <div id="parse-geo" class="section level2">
@@ -234,8 +234,8 @@ document.addEventListener("DOMContentLoaded", function() {
 <a href="#parse-geo" class="anchor"></a>Parse GEO</h2>
 <p>Here, we will extract data from <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE122774">GSE122774</a>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># library DEbPeak</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">DEbPeak</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
+<code class="sourceCode R"><span class="co"># library holoReg</span>
+<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
 <span class="co"># extract data from GEO</span>
 <span class="va">GSE122774.list</span> <span class="op">=</span> <span class="fu"><a href="../reference/ParseGEO.html">ParseGEO</a></span><span class="op">(</span>acce <span class="op">=</span> <span class="st">"GSE122774"</span>, platform <span class="op">=</span> <span class="st">"GPL17021"</span><span class="op">)</span></code></pre></div>
 <pre><code>## Found 1 file(s)</code></pre>
@@ -33661,8 +33661,8 @@ document.addEventListener("DOMContentLoaded", function() {
 <p>First, we create <code>DESeqDataSet</code> object with above dataset:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mikelove/DESeq2">DESeq2</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="va">count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_count.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
-<span class="va">meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_meta.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<span class="va">count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_count.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
+<span class="va">meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_meta.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">count.matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">count.file</span>, header <span class="op">=</span> <span class="cn">T</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">count.matrix</span><span class="op">)</span></code></pre></div>
 <pre><code>##                        KO1  KO2  KO3  KO4  KO5  KO6  WT1  WT2  WT3  WT4  WT5
@@ -34479,14 +34479,14 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://igordot.github.io/msigdbr/">msigdbr</a></span><span class="op">)</span>
 <span class="va">m_t2g</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://igordot.github.io/msigdbr/reference/msigdbr.html">msigdbr</a></span><span class="op">(</span>species <span class="op">=</span> <span class="st">"Mus musculus"</span>, category <span class="op">=</span> <span class="st">"C5"</span><span class="op">)</span> <span class="op">%&gt;%</span>
   <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">gs_name</span>, <span class="va">entrez_gene</span><span class="op">)</span>
-<span class="va">count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_count.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
-<span class="va">meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_meta.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
-<span class="fu"><a href="../reference/ConductDESeq2.html">ConductDESeq2</a></span><span class="op">(</span>count.matrix.file <span class="op">=</span> <span class="va">count.file</span>, meta.file <span class="op">=</span> <span class="va">meta.file</span>, out.folder<span class="op">=</span><span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/AllInOne"</span>,
+<span class="va">count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_count.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
+<span class="va">meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_meta.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
+<span class="fu"><a href="../reference/ConductDESeq2.html">ConductDESeq2</a></span><span class="op">(</span>count.matrix.file <span class="op">=</span> <span class="va">count.file</span>, meta.file <span class="op">=</span> <span class="va">meta.file</span>, out.folder<span class="op">=</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/AllInOne"</span>,
               signif <span class="op">=</span> <span class="st">"pvalue"</span>, l2fc.threshold <span class="op">=</span> <span class="fl">0.3</span>,
               group.key <span class="op">=</span> <span class="st">"condition"</span>, ref.group <span class="op">=</span> <span class="st">"WT"</span>,gmt.file <span class="op">=</span> <span class="cn">NULL</span>, gene.sets <span class="op">=</span> <span class="va">m_t2g</span><span class="op">)</span></code></pre></div>
 <p>The structrue of results folder:</p>
-<div class="sourceCode" id="cb152"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tree</span> /home/songyabing/R/learn/tmp/DEbPeak/AllInOne</span></code></pre></div>
-<pre><code>## /home/songyabing/R/learn/tmp/DEbPeak/AllInOne
+<div class="sourceCode" id="cb152"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb152-1"><a href="#cb152-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tree</span> /home/songyabing/R/learn/tmp/holoReg/AllInOne</span></code></pre></div>
+<pre><code>## /home/songyabing/R/learn/tmp/holoReg/AllInOne
 ## ├── CountQC_CPM.pdf
 ## ├── CountQC_saturation.pdf
 ## ├── DA
@@ -34618,7 +34618,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <div id="predict-tfs-from-rna-seq" class="section level1">
 <h1 class="hasAnchor">
 <a href="#predict-tfs-from-rna-seq" class="anchor"></a>Predict TFs from RNA-seq</h1>
-<p>Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, <code>DEbPeak</code> provide three methods to identify TFs from gene expression data:</p>
+<p>Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, <code>holoReg</code> provide three methods to identify TFs from gene expression data:</p>
 <ul>
 <li>
 <a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>: only supports human and mouse gene symbols.</li>
@@ -34638,7 +34638,7 @@ document.addEventListener("DOMContentLoaded", function() {
 </ul>
 <p>Load the DEGs:</p>
 <div class="sourceCode" id="cb154"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.diff.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RA_RNA_diff.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">rna.diff.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RA_RNA_diff.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">rna.diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">rna.diff.file</span>, header <span class="op">=</span> <span class="cn">TRUE</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
@@ -34667,16 +34667,16 @@ document.addEventListener("DOMContentLoaded", function() {
 <span class="op">}</span>
 <span class="co"># convert mouse gene symbol to human entrez id</span>
 <span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.upsig.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span>,
+<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.upsig.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span>,
             quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span>
 <span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.contorl.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.contorl.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span>,
+<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.contorl.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span>,
             quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <p>The above codes are slow, we will load pre-run results:</p>
 <div class="sourceCode" id="cb157"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.upsig.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">rna.upsig.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span><span class="op">)</span>
 <span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="va">rna.upsig.ids.df</span><span class="op">$</span><span class="va">V1</span>
-<span class="va">rna.contorl.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span><span class="op">)</span>
+<span class="va">rna.contorl.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span><span class="op">)</span>
 <span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="va">rna.contorl.ids.df</span><span class="op">$</span><span class="va">V1</span></code></pre></div>
 <hr>
 </div>
@@ -34687,12 +34687,12 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="va">chea3.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span>, species <span class="op">=</span> <span class="st">"Mouse"</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">chea3.res</span><span class="op">)</span></code></pre></div>
 <pre><code>##   Query Name Rank     TF Score
-## 1    DEbPeak    1 ZNF367   5.0
-## 2    DEbPeak    2  CENPA   5.0
-## 3    DEbPeak    3  FOXM1 11.67
-## 4    DEbPeak    4   E2F7  21.8
-## 5    DEbPeak    5  MYBL2  34.0
-## 6    DEbPeak    6 ZNF695 37.67
+## 1    holoReg    1 ZNF367   5.0
+## 2    holoReg    2  CENPA   5.0
+## 3    holoReg    3  FOXM1 11.67
+## 4    holoReg    4   E2F7  21.8
+## 5    holoReg    5  MYBL2  34.0
+## 6    holoReg    6 ZNF695 37.67
 ##                                                                                                                    Library
 ## 1                                                             ARCHS4 Coexpression,11;Enrichr Queries,1;GTEx Coexpression,3
 ## 2                                                                                ARCHS4 Coexpression,2;GTEx Coexpression,8
@@ -34719,7 +34719,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="sourceCode" id="cb161"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">bart2.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, 
                            species <span class="op">=</span> <span class="st">"Mouse"</span>, bart2.path <span class="op">=</span> <span class="st">"~/anaconda3/envs/bart2/bin/bart2"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Running BART2:  ~/anaconda3/envs/bart2/bin/bart2 geneset -i /tmp/RtmpXCxNnH/bart2_genes_32144182a282.txt -s mm10 --outdir /tmp/RtmpXCxNnH/bart2 -o DEbPeak</code></pre>
+<pre><code>## Running BART2:  ~/anaconda3/envs/bart2/bin/bart2 geneset -i /tmp/RtmpXCxNnH/bart2_genes_32144182a282.txt -s mm10 --outdir /tmp/RtmpXCxNnH/bart2 -o holoReg</code></pre>
 <div class="sourceCode" id="cb163"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">bart2.res</span><span class="op">)</span></code></pre></div>
 <pre><code>##      TF statistic    pvalue zscore max_auc re_rank irwin_hall_pvalue
@@ -34771,8 +34771,8 @@ document.addEventListener("DOMContentLoaded", function() {
 <a href="#prepare-degs" class="anchor"></a>Prepare DEGs</h2>
 <div class="sourceCode" id="cb169"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># prepare count matrix and metadata</span>
-<span class="va">debchip.count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_count.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
-<span class="va">debchip.meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_meta.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<span class="va">debchip.count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_count.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
+<span class="va">debchip.meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_meta.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">debchip.count.matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">debchip.count.file</span>, header <span class="op">=</span> <span class="cn">T</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span>
 <span class="va">debchip.meta.info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">debchip.meta.file</span>, header <span class="op">=</span> <span class="cn">T</span><span class="op">)</span>
 <span class="co"># create DESeqDataSet object</span>
@@ -34819,7 +34819,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <p>In this step, we will get consensus peaks with <a href="https://genometric.github.io/MSPC/docs/quick_start/">MSPC</a> when multiple peak files are available, but when there is only one peak file, we will use it directly (<strong>make sure this peak file contains five columns: “chr”, “start”, “stop”, “name”, “score”</strong>).</p>
 <div class="sourceCode" id="cb180"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># get consensus peak</span>
-<span class="va">peak.file</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_peaks.bed"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<span class="va">peak.file</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debchip_peaks.bed"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">peak.df</span> <span class="op">=</span> <span class="fu"><a href="../reference/GetConsensusPeak.html">GetConsensusPeak</a></span><span class="op">(</span>peak.file <span class="op">=</span> <span class="va">peak.file</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">peak.df</span><span class="op">)</span></code></pre></div>
 <pre><code>##     chr     start      stop     name score
@@ -34951,7 +34951,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <h3 class="hasAnchor">
 <a href="#integrate" class="anchor"></a>Integrate</h3>
 <div class="sourceCode" id="cb197"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">debchip.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/DEbPeak.html">DEbPeak</a></span><span class="op">(</span>de.res <span class="op">=</span> <span class="va">debchip.dds.results.ordered</span>, peak.res <span class="op">=</span> <span class="va">peak.anno.df</span>, peak.anno.key <span class="op">=</span> <span class="st">"Promoter"</span>, merge.key<span class="op">=</span><span class="st">"SYMBOL"</span>, species <span class="op">=</span> <span class="st">"Mouse"</span><span class="op">)</span></code></pre></div>
+<code class="sourceCode R"><span class="va">debchip.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/holoReg.html">holoReg</a></span><span class="op">(</span>de.res <span class="op">=</span> <span class="va">debchip.dds.results.ordered</span>, peak.res <span class="op">=</span> <span class="va">peak.anno.df</span>, peak.anno.key <span class="op">=</span> <span class="st">"Promoter"</span>, merge.key<span class="op">=</span><span class="st">"SYMBOL"</span>, species <span class="op">=</span> <span class="st">"Mouse"</span><span class="op">)</span></code></pre></div>
 <pre><code>## Differential expression analysis with DESeq2!</code></pre>
 <div class="sourceCode" id="cb199"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">debchip.res</span><span class="op">)</span></code></pre></div>
@@ -34985,7 +34985,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="co"># DE and ChIP venn plot</span>
 <span class="co"># debchip.plot = PlotDEbPeak(debchip.res, peak.type = "ChIP", show_percentage=FALSE)</span>
 <span class="co"># debchip.plot</span>
-<span class="va">debchip.plot</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteVenn.html">InteVenn</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>, peak.type <span class="op">=</span> <span class="st">"ChIP"</span>, 
+<span class="va">debchip.plot</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteVenn.html">InteVenn</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>, peak.type <span class="op">=</span> <span class="st">"ChIP"</span>, 
                         peak.mode <span class="op">=</span> <span class="st">"consensus"</span>, gene.col <span class="op">=</span> <span class="st">"SYMBOL"</span>,show_percentage <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>
 <span class="va">debchip.plot</span></code></pre></div>
 <p><img src="DEbPeak_All_files/figure-html/debchip_integrate_plot-1.png" width="384" style="display: block; margin: auto;"></p>
@@ -35002,7 +35002,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="co"># functional enrichment on direct targets</span>
 <span class="co"># debchip.up.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "UPbPeak", </span>
 <span class="co">#                                   gene.type = "ENTREZID", species="Mouse",save = F)</span>
-<span class="va">debchip.up.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, fe.key <span class="op">=</span> <span class="st">"UPbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>,
+<span class="va">debchip.up.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, fe.key <span class="op">=</span> <span class="st">"UPbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>,
                                gene.type <span class="op">=</span> <span class="st">"ENTREZID"</span>, species<span class="op">=</span><span class="st">"Mouse"</span>,save <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <pre><code>## conduct ALL GO enrichment analysis on: UPbPeak</code></pre>
 <pre><code>## wrong orderBy parameter; set to default `orderBy = "x"`</code></pre>
@@ -35054,7 +35054,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="co"># functional enrichment on direct targets</span>
 <span class="co"># debchip.down.fe.results = DEbPeakFE(de.peak = debchip.res, peak.fe.key = "DOWNbPeak", </span>
 <span class="co">#                                     gene.type = "ENTREZID", species="Mouse",save = F)</span>
-<span class="va">debchip.down.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, fe.key <span class="op">=</span> <span class="st">"DOWNbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>,
+<span class="va">debchip.down.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debchip.res</span>, fe.key <span class="op">=</span> <span class="st">"DOWNbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>,
                                  gene.type <span class="op">=</span> <span class="st">"ENTREZID"</span>, species<span class="op">=</span><span class="st">"Mouse"</span>,save <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <pre><code>## conduct ALL GO enrichment analysis on: DOWNbPeak</code></pre>
 <pre><code>## wrong orderBy parameter; set to default `orderBy = "x"`</code></pre>
@@ -35131,7 +35131,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <h4 class="hasAnchor">
 <a href="#motif-comparison" class="anchor"></a>Motif comparison</h4>
 <div class="sourceCode" id="cb218"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">verteb.motifs</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"homer_verteb.motifs.meme"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">verteb.motifs</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"homer_verteb.motifs.meme"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="co"># this step is time consuming!</span>
 <span class="va">ATAC.denovo.motif</span> <span class="op">=</span> <span class="fu"><a href="../reference/MotifCompare.html">MotifCompare</a></span><span class="op">(</span>motif.folder <span class="op">=</span> <span class="st">"/path/to/denovo/output"</span>,
                                  known.motif <span class="op">=</span> <span class="va">verteb.motifs</span>, tomtom.path <span class="op">=</span> <span class="st">'~/data/software/meme-5.5.2/bin/tomtom'</span>,
@@ -35153,7 +35153,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <a href="#consensus-peaks-1" class="anchor"></a>Consensus peaks</h4>
 <div class="sourceCode" id="cb219"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># get consensus peak</span>
-<span class="va">atac.peak.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debatac_peaks.bed"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<span class="va">atac.peak.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"debatac_peaks.bed"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">atac.peak.df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/GetConsensusPeak.html">GetConsensusPeak</a></span><span class="op">(</span>peak.file <span class="op">=</span> <span class="va">atac.peak.file</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">atac.peak.df</span><span class="op">)</span></code></pre></div>
 <pre><code>##     chr     start      stop     name score
@@ -35320,7 +35320,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="co"># DE and ChIP venn plot</span>
 <span class="co"># debpeak.plot = PlotDEbPeak(debpeak.res, peak.type = "Peak", show_percentage=FALSE)</span>
 <span class="co"># debpeak.plot</span>
-<span class="va">debpeak.plot</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteVenn.html">InteVenn</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>, peak.type <span class="op">=</span> <span class="st">"Peak"</span>, 
+<span class="va">debpeak.plot</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteVenn.html">InteVenn</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>, peak.type <span class="op">=</span> <span class="st">"Peak"</span>, 
                         gene.col <span class="op">=</span> <span class="st">"SYMBOL"</span>,show_percentage <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>
 <span class="va">debpeak.plot</span></code></pre></div>
 <p><img src="DEbPeak_All_files/figure-html/debpeak_integrate_plot-1.png" width="384" style="display: block; margin: auto;"></p>
@@ -35335,7 +35335,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <div class="sourceCode" id="cb241"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># functional enrichment on direct targets</span>
 <span class="co"># debpeak.up.fe.results = DEbPeakFE(de.peak = debpeak.res, peak.fe.key = "UPbPeak", gene.type = "ENTREZID", species="Mouse",save = F)</span>
-<span class="va">debpeak.up.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, fe.key <span class="op">=</span> <span class="st">"UPbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>,
+<span class="va">debpeak.up.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, fe.key <span class="op">=</span> <span class="st">"UPbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>,
                                gene.type <span class="op">=</span> <span class="st">"ENTREZID"</span>, species<span class="op">=</span><span class="st">"Mouse"</span>,save <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <pre><code>## conduct ALL GO enrichment analysis on: UPbPeak</code></pre>
 <pre><code>## wrong orderBy parameter; set to default `orderBy = "x"`</code></pre>
@@ -35376,7 +35376,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <code class="sourceCode R"><span class="co"># functional enrichment on direct targets</span>
 <span class="co"># debpeak.down.fe.results = DEbPeakFE(de.peak = debpeak.res, peak.fe.key = "DOWNbPeak", </span>
 <span class="co">#                                     gene.type = "ENTREZID", species="Mouse",save = F)</span>
-<span class="va">debpeak.down.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, fe.key <span class="op">=</span> <span class="st">"DOWNbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"DEbPeak"</span>,
+<span class="va">debpeak.down.fe.results</span> <span class="op">=</span> <span class="fu"><a href="../reference/InteFE.html">InteFE</a></span><span class="op">(</span>inte.res <span class="op">=</span> <span class="va">debpeak.res</span>, fe.key <span class="op">=</span> <span class="st">"DOWNbPeak"</span>, inte.type <span class="op">=</span> <span class="st">"holoReg"</span>,
                                  gene.type <span class="op">=</span> <span class="st">"ENTREZID"</span>, species<span class="op">=</span><span class="st">"Mouse"</span>,save <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <pre><code>## conduct ALL GO enrichment analysis on: DOWNbPeak</code></pre>
 <pre><code>## wrong orderBy parameter; set to default `orderBy = "x"`</code></pre>

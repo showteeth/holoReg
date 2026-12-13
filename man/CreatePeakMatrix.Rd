@@ -54,7 +54,7 @@ If \code{load2dds} is FALSE, return count matrix, else return DESeqDataSet.
 Create Peak Count Matrix from bam Files and Load to DESeq2.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # metadata file contains peak and bam information
 # beaware of the PeakCaller type (determine the score column)
 # meta.file = 'path/to/metadata'

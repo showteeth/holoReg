@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Conduct Differential Analysis with DESeq2. — ConductDESeq2 • DEbPeak</title>
+<title>Conduct Differential Analysis with DESeq2. — ConductDESeq2 • holoReg</title>
 
 
 <!-- jquery -->
@@ -71,7 +71,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -153,7 +153,7 @@
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -454,10 +454,10 @@ the second column should not be SYMBOL, ENSEMBL, ENTREZID.</p></td>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
     <pre class="examples"><div class='input'><span class='co'># library(DESeq2)</span>
-<span class='co'># library(DEbPeak)</span>
-<span class='co'># count.file &lt;- system.file("extdata", "snon_count.txt", package = "DEbPeak")</span>
-<span class='co'># meta.file &lt;- system.file("extdata", "snon_meta.txt", package = "DEbPeak")</span>
-<span class='co'># gmt.file &lt;- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "DEbPeak")</span>
+<span class='co'># library(holoReg)</span>
+<span class='co'># count.file &lt;- system.file("extdata", "snon_count.txt", package = "holoReg")</span>
+<span class='co'># meta.file &lt;- system.file("extdata", "snon_meta.txt", package = "holoReg")</span>
+<span class='co'># gmt.file &lt;- system.file("extdata", "m5.go.bp.v2022.1.Mm.entrez.gmt", package = "holoReg")</span>
 <span class='co'># ConductDESeq2(count.matrix.file = count.file, meta.file = meta.file, group.key = "condition",</span>
 <span class='co'>#               count.type = "htseq-count", ref.group = "WT", signif = "pvalue", l2fc.threshold = 0.3, gmt.file = gmt.file)</span>
 </div></pre>

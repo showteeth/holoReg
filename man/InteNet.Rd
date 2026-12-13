@@ -67,10 +67,10 @@ A ggplot2 object.
 Visualize the Enhancer-Gene Network.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # ChIP-seq data
-enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
+enhancer.count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+enhancer.meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
 enhancer.dds <- Load2DDS(
   meta.file = enhancer.meta.file, group.key = "Condition", count.file = enhancer.count.file,
   count.folder = NULL, return.dds = TRUE
@@ -86,8 +86,8 @@ peak.list <-
 # get nearby genes around peaks, to check the gene name type (Near_Gene column), useful for rna.merge.key selection
 enhancer.res <- ProcessEnhancer(peak.list = peak.list, org.anno.list = mmu.anno.list, dis.threshold = 1000000)
 # RNA-seq data
-count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "holoReg")
 rna.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE

@@ -20,7 +20,7 @@ A ggplot2 object.
 Visualize the Gene-Peak Correlation.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # without p-value
 # rna.atac.cor =
 #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),

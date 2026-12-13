@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq. — DEbCA • DEbPeak</title>
+<title>Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq. — DEbCA • holoReg</title>
 
 
 <!-- jquery -->
@@ -71,7 +71,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -153,7 +153,7 @@
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -240,10 +240,10 @@
 UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>DEbPeak</span><span class='op'>)</span>
+    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
 <span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'><a href='https://github.com/mikelove/DESeq2'>DESeq2</a></span><span class='op'>)</span>
 <span class='co'># ChIP-Seq data</span>
-<span class='va'>peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>peak.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='GetConsensusPeak.html'>GetConsensusPeak</a></span><span class='op'>(</span>peak.file <span class='op'>=</span> <span class='va'>peak.file</span><span class='op'>)</span>
 <span class='va'>peak.profile</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PeakProfile.html'>PeakProfile</a></span><span class='op'>(</span><span class='va'>peak.df</span>, species <span class='op'>=</span> <span class='st'>"Mouse"</span>, by <span class='op'>=</span> <span class='st'>"gene"</span>, region.type <span class='op'>=</span> <span class='st'>"body"</span>, nbin <span class='op'>=</span> <span class='fl'>800</span><span class='op'>)</span>
 </div><div class='output co'>#&gt; &gt;&gt; preparing promoter regions...	 2023-07-02 17时06分49秒 
@@ -269,8 +269,8 @@ UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.</p>
 #&gt; &gt;&gt; assigning genomic annotation...		 2023-07-02 17时07分48秒 
 #&gt; &gt;&gt; adding gene annotation...			 2023-07-02 17时07分50秒 </div><div class='output co'>#&gt; <span class='message'>'select()' returned 1:many mapping between keys and columns</span></div><div class='output co'>#&gt; &gt;&gt; assigning chromosome lengths			 2023-07-02 17时07分50秒 
 #&gt; &gt;&gt; done...					 2023-07-02 17时07分50秒 </div><div class='output co'>#&gt; <span class='warning'>Warning: Removed 6 rows containing non-finite values (`stat_count()`).</span></div><div class='input'><span class='co'># RNA-Seq data</span>
-<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
-<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>count.matrix</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>count.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span>, sep <span class='op'>=</span> <span class='st'>"\t"</span><span class='op'>)</span>
 <span class='va'>meta.info</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>meta.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>
 <span class='co'># create DESeqDataSet object</span>
@@ -286,12 +286,12 @@ UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.</p>
 <span class='va'>dds.results</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/results.html'>results</a></span><span class='op'>(</span><span class='va'>dds</span>, contrast <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"condition"</span>, <span class='st'>"RX"</span>, <span class='st'>"NF"</span><span class='op'>)</span><span class='op'>)</span>
 <span class='va'>dds.results.ordered</span> <span class='op'>&lt;-</span> <span class='va'>dds.results</span><span class='op'>[</span><span class='fu'><a href='https://rdrr.io/r/base/order.html'>order</a></span><span class='op'>(</span><span class='va'>dds.results</span><span class='op'>$</span><span class='va'>log2FoldChange</span>, decreasing <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>, <span class='op'>]</span>
 <span class='co'># Integrated with RNA-Seq</span>
-<span class='va'>debchip.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='DEbPeak.html'>DEbPeak</a></span><span class='op'>(</span>
+<span class='va'>debchip.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='holoReg.html'>holoReg</a></span><span class='op'>(</span>
   de.res <span class='op'>=</span> <span class='va'>dds.results.ordered</span>, peak.res <span class='op'>=</span> <span class='va'>peak.anno</span><span class='op'>[[</span><span class='st'>"df"</span><span class='op'>]</span><span class='op'>]</span>,
   peak.anno.key <span class='op'>=</span> <span class='st'>"Promoter"</span>, merge.key <span class='op'>=</span> <span class='st'>"SYMBOL"</span>
 <span class='op'>)</span>
 </div><div class='output co'>#&gt; <span class='message'>Differential expression analysis with DESeq2!</span></div><div class='input'><span class='co'># ATAC-seq data</span>
-<span class='va'>atac.peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debatac_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>atac.peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debatac_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>atac.peak.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='GetConsensusPeak.html'>GetConsensusPeak</a></span><span class='op'>(</span>peak.file <span class='op'>=</span> <span class='va'>atac.peak.file</span><span class='op'>)</span>
 <span class='va'>atac.peak.profile</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PeakProfile.html'>PeakProfile</a></span><span class='op'>(</span><span class='va'>atac.peak.df</span>, species <span class='op'>=</span> <span class='st'>"Mouse"</span>, by <span class='op'>=</span> <span class='st'>"gene"</span>, region.type <span class='op'>=</span> <span class='st'>"body"</span>, nbin <span class='op'>=</span> <span class='fl'>800</span><span class='op'>)</span>
 </div><div class='output co'>#&gt; &gt;&gt; preparing promoter regions...	 2023-07-02 17时08分00秒 

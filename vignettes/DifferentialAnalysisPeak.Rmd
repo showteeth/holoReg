@@ -9,20 +9,20 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-To perform differential accessibility/binding analysis for peak-related data, similar to differential expression analysis for [RNA-seq](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html), `DEbPeak` (based on `DESeq2`) provides:
+To perform differential accessibility/binding analysis for peak-related data, similar to differential expression analysis for [RNA-seq](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html), `holoReg` (based on `DESeq2`) provides:
 
-* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/holoReg/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
 * `ConductDESeq2`: a wrapper function, contains **loading local files to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**, **quality control (count matrix, samples)**, **principal component analysis (export peaks according to loading (peak's contribution), visualize peaks with larger loading, GO enrichment on genes corresponding to peaks with larger loading)**, **differential analysis**, and **functional enrichment analysis**. Use the count matrix file(s) and sample metadata as input. **The output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
 * `ExtractDA`: **extract the differential analysis results** (e.g. divide the results into "Up_regulated"/"Down_regulated"/"Not_regulated") and **update/change the significance thresholds used in `ConductDA`/`ConductDESeq2`** (useful to skip re-running `ConductDA` and `ConductDESeq2`).
 
-After the analysis, `DEbPeak` provides `DiffPeakPie` to show genomic regions of differential peaks, and **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
+After the analysis, `holoReg` provides `DiffPeakPie` to show genomic regions of differential peaks, and **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
 
 <hr />
 
 ## Differential Accessibility/Binding Analysis
 
 <div class="alert alert-success" role="alert">
-Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are kept, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
+Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html), we need to use `data.type` to indicate that the data are from peak-related data, and `peak.anno.key` to specify the peak annotated to which region are kept, available `peak.anno.key` values are: `Promoter`, `5' UTR`, `3' UTR`, `Exon`, `Intron`, `Downstream`, `Distal Intergenic`, `All`.
 </div>
 
 
@@ -30,7 +30,7 @@ Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](htt
 
 ```{r atac_ConductDA, warning=FALSE, message=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 # load the results, without quality control
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.example.RData")
 
@@ -87,8 +87,8 @@ All-in-one analysis (from count matrix file to functional enrichment analysis):
 ```{r atac_ConductDESeq2, eval=FALSE}
 # set the timeout
 options(timeout = 3600)
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 atac.res <- ConductDESeq2(
   meta.file = atac.meta.file, count.file = atac.counts.file,
   data.type = "ATAC", peak.anno.key = "All", org.anno.list = mmu.anno.list, gene.type = "ENTREZID", # gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.

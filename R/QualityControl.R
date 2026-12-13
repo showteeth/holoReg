@@ -84,9 +84,9 @@ CPMPlot <- function(dat, samples = NULL, toplot = "global",
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -291,9 +291,9 @@ CountQC <- function(daobj, group.key = NULL, type = c("saturation", "cpm"), min.
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE

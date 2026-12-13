@@ -56,7 +56,7 @@ Dataframe contains known motif enrichment results (\code{method} is HOMER) or mo
 Motif Discovery for RNA-seq.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation
 # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # the genes should match the gene ID type of org.anno.list$TxDb

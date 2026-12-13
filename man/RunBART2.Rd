@@ -13,7 +13,7 @@ RunBART2(genes, org.anno.list, bart2.path = NULL, projet.name = NULL)
 
 \item{bart2.path}{BART2 path. Default: NULL (conduct automatic detection).}
 
-\item{projet.name}{The name of the project used as Query Name. Default: NULL (DEbPeak).}
+\item{projet.name}{The name of the project used as Query Name. Default: NULL (holoReg).}
 }
 \value{
 Dataframe contains identified TFs.
@@ -22,7 +22,7 @@ Dataframe contains identified TFs.
 Identify TFs from Gene Expression Results with BART2.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation
 # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # RunBART2(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list,

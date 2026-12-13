@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>GO Enrichment on Integrated Results. — InteFE • DEbPeak</title>
+<title>GO Enrichment on Integrated Results. — InteFE • holoReg</title>
 
 
 <!-- jquery -->
@@ -71,7 +71,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -153,7 +153,7 @@
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -183,7 +183,7 @@
     <pre class="usage"><span class='fu'>InteFE</span><span class='op'>(</span>
   <span class='va'>inte.res</span>,
   <span class='va'>fe.key</span>,
-  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"DEbPeak"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"DEbDE"</span><span class='op'>)</span>,
+  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"holoReg"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"DEbDE"</span><span class='op'>)</span>,
   out.folder <span class='op'>=</span> <span class='cn'>NULL</span>,
   gene.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"ENSEMBL"</span>, <span class='st'>"ENTREZID"</span>, <span class='st'>"SYMBOL"</span><span class='op'>)</span>,
   go.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"ALL"</span>, <span class='st'>"BP"</span>, <span class='st'>"MF"</span>, <span class='st'>"CC"</span><span class='op'>)</span>,
@@ -207,7 +207,7 @@
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
       <th>inte.res</th>
-      <td><p>Integration results, can be output of <code>DEbPeak</code>, <code>PeakbPeak</code>, <code>DEbDE</code>.</p></td>
+      <td><p>Integration results, can be output of <code>holoReg</code>, <code>PeakbPeak</code>, <code>DEbDE</code>.</p></td>
     </tr>
     <tr>
       <th>fe.key</th>
@@ -215,7 +215,7 @@
     </tr>
     <tr>
       <th>inte.type</th>
-      <td><p>The integration type, choose from "DEbDE", "PeakbPeak", "DEbPeak". Default: "DEbPeak".</p></td>
+      <td><p>The integration type, choose from "DEbDE", "PeakbPeak", "holoReg". Default: "holoReg".</p></td>
     </tr>
     <tr>
       <th>out.folder</th>
@@ -223,7 +223,7 @@
     </tr>
     <tr>
       <th>gene.type</th>
-      <td><p>Gene name type (if <code>inte.res</code> is from <code>DEbPeak</code>, this should be ENTREZID; if <code>inte.res</code> is from <code>PeakbPeak</code>,
+      <td><p>Gene name type (if <code>inte.res</code> is from <code>holoReg</code>, this should be ENTREZID; if <code>inte.res</code> is from <code>PeakbPeak</code>,
 this should be Gene name type of P1_Gene; if <code>inte.res</code> is from <code>DEbDE</code>, this should be Gene name type of DE1_Gene).
 Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
     </tr>
@@ -279,9 +279,9 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
     <p>If <code>save</code> is TRUE, return NULL (all results are in <code>out.folder</code>), else retutn result dataframe.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>DEbPeak</span><span class='op'>)</span>
+    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
 <span class='co'>#### RNA-seq and RNA-seq</span>
-<span class='va'>rna.diff.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"RA_RNA_diff.txt"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>rna.diff.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"RA_RNA_diff.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>de1.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>rna.diff.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span>, sep <span class='op'>=</span> <span class='st'>"\t"</span><span class='op'>)</span>
 <span class='va'>de2.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>rna.diff.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span>, sep <span class='op'>=</span> <span class='st'>"\t"</span><span class='op'>)</span>
 <span class='co'># use same file as example</span>
@@ -293,7 +293,7 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
 </div><div class='output co'>#&gt; <span class='message'>Convert SYMBOL to ENTREZID!</span></div><div class='output co'>#&gt; <span class='message'>'select()' returned 1:1 mapping between keys and columns</span></div><div class='output co'>#&gt; <span class='warning'>Warning: 5.76% of input gene IDs are fail to map...</span></div><div class='output co'>#&gt; <span class='message'>conduct BP GO enrichment analysis.</span></div><div class='output co'>#&gt; <span class='message'>wrong orderBy parameter; set to default `orderBy = "x"`</span></div><div class='output co'>#&gt; <span class='message'>Scale for <span style='color: #00BB00;'>y</span><span> is already present.</span>
 #&gt; <span class='message'>Adding another scale for </span><span style='color: #00BB00;'>y</span><span>, which will replace the existing scale.</span></div><div class='input'><span class='co'>#### peak-related and peak-related</span>
 <span class='co'># ChIP-seq data</span>
-<span class='va'>chip.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>chip.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>chip.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='GetConsensusPeak.html'>GetConsensusPeak</a></span><span class='op'>(</span>peak.file <span class='op'>=</span> <span class='va'>chip.file</span><span class='op'>)</span>
 <span class='va'>chip.anno</span> <span class='op'>&lt;-</span> <span class='fu'><a href='AnnoPeak.html'>AnnoPeak</a></span><span class='op'>(</span>
   peak.df <span class='op'>=</span> <span class='va'>chip.df</span>, species <span class='op'>=</span> <span class='st'>"Mouse"</span>,
@@ -305,7 +305,7 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
 #&gt; &gt;&gt; assigning genomic annotation...		 2023-07-02 17时16分49秒 
 #&gt; &gt;&gt; adding gene annotation...			 2023-07-02 17时16分50秒 </div><div class='output co'>#&gt; <span class='message'>'select()' returned 1:many mapping between keys and columns</span></div><div class='output co'>#&gt; &gt;&gt; assigning chromosome lengths			 2023-07-02 17时16分50秒 
 #&gt; &gt;&gt; done...					 2023-07-02 17时16分50秒 </div><div class='output co'>#&gt; <span class='warning'>Warning: Removed 6 rows containing non-finite values (`stat_count()`).</span></div><div class='input'><span class='co'># ATAC-seq data</span>
-<span class='va'>atac.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debatac_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>atac.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debatac_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>atac.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='GetConsensusPeak.html'>GetConsensusPeak</a></span><span class='op'>(</span>peak.file <span class='op'>=</span> <span class='va'>atac.file</span><span class='op'>)</span>
 <span class='va'>atac.anno</span> <span class='op'>&lt;-</span> <span class='fu'><a href='AnnoPeak.html'>AnnoPeak</a></span><span class='op'>(</span>
   peak.df <span class='op'>=</span> <span class='va'>atac.df</span>, species <span class='op'>=</span> <span class='st'>"Mouse"</span>,
@@ -327,7 +327,7 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
 #&gt; <span class='message'>Adding another scale for </span><span style='color: #00BB00;'>y</span><span>, which will replace the existing scale.</span></div><div class='input'><span class='co'>#### RNA-seq and peak-related</span>
 <span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'><a href='https://github.com/mikelove/DESeq2'>DESeq2</a></span><span class='op'>)</span>
 <span class='co'># ChIP-Seq data</span>
-<span class='va'>peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>peak.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_peaks.bed"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>peak.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='GetConsensusPeak.html'>GetConsensusPeak</a></span><span class='op'>(</span>peak.file <span class='op'>=</span> <span class='va'>peak.file</span><span class='op'>)</span>
 <span class='va'>peak.profile</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PeakProfile.html'>PeakProfile</a></span><span class='op'>(</span><span class='va'>peak.df</span>, species <span class='op'>=</span> <span class='st'>"Mouse"</span>, by <span class='op'>=</span> <span class='st'>"gene"</span>, region.type <span class='op'>=</span> <span class='st'>"body"</span>, nbin <span class='op'>=</span> <span class='fl'>800</span><span class='op'>)</span>
 </div><div class='output co'>#&gt; &gt;&gt; preparing promoter regions...	 2023-07-02 17时17分06秒 
@@ -353,8 +353,8 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
 #&gt; &gt;&gt; assigning genomic annotation...		 2023-07-02 17时18分09秒 
 #&gt; &gt;&gt; adding gene annotation...			 2023-07-02 17时18分12秒 </div><div class='output co'>#&gt; <span class='message'>'select()' returned 1:many mapping between keys and columns</span></div><div class='output co'>#&gt; &gt;&gt; assigning chromosome lengths			 2023-07-02 17时18分12秒 
 #&gt; &gt;&gt; done...					 2023-07-02 17时18分12秒 </div><div class='output co'>#&gt; <span class='warning'>Warning: Removed 6 rows containing non-finite values (`stat_count()`).</span></div><div class='input'><span class='co'># RNA-Seq data</span>
-<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
-<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"DEbPeak"</span><span class='op'>)</span>
+<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"debchip_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>count.matrix</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>count.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span>, sep <span class='op'>=</span> <span class='st'>"\t"</span><span class='op'>)</span>
 <span class='va'>meta.info</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>meta.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>
 <span class='co'># create DESeqDataSet object</span>
@@ -370,13 +370,13 @@ Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
 <span class='va'>dds.results</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/results.html'>results</a></span><span class='op'>(</span><span class='va'>dds</span>, contrast <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"condition"</span>, <span class='st'>"RX"</span>, <span class='st'>"NF"</span><span class='op'>)</span><span class='op'>)</span>
 <span class='va'>dds.results.ordered</span> <span class='op'>&lt;-</span> <span class='va'>dds.results</span><span class='op'>[</span><span class='fu'><a href='https://rdrr.io/r/base/order.html'>order</a></span><span class='op'>(</span><span class='va'>dds.results</span><span class='op'>$</span><span class='va'>log2FoldChange</span>, decreasing <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>, <span class='op'>]</span>
 <span class='co'># Integrated with RNA-Seq</span>
-<span class='va'>debchip.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='DEbPeak.html'>DEbPeak</a></span><span class='op'>(</span>
+<span class='va'>debchip.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='holoReg.html'>holoReg</a></span><span class='op'>(</span>
   de.res <span class='op'>=</span> <span class='va'>dds.results.ordered</span>, peak.res <span class='op'>=</span> <span class='va'>peak.anno</span><span class='op'>[[</span><span class='st'>"df"</span><span class='op'>]</span><span class='op'>]</span>,
   peak.anno.key <span class='op'>=</span> <span class='st'>"Promoter"</span>, merge.key <span class='op'>=</span> <span class='st'>"SYMBOL"</span>
 <span class='op'>)</span>
 </div><div class='output co'>#&gt; <span class='message'>Differential expression analysis with DESeq2!</span></div><div class='input'><span class='co'># functional enrichment on UPbPeak genes</span>
 <span class='va'>upbpeak.fe.results</span> <span class='op'>&lt;-</span> <span class='fu'>InteFE</span><span class='op'>(</span>
-  inte.res <span class='op'>=</span> <span class='va'>debchip.res</span>, fe.key <span class='op'>=</span> <span class='st'>"UPbPeak"</span>, inte.type <span class='op'>=</span> <span class='st'>"DEbPeak"</span>, gene.type <span class='op'>=</span> <span class='st'>"ENTREZID"</span>,
+  inte.res <span class='op'>=</span> <span class='va'>debchip.res</span>, fe.key <span class='op'>=</span> <span class='st'>"UPbPeak"</span>, inte.type <span class='op'>=</span> <span class='st'>"holoReg"</span>, gene.type <span class='op'>=</span> <span class='st'>"ENTREZID"</span>,
   species <span class='op'>=</span> <span class='st'>"Mouse"</span>, save <span class='op'>=</span> <span class='cn'>FALSE</span>
 <span class='op'>)</span>
 </div><div class='output co'>#&gt; <span class='message'>conduct ALL GO enrichment analysis on: UPbPeak</span></div><div class='output co'>#&gt; <span class='message'>wrong orderBy parameter; set to default `orderBy = "x"`</span></div><div class='output co'>#&gt; <span class='message'>Scale for </span><span style='color: #00BB00;'>y</span><span> is already present.</span>

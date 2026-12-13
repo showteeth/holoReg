@@ -42,11 +42,11 @@ UPbATAC, DOWNbATAC, ChIPbATAC, UPbPeak, DOWNbPeak.
 Integrate Differential Expression Results and Peak Annotation Results of ChIP-seq and ATAC-seq.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotations
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # ChIP-seq
-chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 chip.df <- GetConsensusPeak(peak.file = chip.file)
 chip.anno <- PeakAnno(
   peak.df = chip.df, org.anno.list = mmu.anno.list,
@@ -55,8 +55,8 @@ chip.anno <- PeakAnno(
 # gene id conversion
 chip.anno.df <- IDConversion(df = chip.anno$df, gene.type = "ENTREZID", gene.key = "geneId", org.anno.list = mmu.anno.list, sort.key = NULL)
 # RNA-seq data
-count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 rna.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file
 )
@@ -67,7 +67,7 @@ rna.list <-
     signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1
   )
 # ATAC-seq data
-atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "holoReg")
 atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
 atac.peak.anno <- PeakAnno(
   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,

@@ -37,7 +37,7 @@ A dataframe contains motifs and corresponding genes.
 Identify Genes with Given Motif in Their Promoter Regions.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation list
 # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # # identify targets

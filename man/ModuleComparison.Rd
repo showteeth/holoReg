@@ -27,7 +27,7 @@ List contains comparison/preservation results and plot.
 Module Comparison/Preservation.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # Jaccard similarity
 # compare.js.res =
 #   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),

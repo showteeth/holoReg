@@ -42,7 +42,7 @@ Dataframe contains significant interactions.
 Infer Gene Regulatory Network with ARACNe-AP.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # aracneap.grn =
 #   RunARACNeAP(count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
 #               java.path = "/path/to/jre1.8.0_77/bin/java",

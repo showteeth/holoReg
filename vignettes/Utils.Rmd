@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-`DEbPeak` provides `IDConversion` to perform gene ID conversion and `CountNormalization` to normalize the count matrix using five different normalization methods (**CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**).
+`holoReg` provides `IDConversion` to perform gene ID conversion and `CountNormalization` to normalize the count matrix using five different normalization methods (**CPM**, **TMM**, **DESeq2’s median of ratios**, **RPKM** and **TPM**).
 
 <hr />
 
@@ -17,10 +17,10 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```{r load_example, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 # RNA-seq data
-count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 debchip.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file
 )
@@ -49,8 +49,8 @@ head(debchip.res$AllResults)
 # Myo3a    7.200077       6.410671 1.757427 3.647759 2.645376e-04 1.963441e-03 ENSMUSG00000025716   667663                                          myosin IIIA
 
 # ATAC-seq data
-peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
-peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+peak.matrix.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
+peak.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 peak.dds <- Load2DDS(
   meta.file = peak.meta.file, group.key = "condition", count.file = peak.matrix.file
 )

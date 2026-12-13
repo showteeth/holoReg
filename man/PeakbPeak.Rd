@@ -33,18 +33,18 @@ When \code{peak.mode} is 'consensus', the 'Type' column contains "Common", "Peak
 Integrate Two Peak Annotation/Differential Analysis Results.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # ChIP-seq data
-chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 chip.df <- GetConsensusPeak(peak.file = chip.file)
 chip.anno <- PeakAnno(
   peak.df = chip.df, org.anno.list = mmu.anno.list,
   up.dist = 20000, down.dist = 20000
 )
 # ATAC-seq data
-atac.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+atac.file <- system.file("extdata", "debatac_peaks.bed", package = "holoReg")
 atac.df <- GetConsensusPeak(peak.file = atac.file)
 atac.anno <- PeakAnno(
   peak.df = atac.df, org.anno.list = mmu.anno.list,

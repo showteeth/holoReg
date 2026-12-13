@@ -77,9 +77,9 @@ filtered count matrix (if \code{return.raw} is FALSE, transformed count matrix; 
 Preprocess for Inferring Gene Regulatory Network.
 }
 \examples{
-# library(DEbPeak)
-# count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-# meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+# library(holoReg)
+# count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+# meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 # snon4grn <- PP4GRN(
 #   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #   count.folder = NULL, count.type = "raw", gene.count.filter = 10,

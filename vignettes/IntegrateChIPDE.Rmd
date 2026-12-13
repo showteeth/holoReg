@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 The gene expression can be regulated by *cis*-regulatory elements (CREs), such as enhancers. Different from promoters which are typically located directly upstream or downstream of the transcription initiation sites (TSSs), [enhancers can act independent of orientation, distance, and location with respect to the target gene and can be located over as much as a million base pairs away](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-021-02322-1). This characteristic determines that annotating peak to its nearest gene is inaccurate. 
 
-As listed in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Infer TFs and TFs-CREs Network](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html), to infer CREs-Genes network, `DEbPeak` provides two strategies:
+As listed in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Infer TFs and TFs-CREs Network](https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html), to infer CREs-Genes network, `holoReg` provides two strategies:
 
 * **distance (implemented in `RNAbPeak` and `enhancer = TRUE`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); extract genes within a given distance from the DARs; the overlap between DEGs and genes near DARs (peak-DEG links).
 * **distance and correlation (implemented in `GenePeakCor`)**: extract genes within a given distance from the peaks (peak-gene links based on distance); extract valid gene count matrix based on genes near DAR; select background peaks (random or based on GC content and counts) for each peak; calculate correlations between gene count matrix and peak count matrix (peak-gene links based on distance and correlation); calculate p-value using permutation test based on background peaks.
@@ -37,11 +37,11 @@ For RNA-seq data:
 
 ```{r enhancer_load_rna, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load the count matrix to DESeqDataSet
-count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "enhancer_RNA_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "enhancer_RNA_meta.txt", package = "holoReg")
 enhancer.rna.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file
 )
@@ -58,7 +58,7 @@ enhancer.rna.dds
 
 For H3K4me1 ChIP-seq (`bam` files):
 ```{r peakcnt_bam, eval=FALSE}
-meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "holoReg")
 meta.df <- utils::read.table(file = meta.file, sep = "\t", header = T)
 head(meta.df)
 #   SampleID Condition
@@ -67,20 +67,20 @@ head(meta.df)
 # 3   SHAM24      SHAM
 # 4   SHAM35      SHAM
 #                                                                                                  bamReads    ControlID
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
 #                                                                                                  bamControl
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
 #                                                                                               Peaks PeakCaller
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
 
 # create count matrix and load to DESeqDataSet
 enhancer.chip.dds <-
@@ -218,7 +218,7 @@ The values of `Type` column are:
 
 ### Integrate summary
 
-`DEbPeak` provides two ways to visualize the integration results:
+`holoReg` provides two ways to visualize the integration results:
 
 * **venn plot**: shows the number of overlap genes between genes with differentially bound peaks (ChIP-seq) and DEGs (RNA-seq) (within given distance).
 * **quadrant diagram**: shows the relationship between log2 fold change of RNA-seq DEGs and genes with differentially bound peaks (ChIP-seq) (within given distance).
@@ -279,7 +279,7 @@ InteDiffQuadi(
 ## Functional enrichment
 
 <div class="alert alert-success" role="alert">
-The usage is the same as in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html), please refer to [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html).
+The usage is the same as in [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html), please refer to [Integrate RNA-seq with ATAC-seq (Count Matrix) to Identify TFs](https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html).
 </div>
 
 <hr />

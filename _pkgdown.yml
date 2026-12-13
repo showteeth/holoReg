@@ -1,6 +1,6 @@
 destination: docs
 
-url: https://showteeth.github.io/DEbPeak/
+url: https://showteeth.github.io/holoReg/
 
 template:
   bootstrap: 5
@@ -30,7 +30,7 @@ navbar:
       aria-label: Switch to dark mode
     github:
       icon: fa-github
-      href: https://github.com/showteeth/DEbPeak
+      href: https://github.com/showteeth/holoReg
       aria-label: GitHub
   left:
     - text: "Quick start"

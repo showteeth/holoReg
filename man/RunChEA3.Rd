@@ -17,7 +17,7 @@ RunChEA3(
 
 \item{org.anno.list}{List contains OrgDB. Can be obtained through \code{PrepareOrgAnno}.}
 
-\item{projet.name}{The name of the project used as Query Name. Default: NULL (DEbPeak).}
+\item{projet.name}{The name of the project used as Query Name. Default: NULL (holoReg).}
 
 \item{library}{The output library type, choose from "meanRank", "topRank", "GTEx", "ReMap",
 "Enrichr", "ENCODE", "ARCHS4", "Literature". Default: "meanRank".}
@@ -29,7 +29,7 @@ Dataframe contains identified TFs.
 Identify TFs from Gene Expression Results with ChEA3.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # # prepare annotation
 # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # RunChEA3(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), org.anno.list = hsa.anno.list)

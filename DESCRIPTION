@@ -1,17 +1,20 @@
-Package: DEbPeak
-Title: DEbPeak - Analyze and integrate multi-omics to unravel the regulation of gene expression
-Version: 2.0.5
+Package: holoReg
+Title: holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression
+Version: 2.0.6
 Authors@R: 
     person(given = "Yabing",
            family = "Song",
            role = c("aut", "cre"),
            email = "songyb0519@gmail.com")
 Maintainer: Yabing Song <songyb0519@gmail.com>
-Description: DEbPeak aims to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by 
-    combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains nine functional panels: 
-    Parse GEO, Quality Control (QC), Principal Component Analysis (PCA), Differential Analysis (DA), Functional Enrichment Analysis (FEA), 
-    Integrate RNA-seq with peak-related data (support the simultaneous integration of two kinds of peak-related data), 
-    Integrate RNA-seq with RNA-seq, Integrate peak-related data with peak-related data, Utils.
+Description: holoReg aims to reveal gene expression regulation via single-omics analyses (RNA-seq and ATAC-seq) and multi-omics integration (RNA-seq, ChIP-seq, and ATAC-seq). 
+    It contains five sections: 1) prepare genome and annotations; 2) load data; 3) basic data analyses; 4) single-omics analyses for gene expression regulation; 
+    and 5) multi-omics integration for gene expression regulation. The first section prepares the required genome and annotations for subsequent analyses. 
+    It employs tailored solutions for both well-studied and less-studied species, thereby enhancing holoReg’s applicability. 
+    The second section supports loading data from both the local disk and GEO database, including sample metadata, RNA-seq count matrix, peak count matrix, and peak set. 
+    The third section provides comprehensive basic analyses for both count-based data and peak-based data. 
+    The fourth and fifth sections conduct specialized analyses to reveal gene expression regulation, including the inference of TFs, direct targets, and GRN. 
+    Specifically, the fourth section focuses on single-omics data (RNA-seq/ATAC-seq data), whereas the fifth section addresses the integration of multi-omics data.
 License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
@@ -20,73 +23,82 @@ RoxygenNote: 7.3.2
 Depends:
     R (>= 4.0.0)
 Imports: 
+    AnnotationDbi,
+    Biobase,
+    BiocParallel,
     BiocManager,
-    circlize,
-    clusterProfiler (>= 3.18.1),
-    ComplexHeatmap,
-    cowplot,
-    DEFormats,
-    DESeq2,
-    dplyr,
-    edgeR,
-    enrichplot,
     GenomicFeatures,
+    txdbmaker,
     GenomicRanges,
+    GenomeInfoDb,
+    IRanges,
+    SummarizedExperiment,
+    BSgenome,
+    AnnotationHub,
+    AnnotationForge,
+    circlize,
+    ComplexHeatmap,
     ggplot2,
     ggplotify,
     ggrepel,
     ggvenn,
     ggupset,
+    ggridges,
     graphics,
     grDevices,
     grid,
-    magrittr,
-    matrixStats,
-    NOISeq,
-    PCAtools,
+    viridis,
+    patchwork,
+    ggpie,
+    ggpubr,
+    igraph,
+    ggnetwork,
+    plotly,
     plot3D,
-    purrr,
     RColorBrewer,
-    reshape2,
-    rrcov,
+    dplyr,
+    magrittr,
     rlang,
     stats,
     stringr,
-    SummarizedExperiment,
-    sva,
+    purrr,
     tibble,
     tidyr,
     utils,
-    ChIPseeker,
-    GenomeInfoDb,
-    viridis,
-    patchwork,
     data.table,
     scales,
-    ggpie,
-    ggpubr,
-    DiffBind,
-    parallel,
-    GEOquery,
-    Biobase,
-    tools,
-    openxlsx,
-    IRanges,
-    BiocParallel,
-    AnnotationDbi,
-    igraph,
-    ggnetwork,
+    matrixStats,
     httr,
     jsonlite,
+    tools,
+    openxlsx,
+    reshape2,
+    parallel,
+    DESeq2,
+    DEFormats,
+    edgeR,
+    enrichplot,
+    clusterProfiler (>= 3.18.1),
+    NOISeq,
+    rrcov,
+    sva,
+    ChIPseeker,
+    DiffBind,
+    GEOquery,
     TFEA.ChIP,
-    plotly
+    chromVAR,
+    motifmatchr,
+    chromVARmotifs,
+    WGCNA,
+    minet,
+    GENIE3
 Suggests: 
     rmarkdown,
     knitr,
     msigdbr,
     htmltools,
-    BiocStyle,
-    airway
+    JASPAR2020,
+    doRNG
 Remotes:
     YuLab-SMU/enrichplot,
     YuLab-SMU/ChIPseeker

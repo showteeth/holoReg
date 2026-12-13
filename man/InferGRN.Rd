@@ -58,7 +58,7 @@ Dataframe contains significant interactions.
 Infer Gene Regulatory Network with GENIE3/ARACNe-AP/ARACNe.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # GENIE3
 # genie3.grn =
 #   InferGRN(count.mat = crm.raw.mat,

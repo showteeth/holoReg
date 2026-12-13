@@ -16,9 +16,9 @@ To perform motif enrichment analysis, there are two strategies:
 * ***de novo* motif discovery** allows you to directly query the sequence to discover which motifs are the most enriched sequences in your target set.
 * **Known motif enrichment** will simply tell you which of the known motifs is most enriched in your target set.
 
-`DEbPeak` provides `MotifDiscovery` to perform motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html) ([MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html)).
+`holoReg` provides `MotifDiscovery` to perform motif discovery (*de novo* motif discovery and known motif enrichment) using [Homer](http://homer.ucsd.edu/homer/ngs/peakMotifs.html) and [MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html) ([MEME-ChIP](https://meme-suite.org/meme/doc/meme-chip.html)).
 
-Besides, `DEbPeak` also provides `MotifComparison` to compare two motif sets (e.g. compare the *de novo* motif discovery results and a known motif set) in `meme` format using [Tomtom](https://meme-suite.org/meme/tools/tomtom).
+Besides, `holoReg` also provides `MotifComparison` to compare two motif sets (e.g. compare the *de novo* motif discovery results and a known motif set) in `meme` format using [Tomtom](https://meme-suite.org/meme/tools/tomtom).
 
 <hr />
 
@@ -26,8 +26,8 @@ Besides, `DEbPeak` also provides `MotifComparison` to compare two motif sets (e.
 
 For different omics data analysis and integration results, motif enrichment analysis can be used to identify enriched motifs and corresponding TFs:
 
-* Infer TFs with [RNA-seq or ATAC-seq](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html) and [integration (RNA-seq and ATAC-seq count matrix) results](https://showteeth.github.io/DEbPeak/articles/IntegrateATACDE.html)
-* Identify the binding motif of a TF and possible collaborating factors with [TF ChIP-seq](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html), [RNA-seq and ChIP-seq integration results](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html), and [RNA-seq, ChIP-seq, and ATAC-seq integration results](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPATAC.html)
+* Infer TFs with [RNA-seq or ATAC-seq](https://showteeth.github.io/holoReg/articles/IdentifyRegulator.html) and [integration (RNA-seq and ATAC-seq count matrix) results](https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html)
+* Identify the binding motif of a TF and possible collaborating factors with [TF ChIP-seq](https://showteeth.github.io/holoReg/articles/IdentifyTarget.html), [RNA-seq and ChIP-seq integration results](https://showteeth.github.io/holoReg/articles/IntegrateChIP.html), and [RNA-seq, ChIP-seq, and ATAC-seq integration results](https://showteeth.github.io/holoReg/articles/IntegrateChIPATAC.html)
 
 **The above pages contain the specific usage, the following is a demo.**
 
@@ -148,7 +148,7 @@ The [MEME-ChIP Output Formats](https://meme-suite.org/meme/doc/meme-chip-output-
 
 ## Motif comparison
 
-With the identified motifs, especially *de novo* motif discovery results, `DEbPeak` also provides `MotifComparison` to compare two motif sets in `meme` format using [Tomtom](https://meme-suite.org/meme/tools/tomtom).
+With the identified motifs, especially *de novo* motif discovery results, `holoReg` also provides `MotifComparison` to compare two motif sets in `meme` format using [Tomtom](https://meme-suite.org/meme/tools/tomtom).
 
 ```{r motif_compare, eval=FALSE}
 compare.df <-

@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-`DEbPeak` provides two aspects of Quality Control (QC):
+`holoReg` provides two aspects of Quality Control (QC):
 
 * **QC on count matrix**: 
   - Proportion of genes detected under different CPM thresholds.
@@ -29,7 +29,7 @@ This plot shows proportion of genes detected in different samples at different C
 
 ```{r qc_counts_cpm, message=FALSE, warning=FALSE, fig.height = 4, fig.width = 7, fig.align = "center"}
 # library
-library(DEbPeak)
+library(holoReg)
 # load example data
 GSE122774.dds <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.dds.rds")
 CountQC(daobj = GSE122774.dds, group.key = "condition", type = "cpm")
@@ -117,7 +117,7 @@ Plot shows the outliers:
 outlier.res$plot
 ```
 
-To use PCA for quality control (batch correction and outlier detection), `DEbPeak` provides a wrapper function `QCPCA`:
+To use PCA for quality control (batch correction and outlier detection), `holoReg` provides a wrapper function `QCPCA`:
 
 ```{r qc_samples_outlier_qcpca, eval=FALSE}
 # outlier detection

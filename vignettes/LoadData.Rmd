@@ -10,22 +10,22 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-`DEbPeak` enable users to load and preprocess RNA-seq (count matrix) or peak-related data (peak set or count matrix):
+`holoReg` enable users to load and preprocess RNA-seq (count matrix) or peak-related data (peak set or count matrix):
 
 * **RNA-seq**: 
-  * [ParseGEORNA](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO RNA-seq count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+  * [ParseGEORNA](https://showteeth.github.io/holoReg/articles/ParseGEO.html) is used to parse and load **GEO RNA-seq count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
   * `Load2DDS` is used to load **local count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
 * **peak-related data**:
   * **peak set(s)**:
-    * [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO peak set (for multiple peak sets, `GetConsensusPeak` is required to get consensus peaks) to `data.frame`**.
+    * [ParseGEOPeak](https://showteeth.github.io/holoReg/articles/ParseGEO.html) is used to parse and load **GEO peak set (for multiple peak sets, `GetConsensusPeak` is required to get consensus peaks) to `data.frame`**.
     * `GetConsensusPeak` is used to load **local peak set(s) to `data.frame`** (for multiple peak sets, `GetConsensusPeak` utilizes [MSPC](https://genometric.github.io/MSPC/docs/) to get consensus peaks).
   * **peak count matrix**:
-    * [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) is used to parse and load **GEO peak count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
+    * [ParseGEOPeak](https://showteeth.github.io/holoReg/articles/ParseGEO.html) is used to parse and load **GEO peak count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
     * `CreatePeakMatrix` is used to **generate [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html) from `bam` files using [DiffBind](https://bioconductor.org/packages/release/bioc/html/DiffBind.html)**.
     * `Load2DDS` is used to load **local peak count matrix to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
     * `PreparePeakMatrix` is used to **annotate the peak count matrix (row name format: `chr:start-end|nearest gene|annotation type`) for downstream analysis**.
 
-The detailed usage of `ParseGEORNA`/`ParseGEOPeak` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
+The detailed usage of `ParseGEORNA`/`ParseGEOPeak` is available [here](https://showteeth.github.io/holoReg/articles/ParseGEO.html).
 
 <hr />
 
@@ -37,7 +37,7 @@ Provide the metadata before loading the count matrix:
 
 ```{r parseGEO, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # the default timeout for downloading files is 3600s, for large files, you'd better increase the value
 GSE122774.meta <- ExtractGEOMeta(acce = "GSE122774", timeout = 3600)
@@ -131,13 +131,13 @@ GSE149838.dds@colData
 # Rosa26.3_S3          WT
 ```
 
-The detailed usage of `ParseGEORNA` is available [here](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html).
+The detailed usage of `ParseGEORNA` is available [here](https://showteeth.github.io/holoReg/articles/ParseGEO.html).
 
 <hr />
 
 ### Local count matrix file
 
-`DEbPeak` provides `Load2DDS` to load count matrix file(s) to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html). The key parameters of `Load2DDS` are:
+`holoReg` provides `Load2DDS` to load count matrix file(s) to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html). The key parameters of `Load2DDS` are:
 
 * `count.source`: the source of the count matrix file(s), possible values: `htseq-count`, `featureCounts`, `STAR`.
   * `htseq-count`: the count matrix contains useless features (`__no_feature`, `__ambiguous`, `__too_low_aQual`, `__not_aligned`, `__alignment_not_unique`).
@@ -146,8 +146,8 @@ The detailed usage of `ParseGEORNA` is available [here](https://showteeth.github
 * `count.col`: the valid count column, used when `count.source = "STAR"`.
 
 ```{r load_local, eval=FALSE}
-count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 debchip.dds <- Load2DDS(
   meta.file = meta.file, # sample metadata
   group.key = "condition", # column in meta.file contains sample group information
@@ -301,7 +301,7 @@ head(peak.df)
 For single file, read directly; for multiple files, get consensus peaks using [MSPC](https://genometric.github.io/MSPC/docs/).
 
 ```{r local_consensus, eval=FALSE}
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 head(peak.df)
 #     chr     start       end     name score
@@ -317,9 +317,9 @@ head(peak.df)
 
 ### Peak count matrix
 
-For various application scenarios, `DEbPeak` provides diverse functions to load peak count matrix:
+For various application scenarios, `holoReg` provides diverse functions to load peak count matrix:
 
-* **For GEO datasets**: [ParseGEOPeak](https://showteeth.github.io/DEbPeak/articles/ParseGEO.html) + `PreparePeakMatrix`.
+* **For GEO datasets**: [ParseGEOPeak](https://showteeth.github.io/holoReg/articles/ParseGEO.html) + `PreparePeakMatrix`.
 * **For local datasets**:
   * **existing peak count matrix**: `Load2DDS` + `PreparePeakMatrix`
   * **`bam` files**: `CreatePeakMatrix` + `PreparePeakMatrix`
@@ -444,7 +444,7 @@ For `bam` files, `CreatePeakMatrix` utilizes [DiffBind](https://bioconductor.org
   * `fp4`: FindPeaks v4
 
 ```{r peakcnt_bam, eval=FALSE}
-meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "DEbPeak")
+meta.file <- system.file("extdata", "enhancer_ChIP_peak_meta.txt", package = "holoReg")
 meta.df <- utils::read.table(file = meta.file, sep = "\t", header = T)
 head(meta.df)
 #   SampleID Condition
@@ -453,20 +453,20 @@ head(meta.df)
 # 3   SHAM24      SHAM
 # 4   SHAM35      SHAM
 #                                                                                                  bamReads    ControlID
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL27_ChIP/mapping/SNL27_ChIP_sorted.bam  SNL27_input
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL45_ChIP/mapping/SNL45_ChIP_sorted.bam  SNL45_input
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM24_ChIP/mapping/SHAM24_ChIP_sorted.bam SHAM24_input
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM35_ChIP/mapping/SHAM35_ChIP_sorted.bam SHAM35_input
 #                                                                                                  bamControl
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL27_input/mapping/SNL27_input_sorted.bam
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SNL45_input/mapping/SNL45_input_sorted.bam
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM24_input/mapping/SHAM24_input_sorted.bam
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/SHAM35_input/mapping/SHAM35_input_sorted.bam
 #                                                                                               Peaks PeakCaller
-# 1   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
-# 2   /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
-# 3 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
-# 4 /home/songyabing/data/projects/DEbPeak/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
+# 1   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SNL27/SNL27_peaks.narrowPeak     narrow
+# 2   /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SNL45/SNL45_peaks.narrowPeak     narrow
+# 3 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SHAM24/SHAM24_peaks.narrowPeak     narrow
+# 4 /home/songyabing/data/projects/holoReg/results_mm10/ChIP-seq/peaks/SHAM35/SHAM35_peaks.narrowPeak     narrow
 
 # create count matrix and load to DESeqDataSet
 enhancer.chip.dds <-

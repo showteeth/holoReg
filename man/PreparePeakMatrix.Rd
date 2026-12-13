@@ -42,7 +42,7 @@ DESeqDataSet.
 Annotate the Peaks in Peak Count Matrix and Load to DESeq2.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation list
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)

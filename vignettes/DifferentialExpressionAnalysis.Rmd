@@ -9,13 +9,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-To perform differential expression analysis, `DEbPeak` (based on `DESeq2`) provides:
+To perform differential expression analysis, `holoReg` (based on `DESeq2`) provides:
 
-* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/DEbPeak/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
+* `ConductDA`: use the `daobj` output by `QCPCA` function in [Quality Control](https://showteeth.github.io/holoReg/articles/QualityControl.html) as input, **the output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
 * `ConductDESeq2`: a wrapper function, contains **loading local files to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**, **quality control (count matrix, samples)**, **principal component analysis (export genes according to loading (gene's contribution), visualize genes with larger loading, GO enrichment on genes with larger loading)**, **differential analysis**, and **functional enrichment analysis**. Use the count matrix file(s) and sample metadata as input. **The output list is used for subsequent analysis (visualization, functional enrichment analysis, integration, ...)**
 * `ExtractDA`: **extract the differential analysis results** (e.g. divide the results into "Up_regulated"/"Down_regulated"/"Not_regulated") and **update/change the significance thresholds used in `ConductDA`/`ConductDESeq2`** (useful to skip re-running `ConductDA` and `ConductDESeq2`).
 
-After the analysis, `DEbPeak` provides **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
+After the analysis, `holoReg` provides **six different charts** to visualize the results (**VolcanoPlot**, **ScatterPlot**, **MAPlot**, **RankPlot**, **FeatureBoxPlot** and **DAHeatmap**).
 
 <hr />
 
@@ -25,7 +25,7 @@ After the analysis, `DEbPeak` provides **six different charts** to visualize the
 
 ```{r ConductDA, warning=FALSE, message=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 # load the results
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 
@@ -83,8 +83,8 @@ All-in-one analysis (from count matrix file to functional enrichment analysis):
 ```{r ConductDESeq2, eval=FALSE}
 # set the timeout
 options(timeout = 3600)
-count.file <- system.file("extdata", "debchip_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "debchip_meta.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "debchip_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "debchip_meta.txt", package = "holoReg")
 # for mouse, KEGG require ENTREZID, the gene ID type of count matrix in count.file is ENSEMBL, so skip KEGG
 debchip.res <- ConductDESeq2(
   meta.file = meta.file, org.anno.list = mmu.anno.list, gene.type = "SYMBOL", # the gene ID type of count matrix in count.file

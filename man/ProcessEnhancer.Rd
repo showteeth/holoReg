@@ -37,13 +37,13 @@ Dataframe contains differential peaks and their near genes.
 Get Genes Near Differential Peaks.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-# count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "DEbPeak")
-count.file <- "F:/dev/DEbPeak/inst/extdata/consensus_peak_matrix.txt"
-# meta.file <- system.file("extdata", "peak_metadata.txt", package = "DEbPeak")
-meta.file <- "F:/dev/DEbPeak/inst/extdata/peak_metadata.txt"
+# count.file <- system.file("extdata", "consensus_peak_matrix.txt", package = "holoReg")
+count.file <- "F:/dev/holoReg/inst/extdata/consensus_peak_matrix.txt"
+# meta.file <- system.file("extdata", "peak_metadata.txt", package = "holoReg")
+meta.file <- "F:/dev/holoReg/inst/extdata/peak_metadata.txt"
 enhancer.dds <- Load2DDS(
   meta.file = meta.file, group.key = "Condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE

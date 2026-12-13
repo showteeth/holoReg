@@ -66,7 +66,7 @@ A ggplot2 object.
 Visualize the GRN Result.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # library(igraph)
 # # GENIE3
 # GRNPlot(grn.res = genie3.grn, method = "GENIE3",

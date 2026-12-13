@@ -18,7 +18,7 @@ Dataframe contains identified TFs with GSEA enrichment score.
 Identify TFs from Gene Expression Results with TFEA.ChIP.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # genes = c("EGLN3","NFYA","ALS2","MYC","ARNT" )
 # control.genes = c("MTX1", "OSTF1", "HDAC3", "MTG2", "OPA3")
 # RunTFEA(genes = genes, control.genes = control.genes)

@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 After differential expression analysis, functional enrichment analysis is often performed to interpret the results of RNA-seq. 
 
-`DEbPeak` provides three kinds of functional enrichment analysis based on `clusterProfiler`:
+`holoReg` provides three kinds of functional enrichment analysis based on `clusterProfiler`:
 
 * Gene ontology (GO) analysis with differentially expressed genes (DEGs). 
 * Kyoto Encyclopedia of Genes and Genomes (KEGG) pathway enrichment analysis with DEGs.
@@ -23,7 +23,7 @@ After differential expression analysis, functional enrichment analysis is often 
 
 ```{r go, message=FALSE, warning=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load the results
 load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")

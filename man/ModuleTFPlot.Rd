@@ -30,7 +30,7 @@ A ggplot2 object.
 Visualize the \code{ModuleTF} Results.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",
 #              show.tf.num = 15, plot.type = "bar")
 # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",

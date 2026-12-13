@@ -41,7 +41,7 @@
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # library(DESeq2)
 #' # prepare annotation list
 #' # mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
@@ -226,7 +226,7 @@ PeakMatrix <- function(meta.file, org.anno.list, count.matrix = FALSE, min.overl
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # metadata file contains peak and bam information
 #' # beaware of the PeakCaller type (determine the score column)
 #' # meta.file = 'path/to/metadata'
@@ -322,7 +322,7 @@ CreatePeakMatrix <- function(meta.file, min.overlap = 2, summits = 200, use.summ
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation list
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' GSE149836.meta <- ExtractGEOMeta(acce = "GSE149836", timeout = 3600)
@@ -423,8 +423,8 @@ PreparePeakMatrix <- function(pm.obj, org.anno.list, meta.data = NULL, group.key
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
-#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' library(holoReg)
+#' peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' peak.df <- GetConsensusPeak(peak.file = peak.file)
 GetConsensusPeak <- function(peak.file, peak.folder = NULL, mspc.path = NULL, rep.type = c("bio", "tec"), stringency.threshold = 1e-8,
                              weak.threshold = 1e-4, gamma = 1e-8, alpha = 0.05, min.overlap.num = 1,

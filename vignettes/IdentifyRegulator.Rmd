@@ -11,7 +11,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). [RNA sequencing (RNA-seq) is an indispensable tool for transcriptome-wide analysis of differential gene expression](https://www.nature.com/articles/s41576-019-0150-2). The identified differentially expressed genes (DEGs) from RNA-seq are directly or indirectly regulated by TFs. [Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33). Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify *cis*-regulatory regions (CREs, e.g. promoters and enhancers) and TFs involved.
 
-To identify TFs involved, `DEbPeak` provides various methods adapted to different omics data:
+To identify TFs involved, `holoReg` provides various methods adapted to different omics data:
 
 * **RNA-seq**:
   * For **Human/Mouse** (many publicly available ChIP-seq datasets), `InferRegulator` utilizes [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) (*only supports Human/Mouse gene symbols*), [BART2](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false) (*only supports Human/Mouse gene symbols*), [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988) (*only supports Mouse*) to perform TF enrichment analysis. 
@@ -37,7 +37,7 @@ For RNA-seq data ([GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc
 
 ```{r debatac_loadrna, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load the count matrix to DESeqDataSet
 GSE149838.dds <- ParseGEORNA(
@@ -142,7 +142,7 @@ rownames(GSE149836.dds.final)[1:5]
 ```
 
 <div class="alert alert-success" role="alert">
-The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/DEbPeak/articles/LoadData.html).
+The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/holoReg/articles/LoadData.html).
 </div>
 
 <hr />
@@ -177,7 +177,7 @@ saveRDS(GSE149836.res, file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vign
 ```
 
 <div class="alert alert-success" role="alert">
-The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html) and [Differential Accessibility/Binding Analysis for Peak-related Data](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysisPeak.html).
+The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html) and [Differential Accessibility/Binding Analysis for Peak-related Data](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysisPeak.html).
 </div>
 
 <hr />
@@ -208,7 +208,7 @@ GSE149838.contorl.ids <- mouse2human.all %>%
 
 ## RNA-seq
 
-To identify TFs involved in RNA-seq, `DEbPeak` provides `InferRegulator` to perform TF enrichment analysis for Human/Mouse and `MD4RNA` to perform motif enrichment analysis for species with known motifs.
+To identify TFs involved in RNA-seq, `holoReg` provides `InferRegulator` to perform TF enrichment analysis for Human/Mouse and `MD4RNA` to perform motif enrichment analysis for species with known motifs.
 
 ### TF enrichment analysis (Human/Mouse)
 
@@ -224,12 +224,12 @@ With a large number of public ChIP-seq datasets, `InferRegulator` provides three
 chea3.res <- InferRegulator(genes = GSE149838.upsig.df$Gene, org.anno.list = mmu.anno.list, method = "ChEA3")
 head(chea3.res[, 1:4])
 #   Query Name Rank     TF Score
-# 1    DEbPeak    1  CENPA   7.0
-# 2    DEbPeak    2 ZNF367 12.67
-# 3    DEbPeak    3  FOXM1  20.0
-# 4    DEbPeak    4   E2F7  25.4
-# 5    DEbPeak    5  ZBED6  26.0
-# 6    DEbPeak    6 ZNF888  35.0
+# 1    holoReg    1  CENPA   7.0
+# 2    holoReg    2 ZNF367 12.67
+# 3    holoReg    3  FOXM1  20.0
+# 4    holoReg    4   E2F7  25.4
+# 5    holoReg    5  ZBED6  26.0
+# 6    holoReg    6 ZNF888  35.0
 ```
 
 Visualize the results:
@@ -477,13 +477,13 @@ head(GSE149838.upsig.memechip)
 
 ## ATAC-seq
 
-To identify TFs involved in ATAC-seq, `DEbPeak` provides `RunchromVAR` to identify condition-specific motifs and `MotifDiscovery` to perform motif enrichment analysis. **Both methods are applicable to species with known motifs.**
+To identify TFs involved in ATAC-seq, `holoReg` provides `RunchromVAR` to identify condition-specific motifs and `MotifDiscovery` to perform motif enrichment analysis. **Both methods are applicable to species with known motifs.**
 
-With identified motifs, `DEbPeak` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
+With identified motifs, `holoReg` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
 
 ### chromVAR
 
-[chromVAR](https://greenleaflab.github.io/chromVAR/articles/Introduction.html) requires motifs. Currently, `DEbPeak` provides `PrepareMotif` to access motifs stored in  [JASPAR](https://jaspar.elixir.no/) and [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs).
+[chromVAR](https://greenleaflab.github.io/chromVAR/articles/Introduction.html) requires motifs. Currently, `holoReg` provides `PrepareMotif` to access motifs stored in  [JASPAR](https://jaspar.elixir.no/) and [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs).
 
 * [JASPAR](https://jaspar.elixir.no/) contains total 2,633 and 1,231 non-redundant motifs from seven taxonomic groups: vertebrates, insects, fungi, plants, nematodes, urochordates, and diatoms.
 * [chromVARmotifs](https://github.com/GreenleafLab/chromVARmotifs) contains curated/filtered collection of human/mouse motifs from [cisBP database](http://cisbp.ccbr.utoronto.ca/), motifs from [HOMER](http://homer.ucsd.edu/homer/custom.motifs), and motifs from [ENCODE](http://compbio.mit.edu/encode-motifs/).

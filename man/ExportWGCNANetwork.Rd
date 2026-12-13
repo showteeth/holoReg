@@ -34,7 +34,7 @@ List contains TOM matrix and data for Cytoscape/igraph.
 Export WGCNA Network to Cytoscape.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # export to Cytoscape
 # cyto.res =
 #   ExportWGCNANetwork(wgcna.res = wgcna.res,

@@ -11,13 +11,13 @@ knitr::opts_chunk$set(echo = TRUE)
 
 Gene expression is controlled by transcription factors (TFs), which [bind to DNA recognition sites (motifs) located near their target genes](https://www.nature.com/articles/s41467-019-14217-8). **TF knockout or overexpression RNA-seq** can be used to identify genes whose expression is directly or indirectly affected by TF. [Chromatin Immunoprecipitation Sequencing (ChIP-Seq) can be used to profile genome-wide protein–DNA interactions](https://www.nature.com/articles/nrg2641), thus, **TF ChIP-seq** is a powerful tools for target identification. **Integrating TF KO/OE RNA-seq and TF ChIP-seq enables the identification of genes whose expression has significant changes and is directly regulated by transcription factors (TFs) under specific conditions.**
 
-`DEbPeak` provides two fundamentally different methods for the integration:
+`holoReg` provides two fundamentally different methods for the integration:
  
 * the overlap between differentially expressed genes (DEGs) and TF targets (implemented in `RNAbPeak` with `peak.mode = "consensus"`).
 * [BETA](https://www.nature.com/articles/nprot.2013.150) (implemented in `RunBETA`): Instead of assigning one-to-one mapping between binding sites and genes, `BETA` models the influence of a binding site on the expression of a gene with a monotonically decreasing function that is based on the distance between the binding site and transcription start site. The regulatory potential of a gene is scored as the sum of the contribution of individual sites. `BETA` ranks genes on the basis of both regulatory potential of factor binding and differential expression upon factor binding, and then it calculates the rank product of the two to predict direct targets.
 
 <div class="alert alert-success" role="alert">
-* `DEbPeak` enables users identify targets with TF KO/OE RNA-seq only or TF ChIP-seq only, please refer to [Identify targets (RNA-seq and ChIP-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html).
+* `holoReg` enables users identify targets with TF KO/OE RNA-seq only or TF ChIP-seq only, please refer to [Identify targets (RNA-seq and ChIP-seq)](https://showteeth.github.io/holoReg/articles/IdentifyTarget.html).
 * the original `BETA` only supports Human (hg38, hg19, hg18) and Mouse (mm10, mm9), `RunBETA` has modified it to support other species.
 * ATAC-seq is a technique used to assess genome-wide chromatin accessibility. It can also be used to reveal the potential TFs involved, users can replace the ChIP-seq with ATAC-seq (peak set, not peak count matrix).
 </div>
@@ -33,12 +33,12 @@ The data used here contains RNA-seq and ChIP-seq datasets from [RUNX represses P
 
 ```{r intechip_prepare, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
-# RNA-seq: processed in https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html
+# RNA-seq: processed in https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html
 load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 
-# ChIP-seq: processed in https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html
+# ChIP-seq: processed in https://showteeth.github.io/holoReg/articles/IdentifyTarget.html
 peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
 
 # prepare annotation list
@@ -46,8 +46,8 @@ mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.
 ```
 
 <div class="alert alert-success" role="alert">
-* The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/DEbPeak/articles/LoadData.html).
-* The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html).
+* The way to load the count matrix/peak set can be found: [Load RNA-seq and Peak-related Data to DESeqDataSet)](https://showteeth.github.io/holoReg/articles/LoadData.html).
+* The way to perform differential analysis can be found: [Differential Expression Analysis (RNA-seq)](https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html).
 </div>
 
 <hr />
@@ -152,7 +152,7 @@ debchip.beta.res
 
 ## Functional enrichment analysis
 
-With targets in different categories (`Type` column of `debchip.df`, including `UP`, `Peak`, `DOWN`, `DOWNbPeak`, `UPbPeak`), `DEbPeak` enables users to perform GO enrichment. 
+With targets in different categories (`Type` column of `debchip.df`, including `UP`, `Peak`, `DOWN`, `DOWNbPeak`, `UPbPeak`), `holoReg` enables users to perform GO enrichment. 
 
 Here, we will use `UPbPeak` (up-regulated gene (RNA-seq) with peak located to its promoter (ChIP-seq)) as examples:
 
@@ -189,7 +189,7 @@ upbpeak.go.res$plot
 ```
 
 <div class="alert alert-success" role="alert">
-For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html).
 </div>
 
 <hr />

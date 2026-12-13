@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-[GEO is an international public repository that archives and freely distributes microarray, next-generation sequencing, and other forms of high-throughput functional genomics data submitted by the research community](https://www.ncbi.nlm.nih.gov/geo/info/overview.html). It contains a massive number of RNA-seq, ChIP-seq, ATAC-seq, ... datasets. To facilitate users in directly obtaining these datasets for analysis, `DEbPeak` provides `ParseGEORNA` (for RNA-seq), `ParseGEOPeak` (for peak-related data) and `ExtractGEOMeta` (for matadata), which are modified from [GEfetch2R - Access Single-cell/Bulk RNA-seq Data from Public Repositories and Benchmark the Subsequent Format Conversion Tools](https://github.com/showteeth/GEfetch2R). 
+[GEO is an international public repository that archives and freely distributes microarray, next-generation sequencing, and other forms of high-throughput functional genomics data submitted by the research community](https://www.ncbi.nlm.nih.gov/geo/info/overview.html). It contains a massive number of RNA-seq, ChIP-seq, ATAC-seq, ... datasets. To facilitate users in directly obtaining these datasets for analysis, `holoReg` provides `ParseGEORNA` (for RNA-seq), `ParseGEOPeak` (for peak-related data) and `ExtractGEOMeta` (for matadata), which are modified from [GEfetch2R - Access Single-cell/Bulk RNA-seq Data from Public Repositories and Benchmark the Subsequent Format Conversion Tools](https://github.com/showteeth/GEfetch2R). 
 
 * `ExtractGEOMeta`: Extract **study information** and **sample metadata**. The sample metadata can be from the online sample description or stored in a supplementary file.
 * `ParseGEORNA`: Extract **RNA-seq count matrix** and **load to [DESeqDataSet](https://bioconductor.org/packages/release/bioc/html/DESeq2.html)**.
@@ -39,7 +39,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```{r extract_geo_metadata, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # the default timeout for downloading files is 3600s, for large files, you'd better increase the value
 GSE122774.meta <- ExtractGEOMeta(acce = "GSE122774", timeout = 3600)

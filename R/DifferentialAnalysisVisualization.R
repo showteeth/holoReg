@@ -16,11 +16,11 @@
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -248,11 +248,11 @@ PrepareDEPlot <- function(deres, signif = "padj", signif.threshold = 0.05, l2fc.
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -447,11 +447,11 @@ VolcanoPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), li
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -568,11 +568,11 @@ VolcanoPloti <- function(da.list, point.alpha = 0.6, point.size = 2, linetype = 
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -786,11 +786,11 @@ ScatterPlot <- function(da.list, base = 10, point.alpha = 0.6, point.size.vec = 
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -921,11 +921,11 @@ ScatterPloti <- function(da.list, base = 10, point.alpha = 0.6, point.size = 2,
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1107,11 +1107,11 @@ MAPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4), linetyp
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1214,11 +1214,11 @@ MAPloti <- function(da.list, point.alpha = 0.6, point.size = 2, linetype = 2,
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1393,11 +1393,11 @@ RankPlot <- function(da.list, point.alpha = 0.6, point.size.vec = c(2, 4),
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1498,11 +1498,11 @@ RankPloti <- function(da.list, point.alpha = 0.6, point.size = 2,
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1655,11 +1655,11 @@ FeatureBoxPlot <- function(da.list, feature.df, feature.key = NULL,
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE
@@ -1878,7 +1878,7 @@ DAHeatmap <- function(da.list, label.df = NULL, label.key = NULL, group.color.ve
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # prepare annotation list
 #' # mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 #' # # parse GEO

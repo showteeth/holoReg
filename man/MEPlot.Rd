@@ -37,7 +37,7 @@ A ggplot object.
 Module Eigengene (Module Gene Expression) Plot.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # boxplot
 # MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used,
 #        trait.col = "Condition", # column in meta.data.used represents sample group

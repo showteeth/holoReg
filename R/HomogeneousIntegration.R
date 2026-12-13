@@ -15,8 +15,8 @@
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
-#' rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
+#' library(holoReg)
+#' rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "holoReg")
 #' de1.res <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 #' rna1.list <- list(AllResults = de1.res, paras = list(signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1))
 #' # use same data as example
@@ -106,18 +106,18 @@ CheckColumns <- function(df, columns) {
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 #' # ChIP-seq data
-#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+#' chip.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 #' chip.df <- GetConsensusPeak(peak.file = chip.file)
 #' chip.anno <- PeakAnno(
 #'   peak.df = chip.df, org.anno.list = mmu.anno.list,
 #'   up.dist = 20000, down.dist = 20000
 #' )
 #' # ATAC-seq data
-#' atac.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+#' atac.file <- system.file("extdata", "debatac_peaks.bed", package = "holoReg")
 #' atac.df <- GetConsensusPeak(peak.file = atac.file)
 #' atac.anno <- PeakAnno(
 #'   peak.df = atac.df, org.anno.list = mmu.anno.list,

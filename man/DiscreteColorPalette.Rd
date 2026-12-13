@@ -24,6 +24,6 @@ A vector of colors.
 Create Discrete Color Palette.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 DiscreteColorPalette(palette = "dark2_8")
 }

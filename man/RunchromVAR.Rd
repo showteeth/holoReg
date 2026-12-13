@@ -41,16 +41,16 @@ differential analysis of deviations between groups (all results, significant res
 Run chromVAR to Identify Motifs Associated with Variability in Chromatin Accessibility.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotations
 mmu.anno.list <- PrepareOrgAnno(
   org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene",
   organism.code = "mmu", bsgenome = "BSgenome.Mmusculus.UCSC.mm10"
 )
 # metadata contains sample group information
-atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "DEbPeak")
+atac.meta.file <- system.file("extdata", "RA_ATAC_meta.txt", package = "holoReg")
 # processed peak count matrix, the feature is consist of peak region, gene, and annotated region.
-atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "DEbPeak")
+atac.counts.file <- system.file("extdata", "RA_ATAC_count.txt", package = "holoReg")
 dds.atac <- Load2DDS(
   meta.file = atac.meta.file, # sample metadata
   group.key = "condition", # column in meta.file contains sample group information

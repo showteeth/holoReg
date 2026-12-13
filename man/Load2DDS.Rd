@@ -41,9 +41,9 @@ If \code{return.dds} is TRUE, return DESeqDataSet object, else return list conta
 Load Count Matrix and Metadata to DESeq2.
 }
 \examples{
-library(DEbPeak)
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+library(holoReg)
+count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 snon.dds <- Load2DDS(
   meta.file = meta.file, group.key = "condition", count.file = count.file,
   count.folder = NULL, return.dds = TRUE

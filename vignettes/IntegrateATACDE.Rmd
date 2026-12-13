@@ -11,14 +11,14 @@ knitr::opts_chunk$set(echo = TRUE)
 
 [Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)](https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33). Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify *cis*-regulatory regions (CREs, e.g. promoters and enhancers) and TFs involved. Thus, integrating ATAC-seq with RNA-seq can be used to understand the role of CREs in regulating gene expression, reveal potential TFs involved, and further infer the gene regulatory network (GRN).
 
-For different application scenarios, `DEbPeak` provides multiple methods:
+For different application scenarios, `holoReg` provides multiple methods:
 
 * **Infer TFs (implemented in `RNAbPeak`) and TFs-CREs network (implemented in `MapPeak2Motif`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); annotate the DARs to nearest genes or extract a subset of the nearest genes with promoters containing DARs; the overlap between DEGs and the nearest genes or the subset; motif enrichment to identify possible TFs; map peaks (CREs) to the identified motifs.
-* **Infer CREs-Genes network**: the key is how to link peaks (CREs) to their target genes, here, `DEbPeak` provides two strategies:
+* **Infer CREs-Genes network**: the key is how to link peaks (CREs) to their target genes, here, `holoReg` provides two strategies:
   * **distance (implemented in `RNAbPeak` and `enhancer = TRUE`)**: get differentially expressed genes (DEGs, RNA-seq) and differentially accessible regions (DARs, ATAC-seq); extract genes within a given distance from the DARs; the overlap between DEGs and genes near DARs (peak-DEG links).
   * **distance and correlation (implemented in `GenePeakCor`)**: extract genes within a given distance from the peaks (peak-gene links based on distance); extract valid gene count matrix based on genes near DAR; select background peaks (random or based on GC content and counts) for each peak; calculate correlations between gene count matrix and peak count matrix (peak-gene links based on distance and correlation); calculate p-value using permutation test based on background peaks.
 
-**In this vignette, we will focus on integrating RNA-seq with ATAC-seq to infer TFs and TFs-CREs network.** For the CREs-Genes network inference, we will talk about in [Integrate RNA-seq with H3K4me1 ChIP-seq (Count Matrix) to Infer Enhancer-Gene Network](https://showteeth.github.io/DEbPeak/articles/IntegrateChIPDE.html).
+**In this vignette, we will focus on integrating RNA-seq with ATAC-seq to infer TFs and TFs-CREs network.** For the CREs-Genes network inference, we will talk about in [Integrate RNA-seq with H3K4me1 ChIP-seq (Count Matrix) to Infer Enhancer-Gene Network](https://showteeth.github.io/holoReg/articles/IntegrateChIPDE.html).
 
 <div class="alert alert-success" role="alert">
 To infer CREs-Genes network based on distance and correlation, the RNA-seq and ATAC-seq samples should match, and a larger sample size will yield more stable results (Pearson correlation coefficient).
@@ -39,7 +39,7 @@ For RNA-seq data ([GSE149838](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc
 
 ```{r debatac_atac_loadrna, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
 # load the count matrix to DESeqDataSet
 GSE149838.dds <- ParseGEORNA(
@@ -227,7 +227,7 @@ The values of `Type` column are:
 
 ### Summarize the integration results
 
-`DEbPeak` provides two ways to visualize the integration results:
+`holoReg` provides two ways to visualize the integration results:
 
 * **venn plot**: shows the number of overlap genes between genes with increased/decreased chromatin accessibility (ATAC-seq) and DEGs (RNA-seq).
 * **quadrant diagram**: shows the relationship between log2 fold change of RNA-seq DEGs and genes with increased/decreased chromatin accessibility (ATAC-seq).
@@ -276,7 +276,7 @@ InteDiffQuadi(
 
 ## Functional enrichment analysis
 
-For different categories (`Type` column of `debatac.df`, including `Down_Up`, `Up_Up`, `Down_Down`, `Up_Down`, `RNAUp`, `RNADown`, `PeakUp`, `PeakDown`), `DEbPeak` enables users to perform GO enrichment. 
+For different categories (`Type` column of `debatac.df`, including `Down_Up`, `Up_Up`, `Down_Down`, `Up_Down`, `RNAUp`, `RNADown`, `PeakUp`, `PeakDown`), `holoReg` enables users to perform GO enrichment. 
 
 Here, we will use `Up_Up` (Up-regulated gene (RNA-seq) with increased chromatin accessibility (ATAC-seq) at its promoter) as examples:
 
@@ -320,7 +320,7 @@ up.up.fe.results$plot
 ```
 
 <div class="alert alert-success" role="alert">
-For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html).
 </div>
 
 <hr />
@@ -419,10 +419,10 @@ debatac.up.up.memechip
 
 ## Map peaks to motifs
 
-With identified motifs, `DEbPeak` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
+With identified motifs, `holoReg` provides `MapPeak2Motif` to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.
 
 <div class="alert alert-success" role="alert">
-The usage is the same as in [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html#map-peaks-to-motifs-1), please refer to [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/DEbPeak/articles/IdentifyRegulator.html#map-peaks-to-motifs-1).
+The usage is the same as in [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/holoReg/articles/IdentifyRegulator.html#map-peaks-to-motifs-1), please refer to [Infer TFs (RNA-seq and ATAC-seq) and TFs-CREs Network (ATAC-seq)](https://showteeth.github.io/holoReg/articles/IdentifyRegulator.html#map-peaks-to-motifs-1).
 </div>
 
 <hr />

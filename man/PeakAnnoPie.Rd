@@ -18,10 +18,10 @@ A ggplot2 object.
 Visualize Peak Annotation Results with Pie Plot.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation list
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
-peak.file <- system.file("extdata", "debchip_peaks.bed", package = "DEbPeak")
+peak.file <- system.file("extdata", "debchip_peaks.bed", package = "holoReg")
 peak.df <- GetConsensusPeak(peak.file = peak.file)
 peak.profile <- PeakProfile(peak.df, org.anno.list = mmu.anno.list, by = "gene", region.type = "body", nbin = 800)
 peak.anno <- PeakAnno(

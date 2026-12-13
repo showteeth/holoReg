@@ -5,14 +5,14 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IdentifyRegulator • DEbPeak</title>
+<title>IdentifyRegulator • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
 <script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
 <script src="../pkgdown.js"></script><meta property="og:title" content="IdentifyRegulator">
-<meta property="og:description" content="DEbPeak">
+<meta property="og:description" content="holoReg">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -30,7 +30,7 @@
         <span class="icon-bar"></span>
       </button>
       <span class="navbar-brand">
-        <a class="navbar-link" href="../index.html">DEbPeak</a>
+        <a class="navbar-link" href="../index.html">holoReg</a>
         <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
       </span>
     </div>
@@ -112,7 +112,7 @@
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
-  <a href="https://github.com/showteeth/DEbPeak">
+  <a href="https://github.com/showteeth/holoReg">
     <span class="fa fa-github fa-lg"></span>
      
   </a>
@@ -143,7 +143,7 @@
 <div id="introduction" class="section level2">
 <h2 class="hasAnchor">
 <a href="#introduction" class="anchor"></a>Introduction</h2>
-<p>Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, <code>DEbPeak</code> provide three methods to identify TFs from gene expression data:</p>
+<p>Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, <code>holoReg</code> provide three methods to identify TFs from gene expression data:</p>
 <ul>
 <li>
 <a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>: only supports human and mouse gene symbols.</li>
@@ -152,7 +152,7 @@
 <li>
 <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>: only supports mouse.</li>
 </ul>
-<p>While <a href="https://academic.oup.com/bioinformatics/article/32/14/2233/1743418?login=true">ARACNe-AP</a> (another widely used tool) reguires hundreds of samples, it is not included in <code>DEbPeak</code>.</p>
+<p>While <a href="https://academic.oup.com/bioinformatics/article/32/14/2233/1743418?login=true">ARACNe-AP</a> (another widely used tool) reguires hundreds of samples, it is not included in <code>holoReg</code>.</p>
 <hr>
 </div>
 <div id="example-data" class="section level2">
@@ -173,15 +173,15 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># library</span>
 <span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">DEbPeak</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 <div id="differential-expression-analysis" class="section level2">
 <h2 class="hasAnchor">
 <a href="#differential-expression-analysis" class="anchor"></a>Differential expression analysis</h2>
-<p><code>DEbPeak</code> has prepared the differential expression analysis results:</p>
+<p><code>holoReg</code> has prepared the differential expression analysis results:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.diff.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RA_RNA_diff.txt"</span>, package <span class="op">=</span> <span class="st">"DEbPeak"</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">rna.diff.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RA_RNA_diff.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
 <span class="va">rna.diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">rna.diff.file</span>, header <span class="op">=</span> <span class="cn">TRUE</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
@@ -210,16 +210,16 @@
 <span class="op">}</span>
 <span class="co"># convert mouse gene symbol to human entrez id</span>
 <span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.upsig.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span>,
+<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.upsig.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span>,
             quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span>
 <span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.contorl.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.contorl.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span>,
+<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.contorl.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span>,
             quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
 <p>The above codes are slow, we will load pre-run results:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.upsig.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">rna.upsig.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span><span class="op">)</span>
 <span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="va">rna.upsig.ids.df</span><span class="op">$</span><span class="va">V1</span>
-<span class="va">rna.contorl.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/DEbPeak/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span><span class="op">)</span>
+<span class="va">rna.contorl.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span><span class="op">)</span>
 <span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="va">rna.contorl.ids.df</span><span class="op">$</span><span class="va">V1</span></code></pre></div>
 <hr>
 </div>
@@ -286,12 +286,12 @@
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">chea3.res</span><span class="op">)</span></code></pre></div>
 <pre><code>##   Query Name Rank     TF Score
-## 1    DEbPeak    1 ZNF367   5.0
-## 2    DEbPeak    2  CENPA   5.0
-## 3    DEbPeak    3  FOXM1 11.67
-## 4    DEbPeak    4   E2F7  21.8
-## 5    DEbPeak    5  MYBL2  34.0
-## 6    DEbPeak    6 ZNF695 37.67
+## 1    holoReg    1 ZNF367   5.0
+## 2    holoReg    2  CENPA   5.0
+## 3    holoReg    3  FOXM1 11.67
+## 4    holoReg    4   E2F7  21.8
+## 5    holoReg    5  MYBL2  34.0
+## 6    holoReg    6 ZNF695 37.67
 ##                                                                                                                    Library
 ## 1                                                             ARCHS4 Coexpression,11;Enrichr Queries,1;GTEx Coexpression,3
 ## 2                                                                                ARCHS4 Coexpression,2;GTEx Coexpression,8
@@ -318,7 +318,7 @@
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">bart2.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, 
                            species <span class="op">=</span> <span class="st">"Mouse"</span>, bart2.path <span class="op">=</span> <span class="st">"~/anaconda3/envs/bart2/bin/bart2"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Running BART2:  ~/anaconda3/envs/bart2/bin/bart2 geneset -i /tmp/RtmpUzymaP/bart2_genes_328a3251fc286.txt -s mm10 --outdir /tmp/RtmpUzymaP/bart2 -o DEbPeak</code></pre>
+<pre><code>## Running BART2:  ~/anaconda3/envs/bart2/bin/bart2 geneset -i /tmp/RtmpUzymaP/bart2_genes_328a3251fc286.txt -s mm10 --outdir /tmp/RtmpUzymaP/bart2 -o holoReg</code></pre>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">bart2.res</span><span class="op">)</span></code></pre></div>
 <pre><code>##      TF statistic    pvalue zscore max_auc re_rank irwin_hall_pvalue

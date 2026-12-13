@@ -1,4 +1,10 @@
-# DEbPeak 2.0.5
+# holoReg 2.0.6
+
+Renamed to `holoReg`.
+
+-------------
+
+# holoReg 2.0.5
 ## New features
 * Added functions for interactive plots (`PCA3Di`, `VolcanoPloti`, `ScatterPloti`, `MAPloti`, `RankPloti`, `RegulatorPloti`, and `InteDiffQuadi`).
 * Updated docs.
@@ -8,7 +14,7 @@
 
 -------------
 
-# DEbPeak 2.0.4
+# holoReg 2.0.4
 ## New features
 * Added `ModuleTF` and `ModuleTFPlot`.
 * Added `CorHeatmap` and `CorScatter`.
@@ -18,7 +24,7 @@
 
 -------------
 
-# DEbPeak 2.0.3
+# holoReg 2.0.3
 ## New features
 * Added `ParseGEOPeak`.
 * Added `CreatePeakMatrix` and `PreparePeakMatrix`.
@@ -30,7 +36,7 @@
 
 -------------
 
-# DEbPeak 2.0.2
+# holoReg 2.0.2
 ## New features
 * Added `PrepareMotif` and `RunchromVAR` to ddentify motifs associated with variability in chromatin accessibility.
 * Added `MapPeak2Motif` and `MapGene2Motif`.
@@ -53,7 +59,7 @@
 
 -------------
 
-# DEbPeak 2.0.1
+# holoReg 2.0.1
 ## New features
 * Added `RunBETA` to integrate RNA-seq and ChIP-seq with BETA2.
 * Added `RunWGCNA`, `ExportWGCNANetwork`, `ModuleCompare`, `MEPlot`, `ModuleFE`.
@@ -70,12 +76,12 @@
 
 -------------
 
-# DEbPeak 2.0.0
+# holoReg 2.0.0
 Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.5.0
+# holoReg 1.5.0
 ## New features
 * Added `Load2DDS` to load count matrix to R.
 * Added `PP4GRN` to preprocess the count matrix for inferring gene regulatory network.
@@ -92,7 +98,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.4.2
+# holoReg 1.4.2
 ## Minor changes
 * Updated `ParseGEO`, `ExtractGEOMeta`.
 * Fixed bugs in `CountQC`.
@@ -101,7 +107,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.4.1
+# holoReg 1.4.1
 ## Minor changes
 * Checked valid columns in `ExtractGEOMeta`.
 * Added `timeout` to `ExtractGEOExpSupp` , `DownloadGEOSupp` and `ParseGEO`.
@@ -110,7 +116,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.4.0
+# holoReg 1.4.0
 ## New features
 * Added `MotifDiscovery` to perform *de novo* motif discovery with STREME.
 * Added `MotifCompare` to map motifs against a motif database.
@@ -123,7 +129,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.3.0
+# holoReg 1.3.0
 ## New features
 * Added `RunChEA3` to identify TFs from gene expression reults with ChEA3.
 * Added `RunBART2` to identify TFs from gene expression reults with BART2.
@@ -135,14 +141,14 @@ Rewrote and simplified most functions to better support non-model species.
 ## Minor changes
 * Fixed bug in `PeakProfile`.
 * Fixed bug in `VizRegulator`.
-* Optimized bug in `FindMotif` and `DEbPeak`.
+* Optimized bug in `FindMotif` and `holoReg`.
 
 -------------
 
-# DEbPeak 1.2.0
+# holoReg 1.2.0
 ## New features
 * Added `ProcessEnhancer` to get near genes of differential peaks.
-* Updated `DEbPeak` to support enhancer-related data (use `species` instead of `org.db`. add `enhancer`, `seq.style`, `gtf.file`, `dis.threshold` and `n.cores`).
+* Updated `holoReg` to support enhancer-related data (use `species` instead of `org.db`. add `enhancer`, `seq.style`, `gtf.file`, `dis.threshold` and `n.cores`).
 * Added `NetViz` to visualize enhancer-gene network.
 
 ## Minor changes
@@ -156,13 +162,13 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.1.0
+# holoReg 1.1.0
 ## New features
 * Added `ParseGEO` to parse data from GEO.
 
 -------------
 
-# DEbPeak 1.0.1
+# holoReg 1.0.1
 ## New features
 * Added `DiffPeakPie` to stat genomic regions of differential peaks with pie plot.
 * Added `EnrichPlot` to create bar or dot plot for functional enrichment analysis, this is useful for visualizing selected terms.
@@ -172,13 +178,13 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 1.0.0
+# holoReg 1.0.0
 ## New features
 * Added `DEbDE` and `DEbDEFE` to support integrating two differential expression results.
 * Added `PeakbPeak` and `PeakbPeakFE` to support integrating peak annotation/differential expression results.
-* Rewrote `InteDiffQuad` to support integration results of peak-related data and peak-related data (PeakbPeak), RNA-seq and RNA-seq (DEbDE), RNA-seq and peak-related data (DEbPeak).
+* Rewrote `InteDiffQuad` to support integration results of peak-related data and peak-related data (PeakbPeak), RNA-seq and RNA-seq (DEbDE), RNA-seq and peak-related data (holoReg).
 * Added `InteFE` to replace `DEbDEFE`, `PeakbPeakFE` and `DEbPeakFE`.
-* Added `InteVenn` to support integration results of peak-related data and peak-related data (PeakbPeak), RNA-seq and RNA-seq (DEbDE), RNA-seq and peak-related data (DEbPeak).
+* Added `InteVenn` to support integration results of peak-related data and peak-related data (PeakbPeak), RNA-seq and RNA-seq (DEbDE), RNA-seq and peak-related data (holoReg).
 
 ## Minor changes
 * Fixed the way `PrepareDEPlot` filtering.
@@ -189,20 +195,20 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 0.9.0
+# holoReg 0.9.0
 ## New features
 * Added `MotifEnrich` to support motif enrichment for differentially accessible/binding peaks.
 * Updated documents.
 
 ## Minor changes
 * Fixed bugs in `ExtractDA`.
-* Fixed bugs in `DEbPeak`.
+* Fixed bugs in `holoReg`.
 
 -------------
 
-# DEbPeak 0.8.0
+# holoReg 0.8.0
 ## New features
-* Changed `DEbPeak`, `PlotDEbPeak`, `DEbPeakFE`, `FindMotif` to integrate differential expression analysis results of RNA-seq and ChIP-seq/ATAC-seq.
+* Changed `holoReg`, `PlotDEbPeak`, `DEbPeakFE`, `FindMotif` to integrate differential expression analysis results of RNA-seq and ChIP-seq/ATAC-seq.
 * Added `InteDiffQuad` to create quadrant diagram for differential expression analysis of RNA-seq and Peak-related data.
 
 ## Minor changes
@@ -210,7 +216,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 0.7.0
+# holoReg 0.7.0
 ## New features
 * Added `PeakMatrix` to prepare peak matrix for differential expression analysis.
 * Changed `ExportPCGenes`, `LoadingBar`, `LoadingHeat`, `LoadingPlot`, `LoadingGO`, `ConductDESeq2`, `ConductFE` to support ChIP-seq/ATAC-seq differential expression analysis results.
@@ -220,7 +226,7 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 0.6.0
+# holoReg 0.6.0
 ## New features
 * Changed `CountQC` realted plots to ggplot2.
 * Changed `AnnoPeak` pie plots to ggplot2.
@@ -232,13 +238,13 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 0.5.0
+# holoReg 0.5.0
 ## New features
 * Added `VisGSEA` to visualize GSEA results.
 
 -------------
 
-# DEbPeak 0.4.0
+# holoReg 0.4.0
 ## New features
 * Added `DEbCA` to support integrating RNA-seq, ChIP-seq and ATAC-seq.
 * Modified `PlotDEbPeak` to support integrating RNA-seq, ChIP-seq and ATAC-seq.
@@ -249,18 +255,18 @@ Rewrote and simplified most functions to better support non-model species.
 
 -------------
 
-# DEbPeak 0.3.0
+# holoReg 0.3.0
 ## New features
-* Changed package name to `DEbPeak` to broaden its usage for ChIP-seq, ATAC-seq.
+* Changed package name to `holoReg` to broaden its usage for ChIP-seq, ATAC-seq.
 
 -------------
 
-# DEbPeak 0.2.0
+# holoReg 0.2.0
 ## New features
 * Added `FindMotif` to find motif in interested peaks (suitable for RNA-seq and ATAC-seq integration).
 
 -------------
 
-# DEbPeak 0.1.0
+# holoReg 0.1.0
 
 * Added a `NEWS.md` file to track changes to the package.

@@ -28,7 +28,7 @@ Required when \code{method} is TFEA.ChIP. Default: NULL.}
 
 \item{method}{The method used to identify TFs, chosen from ChEA3, BART2, TFEA.ChIP. Default: ChEA3.}
 
-\item{projet.name}{The name of the project. Default: NULL (DEbPeak).}
+\item{projet.name}{The name of the project. Default: NULL (holoReg).}
 
 \item{library}{The output library type, chosen from meanRank, topRank, GTEx, ReMap,
 Enrichr, ENCODE, ARCHS4, Literature. Used when \code{method} is ChEA3. Default: meanRank.}
@@ -45,7 +45,7 @@ Dataframe contains identified TFs.
 Identify TFs from Gene Expression Results.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # prepare annotation
 # hsa.anno.list <- PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 # InferRegulator(genes = c("SMAD9","FOXO1","MYC","STAT1",'STAT3',"SMAD3"), method = "ChEA3", org.anno.list = hsa.anno.list)

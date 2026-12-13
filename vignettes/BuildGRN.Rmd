@@ -9,14 +9,14 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-To infer gene regulatory network (GRN) for RNA-seq, `DEbPeak` provides three fundamentally different algorithms based on different principles:
+To infer gene regulatory network (GRN) for RNA-seq, `holoReg` provides three fundamentally different algorithms based on different principles:
 
 * [GENIE3](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012776): `GENIE3` decomposes the prediction of a regulatory network between *p* genes into *p* different **regression problems**. In each of the regression problems, the expression pattern of one of the genes (target gene) is predicted from the expression patterns of all the other genes (input genes), using **tree-based ensemble methods (Random Forests or Extra-Trees)**.
 * [ARACNe](https://pmc.ncbi.nlm.nih.gov/articles/PMC1810318/) and [ARACNe-AP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937200/): `ARACNe` uses an **information theoretic framework**, based on the data processing inequality theorem, to infer direct regulatory relationships between transcriptional regulator proteins and target genes. `ARACNe-AP` introduces a complete redesign of `ARACNe` to leverage efficient **Adaptive Partitioning (AP) Mutual Information estimators**.
 * [WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/): WGCNA is used to find **clusters (or modules) of genes** which are **highly correlated and usually represent tightly regulated genes** involved in similar biological pathways or functions.
 
 <div class="alert alert-success" role="alert">
-`DEbPeak` also enables users to combine `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` to determine the chain of TF -> target gene -> trait.
+`holoReg` also enables users to combine `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` to determine the chain of TF -> target gene -> trait.
 </div>
 
 [GENIE3](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0012776), [ARACNe](https://pmc.ncbi.nlm.nih.gov/articles/PMC1810318/), and [ARACNe-AP](https://pmc.ncbi.nlm.nih.gov/articles/PMC4937200/) are implemented in `InferGRN`. [WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/) is implemented in `RunWGCNA`. Combining `GENIE3`/`ARACNe`/`ARACNe-AP` with `WGCNA` is implemented in `ModuleTF`.
@@ -25,7 +25,7 @@ To infer gene regulatory network (GRN) for RNA-seq, `DEbPeak` provides three fun
 
 ## Prepare data
 
-The data used here is from [An integrative multiparametric approach stratifies putative distinct phenotypes of blast phase chronic myelomonocytic leukemia](https://www.sciencedirect.com/science/article/pii/S2666379125000060). `DEbPeak` implements `PP4GRN` to perform data preprocessing:
+The data used here is from [An integrative multiparametric approach stratifies putative distinct phenotypes of blast phase chronic myelomonocytic leukemia](https://www.sciencedirect.com/science/article/pii/S2666379125000060). `holoReg` implements `PP4GRN` to perform data preprocessing:
 
 * For normalized count matrix:
   * remove specific sample(s)
@@ -48,7 +48,7 @@ The data used here is from [An integrative multiparametric approach stratifies p
 # unzip Data.zip
 
 # library
-library(DEbPeak)
+library(holoReg)
 library(tidyverse)
 
 setwd("/Gaolab1/songyabing/07_dev/debpeak/build_vignettes/CRM_2024")
@@ -667,7 +667,7 @@ module.go.list$MEbrown$plot
 ```
 
 <div class="alert alert-success" role="alert">
-For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html).
 </div>
 
 <hr />
@@ -766,7 +766,7 @@ plot(MEbrown.igraph.res,
 
 #### Visualize the network
 
-To visualize the network, `DEbPeak` provides two ways:
+To visualize the network, `holoReg` provides two ways:
 
 * **igraph**: the output of `ExportWGCNANetwork` contains `igraph` object, uses can visualize the network using `plot(igraph.res$OutData$MEblack)`.
 * **[ggnetwork](https://github.com/briatte/ggnetwork)**: visualize the network via `ggplot2` based on the output of `ExportWGCNANetwork` (the following is an example).

@@ -57,7 +57,7 @@ List contains used normalized count matrix and gene-peak correlations.
 Gene-Peak Correlations based on Count Matrix.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # without p-value
 # rna.atac.cor =
 #   GenePeakCor(rna.list = list(daobj = rna.sum.dds), peak.list = list(daobj = atac.sum.dds),

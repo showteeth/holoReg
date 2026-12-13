@@ -53,7 +53,7 @@ List contains up-regulated direct target genes, up-targets associate peaks, down
 Integrate RNA-seq and ChIP-seq with BETA2.
 }
 \examples{
-# library(DEbPeak)
+# library(holoReg)
 # # custom genome
 # beta.res =
 #   RunBETA(rna.list = da.list, peak.res = peak.df, rna.status = "knockdown",

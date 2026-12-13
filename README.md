@@ -1,11 +1,11 @@
 # holoReg - Analyze and integrate multi-omics data to reveal gene expression regulation.
 
-# [<mark>Quick start</mark>](https://showteeth.github.io/DEbPeak/articles/QuickStart.html)
+# [<mark>Quick start</mark>](https://showteeth.github.io/holoReg/articles/QuickStart.html)
 
 <img src = "man/figures/holoReg.png" align = "right" width = "200"/>
 
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
-[![CODE\_SIZE](https://img.shields.io/github/languages/code-size/showteeth/DEbPeak.svg)](https://github.com/showteeth/DEbPeak)
+[![CODE\_SIZE](https://img.shields.io/github/languages/code-size/showteeth/holoReg.svg)](https://github.com/showteeth/holoReg)
 
 ## Introduction
 
@@ -67,7 +67,7 @@
     - Methods: <span style="color: red;">**select background peaks via random selection and [chromVAR](https://www.nature.com/articles/nmeth.4401).**</span>
     - **Generate the CRE-target network.**
 
-To enhance the ease of use of the tool, we have also developed an interactive **Shiny application** for `DEbPeak`.
+To enhance the ease of use of the tool, we have also developed an interactive **Shiny application** for `holoReg`.
 
 By the way, all plots generated are **publication-ready** , and most of them are based on `ggplot2`, so that users can easily modify them according to their needs. We also provide **various color palettes**, including **discrete** and **continuous**, **color blind friendly** and **multiple categorical variables**.
 
@@ -75,7 +75,7 @@ By the way, all plots generated are **publication-ready** , and most of them are
 
 ## Citation
 
-If you use [DEbPeak](https://showteeth.github.io/DEbPeak/) in published research, please cite:
+If you use [holoReg](https://showteeth.github.io/holoReg/) in published research, please cite:
 
 * Hou J<sup>\#</sup>, **Song Y**<sup>\#</sup>, Xiao C<sup>\#</sup>, Sun Y, Shen J, Ma X, Zhou Q, Chiu SC, Xu Y, Huang Y, Chen YG, Zhu X<sup>\*</sup>, Wang J<sup>\*</sup>, Xiong JW<sup>\*</sup>. Cloche/Npas4l is a pro-regenerative platelet factor during zebrafish heart regeneration. **Dev Cell**. 2025 Jun 24:S1534-5807(25)00370-3. doi: 10.1016/j.devcel.2025.06.015. Epub ahead of print. PMID: 40602409.
 
@@ -95,13 +95,13 @@ If you use [DEbPeak](https://showteeth.github.io/DEbPeak/) in published research
 
 ### R package
 
-You can install `DEbPeak` via the Github repository:
+You can install `holoReg` via the Github repository:
 
 ``` r
 install.packages("devtools")   #In case you have not installed it.
 # For mac, you may need to install xquartz: brew install --cask xquartz
-# install DEbPeak
-devtools::install_github("showteeth/DEbPeak")
+# install holoReg
+devtools::install_github("showteeth/holoReg")
 ```
 
 Install additional tools:
@@ -141,7 +141,7 @@ wget --quiet --no-check-certificate -c --header "Cookie: oraclelicense=accept-se
 	tar -zxf jre-8u77-linux-x64.tar.gz
 ```
 
-<mark>We have provided a [step-by-step installation guide based on R version 4.4.0](https://github.com/showteeth/DEbPeak/blob/main/INSTALL.md).</mark>
+<mark>We have provided a [step-by-step installation guide based on R version 4.4.0](https://github.com/showteeth/holoReg/blob/main/INSTALL.md).</mark>
 
 <hr />
 
@@ -179,7 +179,7 @@ For any question, feature request or bug report please write an email to `songyb
 <hr />
 
 ## Code of Conduct
-Please note that the DEbPeak project is released with a [Contributor Code of Conduct](https://contributor-covenant.org/version/2/0/CODE_OF_CONDUCT.html). By contributing to this project, you agree to abide by its terms.
+Please note that the holoReg project is released with a [Contributor Code of Conduct](https://contributor-covenant.org/version/2/0/CODE_OF_CONDUCT.html). By contributing to this project, you agree to abide by its terms.
 
 <hr />
 

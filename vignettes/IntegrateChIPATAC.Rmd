@@ -9,7 +9,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-In the [previous vignette](https://showteeth.github.io/DEbPeak/articles/IntegrateChIP.html), we have introduced integrating RNA-seq with ChIP-seq for the identification of genes whose expression has significant changes and is directly regulated by transcription factors (TFs) under specific conditions. Here, we further introduce the integration of ATAC-seq according to the following considerations:
+In the [previous vignette](https://showteeth.github.io/holoReg/articles/IntegrateChIP.html), we have introduced integrating RNA-seq with ChIP-seq for the identification of genes whose expression has significant changes and is directly regulated by transcription factors (TFs) under specific conditions. Here, we further introduce the integration of ATAC-seq according to the following considerations:
 
 * [ATAC-seq and ChIP-seq are highly consistent and complementary](https://doi.org/10.1093/bib/bbac061). 
 * [Most TFs require open chromatin for binding to DNA recognition sites, ATAC-seq peaks generally overlap with TF ChIP-seq peaks but are often broader. Thus, TF ChIP-seq and ATAC-seq can mutually validate the quality and reliability of each other within the same experimental system](https://genomebiology.biomedcentral.com/articles/10.1186/s13059-020-1929-3).
@@ -28,18 +28,18 @@ The data used here contains RNA-seq and ChIP-seq datasets from [RUNX represses P
 
 ```{r intechip_prepare, eval=FALSE}
 # library
-library(DEbPeak)
+library(holoReg)
 
-# RNA-seq: processed in https://showteeth.github.io/DEbPeak/articles/DifferentialExpressionAnalysis.html
+# RNA-seq: processed in https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html
 load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 
-# ChIP-seq: processed in https://showteeth.github.io/DEbPeak/articles/IdentifyTarget.html
+# ChIP-seq: processed in https://showteeth.github.io/holoReg/articles/IdentifyTarget.html
 peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
 
 # prepare annotation list
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # ATAC-seq: assign peaks to nearest genes and genomic regions
-atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "DEbPeak")
+atac.peak.file <- system.file("extdata", "debatac_peaks.bed", package = "holoReg")
 atac.peak.df <- GetConsensusPeak(peak.file = atac.peak.file)
 atac.peak.anno <- PeakAnno(
   peak.df = atac.peak.df, org.anno.list = mmu.anno.list,
@@ -131,7 +131,7 @@ InteVenn(
 
 ## Functional enrichment analysis
 
-With targets in different categories (`Type` column of `rna.chip.atac`, including `ChIP`, `ATAC`, `UP`, `DOWN`, `ChIPbATAC`, `UPbChIP`, `DOWNbChIP`, `UPbPeak`, `DOWNbPeak`, `UPbATAC`, `DOWNbATAC`), `DEbPeak` enables users to perform GO enrichment. 
+With targets in different categories (`Type` column of `rna.chip.atac`, including `ChIP`, `ATAC`, `UP`, `DOWN`, `ChIPbATAC`, `UPbChIP`, `DOWNbChIP`, `UPbPeak`, `DOWNbPeak`, `UPbATAC`, `DOWNbATAC`), `holoReg` enables users to perform GO enrichment. 
 
 Here, we will use `DOWNbPeak` (**Down-regulated gene (RNA-seq)** with **peak (ChIP-seq binding peak and ATAC-seq open chromatin peak)** located to its promoter) as examples:
 
@@ -168,7 +168,7 @@ downbpeak.go.res$plot
 ```
 
 <div class="alert alert-success" role="alert">
-For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/DEbPeak/articles/FunctionalEnrichmentAnalysis.html).
+For more visualizations, please refer to [Functional Enrichment Analysis)](https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html).
 </div>
 
 <hr />

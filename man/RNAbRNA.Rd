@@ -21,8 +21,8 @@ Dataframe contains integration results, the 'Type' column contains "Down_Up", "U
 Integrate Two Differential Expression Analysis Results of RNA-seq.
 }
 \examples{
-library(DEbPeak)
-rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "DEbPeak")
+library(holoReg)
+rna.diff.file <- system.file("extdata", "RA_RNA_diff.txt", package = "holoReg")
 de1.res <- read.table(file = rna.diff.file, header = TRUE, sep = "\t")
 rna1.list <- list(AllResults = de1.res, paras = list(signif = "padj", signif.threshold = 0.05, l2fc.threshold = 1))
 # use same data as example

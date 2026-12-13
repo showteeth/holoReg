@@ -55,9 +55,9 @@
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
-#' # count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' # meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' # library(holoReg)
+#' # count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' # meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' # snon4grn <- PP4GRN(
 #' #   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #' #   count.folder = NULL, count.type = "raw", gene.count.filter = 10,
@@ -228,7 +228,7 @@ PP4GRN <- function(meta.file, group.key = NULL, count.file = NULL, count.folder 
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # aracneap.grn =
 #' #   RunARACNeAP(count.mat = crm.norm.mat, regulators = Human.TFs, method = "ARACNe-AP",
 #' #               java.path = "/path/to/jre1.8.0_77/bin/java",
@@ -260,7 +260,7 @@ RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NU
   write.table(x = count.mat, file = file.path(out.folder, "matrix.txt"), sep = "\t", quote = FALSE, row.names = FALSE)
   write.table(x = regulators, file = file.path(out.folder, "TF.txt"), sep = "\t", quote = FALSE, row.names = FALSE, col.names = FALSE)
   # step1: calculate a threshold for Mutual Information
-  aracne.jar <- file.path(system.file("extdata", package = "DEbPeak"), "Aracne.jar")
+  aracne.jar <- file.path(system.file("extdata", package = "holoReg"), "Aracne.jar")
   calc.threshold.cmd <- paste(
     java.path, "-Xmx5G -jar", aracne.jar, "-e", file.path(out.folder, "matrix.txt"), "-o", out.folder,
     "--tfs", file.path(out.folder, "TF.txt"), "--pvalue", mi.pvalue, "--seed 1 --calculateThreshold --threads", threads
@@ -339,7 +339,7 @@ RunARACNeAP <- function(count.mat, regulators = NULL, java.path, out.folder = NU
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # GENIE3
 #' # genie3.grn =
 #' #   InferGRN(count.mat = crm.raw.mat,
@@ -461,7 +461,7 @@ InferGRN <- function(count.mat, regulators = NULL, method = c("GENIE3", "ARACNe-
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # library(igraph)
 #' # # GENIE3
 #' # GRNPlot(grn.res = genie3.grn, method = "GENIE3",
@@ -681,7 +681,7 @@ GRNPlot <- function(grn.res, method = c("GENIE3", "ARACNe-AP", "ARACNe", "WGCNA"
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # trait.mat = as.data.frame(model.matrix( ~ 0 + Condition + ICC.Type , data = meta.data.used))
 #' # wgcna.res =
 #' #   RunWGCNA(count.mat = crm.norm.mat,
@@ -1117,7 +1117,7 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # export to Cytoscape
 #' # cyto.res =
 #' #   ExportWGCNANetwork(wgcna.res = wgcna.res,
@@ -1324,7 +1324,7 @@ ExportWGCNANetwork <- function(wgcna.res, module.vec = NULL, mode = c("separate"
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # Jaccard similarity
 #' # compare.js.res =
 #' #   ModuleComparison(wgcna.list = list(Control = ctrl.wgcna.res, AML = aml.wgcna.res),
@@ -1534,7 +1534,7 @@ JaccardSimilarity <- function(gene.vec1, gene.vec2) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # # boxplot
 #' # MEPlot(wgcna.res = wgcna.res, trait.df = meta.data.used,
 #' #        trait.col = "Condition", # column in meta.data.used represents sample group
@@ -1673,7 +1673,7 @@ MEPlot <- function(wgcna.res, trait.df, trait.col, module.vec = NULL,
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # hsa.org.list = PrepareOrgAnno(org.db = "org.Hs.eg.db", txdb = "TxDb.Hsapiens.UCSC.hg38.knownGene", organism.code = "hsa")
 #' # module.go.list =
 #' #   ModuleFE(wgcna.res = wgcna.res, org.anno.list = hsa.org.list,
@@ -1750,7 +1750,7 @@ ModuleFE <- function(wgcna.res, org.anno.list, module.vec = NULL, gene.type = "E
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # wgcna.genie3.res = ModuleTF(wgcna.res = wgcna.res, reg.res = genie3.grn, method = "median")
 ModuleTF <- function(wgcna.res, reg.res, method = c("sum", "median", "mean")) {
   # check parameters
@@ -1799,7 +1799,7 @@ ModuleTF <- function(wgcna.res, reg.res, method = c("sum", "median", "mean")) {
 #' @export
 #'
 #' @examples
-#' # library(DEbPeak)
+#' # library(holoReg)
 #' # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",
 #' #              show.tf.num = 15, plot.type = "bar")
 #' # ModuleTFPlot(combine.res = wgcna.genie3.res, module = "MEbrown",

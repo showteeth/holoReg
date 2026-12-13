@@ -58,7 +58,7 @@ If \code{save} is TRUE, return NULL (all results are in \code{out.folder}), else
 GO Enrichment on Integrated Results.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotations
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
 # RNA-seq and RNA-seq

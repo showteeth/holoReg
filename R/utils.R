@@ -76,10 +76,10 @@ IDConversion_internal <- function(df2convert, gene.type, org.anno.list, sort.key
 #' @export
 #'
 #' @examples
-#' library(DEbPeak)
+#' library(holoReg)
 #' # prepare annotation list
 #' mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
 #' count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
 #' convert.id.df <- IDConversion(df = count.matrix, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", sort.key = NULL)
 IDConversion <- function(df, gene.type, org.anno.list, gene.key = NULL, data.type = c("RNA", "ChIP", "ATAC"),
@@ -215,9 +215,9 @@ RPKM2TPM <- function(RPKM) {
 #'
 #' @examples
 #' library(DESeq2)
-#' library(DEbPeak)
-#' count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
-#' meta.file <- system.file("extdata", "snon_meta.txt", package = "DEbPeak")
+#' library(holoReg)
+#' count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
+#' meta.file <- system.file("extdata", "snon_meta.txt", package = "holoReg")
 #' snon.dds <- Load2DDS(
 #'   meta.file = meta.file, group.key = "condition", count.file = count.file,
 #'   count.folder = NULL, return.dds = TRUE

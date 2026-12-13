@@ -37,10 +37,10 @@ Data frame contains gene id conversion results.
 Gene ID Conversion.
 }
 \examples{
-library(DEbPeak)
+library(holoReg)
 # prepare annotation list
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")
-count.file <- system.file("extdata", "snon_count.txt", package = "DEbPeak")
+count.file <- system.file("extdata", "snon_count.txt", package = "holoReg")
 count.matrix <- read.table(file = count.file, header = TRUE, sep = "\t")
 convert.id.df <- IDConversion(df = count.matrix, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL", sort.key = NULL)
 }
