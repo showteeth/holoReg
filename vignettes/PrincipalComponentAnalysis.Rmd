@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
+loading.go.list <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/loading.go.list.rds")
 ```
 
 ## Introduction
@@ -29,12 +32,9 @@ This vignette follows the previous "Quality Control" vignette, so we will used t
 
 `holoReg` performs PCA based on `prcomp`:
 
-```{r load_example, warning=FALSE, message=FALSE}
+```{r pca, warning=FALSE, message=FALSE}
 # library
 library(holoReg)
-
-# load data
-load(file = "/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE122774.example.RData")
 # conduct PCA
 pca.res <- PCA(daobj = GSE122774.dds, transform.method = "rlog")
 ```
@@ -130,7 +130,7 @@ head(loading.gene.df)
 
 GO enrichment (**Biological Process**) on genes with top/bottom 200 positive/negative loadings of PC1, PC2, PC3, PC4, PC5:
 
-```{r loading_go, message=FALSE, warning=FALSE}
+```{r loading_go, message=FALSE, warning=FALSE, eval=FALSE}
 # get annotation
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 # save results to working folder

@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+GSE149836.dds.final <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds")
+loading.go.list <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/atac.loading.go.list.rds")
 ```
 
 ## Introduction
@@ -20,9 +23,6 @@ Similar to that in [Principal Component Analysis for RNA-seq](https://showteeth.
 ```{r atac_pca, message=FALSE, warning=FALSE, fig.align = "center"}
 # library
 library(holoReg)
-
-# load example data
-GSE149836.dds.final <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds")
 # conduct PCA
 pca.res <- PCA(daobj = GSE149836.dds.final, transform.method = "rlog")
 ```
@@ -123,7 +123,7 @@ head(loading.peak.df)
 
 GO enrichment (**Biological Process**) on genes corresponding to the peaks with top/bottom 200 positive/negative loadings of PC1, PC2, PC3, PC4, PC5:
 
-```{r atac_loading_go, message=FALSE, warning=FALSE}
+```{r atac_loading_go, message=FALSE, warning=FALSE, eval=FALSE}
 # get annotation
 mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 

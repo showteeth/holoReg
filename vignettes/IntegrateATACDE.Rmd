@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+debatac.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.inte.res.rds")
+up.up.fe.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.up.up.res.rds")
 ```
 
 ## Introduction
@@ -236,7 +239,6 @@ The values of `Type` column are:
 #### Venn plot
 
 ```{r debatac_integrate_plot, fig.height = 4, fig.width = 6, fig.align = "center", warning=FALSE}
-debatac.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.inte.res.rds")
 InteVenn(
   inte.res = debatac.df,
   inte.type = "RNAbPeak", # the debatac.df is from RNAbPeak
@@ -316,7 +318,6 @@ head(up.up.fe.results$table)
 
 Visualize the GO enrichment results on `Up_Up`:
 ```{r debatac_integrate_fe_up_show,fig.height = 12, fig.width = 6, fig.align = "center", warning=FALSE}
-up.up.fe.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debatac.up.up.res.rds")
 up.up.fe.results$plot
 ```
 

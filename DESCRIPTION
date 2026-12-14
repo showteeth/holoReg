@@ -28,7 +28,6 @@ Imports:
     BiocParallel,
     BiocManager,
     GenomicFeatures,
-    txdbmaker,
     GenomicRanges,
     GenomeInfoDb,
     IRanges,
@@ -93,13 +92,11 @@ Imports:
     minet,
     GENIE3
 Suggests: 
-    rmarkdown,
-    knitr,
     msigdbr,
     htmltools,
     JASPAR2020,
+    txdbmaker,
     doRNG
 Remotes:
     YuLab-SMU/enrichplot,
     YuLab-SMU/ChIPseeker
-VignetteBuilder: knitr

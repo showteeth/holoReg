@@ -5,7 +5,9 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
 ```
 
 ## Introduction
@@ -123,8 +125,6 @@ length(unique(peak.anno.used$SYMBOL))
 
 Visualize the results in pie plot (**summarize the genomic region where the peak is located**):
 ```{r identifytargets_chip_pie,fig.height = 7, fig.width = 7, fig.align = "center", warning=FALSE}
-# load the results
-peak.anno <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip_anno.rds")
 peak.anno$plots$pie
 ```
 

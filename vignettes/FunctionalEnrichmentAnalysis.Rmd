@@ -5,7 +5,11 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+all.go.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/all.go.results.rds")
+all.kegg.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/all.kegg.results.rds")
+gsea.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/gsea.results.rds")
 ```
 
 ## Introduction
@@ -22,7 +26,7 @@ After differential expression analysis, functional enrichment analysis is often 
 
 ## GO enrichment
 
-```{r go, message=FALSE, warning=FALSE}
+```{r go, message=FALSE, warning=FALSE, eval=FALSE}
 # library
 library(holoReg)
 
@@ -150,7 +154,7 @@ EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.t
 For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For example, the genes of [mouse-related terms](https://rest.kegg.jp/link/mmu/pathway) are ENTREZID, then you should set \code{gene.key} to ENTREZID (if not, skip KEGG).
 </div>
 
-```{r kegg, message=FALSE, warning=FALSE}
+```{r kegg, message=FALSE, warning=FALSE, eval=FALSE}
 # set the timeout
 options(timeout = 3600)
 # save results to working directory
@@ -270,10 +274,35 @@ Gene Set Enrichment Analysis (GSEA) is a computational method that determines wh
 While GSEA requires priori defined set of genes, for human, we can download gmt file from [MSigDB](http://www.gsea-msigdb.org/gsea/downloads.jsp), for other species, we can obtain gene sets via [msigdbr](https://igordot.github.io/msigdbr/reference/msigdbr.html).
 
 ### All available gene sets
-```{r msigdbr, warning=FALSE}
+
+```{r msigdbr, warning=FALSE, eval=FALSE}
 library(msigdbr)
 # list all possible species
 msigdbr::msigdbr_species()
+# # A tibble: 20 × 2
+#    species_name                    species_common_name
+#    <chr>                           <chr>
+#  1 Anolis carolinensis             Carolina anole, green anole
+#  2 Bos taurus                      bovine, cattle, cow, dairy cow, domestic cat…
+#  3 Caenorhabditis elegans          roundworm
+#  4 Canis lupus familiaris          dog, dogs
+#  5 Danio rerio                     leopard danio, zebra danio, zebra fish, zebr…
+#  6 Drosophila melanogaster         fruit fly
+#  7 Equus caballus                  domestic horse, equine, horse
+#  8 Felis catus                     cat, cats, domestic cat
+#  9 Gallus gallus                   bantam, chicken, chickens, Gallus domesticus
+# 10 Homo sapiens                    human
+# 11 Macaca mulatta                  rhesus macaque, rhesus macaques, Rhesus monk…
+# 12 Monodelphis domestica           gray short-tailed opossum
+# 13 Mus musculus                    house mouse, mouse
+# 14 Ornithorhynchus anatinus        duck-billed platypus, duckbill platypus, pla…
+# 15 Pan troglodytes                 chimpanzee
+# 16 Rattus norvegicus               brown rat, Norway rat, rat, rats
+# 17 Saccharomyces cerevisiae        baker's yeast, brewer's yeast, S. cerevisiae
+# 18 Schizosaccharomyces pombe 972h- NA
+# 19 Sus scrofa                      pig, pigs, swine, wild boar
+# 20 Xenopus tropicalis              tropical clawed frog, western clawed frog
+
 # create gene sets: the gene ID type is ENTREZID
 m_t2g <- msigdbr::msigdbr(species = "Mus musculus") %>%
   dplyr::select(gs_name, entrez_gene)
@@ -282,6 +311,15 @@ m_t2g <- msigdbr::msigdbr(species = "Mus musculus") %>%
 
 # check the gene ID type
 head(m_t2g)
+# # A tibble: 6 × 2
+#   gs_name        entrez_gene
+#   <chr>                <int>
+# 1 AAACCAC_MIR140      239273
+# 2 AAACCAC_MIR140      109359
+# 3 AAACCAC_MIR140       60595
+# 4 AAACCAC_MIR140       11477
+# 5 AAACCAC_MIR140       11502
+# 6 AAACCAC_MIR140       23794
 ```
 
 <hr />
@@ -292,7 +330,7 @@ head(m_t2g)
 GSEA requires that the gene ID type of gene sets and differential analysis results be consistent. `ConductGSEA` provides `gene.key` parameter to select the appropriate gene column in `da.list$AllResults`.
 </div>
 
-```{r conduct_gsea, message=FALSE, warning=FALSE}
+```{r conduct_gsea, message=FALSE, warning=FALSE, eval=FALSE}
 gsea.results <- ConductGSEA(
   da.list = da.list, gene.sets = m_t2g, # dataframe contains gene sets
   gene.key = "ENTREZID", # column in da.list$AllResults that matches the gene ID type of gene.sets

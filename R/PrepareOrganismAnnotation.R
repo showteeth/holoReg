@@ -193,6 +193,10 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
       as.character() %>%
       as.numeric()
     if (bioc.version > 3.19) {
+      if (!require("txdbmaker", quietly = TRUE, character.only = TRUE)) {
+        message("Install txdbmaker!")
+        BiocManager::install("txdbmaker", update = FALSE)
+      }
       txdb <- txdbmaker::makeTxDbFromGFF(gtf.file)
     } else {
       txdb <- GenomicFeatures::makeTxDbFromGFF(gtf.file)
@@ -253,8 +257,6 @@ CreateTxDb <- function(ah.txdb.df = NULL, gtf.file = NULL) {
 #' @importFrom AnnotationForge makeOrgPackage
 #' @importFrom AnnotationHub AnnotationHub
 #' @importFrom BiocManager version install
-#' @importFrom txdbmaker makeTxDbFromGFF
-#' @importFrom GenomicFeatures makeTxDbFromGFF
 #' @importFrom Biostrings readDNAStringSet
 #' @export
 #'

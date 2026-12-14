@@ -5,7 +5,12 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+# load results
+load("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/inferregulator.example.RData")
+GSE149836.chromvar.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.chromVar.res.rds")
+ets.runx.peaks <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.upsig.motifMatch.rds")
 ```
 
 ## Introduction
@@ -749,13 +754,13 @@ The higher the value of matchScore, the better the motif matching.
 Visualize the results:
 
 ```{r debatac_mapmotif_viz, fig.height = 6, fig.width = 6, fig.align = "center", warning=FALSE}
-ets.runx.peaks <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.upsig.motifMatch.rds")
 # modify the motif name
 ets.runx.peaks$motif <- gsub(pattern = "/.*", replacement = "", x = ets.runx.peaks$motif)
 unique(ets.runx.peaks$motif)
 # [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"
 # [4] "RUNX(Runt)"         "RUNX1(Runt)"
 
+suppressWarnings(suppressMessages(library(igraph)))
 # visualize
 GRNPlot(
   grn.res = ets.runx.peaks,

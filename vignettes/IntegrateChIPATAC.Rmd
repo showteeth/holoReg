@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+rna.chip.atac <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/rna.chip.atac.inte.res.rds")
+downbpeak.go.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debpeak.downbpeak.go.res.rds")
 ```
 
 ## Introduction
@@ -121,7 +124,6 @@ The values of `Type` column are:
 The integration summary:
 
 ```{r debpeak_summary_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-rna.chip.atac <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/rna.chip.atac.inte.res.rds")
 InteVenn(
   inte.res = rna.chip.atac,
   inte.type = "RNAbCA" # the rna.chip.atac is from RNAbPeak
@@ -164,7 +166,6 @@ head(downbpeak.go.res$table)
 
 Visualize the GO enrichment results on `DOWNbPeak`:
 ```{r debpeak_integrate_fe_up_show,fig.height = 12, fig.width = 6, fig.align = "center", warning=FALSE}
-downbpeak.go.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debpeak.downbpeak.go.res.rds")
 downbpeak.go.res$plot
 ```
 

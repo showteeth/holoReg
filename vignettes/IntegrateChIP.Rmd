@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+debchip.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.overlap.inte.res.rds")
+upbpeak.go.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.upbpeak.go.res.rds")
 ```
 
 ## Introduction
@@ -101,7 +104,6 @@ The values of `Type` column are:
 The integration summary:
 
 ```{r debchip_summary_plot, fig.height = 4, fig.width = 4, fig.align = "center", warning=FALSE}
-debchip.df <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.overlap.inte.res.rds")
 InteVenn(
   inte.res = debchip.df,
   inte.type = "RNAbPeak", # the debchip.df is from RNAbPeak
@@ -185,7 +187,6 @@ head(upbpeak.go.res$table)
 
 Visualize the GO enrichment results on `UPbPeak`:
 ```{r debchip_integrate_fe_up_show,fig.height = 12, fig.width = 6, fig.align = "center", warning=FALSE}
-upbpeak.go.res <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/debchip.upbpeak.go.res.rds")
 upbpeak.go.res$plot
 ```
 

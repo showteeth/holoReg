@@ -5,7 +5,9 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+da.list <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/da.list.rds")
 ```
 
 ## Introduction
@@ -24,7 +26,7 @@ After the analysis, `holoReg` provides **six different charts** to visualize the
 
 ### Perform differential expression analysis
 
-```{r ConductDA, warning=FALSE, message=FALSE}
+```{r ConductDA, warning=FALSE, message=FALSE, eval=FALSE}
 # library
 library(holoReg)
 # load the results
@@ -45,6 +47,7 @@ da.list <-
   )
 # check the parameter
 da.list$paras$signif
+# [1] "pvalue"
 ```
 
 <hr />

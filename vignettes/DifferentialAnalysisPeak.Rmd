@@ -5,7 +5,9 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+atac.da.list <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/atac.da.list.rds")
 ```
 
 ## Introduction
@@ -29,7 +31,7 @@ Different from those in RNA-seq [Differential Expression Analysis (RNA-seq)](htt
 
 ### Perform differential analysis
 
-```{r atac_ConductDA, warning=FALSE, message=FALSE}
+```{r atac_ConductDA, warning=FALSE, message=FALSE, eval=FALSE}
 # library
 library(holoReg)
 # load the results, without quality control
@@ -51,6 +53,7 @@ atac.da.list <-
   )
 # check the parameter
 atac.da.list$paras$l2fc.threshold
+# [1] 0
 ```
 
 <hr />

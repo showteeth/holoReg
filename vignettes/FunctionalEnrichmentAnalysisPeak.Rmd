@@ -5,7 +5,10 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+atac.go.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/atac.go.results.rds")
+atac.kegg.results <- readRDS("/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/atac.kegg.results.rds")
 ```
 
 ## Introduction
@@ -25,7 +28,7 @@ Gene Set Enrichment Analysis (GSEA) is not available for peak-related data.
 
 ## GO enrichment
 
-```{r atac_go, message=FALSE, warning=FALSE}
+```{r atac_go, message=FALSE, warning=FALSE, eval=FALSE}
 # library
 library(holoReg)
 # load the results
@@ -153,7 +156,7 @@ EnrichPlot(fe.res = down.go.cc.selected, grad.col.vec = c("grey", "red"), plot.t
 For KEGG enrichment, you'd better check the gene ID type stored in KEGG. For example, the genes of [mouse-related terms](https://rest.kegg.jp/link/mmu/pathway) are ENTREZID, then you should set \code{gene.key} to ENTREZID (if not, skip KEGG).
 </div>
 
-```{r atac_kegg, message=FALSE, warning=FALSE}
+```{r atac_kegg, message=FALSE, warning=FALSE, eval=FALSE}
 # set the timeout
 options(timeout = 3600)
 # save results to working directory

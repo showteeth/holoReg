@@ -6,7 +6,9 @@ date: "2026-09-03"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 ```
 
 ## Introduction
@@ -24,6 +26,9 @@ The read profile heatmap shows the signals around transcription start sites (TSS
 ```{r read_profile, eval=FALSE}
 # library
 library(holoReg)
+
+# get annotation
+mmu.anno.list <- PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", bsgenome = "BSgenome.Mmusculus.UCSC.mm10", organism.code = "mmu")
 
 # prepare bigwig files (GSM9327441_NFE2wt_treatment_NFE2.bigwig from GSE311576)
 ReadProfile(

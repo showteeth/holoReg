@@ -5,6 +5,7 @@ output: html_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
 library(holoReg)
 ```
 
@@ -170,7 +171,7 @@ head(hs.anno.list$BSgenome)
 ```
 
 Create annotation list:
-```{r hsa_ah, eval=FALSE}
+```{r hsa_ah2, eval=FALSE}
 # prepare the annotaion list
 ah.list <-
   PrepareOrgAnno(
