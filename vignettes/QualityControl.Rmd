@@ -105,7 +105,7 @@ qc.pca.plots$pairs
 
 ### Outlier detection
 
-```{r qc_samples_outlier, message=FALSE, warning=FALSE, eval=FALSE}
+```{r qc_samples_outlier, message=FALSE, warning=FALSE}
 outlier.res <- OutlierDetection(daobj = GSE122774.dds, transform.method = "rlog")
 # vector contains outlier samples
 outlier.res$outlier
@@ -132,7 +132,7 @@ qcpca.res$daobj
 
 Another example for outlier detection:
 
-```{r qc_samples_outlier3, message=FALSE, warning=FALSE, eval=FALSE}
+```{r qc_samples_outlier3, message=FALSE, warning=FALSE}
 # # the default timeout for downloading files is 3600s, for large files, you'd better increase the value
 # GSE120279.meta <- ExtractGEOMeta(acce = "GSE120279", timeout = 3600)
 # # process the metadata: get geo_accession and condition
