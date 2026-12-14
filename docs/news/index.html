@@ -71,75 +71,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -147,13 +166,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -174,34 +199,226 @@
       
     </div>
 
-    <div id="debpeak-140" class="section level1">
-<h1 class="page-header" data-toc-text="1.4.0">
-<a href="#debpeak-140" class="anchor"></a>holoReg 1.4.0</h1>
+    <div id="holoreg-206" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.6">
+<a href="#holoreg-206" class="anchor"></a>holoReg 2.0.6</h1>
+<p>Renamed to <code>holoReg</code>.</p>
+<hr>
+</div>
+    <div id="holoreg-205" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.5">
+<a href="#holoreg-205" class="anchor"></a>holoReg 2.0.5</h1>
 <div id="new-features" class="section level2">
 <h2 class="hasAnchor">
 <a href="#new-features" class="anchor"></a>New features</h2>
 <ul>
-<li>Added <code>MotifDiscovery</code> to perform <em>de novo</em> motif discovery with STREME.</li>
-<li>Added <code>MotifCompare</code> to map motifs against a motif database.</li>
+<li>Added functions for interactive plots (<code>PCA3Di</code>, <code>VolcanoPloti</code>, <code>ScatterPloti</code>, <code>MAPloti</code>, <code>RankPloti</code>, <code>RegulatorPloti</code>, and <code>InteDiffQuadi</code>).</li>
+<li>Updated docs.</li>
 </ul>
 </div>
 <div id="minor-changes" class="section level2">
 <h2 class="hasAnchor">
 <a href="#minor-changes" class="anchor"></a>Minor changes</h2>
 <ul>
-<li>Added <code>show.html</code> to <code>MotifDiscovery</code> and <code>MotifCompare</code> to control the pop-up window.</li>
-<li>Fixed bug in <code>InferRegulator</code>.</li>
-<li>Fixed bug in <code>DEbCA</code> (output ChIP-seq and ATAC-seq peak information).</li>
+<li>Fixed bugs.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-130" class="section level1">
-<h1 class="page-header" data-toc-text="1.3.0">
-<a href="#debpeak-130" class="anchor"></a>holoReg 1.3.0</h1>
+    <div id="holoreg-204" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.4">
+<a href="#holoreg-204" class="anchor"></a>holoReg 2.0.4</h1>
 <div id="new-features-1" class="section level2">
 <h2 class="hasAnchor">
 <a href="#new-features-1" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>ModuleTF</code> and <code>ModuleTFPlot</code>.</li>
+<li>Added <code>CorHeatmap</code> and <code>CorScatter</code>.</li>
+</ul>
+</div>
+<div id="minor-changes-1" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-1" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Fixed bugs when building vignettes.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-203" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.3">
+<a href="#holoreg-203" class="anchor"></a>holoReg 2.0.3</h1>
+<div id="new-features-2" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-2" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>ParseGEOPeak</code>.</li>
+<li>Added <code>CreatePeakMatrix</code> and <code>PreparePeakMatrix</code>.</li>
+</ul>
+</div>
+<div id="minor-changes-2" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-2" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Changed <code>ParseGEO</code> to <code>ParseGEORNA</code>.</li>
+<li>Modified <code>ExtractGEOMeta</code> to support multiple descriptions.</li>
+<li>Changed <code>load2R</code> to <code>load2dds</code>.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-202" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.2">
+<a href="#holoreg-202" class="anchor"></a>holoReg 2.0.2</h1>
+<div id="new-features-3" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-3" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>PrepareMotif</code> and <code>RunchromVAR</code> to ddentify motifs associated with variability in chromatin accessibility.</li>
+<li>Added <code>MapPeak2Motif</code> and <code>MapGene2Motif</code>.</li>
+<li>Replaced <code>STREME</code> with <code>MEME-ChIP</code> for motif analysis.</li>
+<li>Added <code>MA4RNA</code>.</li>
+<li>Added <code>GenePeakCor</code>.</li>
+</ul>
+</div>
+<div id="minor-changes-3" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-3" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Updated <code>ExistOrgAnno</code>, <code>PrepareOrgAnno</code>.</li>
+<li>Updated PCA-related plots to unify the plotting format.</li>
+<li>Updated <code>PrepareMotif</code> to support motif ID.</li>
+<li>Fixed bug in <code>MotifDiscovery</code>.</li>
+<li>Updated <code>MotifComparison</code>.</li>
+<li>Updated <code>ProcessEnhancer</code>.</li>
+<li>Changed <code>MA4RNA</code> to <code>MD4RNA</code>.</li>
+<li>Updated <code>DifferentialAnalysisVisualization.R</code>.</li>
+<li>Updated <code>RegulatorPlot</code>.</li>
+<li>Fixed bug in <code>GetConsensusPeak</code>.</li>
+<li>Fixed bug in <code>MapPeak2Motif</code>, <code>PrepareMotifPeak</code>, <code>PeakMatrix</code>.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-201" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.1">
+<a href="#holoreg-201" class="anchor"></a>holoReg 2.0.1</h1>
+<div id="new-features-4" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-4" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>RunBETA</code> to integrate RNA-seq and ChIP-seq with BETA2.</li>
+<li>Added <code>RunWGCNA</code>, <code>ExportWGCNANetwork</code>, <code>ModuleCompare</code>, <code>MEPlot</code>, <code>ModuleFE</code>.</li>
+</ul>
+</div>
+<div id="minor-changes-4" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-4" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Changed <code>VisGSEA</code> to <code>GSEAPlot</code>.</li>
+<li>Changed <code>VizRegulator</code> to <code>RegulatorPlot</code>.</li>
+<li>Changed <code>AnnoPeak</code> to <code>PeakAnno</code>.</li>
+<li>Updated <code>PeakProfile</code> for the updates of <code><a href="https://rdrr.io/pkg/ChIPseeker/man/peakHeatmap.html">ChIPseeker::peakHeatmap</a></code>.</li>
+<li>Updated <code>ExportWGCNANetwork</code> to support <code>igraph</code>.</li>
+<li>Fixed bugs in <code>InferRegulator</code>, <code>RunChEA3</code>, <code>RunBART2</code>, <code>RunTFEA</code>.</li>
+<li>Changed <code>PCABasic</code> to <code>PCAPlot</code>.</li>
+<li>Updated <code>LoadingGO</code>.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-200" class="section level1">
+<h1 class="page-header" data-toc-text="2.0.0">
+<a href="#holoreg-200" class="anchor"></a>holoReg 2.0.0</h1>
+<p>Rewrote and simplified most functions to better support non-model species.</p>
+<hr>
+</div>
+    <div id="holoreg-150" class="section level1">
+<h1 class="page-header" data-toc-text="1.5.0">
+<a href="#holoreg-150" class="anchor"></a>holoReg 1.5.0</h1>
+<div id="new-features-5" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-5" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>Load2DDS</code> to load count matrix to R.</li>
+<li>Added <code>PP4GRN</code> to preprocess the count matrix for inferring gene regulatory network.</li>
+<li>Added <code>runARACNeAP</code> to infer gene regulatory network with ARACNe-AP.</li>
+<li>Added <code>InferGRN</code> to infer gene regulatory network with GENIE3, ARACNe-AP, ARACNe.</li>
+<li>Added <code>ConductDA</code> to conduct differential analysis with DESeq2.</li>
+<li>Added <code>ExistOrgAnno</code> and <code>PrepareOrgAnno</code> to create OrgDB and TxDb for non-model organism(s).</li>
+</ul>
+</div>
+<div id="minor-changes-5" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-5" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Changed <code>SampleRelation</code> to <code>SampleQC</code>.</li>
+<li>Simplified <code>ConductDESeq2</code>.</li>
+<li>Optimized the output folder in <code>ConductFE</code>.</li>
+<li>Removed <code>seq.style</code> in <code>AnnoPeak</code>.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-142" class="section level1">
+<h1 class="page-header" data-toc-text="1.4.2">
+<a href="#holoreg-142" class="anchor"></a>holoReg 1.4.2</h1>
+<div id="minor-changes-6" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-6" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Updated <code>ParseGEO</code>, <code>ExtractGEOMeta</code>.</li>
+<li>Fixed bugs in <code>CountQC</code>.</li>
+<li>Enhanced plot in <code>QCPCA</code>.</li>
+<li>Optimized files.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-141" class="section level1">
+<h1 class="page-header" data-toc-text="1.4.1">
+<a href="#holoreg-141" class="anchor"></a>holoReg 1.4.1</h1>
+<div id="minor-changes-7" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-7" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Checked valid columns in <code>ExtractGEOMeta</code>.</li>
+<li>Added <code>timeout</code> to <code>ExtractGEOExpSupp</code> , <code>DownloadGEOSupp</code> and <code>ParseGEO</code>.</li>
+<li>Added <code>tryCatch</code> in <code>ParseGEO</code> and <code>DownloadGEOSupp</code>.</li>
+<li>Added <code>Gunzip</code> in deal with the removal of <code>gunzip</code> in GEOquery.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-140" class="section level1">
+<h1 class="page-header" data-toc-text="1.4.0">
+<a href="#holoreg-140" class="anchor"></a>holoReg 1.4.0</h1>
+<div id="new-features-6" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-6" class="anchor"></a>New features</h2>
+<ul>
+<li>Added <code>MotifDiscovery</code> to perform <em>de novo</em> motif discovery with STREME.</li>
+<li>Added <code>MotifCompare</code> to map motifs against a motif database.</li>
+</ul>
+</div>
+<div id="minor-changes-8" class="section level2">
+<h2 class="hasAnchor">
+<a href="#minor-changes-8" class="anchor"></a>Minor changes</h2>
+<ul>
+<li>Added <code>show.html</code> to <code>MotifDiscovery</code> and <code>MotifCompare</code> to control the pop-up window.</li>
+<li>Fixed bug in <code>InferRegulator</code>.</li>
+<li>Fixed bug in <code>DEbCA</code> (output ChIP-seq and ATAC-seq peak information).</li>
+<li>Added <code>Rank</code> column to TFs obtained with <code>BART2</code>.</li>
+</ul>
+<hr>
+</div>
+</div>
+    <div id="holoreg-130" class="section level1">
+<h1 class="page-header" data-toc-text="1.3.0">
+<a href="#holoreg-130" class="anchor"></a>holoReg 1.3.0</h1>
+<div id="new-features-7" class="section level2">
+<h2 class="hasAnchor">
+<a href="#new-features-7" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>RunChEA3</code> to identify TFs from gene expression reults with ChEA3.</li>
 <li>Added <code>RunBART2</code> to identify TFs from gene expression reults with BART2.</li>
@@ -211,9 +428,9 @@
 <li>Added <code>ReadProfile</code> to generate reads profile with deepTools.</li>
 </ul>
 </div>
-<div id="minor-changes-1" class="section level2">
+<div id="minor-changes-9" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-1" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-9" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bug in <code>PeakProfile</code>.</li>
 <li>Fixed bug in <code>VizRegulator</code>.</li>
@@ -222,21 +439,21 @@
 <hr>
 </div>
 </div>
-    <div id="debpeak-120" class="section level1">
+    <div id="holoreg-120" class="section level1">
 <h1 class="page-header" data-toc-text="1.2.0">
-<a href="#debpeak-120" class="anchor"></a>holoReg 1.2.0</h1>
-<div id="new-features-2" class="section level2">
+<a href="#holoreg-120" class="anchor"></a>holoReg 1.2.0</h1>
+<div id="new-features-8" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-2" class="anchor"></a>New features</h2>
+<a href="#new-features-8" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>ProcessEnhancer</code> to get near genes of differential peaks.</li>
 <li>Updated <code>holoReg</code> to support enhancer-related data (use <code>species</code> instead of <code>org.db</code>. add <code>enhancer</code>, <code>seq.style</code>, <code>gtf.file</code>, <code>dis.threshold</code> and <code>n.cores</code>).</li>
 <li>Added <code>NetViz</code> to visualize enhancer-gene network.</li>
 </ul>
 </div>
-<div id="minor-changes-2" class="section level2">
+<div id="minor-changes-10" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-2" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-10" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bug in <code>ConductFE</code> when no KEGG enrichment results.</li>
 <li>Fixed bug in <code>ConductDESeq2</code> when total PCs number is smaller than 5.</li>
@@ -249,32 +466,32 @@
 <hr>
 </div>
 </div>
-    <div id="debpeak-110" class="section level1">
+    <div id="holoreg-110" class="section level1">
 <h1 class="page-header" data-toc-text="1.1.0">
-<a href="#debpeak-110" class="anchor"></a>holoReg 1.1.0</h1>
-<div id="new-features-3" class="section level2">
+<a href="#holoreg-110" class="anchor"></a>holoReg 1.1.0</h1>
+<div id="new-features-9" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-3" class="anchor"></a>New features</h2>
+<a href="#new-features-9" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>ParseGEO</code> to parse data from GEO.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-101" class="section level1">
+    <div id="holoreg-101" class="section level1">
 <h1 class="page-header" data-toc-text="1.0.1">
-<a href="#debpeak-101" class="anchor"></a>holoReg 1.0.1</h1>
-<div id="new-features-4" class="section level2">
+<a href="#holoreg-101" class="anchor"></a>holoReg 1.0.1</h1>
+<div id="new-features-10" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-4" class="anchor"></a>New features</h2>
+<a href="#new-features-10" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>DiffPeakPie</code> to stat genomic regions of differential peaks with pie plot.</li>
 <li>Added <code>EnrichPlot</code> to create bar or dot plot for functional enrichment analysis, this is useful for visualizing selected terms.</li>
 </ul>
 </div>
-<div id="minor-changes-3" class="section level2">
+<div id="minor-changes-11" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-3" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-11" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bug in <code>FindMotif</code>
 </li>
@@ -282,12 +499,12 @@
 <hr>
 </div>
 </div>
-    <div id="debpeak-100" class="section level1">
+    <div id="holoreg-100" class="section level1">
 <h1 class="page-header" data-toc-text="1.0.0">
-<a href="#debpeak-100" class="anchor"></a>holoReg 1.0.0</h1>
-<div id="new-features-5" class="section level2">
+<a href="#holoreg-100" class="anchor"></a>holoReg 1.0.0</h1>
+<div id="new-features-11" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-5" class="anchor"></a>New features</h2>
+<a href="#new-features-11" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>DEbDE</code> and <code>DEbDEFE</code> to support integrating two differential expression results.</li>
 <li>Added <code>PeakbPeak</code> and <code>PeakbPeakFE</code> to support integrating peak annotation/differential expression results.</li>
@@ -296,9 +513,9 @@
 <li>Added <code>InteVenn</code> to support integration results of peak-related data and peak-related data (PeakbPeak), RNA-seq and RNA-seq (DEbDE), RNA-seq and peak-related data (holoReg).</li>
 </ul>
 </div>
-<div id="minor-changes-4" class="section level2">
+<div id="minor-changes-12" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-4" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-12" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed the way <code>PrepareDEPlot</code> filtering.</li>
 <li>Removed parameter <code>gene.type</code> in <code>DEbPeakFE</code>.</li>
@@ -309,20 +526,20 @@
 <hr>
 </div>
 </div>
-    <div id="debpeak-090" class="section level1">
+    <div id="holoreg-090" class="section level1">
 <h1 class="page-header" data-toc-text="0.9.0">
-<a href="#debpeak-090" class="anchor"></a>holoReg 0.9.0</h1>
-<div id="new-features-6" class="section level2">
+<a href="#holoreg-090" class="anchor"></a>holoReg 0.9.0</h1>
+<div id="new-features-12" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-6" class="anchor"></a>New features</h2>
+<a href="#new-features-12" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>MotifEnrich</code> to support motif enrichment for differentially accessible/binding peaks.</li>
 <li>Updated documents.</li>
 </ul>
 </div>
-<div id="minor-changes-5" class="section level2">
+<div id="minor-changes-13" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-5" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-13" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bugs in <code>ExtractDA</code>.</li>
 <li>Fixed bugs in <code>holoReg</code>.</li>
@@ -330,52 +547,52 @@
 <hr>
 </div>
 </div>
-    <div id="debpeak-080" class="section level1">
+    <div id="holoreg-080" class="section level1">
 <h1 class="page-header" data-toc-text="0.8.0">
-<a href="#debpeak-080" class="anchor"></a>holoReg 0.8.0</h1>
-<div id="new-features-7" class="section level2">
+<a href="#holoreg-080" class="anchor"></a>holoReg 0.8.0</h1>
+<div id="new-features-13" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-7" class="anchor"></a>New features</h2>
+<a href="#new-features-13" class="anchor"></a>New features</h2>
 <ul>
 <li>Changed <code>holoReg</code>, <code>PlotDEbPeak</code>, <code>DEbPeakFE</code>, <code>FindMotif</code> to integrate differential expression analysis results of RNA-seq and ChIP-seq/ATAC-seq.</li>
 <li>Added <code>InteDiffQuad</code> to create quadrant diagram for differential expression analysis of RNA-seq and Peak-related data.</li>
 </ul>
 </div>
-<div id="minor-changes-6" class="section level2">
+<div id="minor-changes-14" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-6" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-14" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Added <code>peak.anno.key</code> to filter differential expression analysis results of ChIP-seq/ATAC-seq in <code>ConductDESeq2</code>.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-070" class="section level1">
+    <div id="holoreg-070" class="section level1">
 <h1 class="page-header" data-toc-text="0.7.0">
-<a href="#debpeak-070" class="anchor"></a>holoReg 0.7.0</h1>
-<div id="new-features-8" class="section level2">
+<a href="#holoreg-070" class="anchor"></a>holoReg 0.7.0</h1>
+<div id="new-features-14" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-8" class="anchor"></a>New features</h2>
+<a href="#new-features-14" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>PeakMatrix</code> to prepare peak matrix for differential expression analysis.</li>
 <li>Changed <code>ExportPCGenes</code>, <code>LoadingBar</code>, <code>LoadingHeat</code>, <code>LoadingPlot</code>, <code>LoadingGO</code>, <code>ConductDESeq2</code>, <code>ConductFE</code> to support ChIP-seq/ATAC-seq differential expression analysis results.</li>
 </ul>
 </div>
-<div id="minor-changes-7" class="section level2">
+<div id="minor-changes-15" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-7" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-15" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bugs in <code>ConductDESeq2</code>.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-060" class="section level1">
+    <div id="holoreg-060" class="section level1">
 <h1 class="page-header" data-toc-text="0.6.0">
-<a href="#debpeak-060" class="anchor"></a>holoReg 0.6.0</h1>
-<div id="new-features-9" class="section level2">
+<a href="#holoreg-060" class="anchor"></a>holoReg 0.6.0</h1>
+<div id="new-features-15" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-9" class="anchor"></a>New features</h2>
+<a href="#new-features-15" class="anchor"></a>New features</h2>
 <ul>
 <li>Changed <code>CountQC</code> realted plots to ggplot2.</li>
 <li>Changed <code>AnnoPeak</code> pie plots to ggplot2.</li>
@@ -383,75 +600,75 @@
 <li>Added <code>gene.length.file</code> to <code>NormalizedCount</code> to support gene length file as input.</li>
 </ul>
 </div>
-<div id="minor-changes-8" class="section level2">
+<div id="minor-changes-16" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-8" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-16" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed some spelling mistakes (<code>threashold</code> -&gt; <code>threshold</code>).</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-050" class="section level1">
+    <div id="holoreg-050" class="section level1">
 <h1 class="page-header" data-toc-text="0.5.0">
-<a href="#debpeak-050" class="anchor"></a>holoReg 0.5.0</h1>
-<div id="new-features-10" class="section level2">
+<a href="#holoreg-050" class="anchor"></a>holoReg 0.5.0</h1>
+<div id="new-features-16" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-10" class="anchor"></a>New features</h2>
+<a href="#new-features-16" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>VisGSEA</code> to visualize GSEA results.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-040" class="section level1">
+    <div id="holoreg-040" class="section level1">
 <h1 class="page-header" data-toc-text="0.4.0">
-<a href="#debpeak-040" class="anchor"></a>holoReg 0.4.0</h1>
-<div id="new-features-11" class="section level2">
+<a href="#holoreg-040" class="anchor"></a>holoReg 0.4.0</h1>
+<div id="new-features-17" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-11" class="anchor"></a>New features</h2>
+<a href="#new-features-17" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>DEbCA</code> to support integrating RNA-seq, ChIP-seq and ATAC-seq.</li>
 <li>Modified <code>PlotDEbPeak</code> to support integrating RNA-seq, ChIP-seq and ATAC-seq.</li>
 <li>Updated all vignettes.</li>
 </ul>
 </div>
-<div id="minor-changes-9" class="section level2">
+<div id="minor-changes-17" class="section level2">
 <h2 class="hasAnchor">
-<a href="#minor-changes-9" class="anchor"></a>Minor changes</h2>
+<a href="#minor-changes-17" class="anchor"></a>Minor changes</h2>
 <ul>
 <li>Fixed bugs in plot.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-030" class="section level1">
+    <div id="holoreg-030" class="section level1">
 <h1 class="page-header" data-toc-text="0.3.0">
-<a href="#debpeak-030" class="anchor"></a>holoReg 0.3.0</h1>
-<div id="new-features-12" class="section level2">
+<a href="#holoreg-030" class="anchor"></a>holoReg 0.3.0</h1>
+<div id="new-features-18" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-12" class="anchor"></a>New features</h2>
+<a href="#new-features-18" class="anchor"></a>New features</h2>
 <ul>
 <li>Changed package name to <code>holoReg</code> to broaden its usage for ChIP-seq, ATAC-seq.</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-020" class="section level1">
+    <div id="holoreg-020" class="section level1">
 <h1 class="page-header" data-toc-text="0.2.0">
-<a href="#debpeak-020" class="anchor"></a>holoReg 0.2.0</h1>
-<div id="new-features-13" class="section level2">
+<a href="#holoreg-020" class="anchor"></a>holoReg 0.2.0</h1>
+<div id="new-features-19" class="section level2">
 <h2 class="hasAnchor">
-<a href="#new-features-13" class="anchor"></a>New features</h2>
+<a href="#new-features-19" class="anchor"></a>New features</h2>
 <ul>
 <li>Added <code>FindMotif</code> to find motif in interested peaks (suitable for RNA-seq and ATAC-seq integration).</li>
 </ul>
 <hr>
 </div>
 </div>
-    <div id="debpeak-010" class="section level1">
+    <div id="holoreg-010" class="section level1">
 <h1 class="page-header" data-toc-text="0.1.0">
-<a href="#debpeak-010" class="anchor"></a>holoReg 0.1.0</h1>
+<a href="#holoreg-010" class="anchor"></a>holoReg 0.1.0</h1>
 <ul>
 <li>Added a <code>NEWS.md</code> file to track changes to the package.</li>
 </ul>

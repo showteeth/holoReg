@@ -12,11 +12,14 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="pkgdown.css" rel="stylesheet">
 <script src="pkgdown.js"></script><meta property="og:title" content="holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression">
-<meta property="og:description" content="holoReg aims to explore, visualize, interpret multi-omics data and unravel the regulation of gene expression by
-    combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains nine functional panels:
-    Parse GEO, Quality Control (QC), Principal Component Analysis (PCA), Differential Analysis (DA), Functional Enrichment Analysis (FEA),
-    Integrate RNA-seq with peak-related data (support the simultaneous integration of two kinds of peak-related data),
-    Integrate RNA-seq with RNA-seq, Integrate peak-related data with peak-related data, Utils.">
+<meta property="og:description" content="holoReg aims to reveal gene expression regulation via single-omics analyses (RNA-seq and ATAC-seq) and multi-omics integration (RNA-seq, ChIP-seq, and ATAC-seq). 
+    It contains five sections: 1) prepare genome and annotations; 2) load data; 3) basic data analyses; 4) single-omics analyses for gene expression regulation; 
+    and 5) multi-omics integration for gene expression regulation. The first section prepares the required genome and annotations for subsequent analyses. 
+    It employs tailored solutions for both well-studied and less-studied species, thereby enhancing holoReg’s applicability. 
+    The second section supports loading data from both the local disk and GEO database, including sample metadata, RNA-seq count matrix, peak count matrix, and peak set. 
+    The third section provides comprehensive basic analyses for both count-based data and peak-based data. 
+    The fourth and fifth sections conduct specialized analyses to reveal gene expression regulation, including the inference of TFs, direct targets, and GRN. 
+    Specifically, the fourth section focuses on single-omics data (RNA-seq/ATAC-seq data), whereas the fifth section addresses the integration of multi-omics data.">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
 <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
@@ -35,75 +38,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
 <li>
-  <a href="index.html">
-    <span class="fa fa-home fa-lg"></span>
-
-  </a>
-</li>
-<li>
-  <a href="articles/DEbPeak_All.html">Getting Started</a>
+  <a href="articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
-
+    Vignettes
+     
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="articles/ParseGEO.html">Parse GEO</a>
+      <a href="articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="articles/QualityControl.html">Quality Control</a>
+      <a href="articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="articles/Utils.html">Utils</a>
+      <a href="articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -111,14 +133,20 @@
   <a href="reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="news/index.html">Change log</a>
+  <a href="news/index.html">News</a>
 </li>
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
-
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="#">
+    <span class="fa fa-moon"></span>
+     
   </a>
 </li>
       </ul>
@@ -129,686 +157,271 @@
 </div>
 <!--/.navbar -->
 
-
+      
 
       </header><div class="row">
   <div class="contents col-md-9">
-<div id="debpeak---analyze-and-integrate-multi-omics-to-unravel-the-regulation-of-gene-expression" class="section level1">
+
+<div id="holoreg---analyze-and-integrate-multi-omics-data-to-reveal-gene-expression-regulation" class="section level1">
 <div class="page-header"><h1 class="hasAnchor">
-<a href="#debpeak---analyze-and-integrate-multi-omics-to-unravel-the-regulation-of-gene-expression" class="anchor"></a>holoReg - Analyze and integrate multi-omics to unravel the regulation of gene expression.</h1></div>
+<a href="#holoreg---analyze-and-integrate-multi-omics-data-to-reveal-gene-expression-regulation" class="anchor"></a>holoReg - Analyze and integrate multi-omics data to reveal gene expression regulation.</h1></div>
+</div>
+<div id="quick-start" class="section level1">
+<h1 class="hasAnchor">
+<a href="#quick-start" class="anchor"></a><a href="https://showteeth.github.io/holoReg/articles/QuickStart.html"><mark>Quick start</mark></a>
+</h1>
 <p><img src="reference/figures/holoReg.png" align="right" width="200"></p>
 <p><img src="https://img.shields.io/badge/license-GPL--3.0-blue.svg" alt="License"><a href="https://github.com/showteeth/holoReg"><img src="https://img.shields.io/github/languages/code-size/showteeth/holoReg.svg" alt="CODE_SIZE"></a></p>
 <div id="introduction" class="section level2">
 <h2 class="hasAnchor">
 <a href="#introduction" class="anchor"></a>Introduction</h2>
-<p><code>holoReg</code> aims to <strong>explore</strong>, <strong>visualize</strong>, <strong>interpret</strong> multi-omics data and <strong>unravel the regulation of gene expression</strong> by combining RNA-seq with peak-related data (eg: ChIP-seq, ATAC-seq, m6a-seq et al.). It contains <strong>ten functional modules</strong>:</p>
+<p><code>holoReg</code> aims to <strong>reveal gene expression regulation via single-omics analyses (RNA-seq and ATAC-seq) and multi-omics integration (RNA-seq, ChIP-seq, and ATAC-seq)</strong>. It covers the following functionalities (<span style="color: red;">key features are marked red</span>):</p>
 <ul>
 <li>
-<strong>Parse GEO</strong>: Extract study information, raw count matrix and metadata from GEO database.</li>
-<li>
-<strong>Quality Control (QC)</strong>: QC on count matrix and samples.
+<strong>Prepare genome and annotations for well-studied and <span style="color: red;">less-studied species</span></strong>:
 <ul>
-<li>QC on count matrix: Proportion of genes detected in different samples under different CPM thresholds and the saturation of the number of genes detected.</li>
-<li>QC on samples: Euclidean distance and pearson correlation coefficient of samples across different conditions, sample similarity on selected principal components (check batch information and conduct batch correction) and outlier detection with robust PCA.</li>
+<li>Prepare <code>OrgDB</code>, <code>TxDb</code>, <code>BSgenome</code>, and <code>organism.code</code> (KEGG mappings).</li>
+<li>Prepare files for <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4135175/">BETA</a>.</li>
 </ul>
 </li>
 <li>
-<strong>Principal Component Analysis (PCA)</strong>: this module can be divided into three sub modules, basic info, loading related and 3D visualization.
+<strong>Load data from the local disk and GEO database</strong>:
 <ul>
-<li>Basic info: scree plot (help to select the useful PCs), biplot (sample similarity with corresponding genes with larger loadings) and PC pairs plot (sample similarity under different PC combinations).</li>
-<li>Loading related: visualize genes with larger positive and negative loadings on selected PCs, conduct GO enrichment analysis on genes with larger positive and negative loadings on selected PCs.</li>
-<li>3D visualization: visualize samples on three selected PCs.</li>
+<li>
+<strong>Local disk</strong>:
+<ul>
+<li>Load the sample metadata and peak/gene count matrix to <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeqDataSet</a>.</li>
+<li>Generates consensus peaks from peak files.</li>
+<li>
+<span style="color: red;">Generate the peak count matrix automatically</span> when only <em>bam</em> files are available for peak count-based data (e.g. ChIP-seq and ATAC-seq data).</li>
 </ul>
 </li>
 <li>
-<strong>Differential Analysis and Visualization</strong>: this module includes seven powerful visualization methods (Volcano Plot, Scatter Plot, MA Plot, Rank Plot, Gene/Peak Plot, Heatmap, Pie Plot for peak-related data).</li>
-<li>
-<strong>Functional Enrichment Analysis (FEA)</strong>: GO enrichment analysis, KEGG enrichment analysis, Gene Set Enrichment Analysis (GSEA).
+<strong>GEO database</strong>:
 <ul>
-<li>GO (Biological Process, Molecular Function, Cellular Component) and KEGG on differential expression genes or accessible/binding peaks.</li>
-<li>GSEA on all genes (Notice: GSEA is not available for peak-related data)</li>
+<li>Extract study information and sample metadata from the online sample description or supplementary file.</li>
+<li>Extract <span style="color: red;">gene/peak count matrix</span> and load to <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeqDataSet</a>.</li>
+<li>Load a peak file to <code>data.frame</code> or download the peak files for subsequent consensus peak generation.</li>
+</ul>
+</li>
 </ul>
 </li>
 <li>
-<strong>Predict transcription factors (PredictTFs)</strong>: Identify transcription factors with differentially expressed genes, <code>holoReg</code> provides three methods (<a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> and <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>).</li>
-<li>
-<strong>Integrate RNA-seq with peak-related data</strong>:
+<strong>Basic data analyses</strong>:
 <ul>
-<li>Get consensus peaks: For multiple peak files, get consensus peaks; for single peak file, use it directly (used in consensus integration mode).</li>
-<li>Peak profile plots: Heatmap of peak binding to TSS regions, Average Profile of ChIP peaks binding to TSS region, Profile of ChIP peaks binding to different regions (used in consensus integration mode).</li>
-<li>Peak annotaion (used in consensus integration mode).</li>
-<li>Integrate RNA-seq with peak-related data (consensus mode): Integrate RNA-seq with peak-related data to find direct targets, including up-regulated and down-regulated.</li>
-<li>Integrate RNA-seq with peak-related data (differential mode): Integrate RNA-seq and peak-related data based on differential analysis.</li>
-<li>Integration summary: include venn diagram and quadrant diagram (differential mode).</li>
-<li>GO enrichment on integrated results.</li>
-<li>Find motif on integrated results: Due to the nature of ATAC-seq, we usually need to find motif on integrated results to obtain potential regulatory factors.</li>
+<li>
+<strong>Quality control</strong>:
+<ul>
+<li>
+<strong>Count matrix</strong>: features detected and saturation analysis.</li>
+<li>
+<strong>Sample</strong>: sample clustering based on Euclidean distance and Pearson correlation coefficient, principal component analysis (check batch and conduct batch correction), and <span style="color: red;">outlier detection</span>.</li>
+<li>
+<strong>Peak set</strong>: generate profile of peaks around transcription start sites (TSSs) and body regions (‘gene’, ‘transcript’, ‘exon’, ‘intron’, ‘3’UTR’, and ‘5’UTR’).</li>
 </ul>
 </li>
 <li>
-<strong>Integrate RNA-seq with RNA-seq</strong>:
+<strong>Principal component analysis</strong>:
 <ul>
-<li>Integration summary: include venn diagram and quadrant diagram.</li>
-<li>GO enrichment on integrated results.</li>
+<li>
+<strong>Explore</strong>: scree plot (select the useful PCs), biplot (simultaneously display sample similarity and the top contributing features), and PC pairs plot (sample similarity under different PC combinations).</li>
+<li>
+<strong><span style="color: red;">Analyze features with larger loadings (the loading means feature’s contribution)</span></strong>: visualize features with positive/negative loadings, conduct GO enrichment analysis on features with positive/negative loadings.</li>
+<li>
+<strong>3D visualization</strong>: visualize samples on three selected PCs.</li>
 </ul>
 </li>
 <li>
-<strong>Integrate peak-related data with peak-related data</strong>:
+<strong>Differential analysis</strong>:
 <ul>
-<li>Integration summary: include venn diagram and quadrant diagram (differential mode).</li>
-<li>GO enrichment on integrated results.</li>
+<li>Perform differential analysis using <a href="https://bioconductor.org/packages/release/bioc/html/DESeq2.html">DESeq2</a>.</li>
+<li>
+<span style="color: red;">Provide diverse visualizations: volcano plot, scatter plot, MA plot, rank plot, feature boxplot, Heatmap, pie plot (peak count-based data)</span>.</li>
 </ul>
 </li>
 <li>
-<strong>Utils</strong>: useful functions, including creating enrichment plot for selected enrichment terms, gene ID conversion and count normalization(DESeq2’s median of ratios, TMM, CPM, TPM, RPKM).</li>
+<strong>Functional enrichment analysis</strong>:
+<ul>
+<li>
+<strong>GO</strong> (biological process, molecular function, cellular component) and <strong>KEGG</strong> enrichment on differentially expressed genes or annotated nearest genes of differential peaks.</li>
+<li>
+<strong>GSEA</strong> on all genes (GSEA is not available for peak count-based data).</li>
 </ul>
-<p>To enhance the ease of use of the tool, we have also developed an <strong>web server</strong> for <code>holoReg</code> that allows users to submit files to the web page and set parameters to get the desired results. Unlike the standalone R package, <em>the web server has built-in <code>DESeq2</code> for differential analysis</em>, while the R package can accept user input results from <code>DESeq2</code> or <code>edgeR</code>, which will be <strong>more flexible</strong>.</p>
+</li>
+<li><strong>Consensus peak generation</strong></li>
+<li><strong>Peak annotation</strong></li>
+<li>
+<strong>Motif enrichment analysis</strong>:
+<ul>
+<li>
+<em>de novo</em> motif discovery and known motif enrichment using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">HOMER</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME (MEME-ChIP)</a>.</li>
+<li>Compare two motif sets in <em>meme</em> format using <a href="https://meme-suite.org/meme/tools/tomtom">Tomtom</a>.</li>
+</ul>
+</li>
+<li><strong>Gene ID conversion and count normalization</strong></li>
+</ul>
+</li>
+<li>
+<strong>Single-omics analyses for gene expression regulation</strong>:
+<ul>
+<li>
+<span style="color: red;"><strong>Infer regulators (transcription factors) from RNA-seq data</strong></span> using <a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>, <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> and <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>.</li>
+<li>
+<span style="color: red;"><strong>Infer GRN (gene regulatory network) from RNA-seq data</strong></span>:
+<ul>
+<li>
+<strong>Coexpression-based method — <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/">WGCNA</a></strong>: find clusters of highly correlated genes (modules), module-trait association analysis, module preservation analysis, select module hub genes, identify trait-associated genes, and perform functional enrichment analysis on genes in a given module.</li>
+<li>
+<strong>Tree-based ensemble method — <a href="https://bioconductor.org/packages/release/bioc/html/GENIE3.html">GENIE3</a></strong>: infer TF-target pairs and generate the TF-target network.</li>
+<li>
+<strong>Method based on mutual information — <a href="https://github.com/califano-lab/ARACNe-AP">ARACNe-AP</a>, <a href="https://califano.c2b2.columbia.edu/aracne">ARACNe</a></strong>: infer TF-target pairs and generate the TF-target network</li>
+<li>
+<span style="color: red;"><strong>Combine results of multiple methods</strong>: infer potential TFs regulating module gene expression by integrating <code>GENIE3</code>/<code>ARACNe</code>/<code>ARACNe-AP</code> and <code>WGCNA</code> results</span>.</li>
+</ul>
+</li>
+<li><span style="color: red;"><strong>Infer direct targets from RNA-seq data</strong></span></li>
+<li>
+<span style="color: red;"><strong>Infer TFs from ATAC-seq data</strong></span>:
+<ul>
+<li>
+<strong>Motif enrichment analysis to infer TFs</strong>.</li>
+<li>
+<strong>Differential deviation analysis using <a href="https://www.nature.com/articles/nmeth.4401">chromVAR</a> to infer TFs</strong>.</li>
+<li>Generate the TF-CRE network.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<strong>Multi-omics integration for gene expression regulation</strong>:
+<ul>
+<li>
+<span style="color: red;"><strong>Integrate RNA-seq with peak-based data to infer direct targets</strong></span>:
+<ul>
+<li>Methods: <span style="color: red;"><strong>fixed cutoff-based method and distance-weighted method (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4135175/">BETA</a>).</strong></span>
+</li>
+<li><strong>Downstream analyses: functional enrichment analysis and motif enrichment analysis.</strong></li>
+</ul>
+</li>
+<li>
+<span style="color: red;"><strong>Integrate RNA-seq with peak count matrix to infer TFs</strong></span>:
+<ul>
+<li>Methods: <span style="color: red;"><strong>identify targets of differential peaks based on the annotated region or based on the distance.</strong></span>
+</li>
+<li><strong>Downstream analyses: functional enrichment analysis, motif enrichment analysis, and generate the TF-CRE/CRE-target network.</strong></li>
+</ul>
+</li>
+<li>
+<span style="color: red;"><strong>Integrate RNA-seq with peak count matrix to infer GRN</strong></span>:
+<ul>
+<li>Methods: <span style="color: red;"><strong>select background peaks via random selection and <a href="https://www.nature.com/articles/nmeth.4401">chromVAR</a>.</strong></span>
+</li>
+<li><strong>Generate the CRE-target network.</strong></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>To enhance the ease of use of the tool, we have also developed an interactive <strong>Shiny application</strong> for <code>holoReg</code>.</p>
 <p>By the way, all plots generated are <strong>publication-ready</strong> , and most of them are based on <code>ggplot2</code>, so that users can easily modify them according to their needs. We also provide <strong>various color palettes</strong>, including <strong>discrete</strong> and <strong>continuous</strong>, <strong>color blind friendly</strong> and <strong>multiple categorical variables</strong>.</p>
+<hr>
+</div>
+<div id="citation" class="section level2">
+<h2 class="hasAnchor">
+<a href="#citation" class="anchor"></a>Citation</h2>
+<p>If you use <a href="https://showteeth.github.io/holoReg/">holoReg</a> in published research, please cite:</p>
+<ul>
+<li>Hou J<sup>#</sup>, <strong>Song Y</strong><sup>#</sup>, Xiao C<sup>#</sup>, Sun Y, Shen J, Ma X, Zhou Q, Chiu SC, Xu Y, Huang Y, Chen YG, Zhu X<sup>*</sup>, Wang J<sup>*</sup>, Xiong JW<sup>*</sup>. Cloche/Npas4l is a pro-regenerative platelet factor during zebrafish heart regeneration. <strong>Dev Cell</strong>. 2025 Jun 24:S1534-5807(25)00370-3. doi: 10.1016/j.devcel.2025.06.015. Epub ahead of print. PMID: 40602409.</li>
+</ul>
 <hr>
 </div>
 <div id="framework" class="section level2">
 <h2 class="hasAnchor">
 <a href="#framework" class="anchor"></a>Framework</h2>
 <div align="center">
-<p><img src="reference/figures/DEbPeak_outline.png" title="DEbPeak_framework" alt="DEbPeak_framework"></p>
+<p><img src="reference/figures/holoReg_overview.png" title="holoReg_overview" alt="holoReg_overview"></p>
 </div>
+<p><strong>KEGG</strong>: Kyoto Encyclopedia of Genes and Genomes; <strong>GEO</strong>: Gene Expression Omnibus; <strong>PCs</strong>: principal components; <strong>GO</strong>: Gene Ontology; <strong>GSEA</strong>: Gene Set Enrichment Analysis; <strong>TFs</strong>: transcription factors; <strong>DEGs</strong>: differentially expressed genes; <strong>GRN</strong>: gene regulatory network; <strong>DRs</strong>: differential regions; <strong>CRE</strong>: <em>cis</em>-regulatory element; <strong>DA</strong>: differential analysis.</p>
+<hr>
 </div>
 <div id="installation" class="section level2">
 <h2 class="hasAnchor">
 <a href="#installation" class="anchor"></a>Installation</h2>
-<p>You can install the package via the Github repository:</p>
+<div id="r-package" class="section level3">
+<h3 class="hasAnchor">
+<a href="#r-package" class="anchor"></a>R package</h3>
+<p>You can install <code>holoReg</code> via the Github repository:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># install.package("remotes")   #In case you have not installed it.</span>
-<span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/holoReg"</span><span class="op">)</span></code></pre></div>
-<p>In general, it is <strong>recommended</strong> to install from <a href="https://github.com/showteeth/holoReg">Github repository</a> (update more timely).</p>
+<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html">install.packages</a></span><span class="op">(</span><span class="st">"devtools"</span><span class="op">)</span>   <span class="co">#In case you have not installed it.</span>
+<span class="co"># For mac, you may need to install xquartz: brew install --cask xquartz</span>
+<span class="co"># install holoReg</span>
+<span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/remote-reexports.html">install_github</a></span><span class="op">(</span><span class="st">"showteeth/holoReg"</span><span class="op">)</span></code></pre></div>
+<p>Install additional tools:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># MSPC</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">--quiet</span> https://github.com/Genometric/MSPC/releases/latest/download/linux-x64.zip <span class="at">-O</span> MSPC_linux_x64.zip <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unzip</span> <span class="at">-q</span> MSPC_linux_x64.zip <span class="at">-d</span> mspc <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mspc <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> +x mspc <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># MEME</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">--no-check-certificate</span> <span class="at">--quiet</span> https://meme-suite.org/meme/meme-software/5.5.9/meme-5.5.9.tar.gz <span class="at">-O</span> meme-5.5.9.tar.gz <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tar</span> <span class="at">-zxf</span> meme-5.5.9.tar.gz <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> meme-5.5.9 <span class="kw">&amp;&amp;</span> <span class="ex">./configure</span> <span class="at">--prefix</span><span class="op">=</span><span class="kw">`</span><span class="bu">pwd</span><span class="kw">`</span>/meme-5.5.9/meme <span class="at">--enable-build-libxml2</span> <span class="at">--enable-build-libxslt</span> <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">make</span> <span class="kw">&amp;&amp;</span> <span class="fu">make</span> install <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> bioconda perl-xml-simple</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PERL5LIB=</span>~/miniconda3/envs/holoReg/lib/perl5/5.32/site_perl:<span class="va">$PERL5LIB</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># HOMER</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> homer <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> homer <span class="kw">&amp;&amp;</span> <span class="fu">wget</span> <span class="at">--quiet</span> http://homer.ucsd.edu/homer/configureHomer.pl <span class="at">-O</span> configureHomer.pl <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">chmod</span> +x configureHomer.pl <span class="kw">&amp;&amp;</span> <span class="fu">perl</span> configureHomer.pl <span class="at">-install</span> <span class="kw">&amp;&amp;</span> <span class="fu">perl</span> configureHomer.pl <span class="at">-install</span> mm10 <span class="kw">&amp;&amp;</span> <span class="fu">perl</span> configureHomer.pl <span class="at">-install</span> hg38 <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co"># BART2</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">--no-cache-dir</span> deeptools numpy pandas scipy tables scikit-learn matplotlib beta-binding-analysis</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">--quiet</span> https://virginia.box.com/shared/static/jvwc097d7ca0oart6ka4ivonqi4qxkox.zip <span class="at">-O</span> bart2.zip <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unzip</span> <span class="at">-q</span> bart2.zip</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bart2 <span class="kw">&amp;&amp;</span> <span class="fu">wget</span> <span class="at">--quiet</span> https://virginia.box.com/shared/static/2kqczz9gixetcr9p4bl650uyrio5zd33.gz <span class="at">-O</span> hg38_library.tar.gz <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tar</span> <span class="at">-zxf</span> hg38_library.tar.gz <span class="kw">&amp;&amp;</span> <span class="fu">wget</span> <span class="at">--quiet</span> https://virginia.box.com/shared/static/bxdggnhp4bjz2l5h2zjlisnzp0ac7axf.gz <span class="at">-O</span> mm10_library.tar.gz <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tar</span> <span class="at">-zxf</span> mm10_library.tar.gz <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co"># !!! important: change the path in bart.conf</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co"># rm /path/to/bart2/bart2/bart.conf</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># echo -e "[path]\nhg38_library_dir = /path/to/bart2/\nmm10_library_dir = /path/to/bart2/" &gt; /path/to/bart2/bart2/bart.conf</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># bedtools</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">--quiet</span> https://github.com/arq5x/bedtools2/releases/download/v2.30.0/bedtools.static.binary <span class="at">-O</span> bedtools <span class="kw">&amp;&amp;</span> <span class="fu">chmod</span> +x bedtools</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co"># java</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> <span class="at">--quiet</span> <span class="at">--no-check-certificate</span> <span class="at">-c</span> <span class="at">--header</span> <span class="st">"Cookie: oraclelicense=accept-securebackup-cookie"</span> http://javadl.oracle.com/webapps/download/AutoDL<span class="pp">?</span>BundleId=207221 <span class="at">-O</span> jre-8u77-linux-x64.tar.gz <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tar</span> <span class="at">-zxf</span> jre-8u77-linux-x64.tar.gz</span></code></pre></div>
+<p><mark>We have provided a <a href="https://github.com/showteeth/holoReg/blob/main/INSTALL.md">step-by-step installation guide based on R version 4.4.0</a>.</mark></p>
 <hr>
 </div>
-<div id="usage" class="section level2">
-<h2 class="hasAnchor">
-<a href="#usage" class="anchor"></a>Usage</h2>
-<div id="vignette" class="section level3">
+<div id="docker-image" class="section level3">
 <h3 class="hasAnchor">
-<a href="#vignette" class="anchor"></a>Vignette</h3>
-<p>Detailed usage is available in <a href="https://showteeth.github.io/holoReg/">here</a>. We divide these vignettes into four categories:</p>
+<a href="#docker-image" class="anchor"></a>Docker image</h3>
+<p>We also provide a <a href="https://hub.docker.com/repository/docker/soyabean/holoreg">docker image</a> to use:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pull the image</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> pull soyabean/holoreg:1.0</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># run the image</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-p</span> 8888:8787 <span class="at">-e</span> PASSWORD=passwd <span class="at">-e</span> ROOT=TRUE <span class="at">-it</span> soyabean/holoreg:1.0</span></code></pre></div>
+<p><strong>Notes</strong>:</p>
 <ul>
-<li>For parse <strong>GEO</strong>:
-<ul>
-<li><a href="https://showteeth.github.io/holoReg/articles/ParseGEO.html">Parse GEO</a></li>
-</ul>
-</li>
-<li>For analyzing <strong>RNA-seq</strong>:
-<ul>
-<li><a href="https://showteeth.github.io/holoReg/articles/QualityControl.html">Quality Control</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/Utils.html">Utils</a></li>
-</ul>
-</li>
-<li>For analyzing <strong>peak-related data</strong>:
-<ul>
-<li><a href="https://showteeth.github.io/holoReg/articles/QualityControl.html">Quality Control</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/MotifEnrichment.html">Motif enrichment (Peak-related)</a></li>
-</ul>
-</li>
-<li>
-<strong>Integrating RNA-seq (differential expression analysis) with peak-related data (consensus peak)</strong>:
-<ul>
-<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a></li>
-<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateChIPATAC.html">Integrate RNA-seq ChIP-seq and ATAC-seq</a></li>
-</ul>
-</li>
-<li>
-<strong>Integrating RNA-seq (differential expression analysis) with peak-related data (differential accessible/binding analysis)</strong>:
-<ul>
-<li><a href="https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a></li>
-<li>Integrate RNA-seq with ChIP-seq (differential analysis) is almost the same as <a href="https://showteeth.github.io/holoReg/articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>.</li>
-</ul>
-</li>
-</ul>
-</div>
-<div id="function-list" class="section level3">
-<h3 class="hasAnchor">
-<a href="#function-list" class="anchor"></a>Function list</h3>
-<table class="table">
-<thead><tr>
-<th>
-Type
-</th>
-<th>
-Function
-</th>
-<th>
-Description
-</th>
-<th>
-Key packages
-</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>
-Parse GEO
-</td>
-<td>
-ParseGEO
-</td>
-<td>
-Extract study information, raw count matrix and metadata from GEO database
-</td>
-<td>
-GEOquery
-</td>
-</tr>
-<tr>
-<td rowspan="4">
-Quality Control
-</td>
-<td>
-CountQC
-</td>
-<td>
-Quality control on count matrix (gene detection sensitivity and sequencing depth saturation)
-</td>
-<td>
-NOISeq
-</td>
-</tr>
-<tr>
-<td>
-SampleRelation
-</td>
-<td>
-Quality control on samples (sample clustering based on euclidean distance and pearson correlation coefficient)
-</td>
-<td>
-stats
-</td>
-</tr>
-<tr>
-<td>
-OutlierDetection
-</td>
-<td>
-Detect outlier with robust PCA
-</td>
-<td>
-rrcov
-</td>
-</tr>
-<tr>
-<td>
-QCPCA
-</td>
-<td>
-PCA related functions used in quality control (batch detection and correction, outlier detection)
-</td>
-<td>
-stats, sva, rrcov
-</td>
-</tr>
-<tr>
-<td rowspan="6">
-Principal Component Analysis
-</td>
-<td>
-PCA
-</td>
-<td>
-Conduct principal component analysis
-</td>
-<td>
-stats
-</td>
-</tr>
-<tr>
-<td>
-PCABasic
-</td>
-<td>
-Generated PCA baisc plots, including screen plot, biplot and pairs plot
-</td>
-<td>
-PCAtools
-</td>
-</tr>
-<tr>
-<td>
-ExportPCGenes
-</td>
-<td>
-Export genes of selected PCs
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td>
-LoadingPlot
-</td>
-<td>
-PCA loading plot, including bar plot and heatmap
-</td>
-<td>
-ggplot2, ComplexHeatmap
-</td>
-</tr>
-<tr>
-<td>
-LoadingGO
-</td>
-<td>
-GO enrichment on PC’s loading genes
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td>
-PCA3D
-</td>
-<td>
-Create 3D PCA plot
-</td>
-<td>
-plot3D
-</td>
-</tr>
-<tr>
-<td rowspan="9">
-Differential Axpression Analysis
-</td>
-<td>
-ExtractDA
-</td>
-<td>
-Extract differential analysis results
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td>
-VolcanoPlot
-</td>
-<td>
-VolcanoPlot for differential analysis results
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-ScatterPlot
-</td>
-<td>
-ScatterPlot for differential analysis results
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-MAPlot
-</td>
-<td>
-MA-plot for differential analysis results
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-RankPlot
-</td>
-<td>
-Rank plot for differential analysis results
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-GenePlot
-</td>
-<td>
-Gene expresion or peak accessibility/binding plot
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-DEHeatmap
-</td>
-<td>
-Heatmap for differential analysis results
-</td>
-<td>
-ComplexHeatmap
-</td>
-</tr>
-<tr>
-<td>
-DiffPeakPie
-</td>
-<td>
-Stat genomic regions of differential peaks with pie plot
-</td>
-<td>
-ggpie
-</td>
-</tr>
-<tr>
-<td>
-ConductDESeq2
-</td>
-<td>
-Conduct differential analysis with DESeq2
-</td>
-<td>
-NOISeq, stats, sva, rrcov, PCAtools, DESeq2, ggplot2, ComplexHeatmap, clusterProfiler, plot3D, tidyverse
-</td>
-</tr>
-<tr>
-<td rowspan="3">
-Functional Enrichment Analysis
-</td>
-<td>
-ConductFE
-</td>
-<td>
-Conduct functional enrichment analysis (GO and KEGG)
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td>
-ConductGSEA
-</td>
-<td>
-Conduct gene set enrichment analysis (GSEA)
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td>
-VisGSEA
-</td>
-<td>
-Visualize GSEA results
-</td>
-<td>
-enrichplot
-</td>
-</tr>
-<tr>
-<td rowspan="6">
-Peak-related Analysis<br><br><br><br>
-</td>
-<td>
-PeakMatrix
-</td>
-<td>
-Prepare count matrix and sample metadata for peak-related data
-</td>
-<td>
-DiffBind, ChIPseeker
-</td>
-</tr>
-<tr>
-<td>
-GetConsensusPeak
-</td>
-<td>
-Get consensus peak from replicates
-</td>
-<td>
-MSPC
-</td>
-</tr>
-<tr>
-<td>
-PeakProfile
-</td>
-<td>
-Visualize peak accessibility/binding profile
-</td>
-<td>
-ChIPseeker
-</td>
-</tr>
-<tr>
-<td>
-AnnoPeak
-</td>
-<td>
-Assign peaks with the genomic binding region and nearby genes
-</td>
-<td>
-ChIPseeker
-</td>
-</tr>
-<tr>
-<td>
-PeakAnnoPie
-</td>
-<td>
-Visualize peak annotation results with pie plot
-</td>
-<td>
-ggpie
-</td>
-</tr>
-<tr>
-<td>
-MotifEnrich
-</td>
-<td>
-Motif enrichment for differentially accessible/binding peaks
-</td>
-<td>
-HOMER
-</td>
-</tr>
-<tr>
-<td rowspan="6">
-Integrate RNA-seq with Peak-related Data
-</td>
-<td>
-holoReg
-</td>
-<td>
-Integrate differential expression results and peak annotation/differential analysis results.
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td>
-InteVenn
-</td>
-<td>
-Create venn diagram for integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
-</td>
-<td>
-ggvenn
-</td>
-</tr>
-<tr>
-<td>
-InteDiffQuad
-</td>
-<td>
-Create quadrant diagram for integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-InteFE
-</td>
-<td>
-GO enrichment on integration results (support <code>holoReg</code>, <code>DEbDE</code>, <code>PeakbPeak</code>)
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td>
-FindMotif
-</td>
-<td>
-Find motif on integration results
-</td>
-<td>
-HOMER
-</td>
-</tr>
-<tr>
-<td>
-DEbCA
-</td>
-<td>
-Integrate differential expression results and peak annotation results (two kinds of peak-related data)
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td rowspan="2">
-Integrate RNA-seq with RNA-seq
-</td>
-<td>
-DEbDE
-</td>
-<td>
-Integrate Two Differential Expression Results
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td>
-DEbDEFE
-</td>
-<td>
-GO Enrichment on Two Differential Expression Integration Results.
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td rowspan="2">
-Integrate Peak-related Data with Peak-related Data
-</td>
-<td>
-PeakbPeak
-</td>
-<td>
-Integrate Two Peak Annotation/Differential Analysis Results.
-</td>
-<td>
-tidyverse
-</td>
-</tr>
-<tr>
-<td>
-PeakbPeakFE
-</td>
-<td>
-GO Enrichment on Two Peak Annotation/Differential Analysis Integration Results.
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td rowspan="4">
-Utils
-</td>
-<td>
-EnrichPlot
-</td>
-<td>
-Create bar or dot plot for selected functional enrichment analysis results (GO and KEGG)
-</td>
-<td>
-ggplot2
-</td>
-</tr>
-<tr>
-<td>
-IDConversion
-</td>
-<td>
-Gene ID conversion between ENSEMBL ENTREZID SYMBOL
-</td>
-<td>
-clusterProfiler
-</td>
-</tr>
-<tr>
-<td>
-GetGeneLength
-</td>
-<td>
-Get gene length from GTF
-</td>
-<td>
-GenomicFeatures, GenomicRanges
-</td>
-</tr>
-<tr>
-<td>
-NormalizedCount
-</td>
-<td>
-Perform counts normalization (DESeq2’s median of ratios, TMM, CPM, RPKM, TPM)
-</td>
-<td>
-DESeq2, edgeR, tidyverse
-</td>
-</tr>
-</tbody>
-</table>
-<hr>
-</div>
-</div>
-<div id="notice" class="section level2">
-<h2 class="hasAnchor">
-<a href="#notice" class="anchor"></a>Notice</h2>
-<ul>
-<li>The <strong>KEGG API</strong> has changed, to perform KEGG enrichment, you’d better update <code>clusterProfiler</code> &gt;= <code>4.7.1</code>.</li>
+<li>After running the above codes, open browser and enter <code>http://localhost:8888/</code>, the user name is <code>rstudio</code>, the password is <code>passwd</code> (set by <code>-e PASSWORD=passwd</code>).</li>
+<li>If port <code>8888</code> is in use, change <code>-p 8888:8787</code>.</li>
+<li>The <code>findMotifsGenome.pl</code> path (<code>method.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/opt/homer/bin/findMotifsGenome.pl</code>.</li>
+<li>The <code>memechip</code> path (<code>method.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/opt/meme-5.5.9/meme/bin/meme-chip</code>.</li>
+<li>The <code>bedtools</code> path (<code>bedtools.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/opt/bedtools</code>.</li>
+<li>The <code>perl library</code> path (<code>perl.lib.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/usr/local/share/perl/5.38.2</code>.</li>
+<li>The <code>tomtom</code> path (<code>tomtom.path</code> of <code>MotifComparison</code>): <code>/opt/meme-5.5.9/meme/bin/tomtom</code>.</li>
+<li>The <code>mspc</code> path (<code>mspc.path</code> of <code>GetConsensusPeak</code>): <code>/opt/mspc</code>.</li>
+<li>The <code>bart2</code> path (<code>bart2.path</code> of <code>InferRegulator</code>): <code>/opt/bart2/bin</code>.</li>
+<li>The <code>java</code> path (<code>java.path</code> of <code>InferGRN</code>): <code>/opt/jre1.8.0_77/bin/java</code>.</li>
+<li>The <code>beta</code> path (<code>beta.path</code> of <code>RunBETA</code>): <code>/usr/local/bin/beta</code>.</li>
 </ul>
 <hr>
+</div>
 </div>
 <div id="contact" class="section level2">
 <h2 class="hasAnchor">
 <a href="#contact" class="anchor"></a>Contact</h2>
-<p>For any question, feature request or bug report please write an email to <a href="mailto:songyb0519@gmail.com" class="email">songyb0519@gmail.com</a>.</p>
+<p>For any question, feature request or bug report please write an email to <code>songyb0519@gmail.com</code>.</p>
 <hr>
 </div>
 <div id="code-of-conduct" class="section level2">
@@ -818,13 +431,15 @@ DESeq2, edgeR, tidyverse
 <hr>
 </div>
 </div>
+
   </div>
 
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <div class="license">
 <h2>License</h2>
 <ul class="list-unstyled">
-<li><small><a href="https://opensource.org/license/gpl-3-0/">GPL3</a></small></li>
+<li><a href="LICENSE.html">Full license</a></li>
+<li><small>GPL (&gt;= 3)</small></li>
 </ul>
 </div>
 <div class="community">
@@ -855,7 +470,7 @@ DESeq2, edgeR, tidyverse
       </footer>
 </div>
 
-
+  
 
 
   </body>

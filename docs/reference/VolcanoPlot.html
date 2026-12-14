@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>VolcanoPlot for Differential Analysis Results. — VolcanoPlot • holoReg</title>
+<title>Volcano Plot for Differential Analysis Results. — VolcanoPlot • holoReg</title>
 
 
 <!-- jquery -->
@@ -39,8 +39,8 @@
 
 
 
-<meta property="og:title" content="VolcanoPlot for Differential Analysis Results. — VolcanoPlot" />
-<meta property="og:description" content="VolcanoPlot for Differential Analysis Results." />
+<meta property="og:title" content="Volcano Plot for Differential Analysis Results. — VolcanoPlot" />
+<meta property="og:description" content="Volcano Plot for Differential Analysis Results." />
 
 
 
@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -171,20 +196,17 @@
 <div class="row">
   <div class="col-md-9 contents">
     <div class="page-header">
-    <h1>VolcanoPlot for Differential Analysis Results.</h1>
+    <h1>Volcano Plot for Differential Analysis Results.</h1>
     
     <div class="hidden name"><code>VolcanoPlot.Rd</code></div>
     </div>
 
     <div class="ref-description">
-    <p>VolcanoPlot for Differential Analysis Results.</p>
+    <p>Volcano Plot for Differential Analysis Results.</p>
     </div>
 
     <pre class="usage"><span class='fu'>VolcanoPlot</span><span class='op'>(</span>
-  <span class='va'>deres</span>,
-  signif <span class='op'>=</span> <span class='st'>"padj"</span>,
-  signif.threshold <span class='op'>=</span> <span class='fl'>0.05</span>,
-  l2fc.threshold <span class='op'>=</span> <span class='fl'>1</span>,
+  <span class='va'>da.list</span>,
   point.alpha <span class='op'>=</span> <span class='fl'>0.6</span>,
   point.size.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='fl'>2</span>, <span class='fl'>4</span><span class='op'>)</span>,
   linetype <span class='op'>=</span> <span class='fl'>2</span>,
@@ -202,25 +224,14 @@
     <table class="ref-arguments">
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
-      <th>deres</th>
-      <td><p>Data frame contains all genes/peaks.</p></td>
-    </tr>
-    <tr>
-      <th>signif</th>
-      <td><p>Significance criterion. For DESeq2 results, can be chosen from padj, pvalue.
-For edgeR results, can be chosen from FDR, PValue. Default: padj.</p></td>
-    </tr>
-    <tr>
-      <th>signif.threshold</th>
-      <td><p>Significance threshold to get differentially expressed genes or accessible/binding peaks. Default: 0.05.</p></td>
-    </tr>
-    <tr>
-      <th>l2fc.threshold</th>
-      <td><p>Log2 fold change threshold to get differentially expressed genes or accessible/binding peaks. Default: 1.</p></td>
+      <th>da.list</th>
+      <td><p>List contains daobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required).
+Can be obtained through <code>ConductDA</code>, <code>ExtractDA$da.list</code>, <code>ConductDESeq2$DA$da.list</code>.</p></td>
     </tr>
     <tr>
       <th>point.alpha</th>
-      <td><p>Opacity of a geom. Default: 0.6.</p></td>
+      <td><p>Transparency of points. Default: 0.6.</p></td>
     </tr>
     <tr>
       <th>point.size.vec</th>
@@ -229,7 +240,7 @@ Default: 2 for regular and 4 for labeled points.</p></td>
     </tr>
     <tr>
       <th>linetype</th>
-      <td><p>Threshold linetype. Default: 2.</p></td>
+      <td><p>Line type corresponding to (log2FoldChange and pvalue/padj) thresholds. Default: 2.</p></td>
     </tr>
     <tr>
       <th>point.color.vec</th>
@@ -238,22 +249,21 @@ Default: red for Up, grey for Not and blue for Down.</p></td>
     </tr>
     <tr>
       <th>legend.pos</th>
-      <td><p>Legend position. Default: top.</p></td>
+      <td><p>Legend position. Valid values: bottom, top, left, right, none. Default: top.</p></td>
     </tr>
     <tr>
       <th>label.num</th>
-      <td><p>Gene/Peak number to label, choose according to log2FoldChange.
-When <code>label.df</code> is set NULL, use this to determine genes to label. Default: NULL.</p></td>
+      <td><p>Top number of genes/peaks to label, descending order according to <code><a href='https://rdrr.io/r/base/MathFun.html'>abs(log2FoldChange)</a></code> (<code>label.num</code> for Up_regulated and Down_regulated genes/peaks separately).
+When <code>label.df</code> is set NULL, use this to determine genes/peaks to label. Default: NULL.</p></td>
     </tr>
     <tr>
       <th>label.df</th>
-      <td><p>Label data frame, at least contains Gene column. Default: NULL(use <code>label.num</code>).
-When provided, the second column should not be in <code>deres</code>.</p></td>
+      <td><p>Dataframe contains genes/peaks to label, at least contains Gene column (the values should match the rownames of <code>da.list$AllResults</code>). Default: NULL (use <code>label.num</code>).</p></td>
     </tr>
     <tr>
       <th>label.key</th>
-      <td><p>Which column to use as label.
-Default: NULL (use rownames of <code>deres</code> or Gene column of <code>gene.df</code>).</p></td>
+      <td><p>Which column to use as label. Can be columns of <code>da.list$AllResults</code> or <code>label.df</code>.
+Default: NULL (use rownames of <code>da.list$AllResults</code> or Gene column of <code>label.df</code>).</p></td>
     </tr>
     <tr>
       <th>label.color</th>
@@ -274,21 +284,35 @@ Default: NULL (use rownames of <code>deres</code> or Gene column of <code>gene.d
     <p>A ggplot2 object.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'><a href='https://github.com/mikelove/DESeq2'>DESeq2</a></span><span class='op'>)</span>
-<span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
+    <pre class="examples"><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
+<span class='co'># prepare annotation</span>
+<span class='va'>mmu.anno.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PrepareOrgAnno.html'>PrepareOrgAnno</a></span><span class='op'>(</span>org.db <span class='op'>=</span> <span class='st'>"org.Mm.eg.db"</span>, txdb <span class='op'>=</span> <span class='st'>"TxDb.Mmusculus.UCSC.mm10.knownGene"</span>, organism.code <span class='op'>=</span> <span class='st'>"mmu"</span><span class='op'>)</span>
 <span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
 <span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
-<span class='va'>count.matrix</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>count.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span>, sep <span class='op'>=</span> <span class='st'>"\t"</span><span class='op'>)</span>
-<span class='va'>meta.info</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/utils/read.table.html'>read.table</a></span><span class='op'>(</span>file <span class='op'>=</span> <span class='va'>meta.file</span>, header <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>
-<span class='va'>dds</span> <span class='op'>&lt;-</span> <span class='fu'>DESeq2</span><span class='fu'>::</span><span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/DESeqDataSet.html'>DESeqDataSetFromMatrix</a></span><span class='op'>(</span>countData <span class='op'>=</span> <span class='va'>count.matrix</span>, colData <span class='op'>=</span> <span class='va'>meta.info</span>, design <span class='op'>=</span> <span class='op'>~</span><span class='va'>condition</span><span class='op'>)</span>
-</div><div class='output co'>#&gt; <span class='warning'>Warning: some variables in design formula are characters, converting to factors</span></div><div class='input'><span class='va'>keep.genes</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/colSums.html'>rowSums</a></span><span class='op'>(</span><span class='fu'>DESeq2</span><span class='fu'>::</span><span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/counts.html'>counts</a></span><span class='op'>(</span><span class='va'>dds</span>, normalized <span class='op'>=</span> <span class='cn'>FALSE</span><span class='op'>)</span><span class='op'>)</span> <span class='op'>&gt;=</span> <span class='fl'>10</span>
-<span class='va'>dds</span> <span class='op'>&lt;-</span> <span class='va'>dds</span><span class='op'>[</span><span class='va'>keep.genes</span>, <span class='op'>]</span>
-<span class='va'>dds</span><span class='op'>$</span><span class='va'>condition</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/stats/relevel.html'>relevel</a></span><span class='op'>(</span><span class='va'>dds</span><span class='op'>$</span><span class='va'>condition</span>, ref <span class='op'>=</span> <span class='st'>"WT"</span><span class='op'>)</span>
-<span class='va'>dds</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/DESeq.html'>DESeq</a></span><span class='op'>(</span><span class='va'>dds</span><span class='op'>)</span>
-</div><div class='output co'>#&gt; <span class='message'>estimating size factors</span></div><div class='output co'>#&gt; <span class='message'>estimating dispersions</span></div><div class='output co'>#&gt; <span class='message'>gene-wise dispersion estimates</span></div><div class='output co'>#&gt; <span class='message'>mean-dispersion relationship</span></div><div class='output co'>#&gt; <span class='message'>final dispersion estimates</span></div><div class='output co'>#&gt; <span class='message'>fitting model and testing</span></div><div class='input'><span class='va'>dds.results</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/results.html'>results</a></span><span class='op'>(</span><span class='va'>dds</span>, contrast <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"condition"</span>, <span class='st'>"KO"</span>, <span class='st'>"WT"</span><span class='op'>)</span><span class='op'>)</span>
-<span class='va'>dds.results.ordered</span> <span class='op'>&lt;-</span> <span class='va'>dds.results</span><span class='op'>[</span><span class='fu'><a href='https://rdrr.io/r/base/order.html'>order</a></span><span class='op'>(</span><span class='va'>dds.results</span><span class='op'>$</span><span class='va'>log2FoldChange</span>, decreasing <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>, <span class='op'>]</span>
-<span class='fu'>VolcanoPlot</span><span class='op'>(</span><span class='va'>dds.results.ordered</span>, signif <span class='op'>=</span> <span class='st'>"pvalue"</span>, l2fc.threshold <span class='op'>=</span> <span class='fl'>0.3</span>, label.num <span class='op'>=</span> <span class='fl'>2</span>, point.alpha <span class='op'>=</span> <span class='fl'>0.8</span>, label.color <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"purple"</span>, <span class='st'>"green"</span><span class='op'>)</span>, tick.trans <span class='op'>=</span> <span class='cn'>NULL</span><span class='op'>)</span>
-</div><div class='output co'>#&gt; <span class='message'>Differential expression analysis with DESeq2!</span></div><div class='img'><img src='VolcanoPlot-1.png' alt='' width='700' height='433' /></div></pre>
+<span class='va'>snon.dds</span> <span class='op'>&lt;-</span> <span class='fu'><a href='Load2DDS.html'>Load2DDS</a></span><span class='op'>(</span>
+  meta.file <span class='op'>=</span> <span class='va'>meta.file</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, count.file <span class='op'>=</span> <span class='va'>count.file</span>,
+  count.folder <span class='op'>=</span> <span class='cn'>NULL</span>, return.dds <span class='op'>=</span> <span class='cn'>TRUE</span>
+<span class='op'>)</span>
+<span class='co'># quality control on count matrix</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"cpm"</span><span class='op'>)</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"saturation"</span><span class='op'>)</span>
+<span class='co'># quality control on sample</span>
+<span class='fu'><a href='SampleQC.html'>SampleQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span><span class='op'>)</span>
+<span class='co'># PCA, outlier detection, and batch correction</span>
+<span class='va'>pca.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='QCPCA.html'>QCPCA</a></span><span class='op'>(</span>
+  daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, var.feature.num <span class='op'>=</span> <span class='cn'>NULL</span>, remove.sample <span class='op'>=</span> <span class='cn'>NULL</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>,
+  outlier.detection <span class='op'>=</span> <span class='cn'>TRUE</span>, rpca.method <span class='op'>=</span> <span class='st'>"PcaGrid"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>
+<span class='op'>)</span>
+<span class='co'># differential analysis</span>
+<span class='va'>da.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='ConductDA.html'>ConductDA</a></span><span class='op'>(</span><span class='va'>pca.list</span><span class='op'>$</span><span class='va'>daobj</span>,
+  ref.group <span class='op'>=</span> <span class='st'>"WT"</span>, min.count <span class='op'>=</span> <span class='fl'>10</span>,
+  org.anno.list <span class='op'>=</span> <span class='va'>mmu.anno.list</span>, gene.type <span class='op'>=</span> <span class='st'>"ENSEMBL"</span>,
+  signif <span class='op'>=</span> <span class='st'>"pvalue"</span>, signif.threshold <span class='op'>=</span> <span class='fl'>0.05</span>, l2fc.threshold <span class='op'>=</span> <span class='fl'>0.3</span>
+<span class='op'>)</span>
+<span class='va'>label.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/data.frame.html'>data.frame</a></span><span class='op'>(</span>Gene <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"ENSMUSG00000022439.9"</span>, <span class='st'>"ENSMUSG00000097814.5"</span>, <span class='st'>"ENSMUSG00000061099.12"</span>, <span class='st'>"ENSMUSG00000027849.18"</span><span class='op'>)</span><span class='op'>)</span>
+<span class='co'># label.df &lt;- data.frame(Gene = c("ENSMUSG00000022439", "ENSMUSG00000097814", "ENSMUSG00000061099", "ENSMUSG00000027849")) # ENSEMBL genes without the version is also supported</span>
+<span class='fu'>VolcanoPlot</span><span class='op'>(</span>da.list <span class='op'>=</span> <span class='va'>da.list</span>, label.df <span class='op'>=</span> <span class='va'>label.df</span>, label.key <span class='op'>=</span> <span class='st'>"SYMBOL"</span>, point.alpha <span class='op'>=</span> <span class='fl'>0.8</span>, label.color <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"purple"</span>, <span class='st'>"green"</span><span class='op'>)</span>, tick.trans <span class='op'>=</span> <span class='cn'>NULL</span><span class='op'>)</span>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

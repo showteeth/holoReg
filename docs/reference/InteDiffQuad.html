@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -182,17 +207,19 @@
 
     <pre class="usage"><span class='fu'>InteDiffQuad</span><span class='op'>(</span>
   <span class='va'>inte.res</span>,
-  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"holoReg"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"DEbDE"</span><span class='op'>)</span>,
+  inte.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"RNAbPeak"</span>, <span class='st'>"PeakbPeak"</span>, <span class='st'>"RNAbRNA"</span><span class='op'>)</span>,
   point.alpha <span class='op'>=</span> <span class='fl'>0.6</span>,
   point.size.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='fl'>2</span>, <span class='fl'>4</span><span class='op'>)</span>,
-  f1.l2fc.threshold <span class='op'>=</span> <span class='fl'>0</span>,
-  f2.l2fc.threshold <span class='op'>=</span> <span class='fl'>0</span>,
+  l2fc.threshold.x <span class='op'>=</span> <span class='fl'>0</span>,
+  l2fc.threshold.y <span class='op'>=</span> <span class='fl'>0</span>,
   linetype <span class='op'>=</span> <span class='fl'>2</span>,
   point.color.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"grey"</span>, <span class='st'>"red"</span>, <span class='st'>"blue"</span>, <span class='st'>"grey"</span><span class='op'>)</span>,
   legend.pos <span class='op'>=</span> <span class='st'>"top"</span>,
   show.corr <span class='op'>=</span> <span class='cn'>TRUE</span>,
   label.num <span class='op'>=</span> <span class='cn'>NULL</span>,
+  gene.key <span class='op'>=</span> <span class='cn'>NULL</span>,
   label.df <span class='op'>=</span> <span class='cn'>NULL</span>,
+  label.key <span class='op'>=</span> <span class='cn'>NULL</span>,
   label.color <span class='op'>=</span> <span class='cn'>NULL</span>
 <span class='op'>)</span></pre>
 
@@ -201,11 +228,11 @@
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
       <th>inte.res</th>
-      <td><p>Integration results, can be output of <code>holoReg</code>, <code>PeakbPeak</code>, <code>DEbDE</code>.</p></td>
+      <td><p>Integration results. Can be obtained through <code>RNAbPeak</code>, <code>PeakbPeak</code>, <code>RNAbRNA</code>, <code>RNAbCA</code>.</p></td>
     </tr>
     <tr>
       <th>inte.type</th>
-      <td><p>The integration type, choose from "DEbDE", "PeakbPeak", "holoReg". Default: "holoReg".</p></td>
+      <td><p>The integration type, chosen from RNAbPeak, PeakbPeak, RNAbRNA. Default: RNAbPeak.</p></td>
     </tr>
     <tr>
       <th>point.alpha</th>
@@ -217,12 +244,12 @@
 Default: 2 for regular and 4 for labeled points.</p></td>
     </tr>
     <tr>
-      <th>f1.l2fc.threshold</th>
-      <td><p>Log2 fold change threshold for file1 to get differential analysis results. Default: 0.</p></td>
+      <th>l2fc.threshold.x</th>
+      <td><p>Log2 fold change threshold to show on x-axis. Default: 0.</p></td>
     </tr>
     <tr>
-      <th>f2.l2fc.threshold</th>
-      <td><p>Log2 fold change threshold for file2 to get differential analysis results. Default: 0.</p></td>
+      <th>l2fc.threshold.y</th>
+      <td><p>Log2 fold change threshold to show on y-axis. Default: 0.</p></td>
     </tr>
     <tr>
       <th>linetype</th>
@@ -243,13 +270,22 @@ Default: grey for Down_Up, red for Up_Up, blue for Down_Down and grey for Up_Dow
     </tr>
     <tr>
       <th>label.num</th>
-      <td><p>Gene number to label, according to RNA_log2FoldChange and Peak_log2FoldChange. When <code>label.df</code> is set NULL,
-use this to determine genes to label. Default: NULL.</p></td>
+      <td><p>Top number of genes to label, descending order according to <code><a href='https://rdrr.io/r/base/MathFun.html'>abs(RNA_log2FoldChange)</a></code> and <code><a href='https://rdrr.io/r/base/MathFun.html'>abs(Peak_log2FoldChange)</a></code>.
+When <code>label.df</code> is NULL, use this to determine genes to label. Default: NULL.</p></td>
+    </tr>
+    <tr>
+      <th>gene.key</th>
+      <td><p>Column name in <code>inte.res</code> that represents gene to label. When <code>label.df</code> is not NULL, the Gene column in <code>label.df</code> and <code>gene.key</code> should be in same gene ID type.
+Default: NULL (the first column).</p></td>
     </tr>
     <tr>
       <th>label.df</th>
-      <td><p>Label data frame, at least contains Gene column. Default: NULL(use <code>label.num</code>).
+      <td><p>Dataframe contains gene to label, at least contains Gene column. Default: NULL(use <code>label.num</code>).
 When provided, the second column should not be in <code>de.peak</code>.</p></td>
+    </tr>
+    <tr>
+      <th>label.key</th>
+      <td><p>Column name in <code>label.df</code> that represents gene to label. Default: NULL (rownames of <code>inte.res</code>).</p></td>
     </tr>
     <tr>
       <th>label.color</th>
@@ -262,19 +298,26 @@ When provided, the second column should not be in <code>de.peak</code>.</p></td>
     <p>A ggplot2 object.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'># RNA-seq and RNA-seq</span>
-<span class='co'># de.de.label.df = data.frame(Gene = c("ENSDARG00000007396", "ENSDARG00000010729", "ENSDARG00000002194", "ENSDARG00000002587"))</span>
-<span class='co'># de.de.quad = InteDiffQuad(inte.res = de.de, inte.type = "DEbDE", f1.l2fc.threshold = 0.6, f2.l2fc.threshold = 0.6,</span>
-<span class='co'>#                           show.corr = FALSE, label.df = de.de.label.df)</span>
-<span class='co'># Peak and Peak</span>
-<span class='co'># peak.peak.label.df = data.frame(Gene = c("Aak1", "Adam19", "Oaf", "Nsg2"))</span>
-<span class='co'># peak.peak.quad = InteDiffQuad(inte.res = atac.atac, inte.type = "PeakbPeak", f1.l2fc.threshold = 0,</span>
-<span class='co'>#                               f2.l2fc.threshold = 0.5, show.corr = TRUE, label.df = peak.peak.label.df)</span>
-<span class='co'># RNA-seq and Peak</span>
-<span class='co'># de.peak.label.df = data.frame(Gene = c("Ccl3", "Ccl5", "Cd28", "Cx3cr1", "Prdm1", "Tcf7", "Slamf6", "Id3", "Cxcr5"))</span>
-<span class='co'># de.peak.quad = InteDiffQuad(inte.res = debatac.res, inte.type = "holoReg", f1.l2fc.threshold = 0,</span>
-<span class='co'>#                             f2.l2fc.threshold = 0, show.corr = TRUE, label.df = de.peak.label.df)</span>
-</div></pre>
+    <pre class="examples"><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
+<span class='co'># RNA-seq and RNA-seq</span>
+<span class='va'>rna.inte.quad</span> <span class='op'>&lt;-</span> <span class='fu'>InteDiffQuad</span><span class='op'>(</span>
+  inte.res <span class='op'>=</span> <span class='va'>rna.inte</span>, inte.type <span class='op'>=</span> <span class='st'>"RNAbRNA"</span>, l2fc.threshold.x <span class='op'>=</span> <span class='fl'>1</span>, l2fc.threshold.y <span class='op'>=</span> <span class='fl'>1</span>,
+  show.corr <span class='op'>=</span> <span class='cn'>FALSE</span>, label.num <span class='op'>=</span> <span class='fl'>2</span>
+<span class='op'>)</span>
+<span class='co'># RNA-seq and ATAC-seq (diff mode)</span>
+<span class='va'>diff.label.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/data.frame.html'>data.frame</a></span><span class='op'>(</span>Gene <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"Ccl3"</span>, <span class='st'>"Ccl5"</span>, <span class='st'>"Cd28"</span>, <span class='st'>"Cx3cr1"</span>, <span class='st'>"Prdm1"</span>, <span class='st'>"Tcf7"</span>, <span class='st'>"Slamf6"</span>, <span class='st'>"Id3"</span>, <span class='st'>"Cxcr5"</span><span class='op'>)</span><span class='op'>)</span>
+<span class='va'>diff.quad</span> <span class='op'>&lt;-</span> <span class='fu'>InteDiffQuad</span><span class='op'>(</span>
+  inte.res <span class='op'>=</span> <span class='va'>diff.df</span>, inte.type <span class='op'>=</span> <span class='st'>"RNAbPeak"</span>, l2fc.threshold.x <span class='op'>=</span> <span class='fl'>0</span>,
+  l2fc.threshold.y <span class='op'>=</span> <span class='fl'>0</span>, show.corr <span class='op'>=</span> <span class='cn'>TRUE</span>, label.df <span class='op'>=</span> <span class='va'>diff.label.df</span>
+<span class='op'>)</span>
+<span class='co'># enhancer (with gene ID conversion)</span>
+<span class='va'>enhancer.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='IDConversion.html'>IDConversion</a></span><span class='op'>(</span>df <span class='op'>=</span> <span class='va'>enhancer.df</span>, gene.type <span class='op'>=</span> <span class='st'>"ENTREZID"</span>, gene.key <span class='op'>=</span> <span class='st'>"Near_Gene"</span>, org.anno.list <span class='op'>=</span> <span class='va'>mmu.anno.list</span>, sort.key <span class='op'>=</span> <span class='cn'>NULL</span><span class='op'>)</span>
+<span class='va'>label.df</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/data.frame.html'>data.frame</a></span><span class='op'>(</span>Gene <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"Ripor2"</span>, <span class='st'>"C4b"</span>, <span class='st'>"Ccl12"</span>, <span class='st'>"Fcgr2b"</span>, <span class='st'>"Ly86"</span>, <span class='st'>"Ccl5"</span>, <span class='st'>"Ccr5"</span><span class='op'>)</span><span class='op'>)</span>
+<span class='va'>enhancer.quad</span> <span class='op'>&lt;-</span> <span class='fu'>InteDiffQuad</span><span class='op'>(</span>
+  inte.res <span class='op'>=</span> <span class='va'>enhancer.df</span>, inte.type <span class='op'>=</span> <span class='st'>"RNAbPeak"</span>,
+  gene.key <span class='op'>=</span> <span class='st'>"SYMBOL"</span>, label.df <span class='op'>=</span> <span class='va'>label.df</span>, label.color <span class='op'>=</span> <span class='st'>"green"</span>
+<span class='op'>)</span>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

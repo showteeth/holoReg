@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -180,7 +205,17 @@
     <p>Extract Raw Count Matrix.</p>
     </div>
 
-    <pre class="usage"><span class='fu'>ExtractGEOExp</span><span class='op'>(</span><span class='va'>pf.obj</span>, <span class='va'>acce</span>, supp.idx <span class='op'>=</span> <span class='fl'>1</span>, down.supp <span class='op'>=</span> <span class='cn'>FALSE</span><span class='op'>)</span></pre>
+    <pre class="usage"><span class='fu'>ExtractGEOExp</span><span class='op'>(</span>
+  <span class='va'>pf.obj</span>,
+  <span class='va'>acce</span>,
+  supp.idx <span class='op'>=</span> <span class='fl'>1</span>,
+  down.supp <span class='op'>=</span> <span class='cn'>FALSE</span>,
+  timeout <span class='op'>=</span> <span class='fl'>3600</span>,
+  file.regex <span class='op'>=</span> <span class='cn'>NULL</span>,
+  extra.cols <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"chr"</span>, <span class='st'>"start"</span>, <span class='st'>"end"</span>, <span class='st'>"strand"</span>, <span class='st'>"length"</span>, <span class='st'>"width"</span>, <span class='st'>"chromosome"</span>,
+    <span class='st'>"seqnames"</span>, <span class='st'>"seqname"</span>, <span class='st'>"chrom"</span>, <span class='st'>"chromosome_name"</span>, <span class='st'>"seqid"</span>, <span class='st'>"stop"</span><span class='op'>)</span>,
+  transpose <span class='op'>=</span> <span class='cn'>TRUE</span>
+<span class='op'>)</span></pre>
 
     <h2 class="hasAnchor" id="arguments"><a class="anchor" href="#arguments"></a>Arguments</h2>
     <table class="ref-arguments">
@@ -203,16 +238,29 @@
 download supplementary files. If FALSE, use <code>ExpressionSet</code> (If contains non-integer or emoty,
 download supplementary files automatically). Default: FALSE.</p></td>
     </tr>
+    <tr>
+      <th>timeout</th>
+      <td><p>Timeout for <code><a href='https://rdrr.io/r/utils/download.file.html'>download.file</a></code>. Default: 3600.</p></td>
+    </tr>
+    <tr>
+      <th>file.regex</th>
+      <td><p>The regex to extract correct count matrix files. Default: NULL.</p></td>
+    </tr>
+    <tr>
+      <th>extra.cols</th>
+      <td><p>Extra columns to remove, e.g., "Chr", "Start", "End", "Strand", "Length" (featureCounts).
+Default: "chr", "start", "end", "strand", "length", "width", "chromosome", "seqnames", "seqname", "chrom", "chromosome_name", "seqid", "stop".</p></td>
+    </tr>
+    <tr>
+      <th>transpose</th>
+      <td><p>Logical value, whether to transpose the matrix. Used when the number of rows is less than the number of columns. Default: TRUE.</p></td>
+    </tr>
     </table>
 
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
-    <p>A dataframe.</p>
+    <p>Count matrix.</p>
 
-    <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'># pf.obj = GEOobj(acce = "GSE147507", platform = "GPL28369")</span>
-<span class='co'># count.mat = ExtractGEOExp(pf.obj, acce = "GSE147507")</span>
-</div></pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

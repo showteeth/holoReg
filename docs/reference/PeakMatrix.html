@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -182,6 +207,7 @@
 
     <pre class="usage"><span class='fu'>PeakMatrix</span><span class='op'>(</span>
   <span class='va'>meta.file</span>,
+  <span class='va'>org.anno.list</span>,
   count.matrix <span class='op'>=</span> <span class='cn'>FALSE</span>,
   min.overlap <span class='op'>=</span> <span class='fl'>2</span>,
   summits <span class='op'>=</span> <span class='fl'>200</span>,
@@ -191,11 +217,6 @@
   sub.control <span class='op'>=</span> <span class='cn'>TRUE</span>,
   used.cols <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"SampleID"</span>, <span class='st'>"Condition"</span><span class='op'>)</span>,
   out.folder <span class='op'>=</span> <span class='cn'>NULL</span>,
-  species <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"Human"</span>, <span class='st'>"Mouse"</span>, <span class='st'>"Rat"</span>, <span class='st'>"Fly"</span>, <span class='st'>"Arabidopsis"</span>, <span class='st'>"Yeast"</span>, <span class='st'>"Zebrafish"</span>,
-    <span class='st'>"Worm"</span>, <span class='st'>"Bovine"</span>, <span class='st'>"Pig"</span>, <span class='st'>"Chicken"</span>, <span class='st'>"Rhesus"</span>, <span class='st'>"Canine"</span>, <span class='st'>"Xenopus"</span>, <span class='st'>"Anopheles"</span>,
-    <span class='st'>"Chimp"</span>, <span class='st'>"E coli strain Sakai"</span>, <span class='st'>"Myxococcus xanthus DK 1622"</span><span class='op'>)</span>,
-  seq.style <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"UCSC"</span>, <span class='st'>"NCBI"</span>, <span class='st'>"Ensembl"</span>, <span class='st'>"None"</span><span class='op'>)</span>,
-  gtf.file <span class='op'>=</span> <span class='cn'>NULL</span>,
   up.dist <span class='op'>=</span> <span class='fl'>3000</span>,
   down.dist <span class='op'>=</span> <span class='fl'>3000</span>,
   <span class='va'>...</span>
@@ -206,8 +227,12 @@
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
       <th>meta.file</th>
-      <td><p>Sample metadata contains peak related information (eg: sample, peakPath, bamPath, condition) or
-peak count matrix file. Should be tab-separated.</p></td>
+      <td><p>Sample metadata contains peak-related information (<code>count.matrix</code> is FALSE, required columns: SampleID, bamReads (path), bamControl (path), Peaks (path), PeakCaller) or
+peak count matrix file (<code>count.matrix</code> is TRUE, should contain columns representing chr, start, end, sample1.count, samplexxx.count). Should be tab-separated.</p></td>
+    </tr>
+    <tr>
+      <th>org.anno.list</th>
+      <td><p>List contains TxDb. Used for peak annotation. Can be obtained through <code>PrepareOrgAnno</code>.</p></td>
     </tr>
     <tr>
       <th>count.matrix</th>
@@ -215,72 +240,59 @@ peak count matrix file. Should be tab-separated.</p></td>
     </tr>
     <tr>
       <th>min.overlap</th>
-      <td><p>Only include peaks in at least this many peaksets in the main binding matrix. Default: 2.
-Parameter of <code>dba</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+      <td><p>Only include peaks in at least this many peaksets in the main binding matrix.
+Parameter of <code>dba</code>. Used when <code>count.matrix</code> is FALSE. Default: 2.</p></td>
     </tr>
     <tr>
       <th>summits</th>
-      <td><p>If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
-with the value of summits indicating how many base pairs to include upstream and downstream of the
+      <td><p>If the value of <code>summits</code> is TRUE (or 0), the summits will be calculated but the peaksets will be unaffected.
+If the value is greater than zero, all consensus peaks will be re-centered around a consensus summit,
+with the value of <code>summits</code> indicating how many base pairs to include upstream and downstream of the
 summit (so all consensus peaks will be of the same width, namely <code>2 * summits + 1</code>).
-Default: 200. Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE. Default: 200.</p></td>
     </tr>
     <tr>
       <th>use.summarizeOverlaps</th>
       <td><p>Logical value, indicating that <code>summarizeOverlaps</code> should be used for counting
-instead of the built-in counting code. Default: TRUE. Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+instead of the built-in counting code. Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE. Default: TRUE.</p></td>
     </tr>
     <tr>
       <th>filter</th>
-      <td><p>Filter intervals with low read counts based on RPKM values. Default: 1.
-Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+      <td><p>Filter intervals with low read counts based on RPKM values.
+Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE. Default: 1.</p></td>
     </tr>
     <tr>
       <th>blacklist</th>
-      <td><p>Species-specific abnormal regions to be removed. Choose from "DBA_BLACKLIST_HG19", "DBA_BLACKLIST_HG38", "DBA_BLACKLIST_GRCH37",
-"DBA_BLACKLIST_GRCH38", "DBA_BLACKLIST_MM9", "DBA_BLACKLIST_MM10", "DBA_BLACKLIST_CE10", "DBA_BLACKLIST_CE11", "DBA_BLACKLIST_DM3", "DBA_BLACKLIST_DM6",
-TRUE (auto-detection genome), a GRanges object containing the blacklisted regions. Default:TRUE.
-Parameter of <code>dba.blacklist</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+      <td><p>Species-specific abnormal regions to be removed. If TRUE, automatically detect the genome based on bam files and apply a available blacklist
+(DBA_BLACKLIST_HG19, DBA_BLACKLIST_HG38, DBA_BLACKLIST_GRCH37, DBA_BLACKLIST_GRCH38, DBA_BLACKLIST_MM9, DBA_BLACKLIST_MM10, DBA_BLACKLIST_CE10, DBA_BLACKLIST_CE11, DBA_BLACKLIST_DM3, DBA_BLACKLIST_DM6).
+<code>blacklist</code> can also be a GRanges object containing the blacklisted regions or one of the above available blacklists (e.g. `blacklist = DiffBind::DBA_BLACKLIST_CE10`). If NULL, skip removing.
+Parameter of <code>dba.blacklist</code>. Used when <code>count.matrix</code> is FALSE. Default: TRUE.</p></td>
     </tr>
     <tr>
       <th>sub.control</th>
       <td><p>Logical value, whether Control read counts are subtracted for each site in each sample.
-Default: TRUE. Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE.</p></td>
+Parameter of <code>dba.count</code>. Used when <code>count.matrix</code> is FALSE. Default: TRUE.</p></td>
     </tr>
     <tr>
       <th>used.cols</th>
       <td><p>Used columns used to create sample metadata. If specified, sampleID should be placed first.
-Default: c("SampleID", "Condition"). Used when <code>count.matrix</code> is FALSE.</p></td>
+Used when <code>count.matrix</code> is FALSE. Default: c("SampleID", "Condition").</p></td>
     </tr>
     <tr>
       <th>out.folder</th>
       <td><p>Output folder to save created count matrix and sample metadata. Default: NULL (current working directory).</p></td>
     </tr>
     <tr>
-      <th>species</th>
-      <td><p>Species used, chosen from "Human","Mouse","Rat","Fly","Arabidopsis","Yeast","Zebrafish","Worm","Bovine","Pig","Chicken","Rhesus",
-"Canine","Xenopus","Anopheles","Chimp","E coli strain Sakai","Myxococcus xanthus DK 1622". Default: "Human".</p></td>
-    </tr>
-    <tr>
-      <th>seq.style</th>
-      <td><p>The style of sequence, chosen from UCSC, NCBI, Ensembl, None. This should be compatible with the genome and gtf file you used
-to generate count matrix and peak files. Default: "UCSC".</p></td>
-    </tr>
-    <tr>
-      <th>gtf.file</th>
-      <td><p>GTF file used to create TxDb object. Useful when specie you used is not available in <code>species</code>. Default: NULL.</p></td>
-    </tr>
-    <tr>
       <th>up.dist</th>
-      <td><p>The upstream distance from the TSS. Default: 3000bp.</p></td>
+      <td><p>The upstream distance from the TSS. Used for peak annotation. Default: 3000bp.</p></td>
     </tr>
     <tr>
       <th>down.dist</th>
-      <td><p>The downstream distance from the TSS. Default: 3000bp.</p></td>
+      <td><p>The downstream distance from the TSS. Used for peak annotation. Default: 3000bp.</p></td>
     </tr>
     <tr>
       <th>...</th>
-      <td><p>Parameters for <code>annotatePeak</code>.</p></td>
+      <td><p>Parameters for <code>annotatePeak</code>. Used for peak annotation.</p></td>
     </tr>
     </table>
 
@@ -290,14 +302,16 @@ to generate count matrix and peak files. Default: "UCSC".</p></td>
 all save the corresponding results to consensus_peak_matrix.txt, consensus_peak_anno.txt and peak_metadata.txt files.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'># library(holoReg)</span>
+    <pre class="examples"><span class='co'># library(holoReg)</span>
 <span class='co'># library(DESeq2)</span>
+<span class='co'># prepare annotation list</span>
+<span class='co'># mmu.anno.list = PrepareOrgAnno(org.db = "org.Mm.eg.db", txdb = "TxDb.Mmusculus.UCSC.mm10.knownGene", organism.code = "mmu")</span>
 <span class='co'># metadata file contains peak and bam information</span>
 <span class='co'># beaware of the PeakCaller type (determine the score column)</span>
 <span class='co'># meta.file = 'path/to/metadata'</span>
-<span class='co'># PeakMatrix(meta.file = meta.file, species = "Human",  seq.style = "UCSC",</span>
+<span class='co'># PeakMatrix(meta.file = meta.file, org.anno.list = mmu.anno.list,</span>
 <span class='co'>#            up.dist = 20000, down.dist = 20000)</span>
-</div></pre>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

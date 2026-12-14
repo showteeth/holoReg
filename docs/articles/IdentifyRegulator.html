@@ -5,13 +5,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IdentifyRegulator • holoReg</title>
+<title>Infer TFs (RNA-seq or ATAC-seq) and TFs-CREs Network (ATAC-seq) • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
 <script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
-<script src="../pkgdown.js"></script><meta property="og:title" content="IdentifyRegulator">
+<script src="../pkgdown.js"></script><meta property="og:title" content="Infer TFs (RNA-seq or ATAC-seq) and TFs-CREs Network (ATAC-seq)">
 <meta property="og:description" content="holoReg">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
@@ -31,75 +31,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
 <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -107,13 +126,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -130,7 +155,7 @@
       </header><script src="IdentifyRegulator_files/header-attrs-2.14/header-attrs.js"></script><div class="row">
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
-      <h1 data-toc-skip>IdentifyRegulator</h1>
+      <h1 data-toc-skip>Infer TFs (RNA-seq or ATAC-seq) and TFs-CREs Network (ATAC-seq)</h1>
             
       
       
@@ -143,490 +168,740 @@
 <div id="introduction" class="section level2">
 <h2 class="hasAnchor">
 <a href="#introduction" class="anchor"></a>Introduction</h2>
-<p>Since there are many publicly available ChIP-seq datasets, many tools have been developed to identify TFs from these data. Here, <code>holoReg</code> provide three methods to identify TFs from gene expression data:</p>
+<p>Gene expression is controlled by transcription factors (TFs), which <a href="https://www.nature.com/articles/s41467-019-14217-8">bind to DNA recognition sites (motifs) located near their target genes</a>. <a href="https://www.nature.com/articles/s41576-019-0150-2">RNA sequencing (RNA-seq) is an indispensable tool for transcriptome-wide analysis of differential gene expression</a>. The identified differentially expressed genes (DEGs) from RNA-seq are directly or indirectly regulated by TFs. <a href="https://epigeneticsandchromatin.biomedcentral.com/articles/10.1186/1756-8935-7-33">Eukaryotic chromatin is tightly packaged into nucleosomes, and the positioning of nucleosomes can regulate gene expression by changing the in vivo availability of binding sites to transcription factors (TFs)</a>. Assay of Transposase Accessible Chromatin sequencing (ATAC-seq) is a technique used to assess genome-wide chromatin accessibility. It is widely used to identify <em>cis</em>-regulatory regions (CREs, e.g. promoters and enhancers) and TFs involved.</p>
+<p>To identify TFs involved, <code>holoReg</code> provides various methods adapted to different omics data:</p>
 <ul>
 <li>
-<a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a>: only supports human and mouse gene symbols.</li>
-<li>
-<a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a>: only supports human and mouse gene symbols.</li>
-<li>
-<a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a>: only supports mouse.</li>
+<strong>RNA-seq</strong>:
+<ul>
+<li>For <strong>Human/Mouse</strong> (many publicly available ChIP-seq datasets), <code>InferRegulator</code> utilizes <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> (<em>only supports Human/Mouse gene symbols</em>), <a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART2</a> (<em>only supports Human/Mouse gene symbols</em>), <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a> (<em>only supports Mouse</em>) to perform TF enrichment analysis.</li>
+<li>For <strong>species with known motifs</strong>, <code>MD4RNA</code> extracts the promoters and performs motif discovery (<em>de novo</em> motif discovery and known motif enrichment) using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>.</li>
 </ul>
-<p>While <a href="https://academic.oup.com/bioinformatics/article/32/14/2233/1743418?login=true">ARACNe-AP</a> (another widely used tool) reguires hundreds of samples, it is not included in <code>holoReg</code>.</p>
+</li>
+<li>
+<strong>ATAC-seq</strong>:
+<ul>
+<li>
+<code>RunchromVAR</code> utilizes <a href="https://www.nature.com/articles/nmeth.4401">chromVAR</a> to compute motif deviations and variability across samples, and identify condition-specific motifs.</li>
+<li>
+<code>MotifDiscovery</code> performs motif discovery (<em>de novo</em> motif discovery and known motif enrichment) using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>.</li>
+</ul>
+</li>
+</ul>
 <hr>
 </div>
-<div id="example-data" class="section level2">
+<div id="prepare-data" class="section level2">
 <h2 class="hasAnchor">
-<a href="#example-data" class="anchor"></a>Example data</h2>
+<a href="#prepare-data" class="anchor"></a>Prepare data</h2>
 <p>The data used here are from <a href="https://doi.org/10.1016/j.cell.2021.02.019">In vivo CD8+ T cell CRISPR screening reveals control by Fli1 in infection and cancer</a>:</p>
 <ul>
 <li>
 <strong>RNA-seq data</strong>: the sgCtrl vs sgFli1 RNA sequencing at D8 Cl13 p.i., the raw data are stored in <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838">GSE149838</a>
 </li>
+<li>
+<strong>ATAC-seq data</strong>: sgCtrl vs sgFli1 ATAC sequencing at D9 Cl13 p.i., the raw data are stored in <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836">GSE149836</a>
+</li>
 </ul>
-<p>There are also <strong>ATAC-seq datasets</strong> available, users can compare the results obatined from these methods with ATAC-seq data.</p>
-<hr>
-</div>
-<div id="load-packages" class="section level2">
-<h2 class="hasAnchor">
-<a href="#load-packages" class="anchor"></a>Load packages</h2>
+<p>Except for <code>RunchromVAR</code>, all other methods require differential analysis.</p>
+<div id="load-count-matrix" class="section level3">
+<h3 class="hasAnchor">
+<a href="#load-count-matrix" class="anchor"></a>Load count matrix</h3>
+<p>For RNA-seq data (<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149838">GSE149838</a>):</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># library</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></code></pre></div>
-<hr>
-</div>
-<div id="differential-expression-analysis" class="section level2">
-<h2 class="hasAnchor">
-<a href="#differential-expression-analysis" class="anchor"></a>Differential expression analysis</h2>
-<p><code>holoReg</code> has prepared the differential expression analysis results:</p>
+<span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span>
+
+<span class="co"># load the count matrix to DESeqDataSet</span>
+<span class="va">GSE149838.dds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ParseGEORNA.html">ParseGEORNA</a></span><span class="op">(</span>
+  acce <span class="op">=</span> <span class="st">"GSE149838"</span>,
+  load2dds <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># load the count matrix to DESeqDataSet</span>
+  down.supp <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># extract count matrix from supplementary file</span>
+  supp.idx <span class="op">=</span> <span class="fl">1</span>
+<span class="op">)</span>
+<span class="va">GSE149838.dds</span>
+<span class="co"># class: DESeqDataSet</span>
+<span class="co"># dim: 14597 8</span>
+<span class="co"># metadata(1): version</span>
+<span class="co"># assays(1): counts</span>
+<span class="co"># rownames(14597): Gnai3 Cdc45 ... Gm31763 Gm7172</span>
+<span class="co"># rowData names(0):</span>
+<span class="co"># colnames(8): Fli1_290.1_S4 Fli1_290.2_S5 ... Rosa26.2_S2 Rosa26.3_S3</span>
+<span class="co"># colData names(1): condition</span>
+
+<span class="co"># current coldata, the condition is same as sample name</span>
+<span class="va">GSE149838.dds</span><span class="op">@</span><span class="va">colData</span>
+<span class="co"># DataFrame with 8 rows and 1 column</span>
+<span class="co">#                   condition</span>
+<span class="co">#                    &lt;factor&gt;</span>
+<span class="co"># Fli1_290.1_S4 Fli1_290.1_S4</span>
+<span class="co"># Fli1_290.2_S5 Fli1_290.2_S5</span>
+<span class="co"># Fli1_360.1_S6 Fli1_360.1_S6</span>
+<span class="co"># Fli1_360.2_S7 Fli1_360.2_S7</span>
+<span class="co"># Fli1_360.4_S9 Fli1_360.4_S9</span>
+<span class="co"># Rosa26.1_S1   Rosa26.1_S1</span>
+<span class="co"># Rosa26.2_S2   Rosa26.2_S2</span>
+<span class="co"># Rosa26.3_S3   Rosa26.3_S3</span>
+
+<span class="co"># check the metadata to get correct condition</span>
+<span class="co"># the default timeout for downloading files is 3600s, for large files, you'd better increase the value</span>
+<span class="va">GSE149838.meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ExtractGEOMeta.html">ExtractGEOMeta</a></span><span class="op">(</span>acce <span class="op">=</span> <span class="st">"GSE149838"</span>, timeout <span class="op">=</span> <span class="fl">3600</span><span class="op">)</span>
+<span class="va">GSE149838.meta</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>
+<span class="co">#   Platform               title geo_accession source_name_ch1 description</span>
+<span class="co"># 1 GPL21626 RNA-seq_Fli1KO_rep1    GSM4514055     CD8 T cells  Fli1_290-1</span>
+<span class="co"># 2 GPL21626 RNA-seq_Fli1KO_rep2    GSM4514056     CD8 T cells  Fli1_290-2</span>
+<span class="co"># 3 GPL21626 RNA-seq_Fli1KO_rep3    GSM4514057     CD8 T cells  Fli1_360-1</span>
+<span class="co"># 4 GPL21626 RNA-seq_Fli1KO_rep4    GSM4514058     CD8 T cells  Fli1_360-2</span>
+<span class="co"># 5 GPL21626 RNA-seq_Fli1KO_rep5    GSM4514059     CD8 T cells  Fli1_360-4</span>
+<span class="co"># 6 GPL21626     RNA-seq_WT_rep1    GSM4514060     CD8 T cells    Rosa26-1</span>
+<span class="co"># 7 GPL21626     RNA-seq_WT_rep2    GSM4514061     CD8 T cells    Rosa26-2</span>
+<span class="co"># 8 GPL21626     RNA-seq_WT_rep3    GSM4514062     CD8 T cells    Rosa26-3</span>
+
+<span class="co"># change the condition, !!! important should be factor</span>
+<span class="va">GSE149838.dds</span><span class="op">@</span><span class="va">colData</span><span class="op">$</span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="st">"KO"</span>, <span class="fl">5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
+<span class="va">GSE149838.dds</span><span class="op">@</span><span class="va">colData</span>
+<span class="co"># DataFrame with 8 rows and 1 column</span>
+<span class="co">#               condition</span>
+<span class="co">#                &lt;factor&gt;</span>
+<span class="co"># Fli1_290.1_S4        KO</span>
+<span class="co"># Fli1_290.2_S5        KO</span>
+<span class="co"># Fli1_360.1_S6        KO</span>
+<span class="co"># Fli1_360.2_S7        KO</span>
+<span class="co"># Fli1_360.4_S9        KO</span>
+<span class="co"># Rosa26.1_S1          WT</span>
+<span class="co"># Rosa26.2_S2          WT</span>
+<span class="co"># Rosa26.3_S3          WT</span></code></pre></div>
+<p>For ATAC-seq (<a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149836">GSE149836</a>):</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.diff.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"RA_RNA_diff.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
-<span class="va">rna.diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">rna.diff.file</span>, header <span class="op">=</span> <span class="cn">TRUE</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span></code></pre></div>
+<code class="sourceCode R"><span class="va">GSE149836.meta</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ExtractGEOMeta.html">ExtractGEOMeta</a></span><span class="op">(</span>acce <span class="op">=</span> <span class="st">"GSE149836"</span>, timeout <span class="op">=</span> <span class="fl">3600</span><span class="op">)</span>
+<span class="co"># process the metadata</span>
+<span class="va">GSE149836.meta.used</span> <span class="op">&lt;-</span> <span class="va">GSE149836.meta</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"geo_accession"</span>, <span class="st">"description"</span><span class="op">)</span><span class="op">]</span>
+<span class="va">GSE149836.meta.used</span><span class="op">$</span><span class="va">sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">gsub</a></span><span class="op">(</span>pattern <span class="op">=</span> <span class="st">"(.*?),.*"</span>, replacement <span class="op">=</span> <span class="st">"\\1"</span>, x <span class="op">=</span> <span class="va">GSE149836.meta.used</span><span class="op">$</span><span class="va">description</span><span class="op">)</span>
+<span class="co"># important !!! the rownames should match the colnames of count matrix (dds)</span>
+<span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">GSE149836.meta.used</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">gsub</a></span><span class="op">(</span>pattern <span class="op">=</span> <span class="st">".*, (.*)"</span>, replacement <span class="op">=</span> <span class="st">"\\1"</span>, x <span class="op">=</span> <span class="va">GSE149836.meta.used</span><span class="op">$</span><span class="va">description</span><span class="op">)</span>
+<span class="va">GSE149836.meta.used</span><span class="op">$</span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="st">"KO"</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="st">"WT"</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span>
+
+<span class="co"># load the count matrix to DESeqDataSet</span>
+<span class="va">GSE149836.dds</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ParseGEOPeak.html">ParseGEOPeak</a></span><span class="op">(</span>
+  acce <span class="op">=</span> <span class="st">"GSE149836"</span>, timeout <span class="op">=</span> <span class="fl">3600</span>,
+  data.type <span class="op">=</span> <span class="st">"count"</span>, <span class="co"># specific the data type</span>
+  load2dds <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># load the count matrix to DESeqDataSet</span>
+  supp.idx <span class="op">=</span> <span class="fl">2</span>, <span class="co"># specify the index of used supplementary file</span>
+  meta.data <span class="op">=</span> <span class="va">GSE149836.meta.used</span>, <span class="co"># provide the above metadata</span>
+  group.key <span class="op">=</span> <span class="st">"condition"</span> <span class="co"># the group key</span>
+<span class="op">)</span>
+<span class="va">GSE149836.dds</span>
+<span class="co"># class: DESeqDataSet</span>
+<span class="co"># dim: 102017 6</span>
+<span class="co"># metadata(1): version</span>
+<span class="co"># assays(1): counts</span>
+<span class="co"># rownames(102017): chr1:3131803-3131948 chr1:3210046-3210121 ... chrY:90828852-90829207</span>
+<span class="co">#   chrY:90833753-90833890</span>
+<span class="co"># rowData names(0):</span>
+<span class="co"># colnames(6): 290_1_S4 290_2_S5 ... R_1_S2 R_2_S3</span>
+<span class="co"># colData names(4): geo_accession description sample condition</span>
+
+<span class="co"># annotate the peak count matrix</span>
+<span class="va">GSE149836.dds.final</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PreparePeakMatrix.html">PreparePeakMatrix</a></span><span class="op">(</span>
+  pm.obj <span class="op">=</span> <span class="va">GSE149836.dds</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>,
+  up.dist <span class="op">=</span> <span class="fl">2000</span>, down.dist <span class="op">=</span> <span class="fl">2000</span> <span class="co"># promoter region: TSS upstream/downstream 2000bp</span>
+<span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">GSE149836.dds.final</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span>
+<span class="co"># [1] "chr1:3131803-3131948|497097|DI" "chr1:3210046-3210121|497097|I"  "chr1:3265577-3265648|497097|I"</span>
+<span class="co"># [4] "chr1:3345206-3345286|497097|I"  "chr1:3505380-3505504|497097|I"</span></code></pre></div>
+<div class="alert alert-success" role="alert">
+<p>The way to load the count matrix/peak set can be found: <a href="https://showteeth.github.io/holoReg/articles/LoadData.html">Load RNA-seq and Peak-related Data to DESeqDataSet)</a>.</p>
+</div>
 <hr>
 </div>
-<div id="prepare-gene-sets" class="section level2">
-<h2 class="hasAnchor">
-<a href="#prepare-gene-sets" class="anchor"></a>Prepare gene sets</h2>
-<p><a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART</a> and <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> require differentially expressed genes as input, <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a> requires differentially expressed genes and non-differentially expressed genes (as background genes) as inputs.</p>
+<div id="differential-analysis" class="section level3">
+<h3 class="hasAnchor">
+<a href="#differential-analysis" class="anchor"></a>Differential analysis</h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># up-regulated genes</span>
-<span class="va">rna.up.sig.df</span> <span class="op">=</span> <span class="va">rna.diff</span> <span class="op">%&gt;%</span>
-  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">padj</span> <span class="op">&lt;</span> <span class="fl">0.05</span> <span class="op">&amp;</span> <span class="va">log2FoldChange</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span>
-<span class="co"># non-differentially expressed genes</span>
-<span class="va">rna.contorl.df</span> <span class="op">=</span> <span class="va">rna.diff</span> <span class="op">%&gt;%</span>
-  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">padj</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">log2FoldChange</span><span class="op">)</span> <span class="op">&lt;</span><span class="fl">0.25</span><span class="op">)</span></code></pre></div>
-<p>While <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a> only support human genes, we need to convert the mouse genes to their human orthologs.</p>
+<code class="sourceCode R"><span class="co"># RNA-seq</span>
+<span class="co"># prepare annotation list</span>
+<span class="va">mmu.anno.list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareOrgAnno.html">PrepareOrgAnno</a></span><span class="op">(</span>org.db <span class="op">=</span> <span class="st">"org.Mm.eg.db"</span>, txdb <span class="op">=</span> <span class="st">"TxDb.Mmusculus.UCSC.mm10.knownGene"</span>, bsgenome <span class="op">=</span> <span class="st">"BSgenome.Mmusculus.UCSC.mm10"</span>, organism.code <span class="op">=</span> <span class="st">"mmu"</span><span class="op">)</span>
+<span class="co"># set the timeout</span>
+<span class="fu"><a href="https://rdrr.io/r/base/options.html">options</a></span><span class="op">(</span>timeout <span class="op">=</span> <span class="fl">3600</span><span class="op">)</span>
+<span class="co"># quality control, principal component analysis, differential analysis, functional enrichment analysis</span>
+<span class="va">GSE149838.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ConductDESeq2.html">ConductDESeq2</a></span><span class="op">(</span>
+  daobj <span class="op">=</span> <span class="va">GSE149838.dds</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, gene.type <span class="op">=</span> <span class="st">"SYMBOL"</span>, <span class="co"># the gene ID type of count matrix in count.file</span>
+  group.key <span class="op">=</span> <span class="st">"condition"</span>, ref.group <span class="op">=</span> <span class="st">"WT"</span>, outlier.detection <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># remove outlier</span>
+  out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838"</span>,
+  signif <span class="op">=</span> <span class="st">"padj"</span>, signif.threshold <span class="op">=</span> <span class="fl">0.05</span>, l2fc.threshold <span class="op">=</span> <span class="fl">0.5</span>
+<span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">saveRDS</a></span><span class="op">(</span><span class="va">GSE149838.res</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838.res.rds"</span><span class="op">)</span>
+
+<span class="co"># ATAC-seq</span>
+<span class="va">GSE149836.dds.final</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.dds.final.rds"</span><span class="op">)</span>
+<span class="va">GSE149836.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ConductDESeq2.html">ConductDESeq2</a></span><span class="op">(</span>
+  daobj <span class="op">=</span> <span class="va">GSE149836.dds.final</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, gene.type <span class="op">=</span> <span class="st">"ENTREZID"</span>, <span class="co"># gene ID type in rownames(dds.atac): peak region, **gene**, annotated region.</span>
+  data.type <span class="op">=</span> <span class="st">"ATAC"</span>, peak.anno.key <span class="op">=</span> <span class="st">"All"</span>, outlier.detection <span class="op">=</span> <span class="cn">FALSE</span>, min.count <span class="op">=</span> <span class="fl">10</span>,
+  group.key <span class="op">=</span> <span class="st">"condition"</span>, ref.group <span class="op">=</span> <span class="st">"WT"</span>,
+  out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836"</span>,
+  signif <span class="op">=</span> <span class="st">"padj"</span>, signif.threshold <span class="op">=</span> <span class="fl">0.05</span>, l2fc.threshold <span class="op">=</span> <span class="fl">0.25</span>
+<span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">saveRDS</a></span><span class="op">(</span><span class="va">GSE149836.res</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836.res.rds"</span><span class="op">)</span></code></pre></div>
+<div class="alert alert-success" role="alert">
+<p>The way to perform differential analysis can be found: <a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a> and <a href="https://showteeth.github.io/holoReg/articles/DifferentialExpressionAnalysisPeak.html">Differential Accessibility/Binding Analysis for Peak-related Data</a>.</p>
+</div>
+<hr>
+</div>
+<div id="prepare-inputs" class="section level3">
+<h3 class="hasAnchor">
+<a href="#prepare-inputs" class="anchor"></a>Prepare inputs</h3>
+<p><a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART2</a> and <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a> require differentially expressed genes as input, <a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a> requires differentially expressed genes and non-differentially expressed genes (as background genes) as inputs.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># convert mouse gene symbol to human entrez id</span>
-<span class="va">Mouse2HumanEntrez</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span>
-  <span class="kw"><a href="https://rdrr.io/r/base/library.html">require</a></span><span class="op">(</span><span class="st">"biomaRt"</span><span class="op">)</span>
-  <span class="va">human</span> <span class="op">=</span> <span class="fu">biomaRt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/biomaRt/man/useMart.html">useMart</a></span><span class="op">(</span><span class="st">"ensembl"</span>, dataset <span class="op">=</span> <span class="st">"hsapiens_gene_ensembl"</span>, host <span class="op">=</span> <span class="st">"https://dec2021.archive.ensembl.org/"</span><span class="op">)</span>
-  <span class="va">mouse</span> <span class="op">=</span> <span class="fu">biomaRt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/biomaRt/man/useMart.html">useMart</a></span><span class="op">(</span><span class="st">"ensembl"</span>, dataset <span class="op">=</span> <span class="st">"mmusculus_gene_ensembl"</span>, host <span class="op">=</span> <span class="st">"https://dec2021.archive.ensembl.org/"</span><span class="op">)</span>
-  <span class="va">m2h</span> <span class="op">=</span> <span class="fu">biomaRt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/biomaRt/man/getLDS.html">getLDS</a></span><span class="op">(</span>attributes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"mgi_symbol"</span><span class="op">)</span>, filters <span class="op">=</span> <span class="st">"mgi_symbol"</span>, values <span class="op">=</span> <span class="va">x</span> ,
-                        mart <span class="op">=</span> <span class="va">mouse</span>, attributesL <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"entrezgene_id"</span><span class="op">)</span>, martL <span class="op">=</span> <span class="va">human</span>, uniqueRows<span class="op">=</span><span class="cn">T</span><span class="op">)</span>
-  <span class="va">m2h.ids</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">m2h</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>
-  <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="va">m2h.ids</span><span class="op">)</span>
-<span class="op">}</span>
-<span class="co"># convert mouse gene symbol to human entrez id</span>
-<span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.upsig.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span>,
-            quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span>
-<span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="fu">Mouse2HumanEntrez</span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.contorl.df</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/write.table.html">write.table</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">rna.contorl.ids</span>, file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span>,
-            quote <span class="op">=</span> <span class="cn">F</span>, row.names <span class="op">=</span> <span class="cn">F</span>, col.names <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
-<p>The above codes are slow, we will load pre-run results:</p>
+<code class="sourceCode R"><span class="co"># library</span>
+<span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span>
+<span class="co"># up-regulated genes</span>
+<span class="va">GSE149838.upsig.df</span> <span class="op">&lt;-</span> <span class="va">GSE149838.res</span><span class="op">$</span><span class="va">DA</span><span class="op">$</span><span class="va">UpSig</span>
+<span class="co"># non-DEGs (used in TFEA.ChIP)</span>
+<span class="va">GSE149838.contorl.df</span> <span class="op">&lt;-</span> <span class="va">GSE149838.res</span><span class="op">$</span><span class="va">DA</span><span class="op">$</span><span class="va">AllResults</span> <span class="op">%&gt;%</span>
+  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">padj</span> <span class="op">&gt;</span> <span class="fl">0.5</span> <span class="op">&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">log2FoldChange</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.25</span><span class="op">)</span>
+<span class="co"># convert mouse gene symbol to human entrez id (used in TFEA.ChIP)</span>
+<span class="va">mouse2human.all</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fread.html">fread</a></span><span class="op">(</span><span class="st">"https://raw.githubusercontent.com/AllenInstitute/GeneOrthology/refs/heads/main/csv/mouse_human_marmoset_macaque_orthologs_20231113.csv"</span><span class="op">)</span>
+<span class="va">GSE149838.upsig.ids</span> <span class="op">&lt;-</span> <span class="va">mouse2human.all</span> <span class="op">%&gt;%</span>
+  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">mouse_Symbol</span> <span class="op">%in%</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">Gene</span><span class="op">)</span> <span class="op">%&gt;%</span>
+  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html">pull</a></span><span class="op">(</span><span class="va">human_geneid</span><span class="op">)</span>
+<span class="va">GSE149838.contorl.ids</span> <span class="op">&lt;-</span> <span class="va">mouse2human.all</span> <span class="op">%&gt;%</span>
+  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">mouse_Symbol</span> <span class="op">%in%</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">GSE149838.contorl.df</span><span class="op">)</span><span class="op">)</span> <span class="op">%&gt;%</span>
+  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/pull.html">pull</a></span><span class="op">(</span><span class="va">human_geneid</span><span class="op">)</span></code></pre></div>
+<hr>
+</div>
+</div>
+<div id="rna-seq" class="section level2">
+<h2 class="hasAnchor">
+<a href="#rna-seq" class="anchor"></a>RNA-seq</h2>
+<p>To identify TFs involved in RNA-seq, <code>holoReg</code> provides <code>InferRegulator</code> to perform TF enrichment analysis for Human/Mouse and <code>MD4RNA</code> to perform motif enrichment analysis for species with known motifs.</p>
+<div id="tf-enrichment-analysis-humanmouse" class="section level3">
+<h3 class="hasAnchor">
+<a href="#tf-enrichment-analysis-humanmouse" class="anchor"></a>TF enrichment analysis (Human/Mouse)</h3>
+<p>With a large number of public ChIP-seq datasets, <code>InferRegulator</code> provides three methods to perform TF enrichment analysis:</p>
+<ul>
+<li><a href="https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false">BART2</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523">ChEA3</a></li>
+<li><a href="https://academic.oup.com/bioinformatics/article/35/24/5339/5538988">TFEA.ChIP</a></li>
+</ul>
+<div id="chea3" class="section level4">
+<h4 class="hasAnchor">
+<a href="#chea3" class="anchor"></a>ChEA3</h4>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">rna.upsig.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.05_lfc0.txt"</span><span class="op">)</span>
-<span class="va">rna.upsig.ids</span> <span class="op">=</span> <span class="va">rna.upsig.ids.df</span><span class="op">$</span><span class="va">V1</span>
-<span class="va">rna.contorl.ids.df</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span><span class="st">"/home/songyabing/R/learn/tmp/holoReg/RNAinfer/ATACDE_padj0.5_lfc0.25_contorl.txt"</span><span class="op">)</span>
-<span class="va">rna.contorl.ids</span> <span class="op">=</span> <span class="va">rna.contorl.ids.df</span><span class="op">$</span><span class="va">V1</span></code></pre></div>
-<hr>
-</div>
-<div id="identify-tfs-with-chea3" class="section level2">
-<h2 class="hasAnchor">
-<a href="#identify-tfs-with-chea3" class="anchor"></a>Identify TFs with ChEA3</h2>
+<code class="sourceCode R"><span class="va">chea3.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">Gene</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span><span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">chea3.res</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span>
+<span class="co">#   Query Name Rank     TF Score</span>
+<span class="co"># 1    holoReg    1  CENPA   7.0</span>
+<span class="co"># 2    holoReg    2 ZNF367 12.67</span>
+<span class="co"># 3    holoReg    3  FOXM1  20.0</span>
+<span class="co"># 4    holoReg    4   E2F7  25.4</span>
+<span class="co"># 5    holoReg    5  ZBED6  26.0</span>
+<span class="co"># 6    holoReg    6 ZNF888  35.0</span></code></pre></div>
+<p>Visualize the results:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">chea3.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span>, species <span class="op">=</span> <span class="st">"Mouse"</span><span class="op">)</span></code></pre></div>
-<pre><code>## 
-## 载入程辑包：'BiocGenerics'</code></pre>
-<pre><code>## The following objects are masked from 'package:lubridate':
-## 
-##     intersect, setdiff, union</code></pre>
-<pre><code>## The following objects are masked from 'package:dplyr':
-## 
-##     combine, intersect, setdiff, union</code></pre>
-<pre><code>## The following objects are masked from 'package:stats':
-## 
-##     IQR, mad, sd, var, xtabs</code></pre>
-<pre><code>## The following objects are masked from 'package:base':
-## 
-##     anyDuplicated, append, as.data.frame, basename, cbind, colnames,
-##     dirname, do.call, duplicated, eval, evalq, Filter, Find, get, grep,
-##     grepl, intersect, is.unsorted, lapply, Map, mapply, match, mget,
-##     order, paste, pmax, pmax.int, pmin, pmin.int, Position, rank,
-##     rbind, Reduce, rownames, sapply, setdiff, sort, table, tapply,
-##     union, unique, unsplit, which.max, which.min</code></pre>
-<pre><code>## Welcome to Bioconductor
-## 
-##     Vignettes contain introductory material; view with
-##     'browseVignettes()'. To cite Bioconductor, see
-##     'citation("Biobase")', and for packages 'citation("pkgname")'.</code></pre>
-<pre><code>## 
-## 载入程辑包：'S4Vectors'</code></pre>
-<pre><code>## The following objects are masked from 'package:lubridate':
-## 
-##     second, second&lt;-</code></pre>
-<pre><code>## The following objects are masked from 'package:dplyr':
-## 
-##     first, rename</code></pre>
-<pre><code>## The following object is masked from 'package:tidyr':
-## 
-##     expand</code></pre>
-<pre><code>## The following object is masked from 'package:base':
-## 
-##     expand.grid</code></pre>
-<pre><code>## 
-## 载入程辑包：'IRanges'</code></pre>
-<pre><code>## The following object is masked from 'package:lubridate':
-## 
-##     %within%</code></pre>
-<pre><code>## The following objects are masked from 'package:dplyr':
-## 
-##     collapse, desc, slice</code></pre>
-<pre><code>## The following object is masked from 'package:purrr':
-## 
-##     reduce</code></pre>
-<pre><code>## 
-## 载入程辑包：'AnnotationDbi'</code></pre>
-<pre><code>## The following object is masked from 'package:dplyr':
-## 
-##     select</code></pre>
-<pre><code>## </code></pre>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">chea3.res</span><span class="op">)</span></code></pre></div>
-<pre><code>##   Query Name Rank     TF Score
-## 1    holoReg    1 ZNF367   5.0
-## 2    holoReg    2  CENPA   5.0
-## 3    holoReg    3  FOXM1 11.67
-## 4    holoReg    4   E2F7  21.8
-## 5    holoReg    5  MYBL2  34.0
-## 6    holoReg    6 ZNF695 37.67
-##                                                                                                                    Library
-## 1                                                             ARCHS4 Coexpression,11;Enrichr Queries,1;GTEx Coexpression,3
-## 2                                                                                ARCHS4 Coexpression,2;GTEx Coexpression,8
-## 3    Literature ChIP-seq,3;ARCHS4 Coexpression,58;ENCODE ChIP-seq,2;Enrichr Queries,4;ReMap ChIP-seq,1;GTEx Coexpression,2
-## 4                     Literature ChIP-seq,18;ARCHS4 Coexpression,3;Enrichr Queries,6;ReMap ChIP-seq,75;GTEx Coexpression,7
-## 5 Literature ChIP-seq,23;ARCHS4 Coexpression,40;ENCODE ChIP-seq,68;Enrichr Queries,2;ReMap ChIP-seq,62;GTEx Coexpression,9
-## 6                                                           ARCHS4 Coexpression,92;Enrichr Queries,10;GTEx Coexpression,11
-##                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  Overlapping_Genes
-## 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             PI4K2B,ERCC6L,ZWILCH,HJURP,SMC4,SMC2,EME1,STMN1,PCLAF,NUSAP1,KNTC1,FBXO5,TMPO,WDHD1,ESCO2,CDC25C,SGO1,CCNE2,CCNE1,TIMELESS,CD226,TLN1,PRR11,ANAPC1,ASF1B,FKBP5,DNMT1,CDCA2,SLC35D3,NCAPG,RAD51AP1,CCNB2,DSN1,ORC6,RACGAP1,FIGNL1,PMAIP1,ECT2,PLK4,NUP155,DDIAS,CDC6,NDC80,HNRNPL,POLA1,CDK6,NASP,CDK2,ANP32E,EZH2,ARHGAP11A,TOP2A,GPSM2,NCAPG2,HMGB2,BRCA1,KIF11,FOXM1,KIF15,XPO1,NUF2,PBK,TOPBP1,LBR,POLE,DLGAP5,CEP55,HELLS,CKAP2L,MMD,CKAP2,HAUS6,CIP2A,FOS,CCNA2,ASPM,RBL1,DBF4,ESPL1,MCM4,MCM6,DTL,MTPN,PCNA,NUFIP2,UHRF1,SRSF1,TTK,TYMS,KCTD20,USP1,BUB1,E2F7,E2F8,RRM1,RRM2,CDKN2C,ATAD5,ATAD2,DONSON,DEK,CENPF,WEE1,CENPH,PRC1,RFWD3,RPA3,POLE2,CENPK,CENPN,NCAPD2,NCAPD3,MAD2L1,SPC25,CDKN3
-## 2                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ARHGAP11A,TOP2A,PI4K2B,ERCC6L,ARL6IP1,NCAPG2,HJURP,HMGB2,BRCA1,KIF11,FOXM1,SMC4,SMC2,KIF15,XPO1,EME1,NUF2,PCLAF,NUSAP1,PBK,KNTC1,FBXO5,TOPBP1,HMGN2,DLGAP5,CEP55,TMPO,WDHD1,HELLS,CKAP2L,CAD,CKAP2,NIPA2,ESCO2,CIP2A,CDC25C,CKAP5,SGO1,CCNA2,ASPM,RBL1,DBF4,ESPL1,CCNE1,TIMELESS,G2E3,MCM4,MCM6,PRR11,DTL,ANAPC1,ASF1B,PCNA,CDCA2,UHRF1,SRSF1,NCAPG,TTK,TYMS,RAD51AP1,CCNB2,ORC6,RACGAP1,FIGNL1,USP1,PMAIP1,ECT2,BUB1,E2F7,E2F8,PLK4,RRM1,RRM2,CDKN2C,ATAD5,DDIAS,ATAD2,CDC6,DEK,NDC80,HNRNPL,CENPF,CENPH,PRC1,RPA3,POLE2,CENPK,HNRNPD,NCAPD2,CENPN,NCAPD3,EZH2,MAD2L1,SPC25,CDKN3
-## 3                                                                                                                                                                                                                                                                                                                                  EIF4A1,ERCC6L,ARL6IP1,ZWILCH,HJURP,SMC6,SMC4,SMC2,MT-ND1,LGALS3,EME1,STMN1,PCLAF,NUSAP1,PIM1,KNTC1,FBXO5,CCNL1,TMPO,EPHB3,WDHD1,TPM4,LIG1,CMC2,DYRK1A,P3H4,ESCO2,CDC25C,NEAT1,GEM,SGO1,KCTD9,CCNE2,CCNE1,DNAJB11,TIMELESS,FAR1,FAM76B,MATR3,NUP98,SNRNP200,SRSF6,PRR11,ASF1B,SLBP,DNMT1,DDX5,CDCA2,NOTCH1,TSHZ1,NCAPG,STK4,NUP160,HSP90B1,RAD51AP1,CCNB2,VCPIP1,DSN1,ORC6,RACGAP1,FIGNL1,ERI2,CEP72,PMAIP1,TRDC,ECT2,SLC38A2,S100A10,SLAMF1,PLK4,OSBPL9,CDK19,H3F3B,DDIAS,RDX,CDC6,NDC80,HNRNPL,EHD1,MOB1A,POLA1,NASP,CNOT1,CDK2,ANP32E,HNRNPD,MDM4,EZH2,ATR,ARHGAP11A,TOP2A,CEP57,GPSM2,PHTF2,NCAPG2,CLTC,HP1BP3,HMGB2,BRCA1,KIF11,LAMC1,FOXM1,KIF15,SEPT7,XPO1,SFR1,NUF2,PBK,TOPBP1,HIF1AN,CFAP43,LBR,POLE,DLGAP5,CEP55,POLG,HELLS,PLEKHG2,PCYT1A,ANXA2,CKAP2L,CAD,CKAP2,EMP1,HAUS6,CIP2A,FOS,CKAP5,CCNA2,ASPM,PTP4A2,DBF4,RBL1,ESPL1,ZADH2,DMC1,G2E3,MCM4,MCM6,DTL,CD44,PPP1R15B,PCNA,UHRF1,ATL2,SRSF1,MIS12,NEDD9,TTK,LIN9,TYMS,CLCN3,MALT1,U2AF2,PPP1R7,USP1,FLNA,BRD8,BUB1,SRSF10,E2F7,E2F8,RBM39,RRM1,RRM2,CDKN2C,ATAD5,CSNK1A1,NFYB,SEMA4B,ATAD2,RSRC2,PTPN13,PNRC2,ASXL1,PDP1,CENPF,KLF6,WEE1,CENPH,PRC1,RFWD3,POLE2,CENPK,NCAPD2,CENPN,NCAPD3,CDKN3,MAD2L1,SPC25,TJP2
-## 4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  PI4K2B,EIF4A1,ERCC6L,UBE3C,ZWILCH,HJURP,SMC4,SMC2,EME1,STMN1,PCLAF,NUSAP1,PIM1,KNTC1,FBXO5,TMPO,WDHD1,TPM4,LIG1,DYRK1A,P3H4,ESCO2,CDC25C,NEAT1,SGO1,CCNE2,CCNE1,TIMELESS,CD226,PRR11,ANAPC1,ASF1B,SLBP,DNMT1,DDX5,CDCA2,NOTCH1,NCAPG,PDS5A,RAD51AP1,CCNB2,DSN1,ORC6,RACGAP1,FIGNL1,ERI2,PMAIP1,ECT2,SLC38A2,SLAMF1,PLK4,H3F3B,NUP155,DDIAS,BICRAL,PTCH1,CDC6,NDC80,EHD1,HNRNPL,POLA1,CDK6,CDK2,HNRNPD,MDM4,NFE2L1,EZH2,ARHGAP11A,TOP2A,GPSM2,CLIC4,NCAPG2,CLTC,HMGB2,BRCA1,KIF11,CTDSPL2,FOXM1,KIF15,SYNCRIP,TUBA1A,XPO1,GLIPR2,NUF2,PBK,TOPBP1,POLE,DLGAP5,CEP55,HELLS,PLEKHG2,ANXA2,RFC1,CKAP2L,CAD,CKAP2,EMP1,HAUS6,CIP2A,FOS,CKAP5,CCNA2,ASPM,PTP4A2,DBF4,RBL1,ESPL1,MCM4,MYH9,MCM6,ANGPTL4,GAS6,DTL,PCNA,UHRF1,SRSF1,TTK,TYMS,U2AF2,MXI1,USP1,FLNA,BUB1,SRSF10,E2F8,P2RY10,RRM1,RRM2,CDKN2C,ATAD5,USP9X,ATAD2,RSRC2,DEK,CENPF,KLF6,WEE1,CENPH,PRC1,RPA3,POLE2,CENPK,NCAPD2,CENPN,NCAPD3,MAD2L1,SPC25,CDKN3
-## 5 USP6NL,EIF4A1,ARL6IP1,SMC5,SMC6,SMC4,SMC2,MT-ND1,GPR171,STMN1,PCLAF,FBXO5,CCNL1,XYLB,TMPO,WDHD1,AQR,WSB1,NUP210,ESCO2,MED7,WDR82,SUB1,TMEM126A,PRR11,CGGBP1,ASF1B,CDCA2,CSTF3,NCAPG,ANAPC10,UBE2J1,DSN1,RACGAP1,ERI1,FIGNL1,ERI2,SLAMF1,PLK4,CDK19,H3F3B,DDIAS,CDC6,EHD1,HNRNPL,POLA1,ID2,ANP32E,HNRNPD,EZH2,DCP1B,TOP2A,CEP57,TRAM1,NCAPG2,CLTC,AP4E1,BRCA1,KIF11,KIF15,XPO1,TUBA1A,RARS,NUF2,PBK,DHX15,ARIH1,JAK2,DLGAP5,CEP55,HELLS,PCYT1A,APOBEC2,ANXA2,GSTO1,MMD,IFNGR1,FOS,FAM126A,HNRNPH1,FRG1,G2E3,CD48,ANGPTL4,PCNA,ATL2,NEDD9,ABRACL,CAPG,TYMS,TMEM168,EPCAM,PPP1R7,USP1,BRD8,SRSF10,P2RY10,NQO2,CDKN2C,ATAD5,YTHDF3,C1GALT1,ATAD2,RPA2,RSRC2,PLXDC1,VMP1,CENPF,CENPH,RFWD3,RPA3,CAPZA1,CENPK,CAPZA2,RLIM,NCAPD2,CENPN,NCAPD3,MAD2L1,SPC25,CDKN3,ERCC6L,ZWILCH,HJURP,EME1,NUSAP1,PIM1,KNTC1,PDIA3,CAST,LIG1,TPM4,PRPF4B,ATP11B,CDC25C,NEAT1,SGO1,KCTD9,CCNE2,CCNE1,TIMELESS,MATR3,SNRNP200,ANAPC1,DNMT1,ABHD2,COPB1,PSEN1,LIN7C,KRCC1,NUP160,HSP90B1,RAD51AP1,CCNB2,ORC6,ORC3,ECT2,SLC38A2,NUP155,PTCH1,CWC15,NDC80,CLK1,H1F0,CDK6,NASP,UBLCP1,CDK2,DNAJC10,TUBGCP6,MDM4,ARHGAP11A,GPSM2,RBM25,NGLY1,HP1BP3,CHD7,HMGB2,FOXM1,CASP3,PDE4A,TOPBP1,HIF1AN,CFAP43,LBR,POLE,PLEKHG2,CKAP2L,CAD,CKAP2,CIP2A,GPCPD1,YWHAZ,CKAP5,PTBP3,CCNA2,ASPM,DBF4,RBL1,ESPL1,MCM4,MCM6,DOCK2,DTL,CHMP5,PPP1R15B,MTPN,HLF,UHRF2,UHRF1,SRSF1,TTK,ATP1A1,CLCN3,RNFT1,CDC42,FAM168B,TNKS2,U2AF2,VPS54,MAPK6,BUB1,E2F7,E2F8,RBM39,RRM1,RRM2,TMEM30A,SEMA4B,KLF3,PNRC2,ASXL1,KLF6,WEE1,MYO1C,PRC1,POLE2,OCIAD1,SUGT1,RBMX,SSBP3
-## 6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              PI4K2B,ERCC6L,HJURP,SMC4,SMC2,EME1,STMN1,PCLAF,NUSAP1,KNTC1,FBXO5,TMPO,WDHD1,NUP210,KHNYN,ESCO2,CDC25C,SGO1,CCNE2,CCNE1,TIMELESS,SRSF6,TLN1,PRR11,ANAPC1,ASF1B,CDCA2,NCAPG,RAD51AP1,CCNB2,ABR,DSN1,ORC6,RACGAP1,FIGNL1,PMAIP1,ECT2,SLAMF1,PLK4,DDIAS,CDC6,NDC80,NASP,NFE2L1,EZH2,ARHGAP11A,TOP2A,GPSM2,NCAPG2,HMGB2,BRCA1,KIF11,FOXM1,KIF15,NUF2,PBK,TOPBP1,DLGAP5,CEP55,HELLS,CKAP2L,CKAP2,CIP2A,FOS,CCNA2,ASPM,DBF4,RBL1,ESPL1,G2E3,MCM4,MYH9,CD48,MCM6,DTL,PCNA,UHRF1,TTK,LIN9,TYMS,ADD1,EPCAM,U2AF2,BUB1,SRSF10,E2F7,E2F8,P2RY10,RRM1,RRM2,SSB,ATAD5,ATAD2,DONSON,MYO9B,CENPF,CENPH,PRC1,RPA3,POLE2,CENPK,NCAPD2,CENPN,SUGT1,MAD2L1,SPC25,CDKN3</code></pre>
-<p>Visualize the results:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/VizRegulator.html">VizRegulator</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">chea3.res</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span>, label.gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
-<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_deg_infer_chea3_viz-1.png" width="768" style="display: block; margin: auto;"></p>
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">chea3.res</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_chea3_viz-1.png" width="576" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="identify-tfs-with-bart2" class="section level2">
-<h2 class="hasAnchor">
-<a href="#identify-tfs-with-bart2" class="anchor"></a>Identify TFs with BART2</h2>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">bart2.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">rna.up.sig.df</span><span class="op">)</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, 
-                           species <span class="op">=</span> <span class="st">"Mouse"</span>, bart2.path <span class="op">=</span> <span class="st">"~/anaconda3/envs/bart2/bin/bart2"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Running BART2:  ~/anaconda3/envs/bart2/bin/bart2 geneset -i /tmp/RtmpUzymaP/bart2_genes_328a3251fc286.txt -s mm10 --outdir /tmp/RtmpUzymaP/bart2 -o holoReg</code></pre>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">bart2.res</span><span class="op">)</span></code></pre></div>
-<pre><code>##      TF statistic    pvalue zscore max_auc re_rank irwin_hall_pvalue
-## 1 STAT2     4.176 1.484e-05  1.526   0.944   0.027         8.727e-05
-## 2 FOXP3     5.055 2.147e-07  2.254   0.905   0.040         2.945e-04
-## 3 STAT4     2.848 2.200e-03  2.225   0.918   0.046         4.421e-04
-## 4  IRF4     7.796 3.183e-15  2.533   0.888   0.051         5.904e-04
-## 5 STAT1     6.076 6.157e-10  0.943   0.933   0.053         6.536e-04
-## 6  ETS1     4.170 1.520e-05  1.086   0.923   0.054         6.982e-04</code></pre>
+<div id="bart2" class="section level4">
+<h4 class="hasAnchor">
+<a href="#bart2" class="anchor"></a>BART2</h4>
+<div class="alert alert-success" role="alert">
+<p><a href="https://github.com/zanglab/bart2">BART2</a> requires <strong>Human or Mouse Data Library</strong>. <strong>You should download the data and update the configure file</strong>.</p>
+</div>
+<p>Installation and configuration:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zanglab/bart2.git</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bart2</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install .</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Human and Mouse libraries</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/2kqczz9gixetcr9p4bl650uyrio5zd33.gz <span class="at">-O</span> hg38_library.tar.gz</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf hg38_library.tar.gz</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/bxdggnhp4bjz2l5h2zjlisnzp0ac7axf.gz <span class="at">-O</span> mm10_library.tar.gz</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf mm10_library.tar.gz</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># modify the configure file</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> bart.conf </span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># [path]</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># hg38_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded hg38_library.tar.gz</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co"># mm10_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded mm10_library.tar.gz</span></span></code></pre></div>
+<p>Usage:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">bart2.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>
+  genes <span class="op">=</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">Gene</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, method <span class="op">=</span> <span class="st">"BART2"</span>,
+  bart2.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/bart2"</span>
+<span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">bart2.res</span><span class="op">)</span>
+<span class="co">#      TF statistic    pvalue zscore max_auc re_rank irwin_hall_pvalue Rank</span>
+<span class="co"># 1  RAG1     4.972 3.321e-07  1.270   0.934   0.033         0.0001575    1</span>
+<span class="co"># 2 STAT2     4.133 1.787e-05  1.475   0.915   0.034         0.0001841    2</span>
+<span class="co"># 3 KMT2D     5.266 6.967e-08  1.095   0.935   0.044         0.0003783    3</span>
+<span class="co"># 4  RAG2     4.734 1.102e-06  1.344   0.905   0.047         0.0004765    4</span>
+<span class="co"># 5  MEN1     3.664 1.241e-04  1.500   0.904   0.048         0.0004944    5</span>
+<span class="co"># 6 SIN3A     4.104 2.027e-05  1.053   0.924   0.057         0.0008439    6</span></code></pre></div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/VizRegulator.html">VizRegulator</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">bart2.res</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, label.gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
-<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_deg_infer_bart2_viz-1.png" width="768" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">bart2.res</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_bart2_viz-1.png" width="576" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="identify-tfs-with-tfea-chip" class="section level2">
-<h2 class="hasAnchor">
-<a href="#identify-tfs-with-tfea-chip" class="anchor"></a>Identify TFs with TFEA.ChIP</h2>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">tfea.res</span> <span class="op">=</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>genes <span class="op">=</span> <span class="va">rna.upsig.ids</span>, control.genes <span class="op">=</span> <span class="va">rna.contorl.ids</span>, method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">tfea.res</span><span class="op">)</span></code></pre></div>
-<pre><code>##            TF      ES arg.ES pVal numberOfChIPs
-## MEF2C   MEF2C 0.98584     16 0.02             1
-## ATF2     ATF2 0.98339      6 0.00             2
-## NFATC1 NFATC1 0.98206     20 0.05             1
-## TBX21   TBX21 0.97545     27 0.06             1
-## PRDM1   PRDM1 0.96317     40 0.06             1
-## EBF1     EBF1 0.95736     44 0.03             2</code></pre>
+<div id="tfea-chip" class="section level4">
+<h4 class="hasAnchor">
+<a href="#tfea-chip" class="anchor"></a>TFEA.ChIP</h4>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">tfea.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>
+  genes <span class="op">=</span> <span class="va">GSE149838.upsig.ids</span>, control.genes <span class="op">=</span> <span class="va">GSE149838.contorl.ids</span>,
+  method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span>
+<span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">tfea.res</span><span class="op">)</span>
+<span class="co">#            TF      ES arg.ES pVal numberOfChIPs</span>
+<span class="co"># MEF2C   MEF2C 0.98206     20 0.08             1</span>
+<span class="co"># PRDM1   PRDM1 0.95845     45 0.09             1</span>
+<span class="co"># ATF2     ATF2 0.95225      9 0.05             2</span>
+<span class="co"># MEIS2   MEIS2 0.94806     56 0.12             1</span>
+<span class="co"># NFATC1 NFATC1 0.94712     57 0.13             1</span>
+<span class="co"># MAFG     MAFG 0.94429     60 0.17             1</span></code></pre></div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/VizRegulator.html">VizRegulator</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">tfea.res</span>, method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span>, label.gene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
-<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_deg_infer_tfea_viz-1.png" width="768" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">tfea.res</span>, method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
+<p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_tfea_viz-1.png" width="576" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="session-info" class="section level2">
-<h2 class="hasAnchor">
-<a href="#session-info" class="anchor"></a>Session info</h2>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></code></pre></div>
-<pre><code>## R version 4.0.3 (2020-10-10)
-## Platform: x86_64-conda-linux-gnu (64-bit)
-## Running under: CentOS Linux 7 (Core)
-## 
-## Matrix products: default
-## BLAS/LAPACK: /home/softwares/anaconda3/envs/r4.0/lib/libopenblasp-r0.3.12.so
-## 
-## locale:
-##  [1] LC_CTYPE=zh_CN.UTF-8       LC_NUMERIC=C              
-##  [3] LC_TIME=zh_CN.UTF-8        LC_COLLATE=zh_CN.UTF-8    
-##  [5] LC_MONETARY=zh_CN.UTF-8    LC_MESSAGES=zh_CN.UTF-8   
-##  [7] LC_PAPER=zh_CN.UTF-8       LC_NAME=C                 
-##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-## [11] LC_MEASUREMENT=zh_CN.UTF-8 LC_IDENTIFICATION=C       
-## 
-## attached base packages:
-## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
-## [8] base     
-## 
-## other attached packages:
-##  [1] org.Hs.eg.db_3.12.0  org.Mm.eg.db_3.12.0  AnnotationDbi_1.52.0
-##  [4] IRanges_2.24.1       S4Vectors_0.28.1     Biobase_2.50.0      
-##  [7] BiocGenerics_0.42.0  DEbPeak_1.4.0        lubridate_1.9.2     
-## [10] forcats_1.0.0        stringr_1.5.0        dplyr_1.1.2         
-## [13] purrr_1.0.1          readr_2.1.4          tidyr_1.3.0         
-## [16] tibble_3.2.1         ggplot2_3.4.2        tidyverse_2.0.0     
-## 
-## loaded via a namespace (and not attached):
-##   [1] rsvd_1.0.3                             
-##   [2] ggvenn_0.1.9                           
-##   [3] apeglm_1.12.0                          
-##   [4] Rsamtools_2.6.0                        
-##   [5] rsvg_2.1                               
-##   [6] foreach_1.5.1                          
-##   [7] rprojroot_2.0.2                        
-##   [8] crayon_1.4.1                           
-##   [9] V8_3.4.2                               
-##  [10] MASS_7.3-58                            
-##  [11] nlme_3.1-152                           
-##  [12] backports_1.2.1                        
-##  [13] sva_3.38.0                             
-##  [14] GOSemSim_2.25.0                        
-##  [15] rlang_1.1.0                            
-##  [16] XVector_0.30.0                         
-##  [17] readxl_1.4.2                           
-##  [18] irlba_2.3.5                            
-##  [19] limma_3.46.0                           
-##  [20] GOstats_2.56.0                         
-##  [21] BiocParallel_1.24.1                    
-##  [22] rjson_0.2.20                           
-##  [23] bit64_4.0.5                            
-##  [24] glue_1.6.2                             
-##  [25] DiffBind_3.0.15                        
-##  [26] mixsqp_0.3-43                          
-##  [27] pheatmap_1.0.12                        
-##  [28] parallel_4.0.3                         
-##  [29] DEFormats_1.18.0                       
-##  [30] base64url_1.4                          
-##  [31] tcltk_4.0.3                            
-##  [32] DOSE_3.23.2                            
-##  [33] haven_2.5.2                            
-##  [34] tidyselect_1.2.0                       
-##  [35] SummarizedExperiment_1.20.0            
-##  [36] rio_0.5.27                             
-##  [37] XML_3.99-0.6                           
-##  [38] ggpubr_0.4.0                           
-##  [39] GenomicAlignments_1.26.0               
-##  [40] xtable_1.8-4                           
-##  [41] ggnetwork_0.5.12                       
-##  [42] magrittr_2.0.3                         
-##  [43] evaluate_0.14                          
-##  [44] cli_3.6.1                              
-##  [45] zlibbioc_1.36.0                        
-##  [46] hwriter_1.3.2                          
-##  [47] rstudioapi_0.14                        
-##  [48] bslib_0.3.1                            
-##  [49] GreyListChIP_1.22.0                    
-##  [50] fastmatch_1.1-3                        
-##  [51] BiocSingular_1.6.0                     
-##  [52] xfun_0.30                              
-##  [53] askpass_1.1                            
-##  [54] clue_0.3-59                            
-##  [55] gson_0.0.9                             
-##  [56] cluster_2.1.1                          
-##  [57] caTools_1.18.2                         
-##  [58] tidygraph_1.2.0                        
-##  [59] ggrepel_0.9.1                          
-##  [60] Biostrings_2.58.0                      
-##  [61] png_0.1-7                              
-##  [62] withr_2.5.0                            
-##  [63] bitops_1.0-6                           
-##  [64] ggforce_0.3.3                          
-##  [65] cellranger_1.1.0                       
-##  [66] RBGL_1.66.0                            
-##  [67] plyr_1.8.6                             
-##  [68] GSEABase_1.52.1                        
-##  [69] pcaPP_2.0-1                            
-##  [70] dqrng_0.2.1                            
-##  [71] coda_0.19-4                            
-##  [72] pillar_1.9.0                           
-##  [73] gplots_3.1.1                           
-##  [74] GlobalOptions_0.1.2                    
-##  [75] cachem_1.0.4                           
-##  [76] GenomicFeatures_1.42.2                 
-##  [77] fs_1.5.0                               
-##  [78] GetoptLong_1.0.5                       
-##  [79] clusterProfiler_4.7.1                  
-##  [80] DelayedMatrixStats_1.12.3              
-##  [81] vctrs_0.6.2                            
-##  [82] generics_0.1.0                         
-##  [83] plot3D_1.4                             
-##  [84] tools_4.0.3                            
-##  [85] foreign_0.8-81                         
-##  [86] NOISeq_2.34.0                          
-##  [87] munsell_0.5.0                          
-##  [88] tweenr_1.0.2                           
-##  [89] fgsea_1.16.0                           
-##  [90] DelayedArray_0.16.3                    
-##  [91] abind_1.4-5                            
-##  [92] fastmap_1.1.0                          
-##  [93] compiler_4.0.3                         
-##  [94] rtracklayer_1.50.0                     
-##  [95] TxDb.Hsapiens.UCSC.hg19.knownGene_3.2.2
-##  [96] GenomeInfoDbData_1.2.4                 
-##  [97] gridExtra_2.3                          
-##  [98] edgeR_3.32.1                           
-##  [99] lattice_0.20-45                        
-## [100] ggnewscale_0.4.7                       
-## [101] AnnotationForge_1.32.0                 
-## [102] utf8_1.2.1                             
-## [103] BiocFileCache_1.14.0                   
-## [104] jsonlite_1.8.4                         
-## [105] scales_1.2.1                           
-## [106] graph_1.68.0                           
-## [107] carData_3.0-4                          
-## [108] sparseMatrixStats_1.2.1                
-## [109] TFEA.ChIP_1.10.0                       
-## [110] genefilter_1.72.1                      
-## [111] car_3.0-11                             
-## [112] doParallel_1.0.16                      
-## [113] latticeExtra_0.6-29                    
-## [114] R.utils_2.12.0                         
-## [115] brew_1.0-6                             
-## [116] checkmate_2.0.0                        
-## [117] rmarkdown_2.14                         
-## [118] openxlsx_4.2.3                         
-## [119] pkgdown_1.6.1                          
-## [120] cowplot_1.1.1                          
-## [121] textshaping_0.3.6                      
-## [122] downloader_0.4                         
-## [123] BSgenome_1.58.0                        
-## [124] igraph_1.4.99.9024                     
-## [125] survival_3.2-10                        
-## [126] numDeriv_2016.8-1.1                    
-## [127] yaml_2.2.1                             
-## [128] plotrix_3.8-2                          
-## [129] systemfonts_1.0.4                      
-## [130] ashr_2.2-47                            
-## [131] SQUAREM_2021.1                         
-## [132] htmltools_0.5.2                        
-## [133] memoise_2.0.0                          
-## [134] VariantAnnotation_1.36.0               
-## [135] locfit_1.5-9.4                         
-## [136] graphlayouts_0.7.1                     
-## [137] batchtools_0.9.15                      
-## [138] PCAtools_2.2.0                         
-## [139] viridisLite_0.4.0                      
-## [140] rrcov_1.7-0                            
-## [141] digest_0.6.27                          
-## [142] assertthat_0.2.1                       
-## [143] rappdirs_0.3.3                         
-## [144] emdbook_1.3.12                         
-## [145] RSQLite_2.2.5                          
-## [146] amap_0.8-18                            
-## [147] yulab.utils_0.0.4                      
-## [148] debugme_1.1.0                          
-## [149] misc3d_0.9-1                           
-## [150] data.table_1.14.2                      
-## [151] blob_1.2.1                             
-## [152] R.oo_1.24.0                            
-## [153] ragg_0.4.0                             
-## [154] labeling_0.4.2                         
-## [155] splines_4.0.3                          
-## [156] ggupset_0.3.0                          
-## [157] RCurl_1.98-1.3                         
-## [158] broom_1.0.4                            
-## [159] hms_1.1.3                              
-## [160] colorspace_2.0-0                       
-## [161] BiocManager_1.30.16                    
-## [162] GenomicRanges_1.42.0                   
-## [163] shape_1.4.6                            
-## [164] sass_0.4.1                             
-## [165] GEOquery_2.58.0                        
-## [166] Rcpp_1.0.9                             
-## [167] mvtnorm_1.1-2                          
-## [168] circlize_0.4.15                        
-## [169] enrichplot_1.10.2                      
-## [170] fansi_0.4.2                            
-## [171] tzdb_0.3.0                             
-## [172] truncnorm_1.0-8                        
-## [173] ChIPseeker_1.33.0.900                  
-## [174] R6_2.5.0                               
-## [175] grid_4.0.3                             
-## [176] lifecycle_1.0.3                        
-## [177] ShortRead_1.48.0                       
-## [178] zip_2.1.1                              
-## [179] curl_4.3                               
-## [180] ggsignif_0.6.3                         
-## [181] jquerylib_0.1.3                        
-## [182] robustbase_0.95-0                      
-## [183] DO.db_2.9                              
-## [184] Matrix_1.5-4                           
-## [185] qvalue_2.22.0                          
-## [186] desc_1.3.0                             
-## [187] RColorBrewer_1.1-2                     
-## [188] iterators_1.0.13                       
-## [189] DOT_0.1                                
-## [190] ggpie_0.2.5                            
-## [191] beachmat_2.6.4                         
-## [192] polyclip_1.10-0                        
-## [193] biomaRt_2.46.3                         
-## [194] shadowtext_0.0.9                       
-## [195] timechange_0.2.0                       
-## [196] gridGraphics_0.5-1                     
-## [197] mgcv_1.8-34                            
-## [198] ComplexHeatmap_2.13.1                  
-## [199] openssl_1.4.3                          
-## [200] patchwork_1.0.0                        
-## [201] bdsmatrix_1.3-4                        
-## [202] codetools_0.2-18                       
-## [203] matrixStats_0.58.0                     
-## [204] invgamma_1.1                           
-## [205] GO.db_3.12.1                           
-## [206] gtools_3.8.2                           
-## [207] prettyunits_1.1.1                      
-## [208] dbplyr_2.3.2                           
-## [209] R.methodsS3_1.8.1                      
-## [210] GenomeInfoDb_1.26.7                    
-## [211] gtable_0.3.0                           
-## [212] DBI_1.1.1                              
-## [213] highr_0.8                              
-## [214] ggfun_0.0.6                            
-## [215] httr_1.4.5                             
-## [216] KernSmooth_2.23-18                     
-## [217] stringi_1.5.3                          
-## [218] progress_1.2.2                         
-## [219] reshape2_1.4.4                         
-## [220] farver_2.1.0                           
-## [221] annotate_1.68.0                        
-## [222] viridis_0.6.1                          
-## [223] Rgraphviz_2.34.0                       
-## [224] xml2_1.3.4                             
-## [225] bbmle_1.0.24                           
-## [226] systemPipeR_1.24.3                     
-## [227] boot_1.3-28                            
-## [228] geneplotter_1.68.0                     
-## [229] ggplotify_0.1.0                        
-## [230] Category_2.56.0                        
-## [231] DEoptimR_1.0-11                        
-## [232] DESeq2_1.30.1                          
-## [233] bit_4.0.4                              
-## [234] scatterpie_0.1.7                       
-## [235] jpeg_0.1-8.1                           
-## [236] MatrixGenerics_1.2.1                   
-## [237] ggraph_2.0.5                           
-## [238] pkgconfig_2.0.3                        
-## [239] rstatix_0.7.0                          
-## [240] knitr_1.37</code></pre>
+</div>
+<div id="motif-enrichment-analysis" class="section level3">
+<h3 class="hasAnchor">
+<a href="#motif-enrichment-analysis" class="anchor"></a>Motif enrichment analysis</h3>
+<p><strong>For species where TF enrichment analysis is not applicable (lack of sufficient ChIP-seq datasets)</strong>, <code>MD4RNA</code> performs motif enrichment analysis as follows:</p>
+<ul>
+<li>extracts the promoters of differentially expressed genes.</li>
+<li>performs motif discovery (<em>de novo</em> motif discovery and known motif enrichment) using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>.</li>
+</ul>
+<div class="alert alert-success" role="alert">
+<p>To extract promoters, the provided genes should match the gene ID type of <code>org.anno.list$TxDb</code>.</p>
+</div>
+<p>Motif discovery using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a>:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># check the gene ID type: Entrez Gene ID</span>
+<span class="va">mmu.anno.list</span><span class="op">$</span><span class="va">TxDb</span>
+<span class="co"># TxDb object:</span>
+<span class="co"># # Db type: TxDb</span>
+<span class="co"># # Supporting package: GenomicFeatures</span>
+<span class="co"># # Data source: UCSC</span>
+<span class="co"># # Genome: mm10</span>
+<span class="co"># # Organism: Mus musculus</span>
+<span class="co"># # Taxonomy ID: 10090</span>
+<span class="co"># # UCSC Table: knownGene</span>
+<span class="co"># # UCSC Track: GENCODE VM23</span>
+<span class="co"># # Resource URL: http://genome.ucsc.edu/</span>
+<span class="co"># # Type of Gene ID: Entrez Gene ID</span>
+<span class="co"># # Full dataset: yes</span>
+<span class="co"># # miRBase build ID: NA</span>
+<span class="co"># # transcript_nrow: 142446</span>
+<span class="co"># # exon_nrow: 447558</span>
+<span class="co"># # cds_nrow: 243727</span>
+<span class="co"># # Db created by: GenomicFeatures package from Bioconductor</span>
+<span class="co"># # Creation time: 2019-10-21 20:52:26 +0000 (Mon, 21 Oct 2019)</span>
+<span class="co"># # GenomicFeatures version at creation time: 1.37.4</span>
+<span class="co"># # RSQLite version at creation time: 2.1.2</span>
+<span class="co"># # DBSCHEMAVERSION: 1.2</span>
+
+<span class="co"># use Entrez Gene ID as input</span>
+<span class="va">GSE149838.upsig.homer</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/MD4RNA.html">MD4RNA</a></span><span class="op">(</span>
+    genes <span class="op">=</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">ENTREZID</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>,
+    genome <span class="op">=</span> <span class="st">"/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa"</span>,
+    method <span class="op">=</span> <span class="st">"HOMER"</span>, up.dist <span class="op">=</span> <span class="fl">3000</span>, down.dist <span class="op">=</span> <span class="fl">3000</span>, <span class="co"># used to extract promoters</span>
+    method.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/findMotifsGenome.pl"</span>,
+    method.paras <span class="op">=</span> <span class="st">"-len 8,10,12 -size -100,50 -S 25"</span>, show.html <span class="op">=</span> <span class="cn">FALSE</span>,
+    out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838_MD4RNA_HOMER"</span>
+  <span class="op">)</span>
+<span class="co"># known motif enrichment results</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">GSE149838.upsig.homer</span><span class="op">)</span>
+<span class="co">#                                       Motif Name       Consensus P-value</span>
+<span class="co"># 1                         Sp1(Zf)/Promoter/Homer    GGCCCCGCCCCC  1e-114</span>
+<span class="co"># 2  Sp5(Zf)/mES-Sp5.Flag-ChIP-Seq(GSE72989)/Homer    RGKGGGCGGAGC  1e-106</span>
+<span class="co"># 3  KLF1(Zf)/HUDEP2-KLF1-CutnRun(GSE136251)/Homer    VDGGGYGGGGCY   1e-94</span>
+<span class="co"># 4     KLF3(Zf)/MEF-Klf3-ChIP-Seq(GSE44748)/Homer NRGCCCCRCCCHBNN   1e-94</span>
+<span class="co"># 5 Sp2(Zf)/HEK293-Sp2.eGFP-ChIP-Seq(Encode)/Homer    YGGCCCCGCCCC   1e-89</span>
+<span class="co"># 6   Elk4(ETS)/Hela-Elk4-ChIP-Seq(GSE31477)/Homer      NRYTTCCGGY   1e-75</span>
+<span class="co">#   Log P-value q-value (Benjamini) # of Target Sequences with Motif(of 5485)</span>
+<span class="co"># 1      -264.2                   0                                       831</span>
+<span class="co"># 2      -245.6                   0                                      1458</span>
+<span class="co"># 3      -217.3                   0                                      1228</span>
+<span class="co"># 4      -217.3                   0                                       823</span>
+<span class="co"># 5      -205.7                   0                                      1729</span>
+<span class="co"># 6      -173.1                   0                                       749</span>
+<span class="co">#   % of Target Sequences with Motif</span>
+<span class="co"># 1                           15.15%</span>
+<span class="co"># 2                           26.59%</span>
+<span class="co"># 3                           22.39%</span>
+<span class="co"># 4                           15.01%</span>
+<span class="co"># 5                           31.53%</span>
+<span class="co"># 6                           13.66%</span>
+<span class="co">#   # of Background Sequences with Motif(of 39003)</span>
+<span class="co"># 1                                         2492.3</span>
+<span class="co"># 2                                         5874.4</span>
+<span class="co"># 3                                         4813.2</span>
+<span class="co"># 4                                         2699.9</span>
+<span class="co"># 5                                         7810.8</span>
+<span class="co"># 6                                         2596.0</span>
+<span class="co">#   % of Background Sequences with Motif</span>
+<span class="co"># 1                                6.39%</span>
+<span class="co"># 2                               15.05%</span>
+<span class="co"># 3                               12.33%</span>
+<span class="co"># 4                                6.92%</span>
+<span class="co"># 5                               20.02%</span>
+<span class="co"># 6                                6.65%</span></code></pre></div>
+<p>To identify TFs using <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>, <code>motif.db</code> (known motif database, map identified motifs against <code>motif.db</code>) is required.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># download motif database: https://meme-suite.org/meme/doc/download.html</span>
+<span class="co"># wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz</span>
+<span class="co"># tar -zxvf motif_databases.12.27.tgz</span>
+<span class="co"># ls</span>
+<span class="co">#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST</span>
+<span class="co">#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv</span>
+
+<span class="fu"><a href="https://rdrr.io/r/base/getwd.html">setwd</a></span><span class="op">(</span><span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes"</span><span class="op">)</span>
+<span class="va">GSE149838.upsig.memechip</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/MD4RNA.html">MD4RNA</a></span><span class="op">(</span>
+    genes <span class="op">=</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">ENTREZID</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>,
+    genome <span class="op">=</span> <span class="st">"/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa"</span>,
+    method <span class="op">=</span> <span class="st">"MEMEChIP"</span>, show.html <span class="op">=</span> <span class="cn">FALSE</span>, up.dist <span class="op">=</span> <span class="fl">3000</span>, down.dist <span class="op">=</span> <span class="fl">3000</span>, <span class="co"># used to extract promoters</span>
+    method.path <span class="op">=</span> <span class="st">"~/data/software/meme-5.5.2/bin/meme-chip"</span>,
+    method.paras <span class="op">=</span> <span class="st">"-minw 4 -meme-nmotifs 25 -meme-p 4"</span>,
+    motif.db <span class="op">=</span> <span class="st">"./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme"</span>, <span class="co"># two databases</span>
+    bedtools.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/bedtools"</span>, perl.lib.path <span class="op">=</span> <span class="st">"/home/songyabing/perl5/lib/perl5"</span>,
+    out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149838_MD4RNA_MEMEChIP"</span>
+  <span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">GSE149838.upsig.memechip</span><span class="op">)</span>
+<span class="co">#   MOTIF_INDEX</span>
+<span class="co"># 1           1</span>
+<span class="co"># 2           2</span>
+<span class="co"># 3           3</span>
+<span class="co"># 4           4</span>
+<span class="co"># 5           5</span>
+<span class="co"># 6           6</span>
+<span class="co">#                                                                                                                MOTIF_SOURCE</span>
+<span class="co"># 1                          /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/uniprobe_mouse.meme</span>
+<span class="co"># 2                                                                                                                    STREME</span>
+<span class="co"># 3                                                                                                                      MEME</span>
+<span class="co"># 4 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme</span>
+<span class="co"># 5                                                                                                                      MEME</span>
+<span class="co"># 6                                                                                                                      MEME</span>
+<span class="co">#               MOTIF_ID           ALT_ID       CONSENSUS WIDTH SITES  E-VALUE</span>
+<span class="co"># 1            UP00065_2 Zfp161_secondary  GYCGCGCARNGCRN    14  5377 5.2e-764</span>
+<span class="co"># 2     6-CGCCGCCGCCGCCG         STREME-6  CGCCGCCGCCGCCG    14   215 3.6e-762</span>
+<span class="co"># 3      CSCSSCCGCSSCGCS           MEME-2 CSCSSCCGCSSCGCS    15  1393 4.3e-761</span>
+<span class="co"># 4 MBD2_MOUSE.H11MO.0.B                      SSGKCCGGMGR    11  4596 9.2e-727</span>
+<span class="co"># 5             GGGCGGGS           MEME-5        GGGCGGGS     8   180 6.3e-707</span>
+<span class="co"># 6      KGCTSCSGGGCYCSG           MEME-8 KGCTSCSGGGCYCSG    15   127 1.4e-689</span>
+<span class="co">#   E-VALUE_SOURCE</span>
+<span class="co"># 1       CENTRIMO</span>
+<span class="co"># 2         STREME</span>
+<span class="co"># 3           MEME</span>
+<span class="co"># 4       CENTRIMO</span>
+<span class="co"># 5           MEME</span>
+<span class="co"># 6           MEME</span>
+<span class="co">#                                                                                                   MOST_SIMILAR_MOTIF_SOURCE</span>
+<span class="co"># 1</span>
+<span class="co"># 2 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme</span>
+<span class="co"># 3 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme</span>
+<span class="co"># 4</span>
+<span class="co"># 5 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme</span>
+<span class="co"># 6 /home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme</span>
+<span class="co">#     MOST_SIMILAR_MOTIF</span>
+<span class="co"># 1</span>
+<span class="co"># 2 EGR1_MOUSE.H11MO.0.A</span>
+<span class="co"># 3  SP2_MOUSE.H11MO.0.B</span>
+<span class="co"># 4</span>
+<span class="co"># 5  SP1_MOUSE.H11MO.1.A</span>
+<span class="co"># 6  ZFX_MOUSE.H11MO.0.B</span>
+<span class="co">#                                                              URL</span>
+<span class="co"># 1 http://thebrain.bwh.harvard.edu/uniprobe/details2.php?id=00065</span>
+<span class="co"># 2         http://hocomoco.autosome.ru/motif/EGR1_MOUSE.H11MO.0.A</span>
+<span class="co"># 3          http://hocomoco.autosome.ru/motif/SP2_MOUSE.H11MO.0.B</span>
+<span class="co"># 4         http://hocomoco.autosome.ru/motif/MBD2_MOUSE.H11MO.0.B</span>
+<span class="co"># 5          http://hocomoco.autosome.ru/motif/SP1_MOUSE.H11MO.1.A</span>
+<span class="co"># 6          http://hocomoco.autosome.ru/motif/ZFX_MOUSE.H11MO.0.B</span></code></pre></div>
 <hr>
+</div>
+</div>
+<div id="atac-seq" class="section level2">
+<h2 class="hasAnchor">
+<a href="#atac-seq" class="anchor"></a>ATAC-seq</h2>
+<p>To identify TFs involved in ATAC-seq, <code>holoReg</code> provides <code>RunchromVAR</code> to identify condition-specific motifs and <code>MotifDiscovery</code> to perform motif enrichment analysis. <strong>Both methods are applicable to species with known motifs.</strong></p>
+<p>With identified motifs, <code>holoReg</code> provides <code>MapPeak2Motif</code> to map peaks (CREs) to the given motifs, thereby inferring the TFs-CREs network.</p>
+<div id="chromvar" class="section level3">
+<h3 class="hasAnchor">
+<a href="#chromvar" class="anchor"></a>chromVAR</h3>
+<p><a href="https://greenleaflab.github.io/chromVAR/articles/Introduction.html">chromVAR</a> requires motifs. Currently, <code>holoReg</code> provides <code>PrepareMotif</code> to access motifs stored in <a href="https://jaspar.elixir.no/">JASPAR</a> and <a href="https://github.com/GreenleafLab/chromVARmotifs">chromVARmotifs</a>.</p>
+<ul>
+<li>
+<a href="https://jaspar.elixir.no/">JASPAR</a> contains total 2,633 and 1,231 non-redundant motifs from seven taxonomic groups: vertebrates, insects, fungi, plants, nematodes, urochordates, and diatoms.</li>
+<li>
+<a href="https://github.com/GreenleafLab/chromVARmotifs">chromVARmotifs</a> contains curated/filtered collection of human/mouse motifs from <a href="http://cisbp.ccbr.utoronto.ca/">cisBP database</a>, motifs from <a href="http://homer.ucsd.edu/homer/custom.motifs">HOMER</a>, and motifs from <a href="http://compbio.mit.edu/encode-motifs/">ENCODE</a>.</li>
+</ul>
+<p>Prepare motifs:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># Homer motifs</span>
+<span class="va">motif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"chromVARmotifs"</span>, set.name <span class="op">=</span> <span class="st">"homer_pwms"</span><span class="op">)</span>
+<span class="va">motif</span>
+<span class="co"># PWMatrixList of length 332</span>
+<span class="co"># names(332): AP-1(bZIP)/ThioMac-PU.1-ChIP-Seq(GSE21512)/Homer ...</span>
+
+<span class="co"># all motifs from JASPAR2020 R package</span>
+<span class="va">JASPAR.all</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"JASPAR"</span>, JASPAR.db <span class="op">=</span> <span class="fu">JASPAR2020</span><span class="fu">::</span><span class="va">JASPAR2020</span><span class="op">)</span>
+<span class="va">JASPAR.all</span>
+<span class="co"># PFMatrixList of length 1082</span>
+<span class="co"># names(1082): MA0004.1_Arnt MA0006.1_Ahr::Arnt ... MA1098.1_ARALYDRAFT_484486</span>
+
+<span class="co"># mouse motifs from JASPAR2020 R package</span>
+<span class="va">JASPAR.mouse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"JASPAR"</span>, JASPAR.db <span class="op">=</span> <span class="st">"JASPAR2020::JASPAR2020"</span>, species <span class="op">=</span> <span class="st">"Mus musculus"</span><span class="op">)</span> <span class="co"># species = 9606</span>
+<span class="va">JASPAR.mouse</span>
+<span class="co"># PFMatrixList of length 128</span>
+<span class="co"># names(128): MA0004.1_Arnt MA0006.1_Ahr::Arnt ... MA0912.1_Hoxd3 MA0913.1_Hoxd9</span>
+
+<span class="co"># specific motif from JASPAR2020 R package</span>
+<span class="va">JASPAR.one</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"JASPAR"</span>, JASPAR.db <span class="op">=</span> <span class="st">"JASPAR2020::JASPAR2020"</span>, motif.id <span class="op">=</span> <span class="st">"MA0373.1"</span><span class="op">)</span>
+<span class="va">JASPAR.one</span>
+<span class="co"># PFMatrixList of length 1</span>
+<span class="co"># names(1): MA0373.1</span></code></pre></div>
+<p>Run <code>chromVAR</code>:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">GSE149836.chromvar.res</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/RunchromVAR.html">RunchromVAR</a></span><span class="op">(</span>
+    daobj <span class="op">=</span> <span class="va">GSE149836.dds.final</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, motif <span class="op">=</span> <span class="va">motif</span>,
+    group.key <span class="op">=</span> <span class="st">"condition"</span>, ref.group <span class="op">=</span> <span class="st">"WT"</span>
+  <span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">GSE149836.chromvar.res</span><span class="op">$</span><span class="va">UpSigResults</span><span class="op">)</span>
+<span class="co">#                                                                        name</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  ETS:RUNX(ETS,Runt)</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                     ETS1(ETS)</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                  Etv2(ETS)</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                          ERG(ETS)</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   Ets1-distal(ETS)</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                  GABPA(ETS)</span>
+<span class="co">#                                                           meanDeviationZScore_WT</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer               -21.26076</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                         -17.99026</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                      -15.13019</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                             -13.14190</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer              -12.43327</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                       -12.40701</span>
+<span class="co">#                                                           meanDeviationZScore_KO</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer               11.584388</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                         10.332161</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                       8.162553</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                              6.711514</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer               6.789971</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                        6.100973</span>
+<span class="co">#                                                           meanDeviationZScoreDiff</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer                 32.84515</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                           28.32242</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                        23.29274</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                               19.85341</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer                19.22324</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                         18.50799</span>
+<span class="co">#                                                           meanDeviation_WT</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer       -0.03153581</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                 -0.02303889</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)              -0.01980747</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                     -0.01674313</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer      -0.02075708</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer               -0.01875679</span>
+<span class="co">#                                                           meanDeviation_KO</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer       0.012311068</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                 0.009018993</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)              0.007798513</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                     0.006638784</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer      0.008196339</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer               0.007452285</span>
+<span class="co">#                                                           meanDeviationDiff</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer         0.04384687</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer                   0.03205788</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)                0.02760598</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                       0.02338191</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer        0.02895342</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer                 0.02620907</span>
+<span class="co">#                                                                 pvalue</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  8.960564e-05</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer            4.832415e-06</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)         8.902864e-07</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                1.083922e-06</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer 6.894728e-03</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer          2.130233e-06</span>
+<span class="co">#                                                                   padj</span>
+<span class="co"># ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer  0.0029749071</span>
+<span class="co"># ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer            0.0004010905</span>
+<span class="co"># Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer(0.967)         0.0001799311</span>
+<span class="co"># ERG(ETS)/VCaP-ERG-ChIP-Seq(GSE14097)/Homer                0.0001799311</span>
+<span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer 0.0296267095</span>
+<span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer          0.0002357457</span></code></pre></div>
+<p>Visualize the results:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>
+  infer.res <span class="op">=</span> <span class="va">GSE149836.chromvar.res</span>, method <span class="op">=</span> <span class="st">"chromVAR"</span>, reg <span class="op">=</span> <span class="st">"Up"</span>,
+  label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ETS:RUNX(ETS,Runt)"</span>, <span class="st">"ETS1(ETS)"</span>, <span class="st">"RUNX1(Runt)"</span><span class="op">)</span>
+<span class="op">)</span></code></pre></div>
+<p><img src="IdentifyRegulator_files/figure-html/debatac_atac_chromvar_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<hr>
+</div>
+<div id="motif-enrichment-analysis-1" class="section level3">
+<h3 class="hasAnchor">
+<a href="#motif-enrichment-analysis-1" class="anchor"></a>Motif enrichment analysis</h3>
+<p>With differentially accessible regions (differential peaks), <code>MotifDiscovery</code> performs motif discovery (<em>de novo</em> motif discovery and known motif enrichment) using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>:</p>
+<p>Motif discovery using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a>:</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">GSE149836.upsig.homer</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/MotifDiscovery.html">MotifDiscovery</a></span><span class="op">(</span>
+    genome <span class="op">=</span> <span class="st">"/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa"</span>,
+    diff.list <span class="op">=</span> <span class="va">GSE149836.res</span><span class="op">$</span><span class="va">DA</span><span class="op">$</span><span class="va">da.list</span>, motif.key <span class="op">=</span> <span class="st">"Up_regulated"</span>,
+    method <span class="op">=</span> <span class="st">"HOMER"</span>, method.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/findMotifsGenome.pl"</span>,
+    method.paras <span class="op">=</span> <span class="st">"-len 8,10,12 -size -100,50 -S 25"</span>, show.html <span class="op">=</span> <span class="cn">FALSE</span>,
+    out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_HOMER"</span>
+  <span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">GSE149836.upsig.homer</span><span class="op">)</span>
+<span class="co">#                                                  Motif Name    Consensus</span>
+<span class="co"># 1            ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer   ACAGGAAGTG</span>
+<span class="co"># 2  ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer RCAGGATGTGGT</span>
+<span class="co"># 3                Etv2(ETS)/ES-ER71-ChIP-Seq(GSE59402)/Homer NNAYTTCCTGHN</span>
+<span class="co"># 4                Fli1(ETS)/CD8-FLI-ChIP-Seq(GSE20898)/Homer   NRYTTCCGGH</span>
+<span class="co"># 5 Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer   MACAGGAAGT</span>
+<span class="co"># 6               ETV4(ETS)/HepG2-ETV4-ChIP-Seq(ENCODE)/Homer   ACCGGAAGTG</span>
+<span class="co">#   P-value Log P-value q-value (Benjamini)</span>
+<span class="co"># 1  1e-630     -1452.0                   0</span>
+<span class="co"># 2  1e-599     -1380.0                   0</span>
+<span class="co"># 3  1e-492     -1135.0                   0</span>
+<span class="co"># 4  1e-469     -1082.0                   0</span>
+<span class="co"># 5  1e-424      -977.3                   0</span>
+<span class="co"># 6  1e-406      -935.1                   0</span>
+<span class="co">#   # of Target Sequences with Motif(of 3533) % of Target Sequences with Motif</span>
+<span class="co"># 1                                      1416                           40.08%</span>
+<span class="co"># 2                                       541                           15.31%</span>
+<span class="co"># 3                                      1194                           33.80%</span>
+<span class="co"># 4                                      1267                           35.86%</span>
+<span class="co"># 5                                       697                           19.73%</span>
+<span class="co"># 6                                      1208                           34.19%</span>
+<span class="co">#   # of Background Sequences with Motif(of 44792)</span>
+<span class="co"># 1                                         3377.3</span>
+<span class="co"># 2                                          221.3</span>
+<span class="co"># 3                                         2999.1</span>
+<span class="co"># 4                                         3605.1</span>
+<span class="co"># 5                                          979.7</span>
+<span class="co"># 6                                         3749.4</span>
+<span class="co">#   % of Background Sequences with Motif</span>
+<span class="co"># 1                                7.54%</span>
+<span class="co"># 2                                0.49%</span>
+<span class="co"># 3                                6.69%</span>
+<span class="co"># 4                                8.04%</span>
+<span class="co"># 5                                2.19%</span>
+<span class="co"># 6                                8.37%</span></code></pre></div>
+<p>To perform motif discovery using <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>, <code>motif.db</code> (known motif database, map identified motifs against <code>motif.db</code>) is required.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># download motif database: https://meme-suite.org/meme/doc/download.html</span>
+<span class="co"># wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz</span>
+<span class="co"># tar -zxvf motif_databases.12.27.tgz</span>
+<span class="co"># ls</span>
+<span class="co">#   FLY      MALARIA  MOUSE       CISBP-RNA       TFBSshape  CIS-BP_1.02  EUKARYOTE  ARABD        HUMAN  HOCOMOCO      YEAST</span>
+<span class="co">#   PROTEIN  MIRBASE  PROKARYOTE  METHYLCYTOSINE  JASPAR     ECOLI        WORM       CIS-BP_2.00  RNA    motif_db.csv</span>
+
+<span class="fu"><a href="https://rdrr.io/r/base/getwd.html">setwd</a></span><span class="op">(</span><span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes"</span><span class="op">)</span>
+<span class="va">GSE149836.upsig.memechip</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/MotifDiscovery.html">MotifDiscovery</a></span><span class="op">(</span>
+    genome <span class="op">=</span> <span class="st">"/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa"</span>,
+    diff.list <span class="op">=</span> <span class="va">GSE149836.res</span><span class="op">$</span><span class="va">DA</span><span class="op">$</span><span class="va">da.list</span>, motif.key <span class="op">=</span> <span class="st">"Up_regulated"</span>,
+    method <span class="op">=</span> <span class="st">"MEMEChIP"</span>, show.html <span class="op">=</span> <span class="cn">FALSE</span>,
+    method.path <span class="op">=</span> <span class="st">"~/data/software/meme-5.5.2/bin/meme-chip"</span>,
+    method.paras <span class="op">=</span> <span class="st">"-minw 4 -meme-nmotifs 25 -meme-p 4"</span>,
+    motif.db <span class="op">=</span> <span class="st">"./motif_databases/MOUSE/HOCOMOCOv11_full_MOUSE_mono_meme_format.meme -db ./motif_databases/MOUSE/uniprobe_mouse.meme"</span>, <span class="co"># two databases</span>
+    bedtools.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/bedtools"</span>, perl.lib.path <span class="op">=</span> <span class="st">"/home/songyabing/perl5/lib/perl5"</span>,
+    out.folder <span class="op">=</span> <span class="st">"/home/songyabing/Gaolab/07_dev/debpeak/build_vignettes/GSE149836_MD_MEMEChIP"</span>
+  <span class="op">)</span>
+<span class="va">GSE149836.upsig.memechip</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">9</span>, <span class="fl">11</span><span class="op">)</span><span class="op">]</span>
+<span class="co">#   MOTIF_INDEX MOTIF_SOURCE        MOTIF_ID ALT_ID       CONSENSUS WIDTH SITES</span>
+<span class="co"># 1           1         MEME     CCACWTCCTGY MEME-1     CCACWTCCTGY    11  1253</span>
+<span class="co"># 2           2         MEME     WRACCACARMN MEME-2     WRACCACARMN    11   591</span>
+<span class="co"># 3           3         MEME TTTTTKTTTTKTTTT MEME-5 TTTTTKTTTTKTTTT    15   127</span>
+<span class="co"># 4           4         MEME CAGATGTCAGGCTGC MEME-3 CAGATGTCAGGCTGC    15    34</span>
+<span class="co"># 5           5         MEME CATGTAGGCTGTGCT MEME-4 CATGTAGGCTGTGCT    15    33</span>
+<span class="co">#    E-VALUE E-VALUE_SOURCE    MOST_SIMILAR_MOTIF</span>
+<span class="co"># 1 3.7e-243           MEME  ETS1_MOUSE.H11MO.0.A</span>
+<span class="co"># 2  1.4e-56           MEME RUNX1_MOUSE.H11MO.0.A</span>
+<span class="co"># 3  8.5e-25           MEME FUBP1_MOUSE.H11MO.0.D</span>
+<span class="co"># 4  8.2e-22           MEME TGIF1_MOUSE.H11MO.0.A</span>
+<span class="co"># 5  3.1e-20           MEME</span></code></pre></div>
+<hr>
+</div>
+<div id="map-peaks-to-motifs" class="section level3">
+<h3 class="hasAnchor">
+<a href="#map-peaks-to-motifs" class="anchor"></a>Map peaks to motifs</h3>
+<p>The above two methods has identified condition-specific motifs. Here, we will map peaks to the identified motifs to infer the TFs-CREs network.</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># prepare motifs based on MotifDiscovery and RunchromVAR</span>
+<span class="va">ets.runx.motifs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"chromVARmotifs"</span>, set.name <span class="op">=</span> <span class="st">"homer_pwms"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">76</span>, <span class="fl">77</span>, <span class="fl">247</span>, <span class="fl">248</span><span class="op">)</span><span class="op">]</span>
+<span class="va">ets.runx.motifs</span>
+<span class="co"># PWMatrixList of length 5</span>
+<span class="co"># names(5): ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer ...</span>
+<span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">ets.runx.motifs</span><span class="op">)</span>
+<span class="co"># [1] "ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer"</span>
+<span class="co"># [2] "ETS1(ETS)/Jurkat-ETS1-ChIP-Seq(GSE17954)/Homer"</span>
+<span class="co"># [3] "Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer"</span>
+<span class="co"># [4] "RUNX(Runt)/HPC7-Runx1-ChIP-Seq(GSE22178)/Homer"</span>
+<span class="co"># [5] "RUNX1(Runt)/Jurkat-RUNX1-ChIP-Seq(GSE29180)/Homer"</span>
+
+<span class="co"># map peaks to motifs</span>
+<span class="va">ets.runx.peaks</span> <span class="op">&lt;-</span>
+  <span class="fu"><a href="../reference/MapPeak2Motif.html">MapPeak2Motif</a></span><span class="op">(</span>
+    motif.list <span class="op">=</span> <span class="va">ets.runx.motifs</span>, <span class="co"># motif list</span>
+    org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, <span class="co"># annotation list</span>
+    peak.vec <span class="op">=</span> <span class="va">GSE149836.res</span><span class="op">$</span><span class="va">DA</span><span class="op">$</span><span class="va">da.list</span><span class="op">$</span><span class="va">UpSigResults</span><span class="op">$</span><span class="va">Peak</span>, <span class="co"># differential peaks</span>
+    pvalue <span class="op">=</span> <span class="fl">5e-06</span> <span class="co"># p-value threshold for matching motifs</span>
+  <span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">ets.runx.peaks</span><span class="op">)</span>
+<span class="co">#                                 name matchChr matchStart  matchEnd matchStrand</span>
+<span class="co"># 1   chr14:20223406-20223538|16529|DI    chr14   20223434  20223445           +</span>
+<span class="co"># 2    chr17:47376841-47377112|64657|P    chr17   47376985  47376996           -</span>
+<span class="co"># 3 chr8:105874405-105874857|234699|5U     chr8  105874557 105874568           +</span>
+<span class="co"># 4 chr7:28560994-28561185|102466795|P     chr7   28561060  28561071           +</span>
+<span class="co"># 5  chr19:16791037-16791264|271564|DI    chr19   16791184  16791195           -</span>
+<span class="co"># 6  chr8:124295863-124295997|108148|P     chr8  124295951 124295962           +</span>
+<span class="co">#   matchScore matchSequence</span>
+<span class="co"># 1   11.61224  GAAGGAAGTGGG</span>
+<span class="co"># 2   11.24430  CCAGGAAGTGGG</span>
+<span class="co"># 3   12.04166  GGAGGATGTGGG</span>
+<span class="co"># 4   12.12002  AGAGGATGTGGC</span>
+<span class="co"># 5   10.93402  CCAGGAAGTGGC</span>
+<span class="co"># 6   12.73022  ACAGGAAGTGGG</span>
+<span class="co">#                                                      motif</span>
+<span class="co"># 1 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span>
+<span class="co"># 2 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span>
+<span class="co"># 3 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span>
+<span class="co"># 4 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span>
+<span class="co"># 5 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span>
+<span class="co"># 6 ETS:RUNX(ETS,Runt)/Jurkat-RUNX1-ChIP-Seq(GSE17954)/Homer</span></code></pre></div>
+<div class="alert alert-success" role="alert">
+<p>The higher the value of matchScore, the better the motif matching.</p>
+</div>
+<p>Visualize the results:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># modify the motif name</span>
+<span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">gsub</a></span><span class="op">(</span>pattern <span class="op">=</span> <span class="st">"/.*"</span>, replacement <span class="op">=</span> <span class="st">""</span>, x <span class="op">=</span> <span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span><span class="op">)</span>
+<span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span><span class="op">)</span></code></pre></div>
+<pre><code>## [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"  
+## [4] "RUNX(Runt)"         "RUNX1(Runt)"</code></pre>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"</span>
+<span class="co"># [4] "RUNX(Runt)"         "RUNX1(Runt)"</span>
+
+<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://r.igraph.org/">igraph</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
+<span class="co"># visualize</span>
+<span class="fu"><a href="../reference/GRNPlot.html">GRNPlot</a></span><span class="op">(</span>
+  grn.res <span class="op">=</span> <span class="va">ets.runx.peaks</span>,
+  method <span class="op">=</span> <span class="st">"MapMotif"</span>,
+  show.labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span><span class="op">)</span>
+<span class="op">)</span></code></pre></div>
+<p><img src="IdentifyRegulator_files/figure-html/debatac_mapmotif_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<hr>
+</div>
 </div>
   </div>
 

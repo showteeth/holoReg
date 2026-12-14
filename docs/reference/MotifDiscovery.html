@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>de novo Motif Discovery with STREME. — MotifDiscovery • holoReg</title>
+<title>Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery). — MotifDiscovery • holoReg</title>
 
 
 <!-- jquery -->
@@ -39,8 +39,8 @@
 
 
 
-<meta property="og:title" content="de novo Motif Discovery with STREME. — MotifDiscovery" />
-<meta property="og:description" content="de novo Motif Discovery with STREME." />
+<meta property="og:title" content="Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery). — MotifDiscovery" />
+<meta property="og:description" content="Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery)." />
 
 
 
@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -171,28 +196,31 @@
 <div class="row">
   <div class="col-md-9 contents">
     <div class="page-header">
-    <h1>de novo Motif Discovery with STREME.</h1>
+    <h1>Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).</h1>
     
     <div class="hidden name"><code>MotifDiscovery.Rd</code></div>
     </div>
 
     <div class="ref-description">
-    <p>de novo Motif Discovery with STREME.</p>
+    <p>Motif Discovery with MEMEChIP (de novo motif discovery) and HOMER (known motif enrichment/de novo motif discovery).</p>
     </div>
 
     <pre class="usage"><span class='fu'>MotifDiscovery</span><span class='op'>(</span>
-  peak.df <span class='op'>=</span> <span class='cn'>NULL</span>,
-  diff.peak <span class='op'>=</span> <span class='cn'>NULL</span>,
-  inte.res <span class='op'>=</span> <span class='cn'>NULL</span>,
-  peak.motif.key <span class='op'>=</span> <span class='cn'>NULL</span>,
   <span class='va'>genome</span>,
-  signif <span class='op'>=</span> <span class='st'>"padj"</span>,
-  signif.threshold <span class='op'>=</span> <span class='fl'>0.05</span>,
-  l2fc.threshold <span class='op'>=</span> <span class='fl'>0</span>,
+  peak.df <span class='op'>=</span> <span class='cn'>NULL</span>,
+  diff.list <span class='op'>=</span> <span class='cn'>NULL</span>,
+  inte.res <span class='op'>=</span> <span class='cn'>NULL</span>,
+  motif.key <span class='op'>=</span> <span class='cn'>NULL</span>,
+  peakbpeak <span class='op'>=</span> <span class='cn'>FALSE</span>,
+  rnabca <span class='op'>=</span> <span class='cn'>FALSE</span>,
   peak.mode <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"consensus"</span>, <span class='st'>"diff"</span><span class='op'>)</span>,
-  samtools.path <span class='op'>=</span> <span class='cn'>NULL</span>,
-  streme.path <span class='op'>=</span> <span class='cn'>NULL</span>,
-  streme.paras <span class='op'>=</span> <span class='st'>"--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center"</span>,
+  peak.col <span class='op'>=</span> <span class='cn'>NULL</span>,
+  method <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"HOMER"</span>, <span class='st'>"MEMEChIP"</span><span class='op'>)</span>,
+  method.path <span class='op'>=</span> <span class='cn'>NULL</span>,
+  method.paras <span class='op'>=</span> <span class='cn'>NULL</span>,
+  motif.db <span class='op'>=</span> <span class='cn'>NULL</span>,
+  bedtools.path <span class='op'>=</span> <span class='cn'>NULL</span>,
+  perl.lib.path <span class='op'>=</span> <span class='cn'>NULL</span>,
   out.folder <span class='op'>=</span> <span class='cn'>NULL</span>,
   show.html <span class='op'>=</span> <span class='cn'>TRUE</span>
 <span class='op'>)</span></pre>
@@ -201,62 +229,77 @@
     <table class="ref-arguments">
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
-      <th>peak.df</th>
-      <td><p>Dataframe contains peaks, should contains chr, start, stop columns. Default: NULL.</p></td>
+      <th>genome</th>
+      <td><p>Genome FASTA files (suitable for both HOMER and MEMEChIP) or pre-build genome info (e.g. mm10, suitable for HOMER).</p></td>
     </tr>
     <tr>
-      <th>diff.peak</th>
-      <td><p>Dataframe contains differential peaks, the rownames should be peak annotations results. Default: NULL.</p></td>
+      <th>peak.df</th>
+      <td><p>Peaks or peak annotations. Can be obtained through <code>GetConsensusPeak</code>, <code>PeakAnno$df</code>.
+<code>peak.df</code>, <code>diff.list</code>, and <code>inte.res</code> cannot be NULL at the same time. Default: NULL.</p></td>
+    </tr>
+    <tr>
+      <th>diff.list</th>
+      <td><p>List contains daobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list (required). Can be obtained through <code>ConductDA</code>, <code>ExtractDA$da.list</code>, <code>ConductDESeq2$DA$da.list</code>.
+<code>peak.df</code>, <code>diff.list</code>, and <code>inte.res</code> cannot be NULL at the same time. Default: NULL.</p></td>
     </tr>
     <tr>
       <th>inte.res</th>
-      <td><p>The Dataframe contains integrated results. <code>peak.df</code>, <code>diff.peak</code> and <code>inte.res</code>
-cannot be empty at the same time. Dafault: NULL.</p></td>
+      <td><p>Integration results. Can be obtained through <code>RNAbPeak</code>, <code>PeakbPeak</code>, <code>RNAbCA</code>.
+<code>peak.df</code>, <code>diff.list</code>, and <code>inte.res</code> cannot be NULL at the same time. Default: NULL.</p></td>
     </tr>
     <tr>
-      <th>peak.motif.key</th>
-      <td><p>The key type of integrated results ("Type" column of <code>inte.res</code>) or
-regulation type of differential peaks (Up_regulated, Not_regulated, Down_regulated) to perfrom de novo motif discovery.
-Used when <code>inte.res</code> is not NULL. Dafault: NULL.</p></td>
+      <th>motif.key</th>
+      <td><p>The type of integrated results ("Type" column in <code>inte.res</code>) or regulation (<code>diff.list</code>) of  to perform analysis.
+Not required when <code>peak.df</code> is not NULL. Default: NULL.</p></td>
     </tr>
     <tr>
-      <th>genome</th>
-      <td><p>The genome fasta path.</p></td>
+      <th>peakbpeak</th>
+      <td><p>Logical value, whether the <code>inte.res</code> is from <code>PeakPeak</code>. Default: FALSE.</p></td>
     </tr>
     <tr>
-      <th>signif</th>
-      <td><p>Significance criterion to get differential peaks. Used when <code>diff.peak</code> is not NULL.
-For DESeq2 results, can be chosen from padj, pvalue. For edgeR results, can be chosen from FDR, PValue. Default: padj.</p></td>
-    </tr>
-    <tr>
-      <th>signif.threshold</th>
-      <td><p>Significance threshold to get differential peaks. Used when <code>diff.peak</code> is not NULL. Default: 0.05.</p></td>
-    </tr>
-    <tr>
-      <th>l2fc.threshold</th>
-      <td><p>Log2 fold change threshold to get differential peaks. Used when <code>diff.peak</code> is not NULL. Default: 0.</p></td>
+      <th>rnabca</th>
+      <td><p>Logical value, whether the <code>inte.res</code> is from <code>RNAbCA</code>. Default: FALSE.</p></td>
     </tr>
     <tr>
       <th>peak.mode</th>
-      <td><p>The source of <code>inte.res</code> results, choose from consensus (consensus mode) and diff (differential analysis).
-Default: consensus.</p></td>
+      <td><p>The source of peak-related data to perform integration, chosen from consensus (peak annotation) and diff (differential analysis).
+Used when <code>inte.res</code> is not NULL and <code>rnabca</code> is FALSE. Default: consensus.</p></td>
     </tr>
     <tr>
-      <th>samtools.path</th>
-      <td><p>The path to samtools (the version should &gt;=1.9). Default: NULL (conduct automatic detection).</p></td>
+      <th>peak.col</th>
+      <td><p>The peak column used. Used when <code>inte.res</code> is not NULL and <code>rnabca</code>/<code>peakbpeak</code> is TRUE. For <code>rnabca</code> is TRUE, valid values: Peak_ChIP, Peak_ATAC.
+For <code>peakbpeak</code> is TRUE, valid values when <code>peak.mode</code> is "consensus": Peak1, Peak2, valid values when <code>peak.mode</code> is "diff": Peak1_Peak, Peak2_Peak. Default: NULL.</p></td>
     </tr>
     <tr>
-      <th>streme.path</th>
-      <td><p>The path to MEME's streme. Default: NULL (conduct automatic detection).</p></td>
+      <th>method</th>
+      <td><p>Method to perform motif discovery, chosen from HOMER (<code>findMotifsGenome.pl</code>) and MEMEChIP (<code>meme-chip</code>). Default: HOMER.</p></td>
     </tr>
     <tr>
-      <th>streme.paras</th>
-      <td><p>Parameter for MEME's streme.
-Default: "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center".</p></td>
+      <th>method.path</th>
+      <td><p>Path to <code>findMotifsGenome.pl</code> or <code>meme-chip</code>. Default: NULL (conduct automatic detection).</p></td>
+    </tr>
+    <tr>
+      <th>method.paras</th>
+      <td><p>Parameters for <code>findMotifsGenome.pl</code> or <code>meme-chip</code>. Possible values: "-len 8,10,12 -size -100,50 -S 25" (<code>findMotifsGenome.pl</code>) and
+"-minw 4 -meme-nmotifs 25 -meme-p 4" for <code>meme-chip</code>.</p></td>
+    </tr>
+    <tr>
+      <th>motif.db</th>
+      <td><p>Known motif database (map the discovered motifs to this known motif database), should be in meme format. Used when <code>method</code> is MEMEChIP.
+For multiple databases, use databaseA -db databaseB -db databaseC. Default: NULL (skip mapping).</p></td>
+    </tr>
+    <tr>
+      <th>bedtools.path</th>
+      <td><p>Path to bedtools, required when <code>method</code> is MEMEChIP. Default: NULL (conduct automatic detection).</p></td>
+    </tr>
+    <tr>
+      <th>perl.lib.path</th>
+      <td><p>Path to Perl modules (<code>PERL5LIB</code>), used when <code>method</code> is MEMEChIP. Default: NULL.</p></td>
     </tr>
     <tr>
       <th>out.folder</th>
-      <td><p>Output folder. Default: NULL (current working directory).</p></td>
+      <td><p>Folder to save motif discovery results. Default: NULL (current wording directory).</p></td>
     </tr>
     <tr>
       <th>show.html</th>
@@ -266,24 +309,40 @@ Default: "--nmotifs 50 --minw 8 --maxw 15 --thresh 0.05 --align center".</p></td
 
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
-    <p>NULL.</p>
+    <p>Dataframe contains known motif enrichment results (<code>method</code> is HOMER) or motif discovery results (<code>method</code> is MEMEChIP).</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'># library(holoReg)</span>
-<span class='co'># # de novo motif discovery with peak sets</span>
-<span class='co'># peak.file = system.file("extdata", "debchip_peaks.bed", package = "holoReg")</span>
-<span class='co'># peak.df = GetConsensusPeak(peak.file = peak.file)</span>
-<span class='co'># MotifDiscovery(peak.df = peak.df, genome = '/path/to/genome.fa',</span>
-<span class='co'>#                streme.path = "/path/to/streme", samtools.path = "/path/to/samtools", out.folder = "/path/to/output")</span>
-<span class='co'># # de novo motif discovery with differential peaks</span>
-<span class='co'># MotifDiscovery(diff.peak = dds.peak.results.ordered, peak.motif.key = "Up_regulated",</span>
-<span class='co'>#                genome = '/path/to/genome.fa', streme.path = "/path/to/streme",</span>
-<span class='co'>#                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")</span>
-<span class='co'># # de novo motif discovery with integrated results</span>
-<span class='co'># MotifDiscovery(inte.res = debatac.res, peak.motif.key = "Up_Up",</span>
-<span class='co'>#                genome = '/path/to/genome.fa', peak.mode = "diff", streme.path = "/path/to/streme",</span>
-<span class='co'>#                samtools.path = "/path/to/samtools", out.folder = "/path/to/output")</span>
-</div></pre>
+    <pre class="examples"><span class='co'># library(holoReg)</span>
+<span class='co'># # differential peaks</span>
+<span class='co'># upsig.homer =</span>
+<span class='co'>#   MotifDiscovery(genome = "/path/to/fasta",</span>
+<span class='co'>#                  diff.list = da.list, motif.key = "Up_regulated",</span>
+<span class='co'>#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",</span>
+<span class='co'>#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,</span>
+<span class='co'>#                  out.folder = "/path/to/output")</span>
+<span class='co'># # peak set</span>
+<span class='co'># peakset.homer =</span>
+<span class='co'>#   MotifDiscovery(genome = "/path/to/fasta",</span>
+<span class='co'>#                  peak.df = peak.anno$df,</span>
+<span class='co'>#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",</span>
+<span class='co'>#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,</span>
+<span class='co'>#                  out.folder = "/path/to/output")</span>
+<span class='co'># # integration results</span>
+<span class='co'># inte.homer =</span>
+<span class='co'>#   MotifDiscovery(genome = "/path/to/fasta",</span>
+<span class='co'>#                  inte.res = debchip.df, motif.key = "UPbPeak", peak.mode = "consensus",</span>
+<span class='co'>#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",</span>
+<span class='co'>#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,</span>
+<span class='co'>#                  out.folder = "/path/to/output")</span>
+<span class='co'># # integration results (RNA-seq, ChIP-seq, and ATAC-seq)</span>
+<span class='co'># rnbca.homer =</span>
+<span class='co'>#   MotifDiscovery(genome = "/path/to/fasta",</span>
+<span class='co'>#                  inte.res = rna.chip.atac, motif.key = "DOWNbPeak", rnabca = TRUE,</span>
+<span class='co'>#                  peak.col = "Peak_ChIP", peak.mode = "consensus",</span>
+<span class='co'>#                  method = "HOMER", method.path = "~/anaconda3/bin/findMotifsGenome.pl",</span>
+<span class='co'>#                  method.paras = "-len 8,10,12 -size -100,50 -S 25", show.html = FALSE,</span>
+<span class='co'>#                  out.folder = "/path/to/output")</span>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

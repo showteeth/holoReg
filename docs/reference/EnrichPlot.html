@@ -6,7 +6,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Create Plot for Functional Enrichment Analysis. — EnrichPlot • holoReg</title>
+<title>Visualize the Functional Enrichment Analysis Results. — EnrichPlot • holoReg</title>
 
 
 <!-- jquery -->
@@ -39,8 +39,8 @@
 
 
 
-<meta property="og:title" content="Create Plot for Functional Enrichment Analysis. — EnrichPlot" />
-<meta property="og:description" content="Create Plot for Functional Enrichment Analysis." />
+<meta property="og:title" content="Visualize the Functional Enrichment Analysis Results. — EnrichPlot" />
+<meta property="og:description" content="Visualize the Functional Enrichment Analysis Results." />
 
 
 
@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -171,13 +196,13 @@
 <div class="row">
   <div class="col-md-9 contents">
     <div class="page-header">
-    <h1>Create Plot for Functional Enrichment Analysis.</h1>
+    <h1>Visualize the Functional Enrichment Analysis Results.</h1>
     
     <div class="hidden name"><code>EnrichPlot.Rd</code></div>
     </div>
 
     <div class="ref-description">
-    <p>Create Plot for Functional Enrichment Analysis.</p>
+    <p>Visualize the Functional Enrichment Analysis Results.</p>
     </div>
 
     <pre class="usage"><span class='fu'>EnrichPlot</span><span class='op'>(</span>
@@ -188,10 +213,9 @@
   fill.color <span class='op'>=</span> <span class='st'>"red"</span>,
   str.width <span class='op'>=</span> <span class='fl'>30</span>,
   plot.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"bar"</span>, <span class='st'>"dot"</span><span class='op'>)</span>,
-  plot.resolution <span class='op'>=</span> <span class='fl'>300</span>,
-  plot.width <span class='op'>=</span> <span class='fl'>7</span>,
-  plot.height <span class='op'>=</span> <span class='fl'>9</span>,
-  save <span class='op'>=</span> <span class='cn'>FALSE</span>
+  save <span class='op'>=</span> <span class='cn'>FALSE</span>,
+  plot.size <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='fl'>7</span>, <span class='fl'>9</span><span class='op'>)</span>,
+  out.folder <span class='op'>=</span> <span class='cn'>NULL</span>
 <span class='op'>)</span></pre>
 
     <h2 class="hasAnchor" id="arguments"><a class="anchor" href="#arguments"></a>Arguments</h2>
@@ -199,7 +223,8 @@
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
       <th>fe.res</th>
-      <td><p>Functional enrichment analysis results to plot, usually selected from raw results.</p></td>
+      <td><p>Functional enrichment analysis results to plot, usually selected from raw results.
+Can be obtained through <code>ConductFE</code>.</p></td>
     </tr>
     <tr>
       <th>signif</th>
@@ -228,20 +253,16 @@ Used when <code>signif</code> is not NULL. Default: c("grey", "red").</p></td>
       <td><p>The type of the plot, choose from bar and dot. Default: bar.</p></td>
     </tr>
     <tr>
-      <th>plot.resolution</th>
-      <td><p>Resolution of plot. Default: 300.</p></td>
-    </tr>
-    <tr>
-      <th>plot.width</th>
-      <td><p>The width of plot. Default: 7.</p></td>
-    </tr>
-    <tr>
-      <th>plot.height</th>
-      <td><p>The height of plot. Default: 9.</p></td>
-    </tr>
-    <tr>
       <th>save</th>
       <td><p>Logical value, whether to save all results. Default: FALSE.</p></td>
+    </tr>
+    <tr>
+      <th>plot.size</th>
+      <td><p>Vector contains the width (first element) and height (second element) of saved plots. Used when <code>save</code> is TRUE. Default: c(7, 9).</p></td>
+    </tr>
+    <tr>
+      <th>out.folder</th>
+      <td><p>Folder to save enrichment results. Used when <code>save</code> is TRUE. Default: NULL (current wording directory).</p></td>
     </tr>
     </table>
 
@@ -250,13 +271,41 @@ Used when <code>signif</code> is not NULL. Default: c("grey", "red").</p></td>
     <p>If <code>save</code> is TRUE, return NULL, else return a ggplot2 object.</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='co'># show p.adjust</span>
-<span class='co'># EnrichPlot(fe.res = fe.res, grad.col.vec=c("grey", "red"))</span>
-<span class='co'># EnrichPlot(fe.res = fe.res, grad.col.vec=c("grey", "red"), plot.type = "dot")</span>
+    <pre class="examples"><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
+<span class='co'># prepare annotation</span>
+<span class='va'>mmu.anno.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PrepareOrgAnno.html'>PrepareOrgAnno</a></span><span class='op'>(</span>org.db <span class='op'>=</span> <span class='st'>"org.Mm.eg.db"</span>, txdb <span class='op'>=</span> <span class='st'>"TxDb.Mmusculus.UCSC.mm10.knownGene"</span>, organism.code <span class='op'>=</span> <span class='st'>"mmu"</span><span class='op'>)</span>
+<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>snon.dds</span> <span class='op'>&lt;-</span> <span class='fu'><a href='Load2DDS.html'>Load2DDS</a></span><span class='op'>(</span>
+  meta.file <span class='op'>=</span> <span class='va'>meta.file</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, count.file <span class='op'>=</span> <span class='va'>count.file</span>,
+  count.folder <span class='op'>=</span> <span class='cn'>NULL</span>, return.dds <span class='op'>=</span> <span class='cn'>TRUE</span>
+<span class='op'>)</span>
+<span class='co'># quality control on count matrix</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"cpm"</span><span class='op'>)</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"saturation"</span><span class='op'>)</span>
+<span class='co'># quality control on sample</span>
+<span class='fu'><a href='SampleQC.html'>SampleQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span><span class='op'>)</span>
+<span class='co'># PCA, outlier detection, and batch correction</span>
+<span class='va'>pca.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='QCPCA.html'>QCPCA</a></span><span class='op'>(</span>
+  daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, var.feature.num <span class='op'>=</span> <span class='cn'>NULL</span>, remove.sample <span class='op'>=</span> <span class='cn'>NULL</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>,
+  outlier.detection <span class='op'>=</span> <span class='cn'>TRUE</span>, rpca.method <span class='op'>=</span> <span class='st'>"PcaGrid"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>
+<span class='op'>)</span>
+<span class='co'># differential analysis</span>
+<span class='va'>da.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='ConductDA.html'>ConductDA</a></span><span class='op'>(</span><span class='va'>pca.list</span><span class='op'>$</span><span class='va'>daobj</span>,
+  ref.group <span class='op'>=</span> <span class='st'>"WT"</span>, min.count <span class='op'>=</span> <span class='fl'>10</span>,
+  org.anno.list <span class='op'>=</span> <span class='va'>mmu.anno.list</span>, gene.type <span class='op'>=</span> <span class='st'>"ENSEMBL"</span>,
+  signif <span class='op'>=</span> <span class='st'>"pvalue"</span>, signif.threshold <span class='op'>=</span> <span class='fl'>0.05</span>, l2fc.threshold <span class='op'>=</span> <span class='fl'>0.3</span>
+<span class='op'>)</span>
+<span class='co'># functional enrichment</span>
+<span class='va'>fe.res</span> <span class='op'>&lt;-</span> <span class='fu'><a href='ConductFE.html'>ConductFE</a></span><span class='op'>(</span>da.list <span class='op'>=</span> <span class='va'>da.list</span>, org.anno.list <span class='op'>=</span> <span class='va'>mmu.anno.list</span>, gene.key <span class='op'>=</span> <span class='st'>"ENTREZID"</span>, gene.type <span class='op'>=</span> <span class='st'>"ENTREZID"</span><span class='op'>)</span>
+<span class='co'># fe.res = ConductFE(da.list = da.list, org.anno.list = mmu.anno.list, gene.type = "ENSEMBL") # rownames of da.list$AllResults are ENSEMBL</span>
+<span class='co'># show p.adjust</span>
+<span class='fu'>EnrichPlot</span><span class='op'>(</span>fe.res <span class='op'>=</span> <span class='va'>fe.res</span><span class='op'>$</span><span class='va'>Up</span><span class='op'>$</span><span class='va'>GO</span><span class='op'>$</span><span class='va'>table</span>, grad.col.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"grey"</span>, <span class='st'>"red"</span><span class='op'>)</span><span class='op'>)</span>
+<span class='fu'>EnrichPlot</span><span class='op'>(</span>fe.res <span class='op'>=</span> <span class='va'>fe.res</span><span class='op'>$</span><span class='va'>Up</span><span class='op'>$</span><span class='va'>GO</span><span class='op'>$</span><span class='va'>table</span>, grad.col.vec <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"grey"</span>, <span class='st'>"red"</span><span class='op'>)</span>, plot.type <span class='op'>=</span> <span class='st'>"dot"</span><span class='op'>)</span>
 <span class='co'># do not show signif</span>
-<span class='co'># EnrichPlot(fe.res = fe.res, signif = NULL, fill.color = "red")</span>
-<span class='co'># EnrichPlot(fe.res = fe.res, signif = NULL, fill.color = "red", plot.type = "dot")</span>
-</div></pre>
+<span class='fu'>EnrichPlot</span><span class='op'>(</span>fe.res <span class='op'>=</span> <span class='va'>fe.res</span><span class='op'>$</span><span class='va'>Up</span><span class='op'>$</span><span class='va'>GO</span><span class='op'>$</span><span class='va'>table</span>, signif <span class='op'>=</span> <span class='cn'>NULL</span>, fill.color <span class='op'>=</span> <span class='st'>"red"</span><span class='op'>)</span>
+<span class='fu'>EnrichPlot</span><span class='op'>(</span>fe.res <span class='op'>=</span> <span class='va'>fe.res</span><span class='op'>$</span><span class='va'>Up</span><span class='op'>$</span><span class='va'>GO</span><span class='op'>$</span><span class='va'>table</span>, signif <span class='op'>=</span> <span class='cn'>NULL</span>, fill.color <span class='op'>=</span> <span class='st'>"red"</span>, plot.type <span class='op'>=</span> <span class='st'>"dot"</span><span class='op'>)</span>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

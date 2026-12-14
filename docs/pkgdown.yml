@@ -2,24 +2,28 @@ pandoc: '2.12'
 pkgdown: 1.6.1
 pkgdown_sha: ~
 articles:
-  DEbPeak_All: DEbPeak_All.html
+  BuildGRN: BuildGRN.html
+  DifferentialAnalysisPeak: DifferentialAnalysisPeak.html
   DifferentialExpressionAnalysis: DifferentialExpressionAnalysis.html
-  DifferentialExpressionAnalysisPeak: DifferentialExpressionAnalysisPeak.html
   FunctionalEnrichmentAnalysis: FunctionalEnrichmentAnalysis.html
   FunctionalEnrichmentAnalysisPeak: FunctionalEnrichmentAnalysisPeak.html
   IdentifyRegulator: IdentifyRegulator.html
-  IntegrateATAC: IntegrateATAC.html
+  IdentifyTarget: IdentifyTarget.html
   IntegrateATACDE: IntegrateATACDE.html
   IntegrateChIP: IntegrateChIP.html
   IntegrateChIPATAC: IntegrateChIPATAC.html
   IntegrateChIPDE: IntegrateChIPDE.html
+  LoadData: LoadData.html
   MotifAnalysis: MotifAnalysis.html
   ParseGEO: ParseGEO.html
+  PrepareAnnotation: PrepareAnnotation.html
   PrincipalComponentAnalysis: PrincipalComponentAnalysis.html
   PrincipalComponentAnalysisPeak: PrincipalComponentAnalysisPeak.html
   QualityControl: QualityControl.html
+  QualityControlPeak: QualityControlPeak.html
+  QuickStart: QuickStart.html
   Utils: Utils.html
-last_built: 2023-07-02T09:02Z
+last_built: 2026-12-14T12:12Z
 urls:
   reference: https://showteeth.github.io/holoReg//reference
   article: https://showteeth.github.io/holoReg//articles

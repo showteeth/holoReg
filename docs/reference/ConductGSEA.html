@@ -72,75 +72,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
         <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
     <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider"></li>
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -148,13 +167,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -181,19 +206,16 @@
     </div>
 
     <pre class="usage"><span class='fu'>ConductGSEA</span><span class='op'>(</span>
-  <span class='va'>deres</span>,
-  <span class='va'>gmt.file</span>,
-  gene.sets <span class='op'>=</span> <span class='cn'>NULL</span>,
-  out.folder <span class='op'>=</span> <span class='cn'>NULL</span>,
+  <span class='va'>da.list</span>,
   gene.key <span class='op'>=</span> <span class='cn'>NULL</span>,
-  gene.type <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"ENSEMBL"</span>, <span class='st'>"ENTREZID"</span>, <span class='st'>"SYMBOL"</span><span class='op'>)</span>,
-  org.db <span class='op'>=</span> <span class='st'>"org.Mm.eg.db"</span>,
+  gene.sets <span class='op'>=</span> <span class='cn'>NULL</span>,
+  gmt.file <span class='op'>=</span> <span class='cn'>NULL</span>,
   minGSSize <span class='op'>=</span> <span class='fl'>10</span>,
   maxGSSize <span class='op'>=</span> <span class='fl'>500</span>,
   pvalue <span class='op'>=</span> <span class='fl'>0.05</span>,
-  padj.method <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"BH"</span>, <span class='st'>"holm"</span>, <span class='st'>"hochberg"</span>, <span class='st'>"hommel"</span>, <span class='st'>"bonferroni"</span>, <span class='st'>"BY"</span>, <span class='st'>"fdr"</span>,
-    <span class='st'>"none"</span><span class='op'>)</span>,
-  save <span class='op'>=</span> <span class='cn'>TRUE</span>,
+  padj.method <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"BH"</span>, <span class='st'>"holm"</span>, <span class='st'>"hochberg"</span>, <span class='st'>"hommel"</span>, <span class='st'>"bonferroni"</span>, <span class='st'>"BY"</span>, <span class='st'>"fdr"</span>, <span class='st'>"none"</span><span class='op'>)</span>,
+  save <span class='op'>=</span> <span class='cn'>FALSE</span>,
+  out.folder <span class='op'>=</span> <span class='cn'>NULL</span>,
   <span class='va'>...</span>
 <span class='op'>)</span></pre>
 
@@ -201,32 +223,24 @@
     <table class="ref-arguments">
     <colgroup><col class="name" /><col class="desc" /></colgroup>
     <tr>
-      <th>deres</th>
-      <td><p>Data frame contains all genes.</p></td>
-    </tr>
-    <tr>
-      <th>gmt.file</th>
-      <td><p>Gene Matrix Transposed file format.</p></td>
-    </tr>
-    <tr>
-      <th>gene.sets</th>
-      <td><p>Gene sets information, containing two columns: gs_name, entrez_gene. Default: NULL.</p></td>
-    </tr>
-    <tr>
-      <th>out.folder</th>
-      <td><p>Folder to save enrichment results. Default: wording directory.</p></td>
+      <th>da.list</th>
+      <td><p>List contains daobj, all differential analysis results (required), significant differential analysis results,
+up-regulated results, down-regulated results, and parameter list. Can be obtained through <code>ConductDA</code>, <code>ExtractDA$da.list</code>, <code>ConductDESeq2$DA$da.list</code>.</p></td>
     </tr>
     <tr>
       <th>gene.key</th>
-      <td><p>Column name in <code>deres</code> to conduct analysis. Default: NULL (use rownames of <code>deres</code>).</p></td>
+      <td><p>Column name in <code>da.list$AllResults</code> to conduct analysis. Before running, you'd better check the consistency between <code>gene.key</code> and
+the gene column in <code>gene.sets</code> or <code>gmt.file</code>, make sure they are in same gene ID type.
+Default: NULL (use rownames of <code>da.list$AllResults</code>).</p></td>
     </tr>
     <tr>
-      <th>gene.type</th>
-      <td><p>Gene name type. Chosen from ENSEMBL, ENTREZID,SYMBOL. Default: ENSEMBL.</p></td>
+      <th>gene.sets</th>
+      <td><p>Dataframe of gene sets, should contain two columns: term, gene.
+If provided, use this instead of <code>gmt.file</code>. Default: NULL.</p></td>
     </tr>
     <tr>
-      <th>org.db</th>
-      <td><p>Organism database. Default: org.Mm.eg.db.</p></td>
+      <th>gmt.file</th>
+      <td><p>Gene Matrix Transposed file format. <code>gene.sets</code> and <code>gmt.file</code> cannot be NULL at the same time. Default: NULL.</p></td>
     </tr>
     <tr>
       <th>minGSSize</th>
@@ -242,37 +256,60 @@
     </tr>
     <tr>
       <th>padj.method</th>
-      <td><p>One of "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none". Default: BH.</p></td>
+      <td><p>One of holm, hochberg, hommel, bonferroni, BH, BY, fdr, none. Default: BH.</p></td>
     </tr>
     <tr>
       <th>save</th>
-      <td><p>Logical value, whether to save results. Default: TRUE.</p></td>
+      <td><p>Logical value, whether to save results. Default: FALSE.</p></td>
+    </tr>
+    <tr>
+      <th>out.folder</th>
+      <td><p>Folder to save enrichment results. Used when <code>save</code> is TRUE. Default: NULL (current wording directory).</p></td>
     </tr>
     <tr>
       <th>...</th>
-      <td><p>Parameters for <code>GSEA</code>.</p></td>
+      <td><p>Parameters for <code>GSEA</code>. For example, add "seed = TRUE" to make result reproducible.</p></td>
     </tr>
     </table>
 
     <h2 class="hasAnchor" id="value"><a class="anchor" href="#value"></a>Value</h2>
 
-    <p>NULL or list contains all results (<code>GSEA</code> is FALSE)</p>
+    <p>NULL or list contains GSEA object ('gsea'), GSEA table (table), sorted genes for GSEA (geneSorted) (<code>save</code> is FALSE)</p>
 
     <h2 class="hasAnchor" id="examples"><a class="anchor" href="#examples"></a>Examples</h2>
-    <pre class="examples"><div class='input'><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>airway</span><span class='op'>)</span>
-<span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'><a href='https://igordot.github.io/msigdbr/'>msigdbr</a></span><span class='op'>)</span>
-<span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'><a href='https://github.com/mikelove/DESeq2'>DESeq2</a></span><span class='op'>)</span>
-<span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
-<span class='co'># load the data</span>
-<span class='fu'><a href='https://rdrr.io/r/utils/data.html'>data</a></span><span class='op'>(</span><span class='va'>airway</span><span class='op'>)</span>
-<span class='va'>dds</span> <span class='op'>&lt;-</span> <span class='fu'>DESeq2</span><span class='fu'>::</span><span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/DESeqDataSet.html'>DESeqDataSet</a></span><span class='op'>(</span><span class='va'>airway</span>, design <span class='op'>=</span> <span class='op'>~</span> <span class='va'>cell</span> <span class='op'>+</span> <span class='va'>dex</span><span class='op'>)</span>
-<span class='va'>dds</span> <span class='op'>&lt;-</span> <span class='fu'>DESeq2</span><span class='fu'>::</span><span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/DESeq.html'>DESeq</a></span><span class='op'>(</span><span class='va'>dds</span><span class='op'>)</span>
-</div><div class='output co'>#&gt; <span class='message'>estimating size factors</span></div><div class='output co'>#&gt; <span class='message'>estimating dispersions</span></div><div class='output co'>#&gt; <span class='message'>gene-wise dispersion estimates</span></div><div class='output co'>#&gt; <span class='message'>mean-dispersion relationship</span></div><div class='output co'>#&gt; <span class='message'>final dispersion estimates</span></div><div class='output co'>#&gt; <span class='message'>fitting model and testing</span></div><div class='input'><span class='va'>dds.results</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/pkg/DESeq2/man/results.html'>results</a></span><span class='op'>(</span><span class='va'>dds</span>, contrast <span class='op'>=</span> <span class='fu'><a href='https://rdrr.io/r/base/c.html'>c</a></span><span class='op'>(</span><span class='st'>"dex"</span>, <span class='st'>"trt"</span>, <span class='st'>"untrt"</span><span class='op'>)</span><span class='op'>)</span>
-<span class='va'>dds.results.ordered</span> <span class='op'>&lt;-</span> <span class='va'>dds.results</span><span class='op'>[</span><span class='fu'><a href='https://rdrr.io/r/base/order.html'>order</a></span><span class='op'>(</span><span class='va'>dds.results</span><span class='op'>$</span><span class='va'>log2FoldChange</span>, decreasing <span class='op'>=</span> <span class='cn'>TRUE</span><span class='op'>)</span>, <span class='op'>]</span>
-<span class='va'>h_t2g</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://igordot.github.io/msigdbr/reference/msigdbr.html'>msigdbr</a></span><span class='op'>(</span>species <span class='op'>=</span> <span class='st'>"Homo sapiens"</span>, category <span class='op'>=</span> <span class='st'>"C5"</span><span class='op'>)</span> <span class='op'>%&gt;%</span> <span class='fu'>dplyr</span><span class='fu'>::</span><span class='fu'><a href='https://dplyr.tidyverse.org/reference/select.html'>select</a></span><span class='op'>(</span><span class='va'>gs_name</span>, <span class='va'>entrez_gene</span><span class='op'>)</span>
-<span class='va'>gsea.results</span> <span class='op'>&lt;-</span> <span class='fu'>ConductGSEA</span><span class='op'>(</span>deres <span class='op'>=</span> <span class='va'>dds.results.ordered</span>, gmt.file <span class='op'>=</span> <span class='cn'>NULL</span>, gene.sets <span class='op'>=</span> <span class='va'>h_t2g</span>, org.db <span class='op'>=</span> <span class='st'>"org.Hs.eg.db"</span>, pvalue <span class='op'>=</span> <span class='fl'>0.05</span>, save <span class='op'>=</span> <span class='cn'>FALSE</span><span class='op'>)</span>
-</div><div class='output co'>#&gt; <span class='message'>Differential expression analysis with DESeq2!</span></div><div class='output co'>#&gt; <span class='message'>Convert ENSEMBL to ENTREZID!</span></div><div class='output co'>#&gt; <span class='message'>'select()' returned 1:many mapping between keys and columns</span></div><div class='output co'>#&gt; <span class='warning'>Warning: 46.3% of input gene IDs are fail to map...</span></div><div class='output co'>#&gt; <span class='message'>conduct GSEA anaysis.</span></div><div class='output co'>#&gt; <span class='message'>preparing geneSet collections...</span></div><div class='output co'>#&gt; <span class='message'>GSEA analysis...</span></div><div class='output co'>#&gt; <span class='warning'>Warning: There are ties in the preranked stats (16.64% of the list).</span>
-#&gt; <span class='warning'>The order of those tied genes will be arbitrary, which may produce unexpected results.</span></div><div class='output co'>#&gt; <span class='message'>leading edge analysis...</span></div><div class='output co'>#&gt; <span class='message'>done...</span></div></pre>
+    <pre class="examples"><span class='kw'><a href='https://rdrr.io/r/base/library.html'>library</a></span><span class='op'>(</span><span class='va'>holoReg</span><span class='op'>)</span>
+<span class='co'># prepare annotation</span>
+<span class='va'>mmu.anno.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='PrepareOrgAnno.html'>PrepareOrgAnno</a></span><span class='op'>(</span>org.db <span class='op'>=</span> <span class='st'>"org.Mm.eg.db"</span>, txdb <span class='op'>=</span> <span class='st'>"TxDb.Mmusculus.UCSC.mm10.knownGene"</span>, organism.code <span class='op'>=</span> <span class='st'>"mmu"</span><span class='op'>)</span>
+<span class='va'>count.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_count.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>meta.file</span> <span class='op'>&lt;-</span> <span class='fu'><a href='https://rdrr.io/r/base/system.file.html'>system.file</a></span><span class='op'>(</span><span class='st'>"extdata"</span>, <span class='st'>"snon_meta.txt"</span>, package <span class='op'>=</span> <span class='st'>"holoReg"</span><span class='op'>)</span>
+<span class='va'>snon.dds</span> <span class='op'>&lt;-</span> <span class='fu'><a href='Load2DDS.html'>Load2DDS</a></span><span class='op'>(</span>
+  meta.file <span class='op'>=</span> <span class='va'>meta.file</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, count.file <span class='op'>=</span> <span class='va'>count.file</span>,
+  count.folder <span class='op'>=</span> <span class='cn'>NULL</span>, return.dds <span class='op'>=</span> <span class='cn'>TRUE</span>
+<span class='op'>)</span>
+<span class='co'># quality control on count matrix</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"cpm"</span><span class='op'>)</span>
+<span class='fu'><a href='CountQC.html'>CountQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>, type <span class='op'>=</span> <span class='st'>"saturation"</span><span class='op'>)</span>
+<span class='co'># quality control on sample</span>
+<span class='fu'><a href='SampleQC.html'>SampleQC</a></span><span class='op'>(</span>daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span><span class='op'>)</span>
+<span class='co'># PCA, outlier detection, and batch correction</span>
+<span class='va'>pca.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='QCPCA.html'>QCPCA</a></span><span class='op'>(</span>
+  daobj <span class='op'>=</span> <span class='va'>snon.dds</span>, var.feature.num <span class='op'>=</span> <span class='cn'>NULL</span>, remove.sample <span class='op'>=</span> <span class='cn'>NULL</span>, transform.method <span class='op'>=</span> <span class='st'>"rlog"</span>,
+  outlier.detection <span class='op'>=</span> <span class='cn'>TRUE</span>, rpca.method <span class='op'>=</span> <span class='st'>"PcaGrid"</span>, group.key <span class='op'>=</span> <span class='st'>"condition"</span>
+<span class='op'>)</span>
+<span class='co'># differential analysis</span>
+<span class='va'>da.list</span> <span class='op'>&lt;-</span> <span class='fu'><a href='ConductDA.html'>ConductDA</a></span><span class='op'>(</span><span class='va'>pca.list</span><span class='op'>$</span><span class='va'>daobj</span>,
+  ref.group <span class='op'>=</span> <span class='st'>"WT"</span>, min.count <span class='op'>=</span> <span class='fl'>10</span>,
+  org.anno.list <span class='op'>=</span> <span class='va'>mmu.anno.list</span>, gene.type <span class='op'>=</span> <span class='st'>"ENSEMBL"</span>,
+  signif <span class='op'>=</span> <span class='st'>"pvalue"</span>, signif.threshold <span class='op'>=</span> <span class='fl'>0.05</span>, l2fc.threshold <span class='op'>=</span> <span class='fl'>0.3</span>
+<span class='op'>)</span>
+<span class='co'># get gene sets</span>
+<span class='va'>m_t2g</span> <span class='op'>&lt;-</span> <span class='fu'>msigdbr</span><span class='fu'>::</span><span class='fu'><a href='https://igordot.github.io/msigdbr/reference/msigdbr.html'>msigdbr</a></span><span class='op'>(</span>species <span class='op'>=</span> <span class='st'>"Mus musculus"</span><span class='op'>)</span> <span class='op'>%&gt;%</span> <span class='fu'>dplyr</span><span class='fu'>::</span><span class='fu'><a href='https://dplyr.tidyverse.org/reference/select.html'>select</a></span><span class='op'>(</span><span class='va'>gs_name</span>, <span class='va'>ncbi_gene</span><span class='op'>)</span> <span class='co'># dplyr::select(gs_name, entrez_gene) for older version</span>
+<span class='co'># GSEA add "seed = TRUE" to make result reproducible</span>
+<span class='va'>gsea.results</span> <span class='op'>&lt;-</span> <span class='fu'>ConductGSEA</span><span class='op'>(</span>
+  da.list <span class='op'>=</span> <span class='va'>da.list</span>, gene.sets <span class='op'>=</span> <span class='va'>m_t2g</span>, gene.key <span class='op'>=</span> <span class='st'>"ENTREZID"</span>,
+  pvalue <span class='op'>=</span> <span class='fl'>0.05</span>, save <span class='op'>=</span> <span class='cn'>FALSE</span>, seed <span class='op'>=</span> <span class='cn'>TRUE</span>
+<span class='op'>)</span>
+</pre>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">
     <nav id="toc" data-toggle="toc" class="sticky-top">

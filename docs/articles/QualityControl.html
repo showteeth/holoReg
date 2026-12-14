@@ -5,13 +5,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QualityControl • holoReg</title>
+<title>Quality Control • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
 <script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
-<script src="../pkgdown.js"></script><meta property="og:title" content="QualityControl">
+<script src="../pkgdown.js"></script><meta property="og:title" content="Quality Control">
 <meta property="og:description" content="holoReg">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
@@ -31,75 +31,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
 <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -107,13 +126,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -130,7 +155,7 @@
       </header><script src="QualityControl_files/header-attrs-2.14/header-attrs.js"></script><div class="row">
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
-      <h1 data-toc-skip>QualityControl</h1>
+      <h1 data-toc-skip>Quality Control</h1>
             
       
       
@@ -148,99 +173,45 @@
 <li>
 <strong>QC on count matrix</strong>:
 <ul>
-<li>Proportion of genes detected in different samples under <strong>different CPM thresholds</strong>
-</li>
-<li>The <strong>saturation of the number of genes detected</strong>.</li>
+<li>Proportion of genes detected under different CPM thresholds.</li>
+<li>Sequencing saturation analysis.</li>
 </ul>
 </li>
 <li>
 <strong>QC on samples</strong>:
 <ul>
+<li>Sample-to-sample distances and pearson correlation coefficients.</li>
+<li>Principal component analysis (PCA) (<strong>check batch information and conduct batch correction</strong>).</li>
 <li>
-<strong>Euclidean distance</strong> and <strong>pearson correlation coefficient</strong> of samples across different conditions</li>
-<li>
-<strong>sample similarity</strong> on selected principal components (<strong>check batch information and conduct batch correction</strong>)</li>
-<li>
-<strong>outlier detection</strong> with robust PCA</li>
+<a href="(https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-020-03608-0)">Outlier detection with robust PCA</a>.</li>
 </ul>
 </li>
 </ul>
 <hr>
 </div>
-<div id="example-data" class="section level2">
-<h2 class="hasAnchor">
-<a href="#example-data" class="anchor"></a>Example data</h2>
-<p>The data used here are RNA-seq data of the external granule layer in the cerebellum of control and conditional SnoN knockout mice, the raw data are stored in <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE120279">GSE120279</a>, they are used in <a href="https://bmcbioinformatics.biomedcentral.com/articles/10.1186/s12859-020-03608-0">Robust principal component analysis for accurate outlier sample detection in RNA-seq data</a>.</p>
-<p>First, we create <code>DESeqDataSet</code> object with above dataset:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/mikelove/DESeq2">DESeq2</a></span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="va">count.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_count.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
-<span class="va">meta.file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"snon_meta.txt"</span>, package <span class="op">=</span> <span class="st">"holoReg"</span><span class="op">)</span>
-<span class="va">count.matrix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">count.file</span>, header <span class="op">=</span> <span class="cn">T</span>, sep <span class="op">=</span> <span class="st">"\t"</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">count.matrix</span><span class="op">)</span></code></pre></div>
-<pre><code>##                        KO1  KO2  KO3  KO4  KO5  KO6  WT1  WT2  WT3  WT4  WT5
-## ENSMUSG00000000001.4  4556 4218 3835 3718 5741 3875 4115 5074 2931 4374 5118
-## ENSMUSG00000000003.15    0    0    0    0    0    0    0    0    0    0    0
-## ENSMUSG00000000028.14  350  579  435  316  432  317  245  621  419  506  545
-## ENSMUSG00000000031.16  268  804   66  207   46   66  336  112   60   69  137
-## ENSMUSG00000000037.16  262  157  184  162  301  233  311  176   94  139  229
-## ENSMUSG00000000049.11    0    0    0    0    0    0    1    0    2    0    1
-##                        WT6
-## ENSMUSG00000000001.4  3625
-## ENSMUSG00000000003.15    0
-## ENSMUSG00000000028.14  371
-## ENSMUSG00000000031.16  193
-## ENSMUSG00000000037.16  186
-## ENSMUSG00000000049.11    0</code></pre>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">meta.info</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.table</a></span><span class="op">(</span>file <span class="op">=</span> <span class="va">meta.file</span>, header <span class="op">=</span> <span class="cn">T</span><span class="op">)</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">meta.info</span><span class="op">)</span></code></pre></div>
-<pre><code>##     condition
-## KO1        KO
-## KO2        KO
-## KO3        KO
-## KO4        KO
-## KO5        KO
-## KO6        KO</code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">dds</span> <span class="op">&lt;-</span> <span class="fu">DESeq2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DESeq2/man/DESeqDataSet.html">DESeqDataSetFromMatrix</a></span><span class="op">(</span>countData <span class="op">=</span> <span class="va">count.matrix</span>, colData <span class="op">=</span> <span class="va">meta.info</span>, design <span class="op">=</span> <span class="op">~</span><span class="va">condition</span><span class="op">)</span>
-<span class="va">dds</span></code></pre></div>
-<pre><code>## class: DESeqDataSet 
-## dim: 53379 12 
-## metadata(1): version
-## assays(1): counts
-## rownames(53379): ENSMUSG00000000001.4 ENSMUSG00000000003.15 ...
-##   ENSMUSG00000115849.1 ENSMUSG00000115850.1
-## rowData names(0):
-## colnames(12): KO1 KO2 ... WT5 WT6
-## colData names(1): condition</code></pre>
-<hr>
-</div>
 <div id="qc-on-count-matrix" class="section level2">
 <h2 class="hasAnchor">
 <a href="#qc-on-count-matrix" class="anchor"></a>QC on count matrix</h2>
-<div id="cpm-threshold" class="section level3">
+<div id="genes-detected" class="section level3">
 <h3 class="hasAnchor">
-<a href="#cpm-threshold" class="anchor"></a>CPM threshold</h3>
+<a href="#genes-detected" class="anchor"></a>Genes detected</h3>
 <p>This plot shows proportion of genes detected in different samples at different CPM thresholds. Theoretically, all samples should be similarly distributed, so as to avoid false positive results obtained from detection problems.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/CountQC.html">CountQC</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, type <span class="op">=</span> <span class="st">"cpm"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Differential expression analysis with DESeq2!</code></pre>
-<pre><code>## [1] "Warning: 25096 features with 0 counts in all samples are to be removed for this analysis."
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/CountQC.html">CountQC</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, type <span class="op">=</span> <span class="st">"cpm"</span><span class="op">)</span></code></pre></div>
+<pre><code>## [1] "Warning: 4094 features with 0 counts in all samples are to be removed for this analysis."
 ## [1] "Count distributions are to be computed for:"
-##  [1] "KO1" "KO2" "KO3" "KO4" "KO5" "KO6" "WT1" "WT2" "WT3" "WT4" "WT5" "WT6"</code></pre>
+## [1] "GSM3484767" "GSM3484768" "GSM3484769" "GSM3484770" "GSM3484771"
+## [6] "GSM3484772"</code></pre>
 <p><img src="QualityControl_files/figure-html/qc_counts_cpm-1.png" width="672" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 <div id="sequencing-saturation" class="section level3">
 <h3 class="hasAnchor">
-<a href="#sequencing-saturation" class="anchor"></a>sequencing saturation</h3>
+<a href="#sequencing-saturation" class="anchor"></a>Sequencing saturation</h3>
 <p>This plot shows the proportion of genes detected at different sequencing depths. If the proportion is too low, it indicates that many genes are not detected and therefore some important information may be missing, and increasing the sequencing volume can effectively solve this problem.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/CountQC.html">CountQC</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, type <span class="op">=</span> <span class="st">"saturation"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Differential expression analysis with DESeq2!</code></pre>
-<p><img src="QualityControl_files/figure-html/qc_counts_saturation-1.png" width="672" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/CountQC.html">CountQC</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, type <span class="op">=</span> <span class="st">"saturation"</span><span class="op">)</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_counts_saturation-1.png" width="480" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 </div>
@@ -251,346 +222,141 @@
 <ul>
 <li>Euclidean distance and pearson correlation coefficient: sample similarity on <strong>the entire transcriptome</strong>.</li>
 <li>PCA: sample similarity on <strong>selected principal components</strong>.</li>
-<li>outlier detection with robust PCA</li>
-<li>batch correction</li>
+<li>Outlier detection with robust PCA</li>
+<li>Batch correction</li>
 </ul>
 <div id="euclidean-distance-and-pearson-correlation-coefficient" class="section level3">
 <h3 class="hasAnchor">
 <a href="#euclidean-distance-and-pearson-correlation-coefficient" class="anchor"></a>Euclidean distance and pearson correlation coefficient</h3>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/SampleRelation.html">SampleRelation</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span>,anno.key <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Differential expression analysis with DESeq2!</code></pre>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># remove genes with counts smaller than 10</span>
+<span class="va">keep.genes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html">rowSums</a></span><span class="op">(</span><span class="fu">DESeq2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DESeq2/man/counts.html">counts</a></span><span class="op">(</span><span class="va">GSE122774.dds</span>, normalized <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;=</span> <span class="fl">10</span>
+<span class="va">GSE122774.dds</span> <span class="op">&lt;-</span> <span class="va">GSE122774.dds</span><span class="op">[</span><span class="va">keep.genes</span>, <span class="op">]</span>
+<span class="fu"><a href="../reference/SampleQC.html">SampleQC</a></span><span class="op">(</span>
+  daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>,
+  transform.method <span class="op">=</span> <span class="st">"rlog"</span>, <span class="co"># data transformation method</span>
+  group.key <span class="op">=</span> <span class="st">"condition"</span>
+<span class="op">)</span></code></pre></div>
 <p><img src="QualityControl_files/figure-html/qc_samples_sr-1.png" width="1344" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 <div id="pca" class="section level3">
 <h3 class="hasAnchor">
 <a href="#pca" class="anchor"></a>PCA</h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">qc.pca.res</span><span class="op">=</span><span class="fu"><a href="../reference/PCA.html">PCA</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Differential expression analysis with DESeq2!</code></pre>
-<pre><code>## Use all genes for PCA!</code></pre>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu">PCAtools</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/PCAtools/man/biplot.html">biplot</a></span><span class="op">(</span><span class="va">qc.pca.res</span>,x<span class="op">=</span><span class="st">"PC1"</span>,y<span class="op">=</span><span class="st">"PC2"</span>,colby<span class="op">=</span><span class="st">"condition"</span>,legendPosition<span class="op">=</span><span class="st">"bottom"</span><span class="op">)</span></code></pre></div>
-<p><img src="QualityControl_files/figure-html/qc_samples_pca-1.png" width="576" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">qc.pca.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PCA.html">PCA</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span></code></pre></div>
+<p><code>SCREE plot</code> (help to select the useful PCs): * the <code>bar</code> shows the explained variance of every PC. * the <code>line</code> shows the cumulative explained variance (the <code>explain.threshold</code> is the cumulative explained variance).</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># visualize the PCA results</span>
+<span class="va">qc.pca.plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PCAPlot.html">PCAPlot</a></span><span class="op">(</span><span class="va">qc.pca.res</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, feature.num <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>
+<span class="va">qc.pca.plots</span><span class="op">$</span><span class="va">scree</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_samples_pca_scree-1.png" width="288" style="display: block; margin: auto;"></p>
+<p><code>biplot</code> (simultaneously display sample similarity and the top contributing features): * use <code>loading.num</code> to control the number of top contributing features.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">qc.pca.plots</span><span class="op">$</span><span class="va">biplot</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_samples_pca_biplot-1.png" width="384" style="display: block; margin: auto;"></p>
+<p><code>PC pairs plot</code> (sample similarity under different PC combinations): * use <code>pair.pc</code> to show the number of PCs used.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">qc.pca.plots</span><span class="op">$</span><span class="va">pairs</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_samples_pca_pairs-1.png" width="768" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="outlier-detection-with-robust-pca" class="section level3">
+<div id="outlier-detection" class="section level3">
 <h3 class="hasAnchor">
-<a href="#outlier-detection-with-robust-pca" class="anchor"></a>outlier detection with robust PCA</h3>
+<a href="#outlier-detection" class="anchor"></a>Outlier detection</h3>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="va">outlier.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/OutlierDetection.html">OutlierDetection</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span>
+<span class="co"># vector contains outlier samples</span>
+<span class="va">outlier.res</span><span class="op">$</span><span class="va">outlier</span></code></pre></div>
+<pre><code>## character(0)</code></pre>
+<p>Plot shows the outliers:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># plot shows the outlier samples</span>
+<span class="va">outlier.res</span><span class="op">$</span><span class="va">plot</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_samples_outlierplot-1.png" width="384" style="display: block; margin: auto;"></p>
+<p>To use PCA for quality control (batch correction and outlier detection), <code>holoReg</code> provides a wrapper function <code>QCPCA</code>:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># outlier detection</span>
+<span class="va">qcpca.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/QCPCA.html">QCPCA</a></span><span class="op">(</span>
+  daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span>,
+  outlier.detection <span class="op">=</span> <span class="cn">TRUE</span>, <span class="co"># perform outlier detection</span>
+  rpca.method <span class="op">=</span> <span class="st">"PcaGrid"</span>, min.count <span class="op">=</span> <span class="fl">10</span> <span class="co"># remove genes with count smaller than 10</span>
+<span class="op">)</span>
+<span class="co"># with the outlier samples removed</span>
+<span class="va">qcpca.res</span><span class="op">$</span><span class="va">daobj</span></code></pre></div>
+<p>Another example for outlier detection:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># # the default timeout for downloading files is 3600s, for large files, you'd better increase the value</span>
+<span class="co"># GSE120279.meta &lt;- ExtractGEOMeta(acce = "GSE120279", timeout = 3600)</span>
+<span class="co"># # process the metadata: get geo_accession and condition</span>
+<span class="co"># GSE120279.meta.used &lt;- GSE120279.meta[, c("geo_accession", "title")]</span>
+<span class="co"># GSE120279.meta.used$condition &lt;- gsub(pattern = "[0-9]$", replacement = "", x = GSE120279.meta.used$title)</span>
+<span class="co"># GSE120279.meta.used &lt;- GSE120279.meta.used[GSE120279.meta.used$condition %in% c("EGLWT", "EGLKO"), ]</span>
+<span class="co"># # important !!! the rownames should match the colnames of count matrix (dds)</span>
+<span class="co"># rownames(GSE120279.meta.used) &lt;- GSE120279.meta.used$geo_accession</span>
+<span class="co">#</span>
+<span class="co"># # extract count matrix and load to DESeqDataSet</span>
+<span class="co"># GSE120279.dds &lt;- ParseGEORNA(</span>
+<span class="co">#   acce = "GSE120279",</span>
+<span class="co">#   load2dds = TRUE, # load the count matrix to DESeqDataSet</span>
+<span class="co">#   down.supp = TRUE, # extract count matrix from supplementary file</span>
+<span class="co">#   supp.idx = 1, # specify the index of used supplementary file</span>
+<span class="co">#   meta.data = GSE120279.meta.used, # provide the above metadata</span>
+<span class="co">#   group.key = "condition" # the group key</span>
+<span class="co"># )</span>
+<span class="co"># colnames(GSE120279.dds) = gsub(pattern = "EGL", replacement = "", x = GSE120279.meta.used$title)</span>
+<span class="co"># GSE120279.dds</span>
+<span class="co"># # class: DESeqDataSet</span>
+<span class="co"># # dim: 53379 12</span>
+<span class="co"># # metadata(1): version</span>
+<span class="co"># # assays(1): counts</span>
+<span class="co"># # rownames(53379): ENSMUSG00000000001.4 ENSMUSG00000000003.15 ... ENSMUSG00000115849.1</span>
+<span class="co"># #   ENSMUSG00000115850.1</span>
+<span class="co"># # rowData names(0):</span>
+<span class="co"># # colnames(12): WT1 WT3 ... KO8 KO4</span>
+<span class="co"># # colData names(3): geo_accession title condition</span>
+
+<span class="va">outlier.res2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/OutlierDetection.html">OutlierDetection</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE120279.dds</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span>
+<span class="co"># vector contains outlier samples</span>
+<span class="va">outlier.res2</span><span class="op">$</span><span class="va">outlier</span></code></pre></div>
+<pre><code>## [1] "WT2" "KO4"</code></pre>
+<p>Plot shows the outliers:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># plot shows the outlier samples</span>
+<span class="va">outlier.res2</span><span class="op">$</span><span class="va">plot</span></code></pre></div>
+<p><img src="QualityControl_files/figure-html/qc_samples_outlier4-1.png" width="384" style="display: block; margin: auto;"></p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># remove outlier samples</span>
+<span class="va">valid.sample</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">GSE120279.dds</span><span class="op">)</span>, <span class="va">outlier.res2</span><span class="op">$</span><span class="va">outlier</span><span class="op">)</span>
+<span class="va">GSE120279.dds</span> <span class="op">&lt;-</span> <span class="va">GSE120279.dds</span><span class="op">[</span>, <span class="va">valid.sample</span><span class="op">]</span>
+<span class="va">GSE120279.dds</span></code></pre></div>
+<pre><code>## class: DESeqDataSet 
+## dim: 53379 10 
+## metadata(1): version
+## assays(1): counts
+## rownames(53379): ENSMUSG00000000001.4 ENSMUSG00000000003.15 ...
+##   ENSMUSG00000115849.1 ENSMUSG00000115850.1
+## rowData names(0):
+## colnames(10): WT1 WT3 ... KO6 KO8
+## colData names(3): geo_accession title condition</code></pre>
+<hr>
+</div>
+<div id="batch-correction" class="section level3">
+<h3 class="hasAnchor">
+<a href="#batch-correction" class="anchor"></a>Batch correction</h3>
+<p>Demo for batch correction:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">outlier.res</span><span class="op">=</span><span class="fu"><a href="../reference/OutlierDetection.html">OutlierDetection</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,var.genes <span class="op">=</span> <span class="cn">NULL</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span></code></pre></div>
-<pre><code>## Differential expression analysis with DESeq2!</code></pre>
-<pre><code>## Use all genes for PCA!</code></pre>
-<pre><code>## Detecting 2 outlier(s): KO3,WT1</code></pre>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">outlier.res</span><span class="op">$</span><span class="va">outlier</span></code></pre></div>
-<pre><code>## [1] "KO3" "WT1"</code></pre>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">outlier.res</span><span class="op">$</span><span class="va">plot</span></code></pre></div>
-<p><img src="QualityControl_files/figure-html/qc_samples_outlier-1.png" width="672" style="display: block; margin: auto;"></p>
-<p>For batch correction and outlier detection, you can use the following codes:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># batch effect correction</span>
-<span class="co"># this is a demo scripts</span>
-<span class="va">batch.res</span><span class="op">=</span><span class="fu"><a href="../reference/QCPCA.html">QCPCA</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,var.genes <span class="op">=</span> <span class="cn">NULL</span>,remove.sample<span class="op">=</span><span class="cn">NULL</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span>,batch <span class="op">=</span> <span class="st">"cell"</span>,
-                colby <span class="op">=</span> <span class="st">"dex"</span>, outlier.detection <span class="op">=</span> <span class="cn">F</span><span class="op">)</span>
-<span class="va">batch.res</span><span class="op">$</span><span class="va">plot</span>
-<span class="co"># outlier detection</span>
-<span class="va">outlier.res</span><span class="op">=</span><span class="fu"><a href="../reference/QCPCA.html">QCPCA</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,var.genes <span class="op">=</span> <span class="cn">NULL</span>,remove.sample<span class="op">=</span><span class="cn">NULL</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span>,
-                  outlier.detection <span class="op">=</span> <span class="cn">T</span>,rpca.method <span class="op">=</span> <span class="st">"PcaGrid"</span><span class="op">)</span>
-<span class="va">outlier.res</span><span class="op">$</span><span class="va">plot</span>
-<span class="co"># the final dds</span>
-<span class="va">dds</span><span class="op">=</span><span class="va">outlier.res</span><span class="op">$</span><span class="va">deobj</span> <span class="co"># or outlier.res$plot</span></code></pre></div>
+<code class="sourceCode R"><span class="co"># batch effect correction -- this is a demo</span>
+<span class="va">batch.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/QCPCA.html">QCPCA</a></span><span class="op">(</span>
+  daobj <span class="op">=</span> <span class="va">dds</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span>,
+  raw.daobj <span class="op">=</span> <span class="va">raw.dds</span>, <span class="co"># dds without filtering</span>
+  batch <span class="op">=</span> <span class="st">"cell"</span>, <span class="co"># column contains batch information and perform batch correction</span>
+  group.key <span class="op">=</span> <span class="st">"condition"</span>, <span class="co"># column contains sample group information</span>
+  outlier.detection <span class="op">=</span> <span class="cn">FALSE</span> <span class="co"># skip outlier detection</span>
+<span class="op">)</span>
+<span class="va">batch.res</span><span class="op">$</span><span class="va">plot</span></code></pre></div>
 <hr>
 </div>
-</div>
-<div id="save-results" class="section level2">
-<h2 class="hasAnchor">
-<a href="#save-results" class="anchor"></a>Save results</h2>
-<p>Save results for downstream analysis:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/base/save.html">save.image</a></span><span class="op">(</span>file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/example.RData"</span><span class="op">)</span></code></pre></div>
-<hr>
-</div>
-<div id="session-info" class="section level2">
-<h2 class="hasAnchor">
-<a href="#session-info" class="anchor"></a>Session info</h2>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></code></pre></div>
-<pre><code>## R version 4.0.3 (2020-10-10)
-## Platform: x86_64-conda-linux-gnu (64-bit)
-## Running under: CentOS Linux 7 (Core)
-## 
-## Matrix products: default
-## BLAS/LAPACK: /home/softwares/anaconda3/envs/r4.0/lib/libopenblasp-r0.3.12.so
-## 
-## locale:
-##  [1] LC_CTYPE=zh_CN.UTF-8       LC_NUMERIC=C              
-##  [3] LC_TIME=zh_CN.UTF-8        LC_COLLATE=zh_CN.UTF-8    
-##  [5] LC_MONETARY=zh_CN.UTF-8    LC_MESSAGES=zh_CN.UTF-8   
-##  [7] LC_PAPER=zh_CN.UTF-8       LC_NAME=C                 
-##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-## [11] LC_MEASUREMENT=zh_CN.UTF-8 LC_IDENTIFICATION=C       
-## 
-## attached base packages:
-## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
-## [8] base     
-## 
-## other attached packages:
-##  [1] DEbPeak_1.4.0               DESeq2_1.30.1              
-##  [3] SummarizedExperiment_1.20.0 Biobase_2.50.0             
-##  [5] MatrixGenerics_1.2.1        matrixStats_0.58.0         
-##  [7] GenomicRanges_1.42.0        GenomeInfoDb_1.26.7        
-##  [9] IRanges_2.24.1              S4Vectors_0.28.1           
-## [11] BiocGenerics_0.42.0        
-## 
-## loaded via a namespace (and not attached):
-##   [1] rsvd_1.0.3                             
-##   [2] ggvenn_0.1.9                           
-##   [3] apeglm_1.12.0                          
-##   [4] Rsamtools_2.6.0                        
-##   [5] rsvg_2.1                               
-##   [6] foreach_1.5.1                          
-##   [7] rprojroot_2.0.2                        
-##   [8] crayon_1.4.1                           
-##   [9] V8_3.4.2                               
-##  [10] MASS_7.3-58                            
-##  [11] nlme_3.1-152                           
-##  [12] backports_1.2.1                        
-##  [13] sva_3.38.0                             
-##  [14] GOSemSim_2.25.0                        
-##  [15] rlang_1.1.0                            
-##  [16] XVector_0.30.0                         
-##  [17] readxl_1.4.2                           
-##  [18] irlba_2.3.5                            
-##  [19] limma_3.46.0                           
-##  [20] GOstats_2.56.0                         
-##  [21] BiocParallel_1.24.1                    
-##  [22] rjson_0.2.20                           
-##  [23] bit64_4.0.5                            
-##  [24] glue_1.6.2                             
-##  [25] DiffBind_3.0.15                        
-##  [26] mixsqp_0.3-43                          
-##  [27] pheatmap_1.0.12                        
-##  [28] parallel_4.0.3                         
-##  [29] AnnotationDbi_1.52.0                   
-##  [30] DEFormats_1.18.0                       
-##  [31] base64url_1.4                          
-##  [32] tcltk_4.0.3                            
-##  [33] DOSE_3.23.2                            
-##  [34] haven_2.5.2                            
-##  [35] tidyselect_1.2.0                       
-##  [36] rio_0.5.27                             
-##  [37] XML_3.99-0.6                           
-##  [38] tidyr_1.3.0                            
-##  [39] ggpubr_0.4.0                           
-##  [40] GenomicAlignments_1.26.0               
-##  [41] xtable_1.8-4                           
-##  [42] ggnetwork_0.5.12                       
-##  [43] magrittr_2.0.3                         
-##  [44] evaluate_0.14                          
-##  [45] ggplot2_3.4.2                          
-##  [46] cli_3.6.1                              
-##  [47] zlibbioc_1.36.0                        
-##  [48] hwriter_1.3.2                          
-##  [49] rstudioapi_0.14                        
-##  [50] bslib_0.3.1                            
-##  [51] GreyListChIP_1.22.0                    
-##  [52] fastmatch_1.1-3                        
-##  [53] BiocSingular_1.6.0                     
-##  [54] xfun_0.30                              
-##  [55] askpass_1.1                            
-##  [56] clue_0.3-59                            
-##  [57] gson_0.0.9                             
-##  [58] cluster_2.1.1                          
-##  [59] caTools_1.18.2                         
-##  [60] tidygraph_1.2.0                        
-##  [61] tibble_3.2.1                           
-##  [62] ggrepel_0.9.1                          
-##  [63] Biostrings_2.58.0                      
-##  [64] png_0.1-7                              
-##  [65] withr_2.5.0                            
-##  [66] bitops_1.0-6                           
-##  [67] ggforce_0.3.3                          
-##  [68] RBGL_1.66.0                            
-##  [69] plyr_1.8.6                             
-##  [70] cellranger_1.1.0                       
-##  [71] GSEABase_1.52.1                        
-##  [72] pcaPP_2.0-1                            
-##  [73] dqrng_0.2.1                            
-##  [74] coda_0.19-4                            
-##  [75] pillar_1.9.0                           
-##  [76] gplots_3.1.1                           
-##  [77] GlobalOptions_0.1.2                    
-##  [78] cachem_1.0.4                           
-##  [79] GenomicFeatures_1.42.2                 
-##  [80] fs_1.5.0                               
-##  [81] GetoptLong_1.0.5                       
-##  [82] clusterProfiler_4.7.1                  
-##  [83] DelayedMatrixStats_1.12.3              
-##  [84] vctrs_0.6.2                            
-##  [85] generics_0.1.0                         
-##  [86] plot3D_1.4                             
-##  [87] tools_4.0.3                            
-##  [88] foreign_0.8-81                         
-##  [89] NOISeq_2.34.0                          
-##  [90] munsell_0.5.0                          
-##  [91] tweenr_1.0.2                           
-##  [92] fgsea_1.16.0                           
-##  [93] DelayedArray_0.16.3                    
-##  [94] fastmap_1.1.0                          
-##  [95] compiler_4.0.3                         
-##  [96] abind_1.4-5                            
-##  [97] rtracklayer_1.50.0                     
-##  [98] TxDb.Hsapiens.UCSC.hg19.knownGene_3.2.2
-##  [99] GenomeInfoDbData_1.2.4                 
-## [100] gridExtra_2.3                          
-## [101] edgeR_3.32.1                           
-## [102] lattice_0.20-45                        
-## [103] ggnewscale_0.4.7                       
-## [104] AnnotationForge_1.32.0                 
-## [105] utf8_1.2.1                             
-## [106] dplyr_1.1.2                            
-## [107] BiocFileCache_1.14.0                   
-## [108] jsonlite_1.8.4                         
-## [109] scales_1.2.1                           
-## [110] graph_1.68.0                           
-## [111] carData_3.0-4                          
-## [112] sparseMatrixStats_1.2.1                
-## [113] TFEA.ChIP_1.10.0                       
-## [114] genefilter_1.72.1                      
-## [115] car_3.0-11                             
-## [116] doParallel_1.0.16                      
-## [117] latticeExtra_0.6-29                    
-## [118] R.utils_2.12.0                         
-## [119] brew_1.0-6                             
-## [120] checkmate_2.0.0                        
-## [121] rmarkdown_2.14                         
-## [122] openxlsx_4.2.3                         
-## [123] pkgdown_1.6.1                          
-## [124] cowplot_1.1.1                          
-## [125] textshaping_0.3.6                      
-## [126] forcats_1.0.0                          
-## [127] downloader_0.4                         
-## [128] BSgenome_1.58.0                        
-## [129] igraph_1.4.99.9024                     
-## [130] survival_3.2-10                        
-## [131] numDeriv_2016.8-1.1                    
-## [132] yaml_2.2.1                             
-## [133] plotrix_3.8-2                          
-## [134] systemfonts_1.0.4                      
-## [135] ashr_2.2-47                            
-## [136] SQUAREM_2021.1                         
-## [137] htmltools_0.5.2                        
-## [138] memoise_2.0.0                          
-## [139] VariantAnnotation_1.36.0               
-## [140] locfit_1.5-9.4                         
-## [141] graphlayouts_0.7.1                     
-## [142] batchtools_0.9.15                      
-## [143] PCAtools_2.2.0                         
-## [144] viridisLite_0.4.0                      
-## [145] rrcov_1.7-0                            
-## [146] digest_0.6.27                          
-## [147] assertthat_0.2.1                       
-## [148] rappdirs_0.3.3                         
-## [149] emdbook_1.3.12                         
-## [150] RSQLite_2.2.5                          
-## [151] amap_0.8-18                            
-## [152] yulab.utils_0.0.4                      
-## [153] debugme_1.1.0                          
-## [154] misc3d_0.9-1                           
-## [155] data.table_1.14.2                      
-## [156] blob_1.2.1                             
-## [157] R.oo_1.24.0                            
-## [158] ragg_0.4.0                             
-## [159] labeling_0.4.2                         
-## [160] splines_4.0.3                          
-## [161] Cairo_1.5-12.2                         
-## [162] ggupset_0.3.0                          
-## [163] RCurl_1.98-1.3                         
-## [164] broom_1.0.4                            
-## [165] hms_1.1.3                              
-## [166] colorspace_2.0-0                       
-## [167] BiocManager_1.30.16                    
-## [168] shape_1.4.6                            
-## [169] sass_0.4.1                             
-## [170] GEOquery_2.58.0                        
-## [171] Rcpp_1.0.9                             
-## [172] mvtnorm_1.1-2                          
-## [173] circlize_0.4.15                        
-## [174] enrichplot_1.10.2                      
-## [175] fansi_0.4.2                            
-## [176] tzdb_0.3.0                             
-## [177] truncnorm_1.0-8                        
-## [178] ChIPseeker_1.33.0.900                  
-## [179] R6_2.5.0                               
-## [180] grid_4.0.3                             
-## [181] lifecycle_1.0.3                        
-## [182] ShortRead_1.48.0                       
-## [183] zip_2.1.1                              
-## [184] curl_4.3                               
-## [185] ggsignif_0.6.3                         
-## [186] jquerylib_0.1.3                        
-## [187] robustbase_0.95-0                      
-## [188] DO.db_2.9                              
-## [189] Matrix_1.5-4                           
-## [190] qvalue_2.22.0                          
-## [191] desc_1.3.0                             
-## [192] org.Hs.eg.db_3.12.0                    
-## [193] RColorBrewer_1.1-2                     
-## [194] iterators_1.0.13                       
-## [195] stringr_1.5.0                          
-## [196] DOT_0.1                                
-## [197] ggpie_0.2.5                            
-## [198] beachmat_2.6.4                         
-## [199] polyclip_1.10-0                        
-## [200] biomaRt_2.46.3                         
-## [201] purrr_1.0.1                            
-## [202] shadowtext_0.0.9                       
-## [203] gridGraphics_0.5-1                     
-## [204] mgcv_1.8-34                            
-## [205] ComplexHeatmap_2.13.1                  
-## [206] openssl_1.4.3                          
-## [207] patchwork_1.0.0                        
-## [208] bdsmatrix_1.3-4                        
-## [209] codetools_0.2-18                       
-## [210] invgamma_1.1                           
-## [211] GO.db_3.12.1                           
-## [212] gtools_3.8.2                           
-## [213] prettyunits_1.1.1                      
-## [214] dbplyr_2.3.2                           
-## [215] R.methodsS3_1.8.1                      
-## [216] gtable_0.3.0                           
-## [217] DBI_1.1.1                              
-## [218] highr_0.8                              
-## [219] ggfun_0.0.6                            
-## [220] httr_1.4.5                             
-## [221] KernSmooth_2.23-18                     
-## [222] stringi_1.5.3                          
-## [223] progress_1.2.2                         
-## [224] reshape2_1.4.4                         
-## [225] farver_2.1.0                           
-## [226] annotate_1.68.0                        
-## [227] viridis_0.6.1                          
-## [228] Rgraphviz_2.34.0                       
-## [229] xml2_1.3.4                             
-## [230] bbmle_1.0.24                           
-## [231] systemPipeR_1.24.3                     
-## [232] boot_1.3-28                            
-## [233] readr_2.1.4                            
-## [234] geneplotter_1.68.0                     
-## [235] ggplotify_0.1.0                        
-## [236] Category_2.56.0                        
-## [237] DEoptimR_1.0-11                        
-## [238] bit_4.0.4                              
-## [239] scatterpie_0.1.7                       
-## [240] jpeg_0.1-8.1                           
-## [241] ggraph_2.0.5                           
-## [242] pkgconfig_2.0.3                        
-## [243] rstatix_0.7.0                          
-## [244] knitr_1.37</code></pre>
-<hr>
 </div>
   </div>
 

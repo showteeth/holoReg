@@ -5,13 +5,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PrincipalComponentAnalysis • holoReg</title>
+<title>Principal Component Analysis • holoReg</title>
 <!-- jquery --><script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script><!-- Bootstrap --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha256-bZLfwXAP04zRMK2BjiO8iu9pf4FbLqX6zitd+tIvLhE=" crossorigin="anonymous">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha256-nuL8/2cJ5NDSSwnKD8VqreErSWHtnEP9E7AySL+1ev4=" crossorigin="anonymous"></script><!-- bootstrap-toc --><link rel="stylesheet" href="../bootstrap-toc.css">
 <script src="../bootstrap-toc.js"></script><!-- Font Awesome icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/all.min.css" integrity="sha256-mmgLkCYLUQbXn0B1SRqzHar6dCnv9oZFPEC1g1cwlkk=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.1/css/v4-shims.min.css" integrity="sha256-wZjR52fzng1pJHwx4aV2AO3yyTOXrcDW7jBpJtTwVxw=" crossorigin="anonymous">
 <!-- clipboard.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><!-- headroom.js --><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/headroom.min.js" integrity="sha256-AsUX4SJE1+yuDu5+mAVzJbuYNPHj/WroHuZ8Ir/CkE0=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/headroom/0.11.0/jQuery.headroom.min.js" integrity="sha256-ZX/yNShbjqsohH1k95liqY9Gd8uOiE1S4vZc+9KQ1K4=" crossorigin="anonymous"></script><!-- pkgdown --><link href="../pkgdown.css" rel="stylesheet">
-<script src="../pkgdown.js"></script><meta property="og:title" content="PrincipalComponentAnalysis">
+<script src="../pkgdown.js"></script><meta property="og:title" content="Principal Component Analysis">
 <meta property="og:description" content="holoReg">
 <!-- mathjax --><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js" integrity="sha256-nvJJv9wWKEm88qvoQl9ekL2J+k/RWIsaSScxxlsrv8k=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/config/TeX-AMS-MML_HTMLorMML.js" integrity="sha256-84DKXVJXs0/F8OTMzX4UR909+jtl4G7SPypPavF+GfA=" crossorigin="anonymous"></script><!--[if lt IE 9]>
 <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
@@ -31,75 +31,94 @@
       </button>
       <span class="navbar-brand">
         <a class="navbar-link" href="../index.html">holoReg</a>
-        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">1.4.0</span>
+        <span class="version label label-default" data-toggle="tooltip" data-placement="bottom" title="Released version">2.0.6</span>
       </span>
     </div>
 
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
 <li>
-  <a href="../index.html">
-    <span class="fa fa-home fa-lg"></span>
-     
-  </a>
-</li>
-<li>
-  <a href="../articles/DEbPeak_All.html">Getting Started</a>
+  <a href="../articles/QuickStart.html">Quick start</a>
 </li>
 <li class="dropdown">
   <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-    Articles
+    Vignettes
      
     <span class="caret"></span>
   </a>
   <ul class="dropdown-menu" role="menu">
 <li>
-      <a href="../articles/ParseGEO.html">Parse GEO</a>
+      <a href="../articles/PrepareAnnotation.html">Prepare genome and annotations</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Load and preprocess data</li>
+    <li>
+      <a href="../articles/ParseGEO.html">Parse GEO datasets for RNA-seq and peak-related data</a>
     </li>
     <li>
-      <a href="../articles/QualityControl.html">Quality Control</a>
+      <a href="../articles/LoadData.html">Load RNA-seq and Peak-related Data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for RNA-seq data</li>
+    <li>
+      <a href="../articles/QualityControl.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysis.html">Principal Component Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysis.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal Component Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialExpressionAnalysis.html">Differential expression analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysis.html">Differential Expression Analysis (RNA-seq)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/DifferentialExpressionAnalysisPeak.html">Differential Expression Analysis (Peak-related)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Basic data analyses for peak-related data</li>
+    <li>
+      <a href="../articles/QualityControlPeak.html">Quality control</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysis.html">Functional Enrichment Analysis (RNA-seq)</a>
+      <a href="../articles/PrincipalComponentAnalysisPeak.html">Principal component analysis</a>
     </li>
     <li>
-      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional Enrichment Analysis (Peak-related)</a>
+      <a href="../articles/DifferentialAnalysisPeak.html">Differential binding/accessibility analysis</a>
     </li>
     <li>
-      <a href="../articles/MotifAnalysis.html">Motif Analysis (Peak-related)</a>
+      <a href="../articles/FunctionalEnrichmentAnalysisPeak.html">Functional enrichment analysis</a>
     </li>
     <li>
-      <a href="../articles/IdentifyRegulator.html">Identify regulators (RNA-seq)</a>
+      <a href="../articles/MotifAnalysis.html">Motif enrichment analysis and comparison</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with ChIP-seq (consensus peak)</a>
+      <a href="../articles/Utils.html">Gene ID conversion and count normalization</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Single-omics analyses for gene expression regulation</li>
+    <li>
+      <a href="../articles/IdentifyRegulator.html">Infer TFs from RNA-seq/ATAC-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with ChIP-seq (differential analysis)</a>
+      <a href="../articles/IdentifyTarget.html">Infer direct targets from RNA-seq/ChIP-seq data</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATAC.html">Integrate RNA-seq with ATAC-seq (consensus peak)</a>
+      <a href="../articles/BuildGRN.html">Infer GRN from RNA-seq data</a>
+    </li>
+    <li class="divider">
+    <li class="dropdown-header">Multi-omics integration for gene expression regulation</li>
+    <li>
+      <a href="../articles/IntegrateChIP.html">Integrate RNA-seq with peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with ATAC-seq (differential analysis)</a>
+      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with two peak-based data to infer direct targets</a>
     </li>
     <li>
-      <a href="../articles/IntegrateChIPATAC.html">Integrate RNA-seq with ChIP-seq and ATAC-seq</a>
+      <a href="../articles/IntegrateATACDE.html">Integrate RNA-seq with peak count matrix to infer TFs</a>
     </li>
     <li>
-      <a href="../articles/Utils.html">Utils</a>
+      <a href="../articles/IntegrateChIPDE.html">Integrate RNA-seq with peak count matrix to infer GRN</a>
     </li>
   </ul>
 </li>
@@ -107,13 +126,19 @@
   <a href="../reference/index.html">Reference</a>
 </li>
 <li>
-  <a href="../news/index.html">Change log</a>
+  <a href="../news/index.html">News</a>
 </li>
       </ul>
 <ul class="nav navbar-nav navbar-right">
 <li>
   <a href="https://github.com/showteeth/holoReg">
-    <span class="fa fa-github fa-lg"></span>
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="../#">
+    <span class="fa fa-moon"></span>
      
   </a>
 </li>
@@ -130,7 +155,7 @@
       </header><script src="PrincipalComponentAnalysis_files/header-attrs-2.14/header-attrs.js"></script><div class="row">
   <div class="col-md-9 contents">
     <div class="page-header toc-ignore">
-      <h1 data-toc-skip>PrincipalComponentAnalysis</h1>
+      <h1 data-toc-skip>Principal Component Analysis</h1>
             
       
       
@@ -147,7 +172,7 @@
 <ul>
 <li>Quality control:
 <ul>
-<li>Evaluate sample similarity across different conditions</li>
+<li>Evaluate sample similarity</li>
 <li>Check batch information</li>
 <li>Detect outliers</li>
 </ul>
@@ -159,89 +184,90 @@
 </ul>
 </li>
 </ul>
-<p>For Quality Control, We have already covered in the previous vignette, here, we will focus on the “Reveal biologically relevant information”!</p>
-<hr>
-</div>
-<div id="example-data" class="section level2">
-<h2 class="hasAnchor">
-<a href="#example-data" class="anchor"></a>Example data</h2>
-<p>This vignette follows the previous “Quality Control” vignette, so we will used the results output by “Quality Control” vignette.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># library</span>
-<span class="fu"><a href="https://rdrr.io/r/base/warning.html">suppressWarnings</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/message.html">suppressMessages</a></span><span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>
-<span class="co"># load data</span>
-<span class="fu"><a href="https://rdrr.io/r/base/load.html">load</a></span><span class="op">(</span>file <span class="op">=</span> <span class="st">"/home/songyabing/R/learn/tmp/holoReg/example.RData"</span><span class="op">)</span></code></pre></div>
+<p>For “Quality Control”, we have already covered in the <a href="https://showteeth.github.io/holoReg/articles/QualityControl.html">previous vignette</a>, here, we will focus on the “Reveal biologically relevant information”!</p>
 <hr>
 </div>
 <div id="pca" class="section level2">
 <h2 class="hasAnchor">
 <a href="#pca" class="anchor"></a>PCA</h2>
-<p>We will perform PCA with <code>prcomp</code>, and remove outlier samples detected by previous <code>QCPCA</code>.</p>
+<p>This vignette follows the previous “Quality Control” vignette, so we will used the results output by “Quality Control” vignette.</p>
+<p><code>holoReg</code> performs PCA based on <code>prcomp</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="co"># library</span>
+<span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">holoReg</span><span class="op">)</span>
+<span class="co"># conduct PCA</span>
+<span class="va">pca.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PCA.html">PCA</a></span><span class="op">(</span>daobj <span class="op">=</span> <span class="va">GSE122774.dds</span>, transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span></code></pre></div>
+<hr>
+</div>
+<div id="visualize-pca-results" class="section level2">
+<h2 class="hasAnchor">
+<a href="#visualize-pca-results" class="anchor"></a>Visualize PCA results</h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># conduct PCA</span>
-<span class="va">pca.res</span><span class="op">=</span><span class="fu"><a href="../reference/PCA.html">PCA</a></span><span class="op">(</span>deobj <span class="op">=</span> <span class="va">dds</span>,remove.sample <span class="op">=</span> <span class="va">outlier.res</span><span class="op">$</span><span class="va">outlier</span>,transform.method <span class="op">=</span> <span class="st">"rlog"</span><span class="op">)</span>
-<span class="co"># get basic plots</span>
-<span class="va">basic.plots</span><span class="op">=</span><span class="fu"><a href="../reference/PCABasic.html">PCABasic</a></span><span class="op">(</span><span class="va">pca.res</span>,colby<span class="op">=</span><span class="st">"condition"</span>,legend.pos <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span></code></pre></div>
+<code class="sourceCode R"><span class="va">pca.plots</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PCAPlot.html">PCAPlot</a></span><span class="op">(</span><span class="va">pca.res</span>, group.key <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></code></pre></div>
 <div id="scree-plot" class="section level3">
 <h3 class="hasAnchor">
 <a href="#scree-plot" class="anchor"></a>Scree plot</h3>
-<p>A Scree Plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to <strong>determine the number of PCs to be explored for downstream analysis</strong>. Here, we created a <strong>cumulative scree plot</strong> based on <a href="https://github.com/kevinblighe/PCAtools">PCAtools</a>, the red dashed line represents 90% explained variance.</p>
+<p>A scree plot is a simple line plot that shows the total amount of variance that can be explained by each individual PC (Y-axis shows explained variance, X-axis shows the number of PCs). It can be used to <strong>determine the number of PCs to be explored for downstream analysis</strong>. The following scree plot contains three elements:</p>
+<ul>
+<li>the <code>bar</code> shows the explained variance of every PC.</li>
+<li>the <code>line</code> shows the cumulative explained variance.</li>
+<li>the horizontal dashed line represents the <code>explain.threshold</code>.</li>
+</ul>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">basic.plots</span><span class="op">[[</span><span class="st">"screen"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
-<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_basic_screen-1.png" width="576" style="display: block; margin: auto;"></p>
+<code class="sourceCode R"><span class="va">pca.plots</span><span class="op">$</span><span class="va">scree</span></code></pre></div>
+<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_basic_screen-1.png" width="288" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 <div id="biplot" class="section level3">
 <h3 class="hasAnchor">
 <a href="#biplot" class="anchor"></a>Biplot</h3>
-<p>Biplot contains informations from <a href="https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/">two aspects</a>:</p>
+<p>A biplot contains information from <a href="https://blog.bioturing.com/2018/06/18/how-to-read-pca-biplots-and-scree-plots/">two aspects</a>:</p>
 <ul>
 <li>sample similarity (point)</li>
-<li>how strongly each gene influences a principal component (vector)
+<li>how strongly each gene influences a PC (vector)
 <ul>
-<li>the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/gene and a principal component are positively correlated whereas negative values indicate a negative correlation.</li>
-<li>the angle between vectors indicates how vectors/genes correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/genes.</li>
+<li>the vector will have projections on PCs, and the project values on each PC show how much weight they have on that PC. Positive values indicate that a vector/gene and a PC are positively correlated whereas negative values indicate a negative correlation.</li>
+<li>the angle between vectors indicates how vectors/genes correlate with one another: a small angle implies positive correlation, a large one suggests negative correlation, and a 90 degree angle indicates no correlation between two vectors/gene.</li>
 </ul>
 </li>
 </ul>
-<p>The biplot is created based on <a href="https://github.com/kevinblighe/PCAtools">PCAtools</a>:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">basic.plots</span><span class="op">[[</span><span class="st">"biplot"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
-<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_basic_biplot-1.png" width="480" style="display: block; margin: auto;"></p>
+<code class="sourceCode R"><span class="va">pca.plots</span><span class="op">$</span><span class="va">biplot</span></code></pre></div>
+<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_basic_biplot-1.png" width="384" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 <div id="pc-pairs-plot" class="section level3">
 <h3 class="hasAnchor">
 <a href="#pc-pairs-plot" class="anchor"></a>PC pairs plot</h3>
-<p>The PC pairs plot (based on <a href="https://github.com/kevinblighe/PCAtools">PCAtools</a>) will show sample similarity across different PC combination:</p>
+<p>A PC pairs plot shows sample similarity across different PC combination:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">basic.plots</span><span class="op">[[</span><span class="st">"pairs"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
+<code class="sourceCode R"><span class="va">pca.plots</span><span class="op">$</span><span class="va">pairs</span></code></pre></div>
 <p><img src="PrincipalComponentAnalysis_files/figure-html/pca_basic_pairs-1.png" width="768" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 </div>
-<div id="lodding-related-analysis" class="section level2">
+<div id="analyze-genes-with-larger-loading-genes-contribution" class="section level2">
 <h2 class="hasAnchor">
-<a href="#lodding-related-analysis" class="anchor"></a>Lodding-related analysis</h2>
-<p>PCA loadings are the coefficients of the linear combination of the original variables from which the principal components (PCs) are constructed, which are simply the weights of the original variables. Here, lodding indicates how strongly each gene influences a principal component (Similar to vector in <code>Biplot</code>, but here we will evaluate each individual PC). Loadings range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a whether a gene and a principal component are positively or negatively correlated.</p>
-<p>The lodding-related analysis in <code>holoReg</code> contains four aspects:</p>
+<a href="#analyze-genes-with-larger-loading-genes-contribution" class="anchor"></a>Analyze genes with larger loading (gene’s contribution)</h2>
+<p>PCA loadings are the coefficients of the linear combination of the original variables from which the PCs are constructed, which are simply the weights of the original variables. Here, loading indicates how strongly each gene influences a PC (Similar to vector in <code>biplot</code>, but here we will evaluate each individual PC). The loading values range from -1 to 1, a high absolute value indicates that the gene strongly influences the component, and the sign of a loading indicates whether a gene and a PC are positively or negatively correlated.</p>
+<p>The loading-related analysis in <code>holoReg</code> contains four aspects:</p>
 <ul>
 <li>
-<strong>Loading bar plot</strong>: Visualize the genes with top n positive or negative loaddings of PCs</li>
+<strong>Loading bar plot</strong>: Visualize the genes with top n (controlled by <code>feature.num</code>) positive or negative loadings of given PCs.</li>
 <li>
-<strong>Loading heatmap</strong>: Log2-normalized counts of the genes with top n positive or negative loaddings of PCs across samples</li>
+<strong>Loading heatmap</strong>: Log2-normalized counts of the genes with top n (controlled by <code>feature.num</code>) positive or negative loadings of given PCs across samples.</li>
 <li>
-<strong>Export genes</strong>: Export the genes with top n positive or negative loaddings of PCs</li>
+<strong>Export genes</strong>: Export the genes with top n (controlled by <code>feature.num</code>) positive or negative loadings of given PCs.</li>
 <li>
-<strong>GO enrichment</strong>: GO enrichment on the genes with top n positive or negative loaddings of PCs</li>
+<strong>GO enrichment</strong>: GO enrichment on the genes with top n (controlled by <code>feature.num</code>) positive or negative loadings of given PCs.</li>
 </ul>
 <div id="loading-bar-plot" class="section level3">
 <h3 class="hasAnchor">
 <a href="#loading-bar-plot" class="anchor"></a>Loading bar plot</h3>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># loading bar plot</span>
-<span class="fu"><a href="../reference/LoadingPlot.html">LoadingPlot</a></span><span class="op">(</span><span class="va">pca.res</span>,type <span class="op">=</span> <span class="st">"bar"</span><span class="op">)</span></code></pre></div>
-<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_loading_bar-1.png" width="960" style="display: block; margin: auto;"></p>
+<span class="fu"><a href="../reference/LoadingPlot.html">LoadingPlot</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, type <span class="op">=</span> <span class="st">"bar"</span><span class="op">)</span></code></pre></div>
+<p><img src="PrincipalComponentAnalysis_files/figure-html/pca_loading_bar-1.png" width="768" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 <div id="loading-heatmap" class="section level3">
@@ -249,120 +275,118 @@
 <a href="#loading-heatmap" class="anchor"></a>Loading heatmap</h3>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># loading heatmap</span>
-<span class="fu"><a href="../reference/LoadingPlot.html">LoadingPlot</a></span><span class="op">(</span><span class="va">pca.res</span>,deobj <span class="op">=</span> <span class="va">dds</span>,type <span class="op">=</span> <span class="st">"heat"</span><span class="op">)</span></code></pre></div>
+<span class="fu"><a href="../reference/LoadingPlot.html">LoadingPlot</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, type <span class="op">=</span> <span class="st">"heat"</span>, daobj <span class="op">=</span> <span class="va">GSE122774.dds</span><span class="op">)</span></code></pre></div>
 <p><img src="PrincipalComponentAnalysis_files/figure-html/pca_loading_heatmap-1.png" width="960" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="export-genes" class="section level3">
+<div id="export-genes-with-larger-loadings" class="section level3">
 <h3 class="hasAnchor">
-<a href="#export-genes" class="anchor"></a>Export genes</h3>
+<a href="#export-genes-with-larger-loadings" class="anchor"></a>Export genes with larger loadings</h3>
+<p>Export genes with top/bottom 200 positive/negative loadings of PC1 and PC2:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># export loading genes on PC1 and PC2 (200 positive genes and 200 negative genes) </span>
-<span class="va">loading.gene.df</span><span class="op">=</span><span class="fu"><a href="../reference/ExportPCGenes.html">ExportPCGenes</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, pc <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, gene.num <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>
+<code class="sourceCode R"><span class="va">loading.gene.df</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ExportPCFeatures.html">ExportPCFeatures</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, pc <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, feature.num <span class="op">=</span> <span class="fl">200</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">loading.gene.df</span><span class="op">)</span></code></pre></div>
-<pre><code>##    PC                  Gene   Loadding     Type
-## 1 PC1 ENSMUSG00000038252.13 0.02543092 Positive
-## 2 PC1 ENSMUSG00000027496.15 0.02457406 Positive
-## 3 PC1 ENSMUSG00000030795.18 0.02395752 Positive
-## 4 PC1 ENSMUSG00000031865.16 0.02373083 Positive
-## 5 PC1 ENSMUSG00000027404.15 0.02319317 Positive
-## 6 PC1 ENSMUSG00000063511.11 0.02220398 Positive</code></pre>
+<pre><code>##    PC    Gene   Loadding     Type
+## 1 PC1    Myh4 0.05345483 Positive
+## 2 PC1   Ddx3y 0.04033109 Positive
+## 3 PC1 Eif2s3y 0.03636338 Positive
+## 4 PC1   Kdm5d 0.03583293 Positive
+## 5 PC1  Mybpc2 0.03554305 Positive
+## 6 PC1     Uty 0.03506711 Positive</code></pre>
 <hr>
 </div>
 <div id="go-enrichment" class="section level3">
 <h3 class="hasAnchor">
 <a href="#go-enrichment" class="anchor"></a>GO enrichment</h3>
+<p>GO enrichment (<strong>Biological Process</strong>) on genes with top/bottom 200 positive/negative loadings of PC1, PC2, PC3, PC4, PC5:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># save results to working folder</span>
-<span class="co"># LoadingGO(pca.res,gene.type="ENSEMBL",go.type="BP",padj.method="BH",save = T)</span>
+<code class="sourceCode R"><span class="co"># get annotation</span>
+<span class="va">mmu.anno.list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareOrgAnno.html">PrepareOrgAnno</a></span><span class="op">(</span>org.db <span class="op">=</span> <span class="st">"org.Mm.eg.db"</span>, txdb <span class="op">=</span> <span class="st">"TxDb.Mmusculus.UCSC.mm10.knownGene"</span>, bsgenome <span class="op">=</span> <span class="st">"BSgenome.Mmusculus.UCSC.mm10"</span>, organism.code <span class="op">=</span> <span class="st">"mmu"</span><span class="op">)</span>
+<span class="co"># save results to working folder</span>
+<span class="co"># loading.go.list &lt;- LoadingGO(pca.res, org.anno.list = mmu.anno.list, pc = 1:5, feature.num = 200, gene.type = "SYMBOL", go.type = "BP", padj.method = "BH", save = TRUE)</span>
 <span class="co"># return list</span>
-<span class="va">loading.go.results</span><span class="op">=</span><span class="fu"><a href="../reference/LoadingGO.html">LoadingGO</a></span><span class="op">(</span><span class="va">pca.res</span>,gene.type<span class="op">=</span><span class="st">"ENSEMBL"</span>,go.type<span class="op">=</span><span class="st">"BP"</span>,padj.method<span class="op">=</span><span class="st">"BH"</span>,str.width <span class="op">=</span> <span class="fl">50</span>,save <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></code></pre></div>
+<span class="va">loading.go.list</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/LoadingGO.html">LoadingGO</a></span><span class="op">(</span><span class="va">pca.res</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, pc <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, feature.num <span class="op">=</span> <span class="fl">200</span>, gene.type <span class="op">=</span> <span class="st">"SYMBOL"</span>, go.type <span class="op">=</span> <span class="st">"BP"</span>, padj.method <span class="op">=</span> <span class="st">"BH"</span>, save <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></code></pre></div>
 <hr>
-<div id="genes-with-positive-loaddings" class="section level4">
+<div id="genes-with-positive-loadings" class="section level4">
 <h4 class="hasAnchor">
-<a href="#genes-with-positive-loaddings" class="anchor"></a>Genes with positive loaddings</h4>
+<a href="#genes-with-positive-loadings" class="anchor"></a>Genes with positive loadings</h4>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># positive loading genes</span>
-<span class="va">positive_go_results</span><span class="op">=</span><span class="va">loading.go.results</span><span class="op">[[</span><span class="st">"Positive"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"GO"</span><span class="op">]</span><span class="op">]</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">positive_go_results</span><span class="op">[[</span><span class="st">"table"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></code></pre></div>
-<pre><code>##                    ID                                       Description
-## GO:0022613 GO:0022613              ribonucleoprotein complex biogenesis
-## GO:0008380 GO:0008380                                      RNA splicing
-## GO:1903311 GO:1903311              regulation of mRNA metabolic process
-## GO:0031331 GO:0031331 positive regulation of cellular catabolic process
-## GO:0042254 GO:0042254                               ribosome biogenesis
-## GO:0006397 GO:0006397                                   mRNA processing
-##            GeneRatio   BgRatio       pvalue     p.adjust       qvalue
-## GO:0022613    19/194 409/23328 1.667451e-09 4.440423e-06 3.787747e-06
-## GO:0008380    17/194 386/23328 2.733412e-08 3.639538e-05 3.104580e-05
-## GO:1903311    13/194 266/23328 3.862626e-07 3.428724e-04 2.924753e-04
-## GO:0031331    15/194 396/23328 1.243752e-06 6.850558e-04 5.843628e-04
-## GO:0042254    13/194 296/23328 1.286248e-06 6.850558e-04 5.843628e-04
-## GO:0006397    16/194 462/23328 1.753069e-06 7.115007e-04 6.069208e-04
-##                                                                                                                         geneID
-## GO:0022613 Snrpb/Sf3a2/Hsp90ab1/Mybbp1a/Ruvbl2/Ddx39b/Ddx47/Ppan/Rcl1/Drosha/Rpl6/Puf60/Ddx54/Ddx27/Mrpl10/Ran/Noc2l/Abt1/Nop2
-## GO:0008380              Fus/Snrpb/Snrnp70/Sf3a2/Srsf4/Ddx39b/Khsrp/Scaf1/Ddx47/Txnl4a/Snrpa/Snrpn/Puf60/U2af2/Taf15/Mettl3/Sf1
-## GO:1903311                                          Fus/Snrnp70/Srsf4/Khsrp/Upf1/Fto/Supt5/Puf60/U2af2/Taf15/Mettl3/Gtpbp1/Sf1
-## GO:0031331                            Aurka/Khsrp/Upf1/Fto/Cdc20/Supt5/Fzr1/Bag6/Mettl3/Bcap31/Rnf185/Gtpbp1/Psen1/Hmox1/Gsk3a
-## GO:0042254                                          Mybbp1a/Ddx47/Ppan/Rcl1/Drosha/Rpl6/Ddx54/Ddx27/Mrpl10/Ran/Noc2l/Abt1/Nop2
-## GO:0006397                  Snrpb/Snrnp70/Sf3a2/Srsf4/Ddx39b/Khsrp/Scaf1/Ddx47/Txnl4a/Snrpa/Supt5/Snrpn/Puf60/U2af2/Mettl3/Sf1
+<code class="sourceCode R"><span class="va">pc1.positive.go</span> <span class="op">&lt;-</span> <span class="va">loading.go.list</span><span class="op">[[</span><span class="st">"PC1"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"Positive"</span><span class="op">]</span><span class="op">]</span>
+<span class="co"># genes with positive loadings</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">pc1.positive.go</span><span class="op">[[</span><span class="st">"table"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></code></pre></div>
+<pre><code>##                    ID                           Description GeneRatio   BgRatio
+## GO:0006836 GO:0006836            neurotransmitter transport    21/189 245/23328
+## GO:0099003 GO:0099003 vesicle-mediated transport in synapse    21/189 260/23328
+## GO:0099504 GO:0099504                synaptic vesicle cycle    19/189 231/23328
+## GO:0007269 GO:0007269            neurotransmitter secretion    17/189 189/23328
+## GO:0099643 GO:0099643           signal release from synapse    17/189 189/23328
+## GO:0015672 GO:0015672 monovalent inorganic cation transport    24/189 489/23328
+##                  pvalue     p.adjust       qvalue
+## GO:0006836 9.786003e-16 1.983623e-12 1.633747e-12
+## GO:0099003 3.236146e-15 3.279834e-12 2.701331e-12
+## GO:0099504 5.143924e-14 3.475578e-11 2.862549e-11
+## GO:0007269 2.691761e-13 1.091240e-10 8.987647e-11
+## GO:0099643 2.691761e-13 1.091240e-10 8.987647e-11
+## GO:0015672 1.835162e-12 5.314105e-10 4.376793e-10
+##                                                                                                                                                            geneID
+## GO:0006836                        Camk2a/Chrna6/Syt6/Slc17a6/Syt7/Cplx1/Sv2b/Dgki/Snap25/Slc6a15/Rph3a/Pclo/Cadps/Stxbp5l/Grm8/Grm7/Sv2c/Nrxn1/Syt9/Chrna7/Snap91
+## GO:0099003                         Camk2a/Chrna6/Syt6/Slc17a6/Syt7/Cplx1/Grip1/Dgki/Snap25/Pclo/Cadps/Stxbp5l/Grm8/Grm7/Nrxn1/Syt9/Bsn/Mapk10/Chrna7/Cd24a/Snap91
+## GO:0099504                                      Camk2a/Chrna6/Syt6/Slc17a6/Syt7/Cplx1/Dgki/Snap25/Pclo/Cadps/Stxbp5l/Grm8/Grm7/Nrxn1/Syt9/Bsn/Chrna7/Cd24a/Snap91
+## GO:0007269                                                  Camk2a/Chrna6/Syt6/Syt7/Cplx1/Dgki/Snap25/Rph3a/Pclo/Cadps/Stxbp5l/Grm8/Grm7/Nrxn1/Syt9/Chrna7/Snap91
+## GO:0099643                                                  Camk2a/Chrna6/Syt6/Syt7/Cplx1/Dgki/Snap25/Rph3a/Pclo/Cadps/Stxbp5l/Grm8/Grm7/Nrxn1/Syt9/Chrna7/Snap91
+## GO:0015672 Scn11a/Dpp10/Scn10a/Rgs4/Fgf12/Kcnb2/Hecw1/Slc17a6/Fxyd2/P2rx3/Scn1a/Ank1/Kcnb1/Slc6a15/Kcna4/Dpp6/Kcnip4/Scn4b/Slc24a2/Kcnc1/Scn9a/Kcnq2/Cntn1/Atp1b1
 ##            Count
-## GO:0022613    19
-## GO:0008380    17
-## GO:1903311    13
-## GO:0031331    15
-## GO:0042254    13
-## GO:0006397    16</code></pre>
+## GO:0006836    21
+## GO:0099003    21
+## GO:0099504    19
+## GO:0007269    17
+## GO:0099643    17
+## GO:0015672    24</code></pre>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">positive_go_results</span><span class="op">[[</span><span class="st">"plot"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
-<p><img src="PrincipalComponentAnalysis_files/figure-html/loading_go_positive-1.png" width="672" style="display: block; margin: auto;"></p>
+<code class="sourceCode R"><span class="co"># enrichment plot</span>
+<span class="va">pc1.positive.go</span><span class="op">[[</span><span class="st">"plot"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
+<p><img src="PrincipalComponentAnalysis_files/figure-html/loading_go_positive-1.png" width="576" style="display: block; margin: auto;"></p>
 <hr>
 </div>
-<div id="genes-with-negative-loaddings" class="section level4">
+<div id="genes-with-negative-loadings" class="section level4">
 <h4 class="hasAnchor">
-<a href="#genes-with-negative-loaddings" class="anchor"></a>Genes with negative loaddings</h4>
+<a href="#genes-with-negative-loadings" class="anchor"></a>Genes with negative loadings</h4>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="co"># negative loading genes</span>
-<span class="va">negative_go_results</span><span class="op">=</span><span class="va">loading.go.results</span><span class="op">[[</span><span class="st">"Negative"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"GO"</span><span class="op">]</span><span class="op">]</span>
-<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">negative_go_results</span><span class="op">[[</span><span class="st">"table"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></code></pre></div>
-<pre><code>##                    ID
-## GO:0032535 GO:0032535
-## GO:0045666 GO:0045666
-## GO:0031346 GO:0031346
-## GO:0010976 GO:0010976
-## GO:0048813 GO:0048813
-## GO:0010769 GO:0010769
-##                                                             Description
-## GO:0032535                        regulation of cellular component size
-## GO:0045666                positive regulation of neuron differentiation
-## GO:0031346          positive regulation of cell projection organization
-## GO:0010976         positive regulation of neuron projection development
-## GO:0048813                                       dendrite morphogenesis
-## GO:0010769 regulation of cell morphogenesis involved in differentiation
-##            GeneRatio   BgRatio       pvalue    p.adjust      qvalue
-## GO:0032535    14/186 413/23328 6.228504e-06 0.006598163 0.005761002
-## GO:0045666    15/186 472/23328 6.270266e-06 0.006598163 0.005761002
-## GO:0031346    15/186 478/23328 7.290788e-06 0.006598163 0.005761002
-## GO:0010976    13/186 372/23328 9.751787e-06 0.006619025 0.005779217
-## GO:0048813     9/186 182/23328 1.622507e-05 0.008810210 0.007692389
-## GO:0010769    12/186 351/23328 2.677346e-05 0.012114991 0.010577866
-##                                                                                            geneID
-## GO:0032535    Bmpr2/Map3k1/Sema3d/Dpysl2/Aqp4/Dcx/Pten/Nefl/Arhgap5/Pak3/Wnk3/Cracd/Map2/Tmsb15b1
-## GO:0045666 Bmpr2/Cntn1/Fut9/Neurod1/Ube2v2/Cnr1/Dcx/Ptprz1/Tmem106b/Ror1/Pten/Nefl/Pak3/Qk/Elavl4
-## GO:0031346   Bmpr2/Dock11/Cntn1/Fut9/Ube2v2/Cnr1/Dcx/Apc/Ptprz1/Tmem106b/Ror1/Nefl/Pak3/Qk/Elavl4
-## GO:0010976              Bmpr2/Cntn1/Fut9/Ube2v2/Cnr1/Dcx/Ptprz1/Tmem106b/Ror1/Nefl/Pak3/Qk/Elavl4
-## GO:0048813                                Ube3a/Hecw1/Adam10/Dcx/Ptprz1/Tmem106b/Pten/Pak3/Elavl4
-## GO:0010769                  Bmpr2/Ube3a/Sema3d/Dpysl2/Hecw1/Adam10/Dcx/Ptprz1/Pten/Nefl/Pak3/Map2
+<code class="sourceCode R"><span class="co"># genes with negative loadings</span>
+<span class="va">pc1.negative.go</span> <span class="op">&lt;-</span> <span class="va">loading.go.list</span><span class="op">[[</span><span class="st">"PC1"</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="st">"Negative"</span><span class="op">]</span><span class="op">]</span>
+<span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">pc1.negative.go</span><span class="op">[[</span><span class="st">"table"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></code></pre></div>
+<pre><code>##                    ID                                          Description
+## GO:0070661 GO:0070661                              leukocyte proliferation
+## GO:0032103 GO:0032103 positive regulation of response to external stimulus
+## GO:0070663 GO:0070663                regulation of leukocyte proliferation
+## GO:0046651 GO:0046651                             lymphocyte proliferation
+## GO:0032943 GO:0032943                       mononuclear cell proliferation
+## GO:0031349 GO:0031349              positive regulation of defense response
+##            GeneRatio   BgRatio       pvalue     p.adjust       qvalue
+## GO:0070661    27/173 344/23328 5.339710e-20 6.849647e-17 4.740361e-17
+## GO:0032103    29/173 418/23328 6.008462e-20 6.849647e-17 4.740361e-17
+## GO:0070663    23/173 251/23328 1.168897e-18 7.205232e-16 4.986447e-16
+## GO:0046651    25/173 317/23328 1.264076e-18 7.205232e-16 4.986447e-16
+## GO:0032943    25/173 320/23328 1.585070e-18 7.227921e-16 5.002148e-16
+## GO:0031349    23/173 278/23328 1.149039e-17 4.366349e-15 3.021771e-15
+##                                                                                                                                                                                 geneID
+## GO:0070661         Cd209a/Cd80/H2-Ab1/Cd74/H2-Aa/Ptprc/Havcr2/Cd180/Btla/Ccl12/Arg1/Itgam/Tlr9/Card11/Fcgr2b/Ccr2/Nckap1l/Clec4g/Tyrobp/Itgb2/Clec2i/Cd86/Gapt/Il1b/Slfn1/Csf1r/Inpp5d
+## GO:0032103 Ctss/Ccr5/Sh2d1b1/Cd74/Havcr2/Cd180/Klrk1/Arg1/Ifi204/Fcer1g/Tlr9/Aim2/Zbp1/C3ar1/Ccr2/Nckap1l/Stap1/Fcgr1/Ereg/Il1b/Vav1/Tlr8/Mndal/Clec7a/Cxcl14/Pik3cg/Csf1r/Fn1/Il18rap
+## GO:0070663                                Cd209a/Cd80/H2-Ab1/Cd74/H2-Aa/Ptprc/Havcr2/Btla/Ccl12/Arg1/Tlr9/Card11/Fcgr2b/Ccr2/Nckap1l/Clec4g/Tyrobp/Clec2i/Cd86/Il1b/Slfn1/Csf1r/Inpp5d
+## GO:0046651                     Cd209a/Cd80/H2-Ab1/Cd74/H2-Aa/Ptprc/Havcr2/Cd180/Btla/Arg1/Itgam/Tlr9/Card11/Fcgr2b/Ccr2/Nckap1l/Clec4g/Tyrobp/Itgb2/Clec2i/Cd86/Gapt/Il1b/Slfn1/Inpp5d
+## GO:0032943                     Cd209a/Cd80/H2-Ab1/Cd74/H2-Aa/Ptprc/Havcr2/Cd180/Btla/Arg1/Itgam/Tlr9/Card11/Fcgr2b/Ccr2/Nckap1l/Clec4g/Tyrobp/Itgb2/Clec2i/Cd86/Gapt/Il1b/Slfn1/Inpp5d
+## GO:0031349                                      Ctss/Ccr5/Sh2d1b1/Cd74/Havcr2/Klrk1/Arg1/Ifi204/Fcer1g/Tlr9/Aim2/Zbp1/Ccr2/Stap1/Fcgr1/Ereg/Il1b/Vav1/Tlr8/Mndal/Clec7a/Pik3cg/Il18rap
 ##            Count
-## GO:0032535    14
-## GO:0045666    15
-## GO:0031346    15
-## GO:0010976    13
-## GO:0048813     9
-## GO:0010769    12</code></pre>
+## GO:0070661    27
+## GO:0032103    29
+## GO:0070663    23
+## GO:0046651    25
+## GO:0032943    25
+## GO:0031349    23</code></pre>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="va">negative_go_results</span><span class="op">[[</span><span class="st">"plot"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
-<p><img src="PrincipalComponentAnalysis_files/figure-html/loading_go_negative-1.png" width="672" style="display: block; margin: auto;"></p>
+<code class="sourceCode R"><span class="co"># enrichment plot</span>
+<span class="va">pc1.negative.go</span><span class="op">[[</span><span class="st">"plot"</span><span class="op">]</span><span class="op">]</span></code></pre></div>
+<p><img src="PrincipalComponentAnalysis_files/figure-html/loading_go_negative-1.png" width="576" style="display: block; margin: auto;"></p>
 <hr>
 </div>
 </div>
@@ -372,289 +396,11 @@
 <a href="#d-visualization" class="anchor"></a>3D visualization</h2>
 <p>To visualize three PCs simultaneously, <code>holoReg</code> provides <code>PCA3D</code> to create 3D PCA plot:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="../reference/PCA3D.html">PCA3D</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>,color.key <span class="op">=</span> <span class="st">"condition"</span>,main <span class="op">=</span> <span class="st">"3D PCA"</span><span class="op">)</span></code></pre></div>
+<code class="sourceCode R"><span class="fu"><a href="../reference/PCA3D.html">PCA3D</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, group.key <span class="op">=</span> <span class="st">"condition"</span>, main <span class="op">=</span> <span class="st">"3D PCA"</span><span class="op">)</span></code></pre></div>
 <p><img src="PrincipalComponentAnalysis_files/figure-html/pca_3d-1.png" width="480" style="display: block; margin: auto;"></p>
-<hr>
-</div>
-<div id="session-info" class="section level2">
-<h2 class="hasAnchor">
-<a href="#session-info" class="anchor"></a>Session info</h2>
+<p>Interactive plot:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span class="fu"><a href="https://rdrr.io/r/utils/sessionInfo.html">sessionInfo</a></span><span class="op">(</span><span class="op">)</span></code></pre></div>
-<pre><code>## R version 4.0.3 (2020-10-10)
-## Platform: x86_64-conda-linux-gnu (64-bit)
-## Running under: CentOS Linux 7 (Core)
-## 
-## Matrix products: default
-## BLAS/LAPACK: /home/softwares/anaconda3/envs/r4.0/lib/libopenblasp-r0.3.12.so
-## 
-## locale:
-##  [1] LC_CTYPE=zh_CN.UTF-8       LC_NUMERIC=C              
-##  [3] LC_TIME=zh_CN.UTF-8        LC_COLLATE=zh_CN.UTF-8    
-##  [5] LC_MONETARY=zh_CN.UTF-8    LC_MESSAGES=zh_CN.UTF-8   
-##  [7] LC_PAPER=zh_CN.UTF-8       LC_NAME=C                 
-##  [9] LC_ADDRESS=C               LC_TELEPHONE=C            
-## [11] LC_MEASUREMENT=zh_CN.UTF-8 LC_IDENTIFICATION=C       
-## 
-## attached base packages:
-## [1] stats4    stats     graphics  grDevices utils     datasets  methods  
-## [8] base     
-## 
-## other attached packages:
-## [1] org.Mm.eg.db_3.12.0  AnnotationDbi_1.52.0 IRanges_2.24.1      
-## [4] S4Vectors_0.28.1     Biobase_2.50.0       BiocGenerics_0.42.0 
-## [7] DEbPeak_1.4.0       
-## 
-## loaded via a namespace (and not attached):
-##   [1] rsvd_1.0.3                             
-##   [2] ggvenn_0.1.9                           
-##   [3] apeglm_1.12.0                          
-##   [4] Rsamtools_2.6.0                        
-##   [5] rsvg_2.1                               
-##   [6] foreach_1.5.1                          
-##   [7] rprojroot_2.0.2                        
-##   [8] crayon_1.4.1                           
-##   [9] V8_3.4.2                               
-##  [10] MASS_7.3-58                            
-##  [11] nlme_3.1-152                           
-##  [12] backports_1.2.1                        
-##  [13] sva_3.38.0                             
-##  [14] GOSemSim_2.25.0                        
-##  [15] rlang_1.1.0                            
-##  [16] XVector_0.30.0                         
-##  [17] readxl_1.4.2                           
-##  [18] irlba_2.3.5                            
-##  [19] limma_3.46.0                           
-##  [20] GOstats_2.56.0                         
-##  [21] BiocParallel_1.24.1                    
-##  [22] rjson_0.2.20                           
-##  [23] bit64_4.0.5                            
-##  [24] glue_1.6.2                             
-##  [25] DiffBind_3.0.15                        
-##  [26] mixsqp_0.3-43                          
-##  [27] pheatmap_1.0.12                        
-##  [28] parallel_4.0.3                         
-##  [29] DEFormats_1.18.0                       
-##  [30] base64url_1.4                          
-##  [31] tcltk_4.0.3                            
-##  [32] DOSE_3.23.2                            
-##  [33] haven_2.5.2                            
-##  [34] tidyselect_1.2.0                       
-##  [35] SummarizedExperiment_1.20.0            
-##  [36] rio_0.5.27                             
-##  [37] XML_3.99-0.6                           
-##  [38] tidyr_1.3.0                            
-##  [39] ggpubr_0.4.0                           
-##  [40] GenomicAlignments_1.26.0               
-##  [41] xtable_1.8-4                           
-##  [42] ggnetwork_0.5.12                       
-##  [43] magrittr_2.0.3                         
-##  [44] evaluate_0.14                          
-##  [45] ggplot2_3.4.2                          
-##  [46] cli_3.6.1                              
-##  [47] zlibbioc_1.36.0                        
-##  [48] hwriter_1.3.2                          
-##  [49] rstudioapi_0.14                        
-##  [50] bslib_0.3.1                            
-##  [51] GreyListChIP_1.22.0                    
-##  [52] fastmatch_1.1-3                        
-##  [53] BiocSingular_1.6.0                     
-##  [54] xfun_0.30                              
-##  [55] askpass_1.1                            
-##  [56] clue_0.3-59                            
-##  [57] gson_0.0.9                             
-##  [58] cluster_2.1.1                          
-##  [59] caTools_1.18.2                         
-##  [60] tidygraph_1.2.0                        
-##  [61] tibble_3.2.1                           
-##  [62] ggrepel_0.9.1                          
-##  [63] Biostrings_2.58.0                      
-##  [64] png_0.1-7                              
-##  [65] withr_2.5.0                            
-##  [66] bitops_1.0-6                           
-##  [67] ggforce_0.3.3                          
-##  [68] RBGL_1.66.0                            
-##  [69] plyr_1.8.6                             
-##  [70] cellranger_1.1.0                       
-##  [71] GSEABase_1.52.1                        
-##  [72] pcaPP_2.0-1                            
-##  [73] dqrng_0.2.1                            
-##  [74] coda_0.19-4                            
-##  [75] pillar_1.9.0                           
-##  [76] gplots_3.1.1                           
-##  [77] GlobalOptions_0.1.2                    
-##  [78] cachem_1.0.4                           
-##  [79] GenomicFeatures_1.42.2                 
-##  [80] fs_1.5.0                               
-##  [81] GetoptLong_1.0.5                       
-##  [82] clusterProfiler_4.7.1                  
-##  [83] DelayedMatrixStats_1.12.3              
-##  [84] vctrs_0.6.2                            
-##  [85] generics_0.1.0                         
-##  [86] plot3D_1.4                             
-##  [87] tools_4.0.3                            
-##  [88] foreign_0.8-81                         
-##  [89] NOISeq_2.34.0                          
-##  [90] munsell_0.5.0                          
-##  [91] tweenr_1.0.2                           
-##  [92] fgsea_1.16.0                           
-##  [93] DelayedArray_0.16.3                    
-##  [94] fastmap_1.1.0                          
-##  [95] compiler_4.0.3                         
-##  [96] abind_1.4-5                            
-##  [97] rtracklayer_1.50.0                     
-##  [98] TxDb.Hsapiens.UCSC.hg19.knownGene_3.2.2
-##  [99] GenomeInfoDbData_1.2.4                 
-## [100] gridExtra_2.3                          
-## [101] edgeR_3.32.1                           
-## [102] lattice_0.20-45                        
-## [103] ggnewscale_0.4.7                       
-## [104] AnnotationForge_1.32.0                 
-## [105] utf8_1.2.1                             
-## [106] dplyr_1.1.2                            
-## [107] BiocFileCache_1.14.0                   
-## [108] jsonlite_1.8.4                         
-## [109] scales_1.2.1                           
-## [110] graph_1.68.0                           
-## [111] carData_3.0-4                          
-## [112] sparseMatrixStats_1.2.1                
-## [113] TFEA.ChIP_1.10.0                       
-## [114] genefilter_1.72.1                      
-## [115] car_3.0-11                             
-## [116] doParallel_1.0.16                      
-## [117] latticeExtra_0.6-29                    
-## [118] R.utils_2.12.0                         
-## [119] brew_1.0-6                             
-## [120] checkmate_2.0.0                        
-## [121] rmarkdown_2.14                         
-## [122] openxlsx_4.2.3                         
-## [123] pkgdown_1.6.1                          
-## [124] cowplot_1.1.1                          
-## [125] textshaping_0.3.6                      
-## [126] forcats_1.0.0                          
-## [127] downloader_0.4                         
-## [128] BSgenome_1.58.0                        
-## [129] igraph_1.4.99.9024                     
-## [130] survival_3.2-10                        
-## [131] numDeriv_2016.8-1.1                    
-## [132] yaml_2.2.1                             
-## [133] plotrix_3.8-2                          
-## [134] systemfonts_1.0.4                      
-## [135] ashr_2.2-47                            
-## [136] SQUAREM_2021.1                         
-## [137] htmltools_0.5.2                        
-## [138] memoise_2.0.0                          
-## [139] VariantAnnotation_1.36.0               
-## [140] locfit_1.5-9.4                         
-## [141] graphlayouts_0.7.1                     
-## [142] batchtools_0.9.15                      
-## [143] PCAtools_2.2.0                         
-## [144] viridisLite_0.4.0                      
-## [145] rrcov_1.7-0                            
-## [146] digest_0.6.27                          
-## [147] assertthat_0.2.1                       
-## [148] rappdirs_0.3.3                         
-## [149] emdbook_1.3.12                         
-## [150] RSQLite_2.2.5                          
-## [151] amap_0.8-18                            
-## [152] yulab.utils_0.0.4                      
-## [153] debugme_1.1.0                          
-## [154] misc3d_0.9-1                           
-## [155] data.table_1.14.2                      
-## [156] blob_1.2.1                             
-## [157] R.oo_1.24.0                            
-## [158] ragg_0.4.0                             
-## [159] labeling_0.4.2                         
-## [160] splines_4.0.3                          
-## [161] Cairo_1.5-12.2                         
-## [162] ggupset_0.3.0                          
-## [163] RCurl_1.98-1.3                         
-## [164] broom_1.0.4                            
-## [165] hms_1.1.3                              
-## [166] colorspace_2.0-0                       
-## [167] BiocManager_1.30.16                    
-## [168] GenomicRanges_1.42.0                   
-## [169] shape_1.4.6                            
-## [170] sass_0.4.1                             
-## [171] GEOquery_2.58.0                        
-## [172] Rcpp_1.0.9                             
-## [173] mvtnorm_1.1-2                          
-## [174] circlize_0.4.15                        
-## [175] enrichplot_1.10.2                      
-## [176] fansi_0.4.2                            
-## [177] tzdb_0.3.0                             
-## [178] truncnorm_1.0-8                        
-## [179] ChIPseeker_1.33.0.900                  
-## [180] R6_2.5.0                               
-## [181] grid_4.0.3                             
-## [182] lifecycle_1.0.3                        
-## [183] ShortRead_1.48.0                       
-## [184] zip_2.1.1                              
-## [185] curl_4.3                               
-## [186] ggsignif_0.6.3                         
-## [187] jquerylib_0.1.3                        
-## [188] robustbase_0.95-0                      
-## [189] DO.db_2.9                              
-## [190] Matrix_1.5-4                           
-## [191] qvalue_2.22.0                          
-## [192] desc_1.3.0                             
-## [193] org.Hs.eg.db_3.12.0                    
-## [194] RColorBrewer_1.1-2                     
-## [195] iterators_1.0.13                       
-## [196] stringr_1.5.0                          
-## [197] DOT_0.1                                
-## [198] ggpie_0.2.5                            
-## [199] beachmat_2.6.4                         
-## [200] polyclip_1.10-0                        
-## [201] biomaRt_2.46.3                         
-## [202] purrr_1.0.1                            
-## [203] shadowtext_0.0.9                       
-## [204] gridGraphics_0.5-1                     
-## [205] mgcv_1.8-34                            
-## [206] ComplexHeatmap_2.13.1                  
-## [207] openssl_1.4.3                          
-## [208] patchwork_1.0.0                        
-## [209] bdsmatrix_1.3-4                        
-## [210] codetools_0.2-18                       
-## [211] matrixStats_0.58.0                     
-## [212] invgamma_1.1                           
-## [213] GO.db_3.12.1                           
-## [214] gtools_3.8.2                           
-## [215] prettyunits_1.1.1                      
-## [216] dbplyr_2.3.2                           
-## [217] R.methodsS3_1.8.1                      
-## [218] GenomeInfoDb_1.26.7                    
-## [219] gtable_0.3.0                           
-## [220] DBI_1.1.1                              
-## [221] highr_0.8                              
-## [222] ggfun_0.0.6                            
-## [223] httr_1.4.5                             
-## [224] KernSmooth_2.23-18                     
-## [225] stringi_1.5.3                          
-## [226] progress_1.2.2                         
-## [227] reshape2_1.4.4                         
-## [228] farver_2.1.0                           
-## [229] annotate_1.68.0                        
-## [230] viridis_0.6.1                          
-## [231] Rgraphviz_2.34.0                       
-## [232] xml2_1.3.4                             
-## [233] bbmle_1.0.24                           
-## [234] systemPipeR_1.24.3                     
-## [235] boot_1.3-28                            
-## [236] readr_2.1.4                            
-## [237] geneplotter_1.68.0                     
-## [238] ggplotify_0.1.0                        
-## [239] Category_2.56.0                        
-## [240] DEoptimR_1.0-11                        
-## [241] DESeq2_1.30.1                          
-## [242] bit_4.0.4                              
-## [243] scatterpie_0.1.7                       
-## [244] jpeg_0.1-8.1                           
-## [245] MatrixGenerics_1.2.1                   
-## [246] ggraph_2.0.5                           
-## [247] pkgconfig_2.0.3                        
-## [248] rstatix_0.7.0                          
-## [249] knitr_1.37</code></pre>
+<code class="sourceCode R"><span class="fu"><a href="../reference/PCA3Di.html">PCA3Di</a></span><span class="op">(</span>pca <span class="op">=</span> <span class="va">pca.res</span>, group.key <span class="op">=</span> <span class="st">"condition"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
   </div>

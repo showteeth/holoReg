@@ -1,243 +1,345 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//index.html</loc>
+    <loc>https://showteeth.github.io/holoReg//index.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/AnnoPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ConductDA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ConductDESeq2.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ConductDESeq2.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ConductFE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ConductFE.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ConductGSEA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ConductGSEA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ContinuousColorMap.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ContinuousColorMap.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/CountQC.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/CorHeatmap.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEHeatmap.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/CorScatter.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEbCA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/CountNormalization.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEbDE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/CountQC.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEbDEFE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/CreatePeakMatrix.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEbPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/DAHeatmap.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DEbPeakFE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/DiffPeakPie.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DiffPeakPie.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/DiscreteColorPalette.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DiscreteColorPalette.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/EnrichPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/DownloadGEOSupp.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExistOrgAnno.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/EnrichPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExportPCFeatures.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExportPCGenes.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExportWGCNANetwork.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExtractDA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractDA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExtractGEOExp.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOExp.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExtractGEOExpSupp.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOExpSupp.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExtractGEOInfo.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOInfo.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ExtractGEOMeta.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOMeta.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/FindMotif.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOMetaSupp.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/GenePlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOPeak.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/GetConsensusPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ExtractGEOSubMeta.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/GetGeneLength.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/FeatureBoxPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/IDConversion.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/GRNPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/InferRegulator.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/GSEAPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/InteDiffQuad.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/GenePeakCor.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/InteFE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/GetConsensusPeak.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/InteVenn.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/GetGeneLength.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/LoadingGO.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/IDConversion.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/LoadingPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InferGRN.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/MAPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InferRegulator.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/MotifCompare.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InteDiffQuad.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/MotifDiscovery.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InteDiffQuadi.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/MotifEnrich.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InteFE.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/NetViz.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InteNet.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/NormalizedCount.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/InteVenn.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/OutlierDetection.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/Load2DDS.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PCA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/LoadingGO.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PCA3D.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/LoadingPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PCABasic.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MAPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ParseGEO.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MAPloti.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PeakAnnoPie.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MD4RNA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PeakMatrix.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MEPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PeakProfile.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MapGene2Motif.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PeakbPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MapPeak2Motif.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PeakbPeakFE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ModuleComparison.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/PlotDEbPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ModuleFE.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ProcessEnhancer.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ModuleTF.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/QCPCA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ModuleTFPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/RankPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MotifComparison.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ReadProfile.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/MotifDiscovery.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/RunBART2.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/OutlierDetection.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/RunChEA3.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PCA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/RunTFEA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PCA3D.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/SampleRelation.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PCA3Di.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/ScatterPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PCAPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/VisGSEA.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PP4GRN.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/VizRegulator.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ParseGEOPeak.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//reference/VolcanoPlot.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ParseGEORNA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/DEbPeak_All.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PeakAnno.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/DifferentialExpressionAnalysis.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PeakAnnoPie.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/DifferentialExpressionAnalysisPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PeakMatrix.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/FunctionalEnrichmentAnalysis.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PeakProfile.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/FunctionalEnrichmentAnalysisPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PeakbPeak.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IdentifyRegulator.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PrepareMotif.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IntegrateATAC.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PrepareOrgAnno.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IntegrateATACDE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/PreparePeakMatrix.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IntegrateChIP.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ProcessEnhancer.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IntegrateChIPATAC.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/QCPCA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/IntegrateChIPDE.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RNAbCA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/MotifAnalysis.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RNAbPeak.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/ParseGEO.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RNAbRNA.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/PrincipalComponentAnalysis.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RankPlot.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/PrincipalComponentAnalysisPeak.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RankPloti.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/QualityControl.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/ReadProfile.html</loc>
   </url>
   <url>
-    <loc>https://showteeth.github.io/DEbPeak//articles/Utils.html</loc>
+    <loc>https://showteeth.github.io/holoReg//reference/RegulatorPlot.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RegulatorPloti.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunBART2.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunBETA.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunChEA3.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunTFEA.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunWGCNA.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/RunchromVAR.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/SampleQC.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/ScatterPlot.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/ScatterPloti.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/VolcanoPlot.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/VolcanoPloti.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//reference/runARACNeAP.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/BuildGRN.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/DifferentialAnalysisPeak.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/DifferentialExpressionAnalysis.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/FunctionalEnrichmentAnalysis.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/FunctionalEnrichmentAnalysisPeak.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IdentifyRegulator.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IdentifyTarget.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IntegrateATACDE.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IntegrateChIP.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IntegrateChIPATAC.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/IntegrateChIPDE.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/LoadData.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/MotifAnalysis.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/ParseGEO.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/PrepareAnnotation.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/PrincipalComponentAnalysis.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/PrincipalComponentAnalysisPeak.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/QualityControl.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/QualityControlPeak.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/QuickStart.html</loc>
+  </url>
+  <url>
+    <loc>https://showteeth.github.io/holoReg//articles/Utils.html</loc>
   </url>
 </urlset>
