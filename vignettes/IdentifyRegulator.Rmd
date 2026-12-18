@@ -243,6 +243,11 @@ Visualize the results:
 RegulatorPlot(infer.res = chea3.res, method = "ChEA3", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
 ```
 
+Interactive plot:
+```{r debatac_rna_infer_chea3_vizi, eval=FALSE}
+RegulatorPloti(infer.res = chea3.res, method = "ChEA3")
+```
+
 <hr />
 
 #### BART2
@@ -292,6 +297,11 @@ Visualize the results:
 RegulatorPlot(infer.res = bart2.res, method = "BART2", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
 ```
 
+Interactive plot:
+```{r debatac_rna_infer_bart2_vizi, eval=FALSE}
+RegulatorPloti(infer.res = bart2.res, method = "BART2")
+```
+
 <hr />
 
 #### TFEA.ChIP
@@ -314,6 +324,11 @@ head(tfea.res)
 Visualize the results:
 ```{r debatac_rna_infer_tfea_viz, fig.height = 5, fig.width = 6, fig.align = "center", warning=FALSE}
 RegulatorPlot(infer.res = tfea.res, method = "TFEA.ChIP", label.tf = c("RUNX1", "RUNX2", "RUNX3"))
+```
+
+Interactive plot:
+```{r debatac_rna_infer_tfea_vizi, eval=FALSE}
+RegulatorPloti(infer.res = tfea.res, method = "TFEA.ChIP")
 ```
 
 <hr />
@@ -602,6 +617,11 @@ RegulatorPlot(
   infer.res = GSE149836.chromvar.res, method = "chromVAR", reg = "Up",
   label.tf = c("ETS:RUNX(ETS,Runt)", "ETS1(ETS)", "RUNX1(Runt)")
 )
+```
+
+Interactive plot:
+```{r debatac_atac_chromvar_vizi, eval=FALSE}
+RegulatorPloti(infer.res = GSE149836.chromvar.res, method = "chromVAR", reg = "Up")
 ```
 
 <hr />

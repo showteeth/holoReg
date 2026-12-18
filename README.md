@@ -151,10 +151,11 @@ We also provide a [docker image](https://hub.docker.com/repository/docker/soyabe
 
 ```bash
 # pull the image
-docker pull soyabean/holoreg:1.0
+docker pull soyabean/holoreg:0.4.1 # small size, without the Human and Mouse Data Libraries required by BART (https://github.com/zanglab/bart2)
+# docker pull soyabean/holoreg:0.4.2 # full size
 
 # run the image
-docker run --rm -p 8888:8787 -e PASSWORD=passwd -e ROOT=TRUE -it soyabean/holoreg:1.0
+docker run --rm -p 8888:8787 -e PASSWORD=passwd -e ROOT=TRUE -it soyabean/holoreg:0.4.1
 ```
 
 **Notes**:
@@ -170,6 +171,7 @@ docker run --rm -p 8888:8787 -e PASSWORD=passwd -e ROOT=TRUE -it soyabean/holore
 * The `bart2` path (`bart2.path` of `InferRegulator`): `/opt/bart2/bin`.
 * The `java` path (`java.path` of `InferGRN`): `/opt/jre1.8.0_77/bin/java`.
 * The `beta` path (`beta.path` of `RunBETA`): `/usr/local/bin/beta`.
+* The `deeptools` path (`deeptools.path` of `ReadProfile`): `/usr/local/bin`.
 
 <hr />
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/InferGRN.R
 \name{ExportWGCNANetwork}
 \alias{ExportWGCNANetwork}
-\title{Export WGCNA Network to Cytoscape.}
+\title{Export WGCNA Network to Cytoscape/igraph.}
 \usage{
 ExportWGCNANetwork(
   wgcna.res,
@@ -31,7 +31,7 @@ Default: 0.02.}
 List contains TOM matrix and data for Cytoscape/igraph.
 }
 \description{
-Export WGCNA Network to Cytoscape.
+Export WGCNA Network to Cytoscape/igraph.
 }
 \examples{
 # library(holoReg)

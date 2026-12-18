@@ -1099,7 +1099,7 @@ GeneSignificance <- function(count.mat, net, trait.mat, trait.col = NULL) {
 }
 
 
-#' Export WGCNA Network to Cytoscape.
+#' Export WGCNA Network to Cytoscape/igraph.
 #'
 #' @param wgcna.res WGCNA results. Can be obtained through \code{RunWGCNA}.
 #' @param module.vec Vector contains modules to export. Default: NULL (all modules).
