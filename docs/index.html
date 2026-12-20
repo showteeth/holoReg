@@ -397,10 +397,11 @@
 <a href="#docker-image" class="anchor"></a>Docker image</h3>
 <p>We also provide a <a href="https://hub.docker.com/repository/docker/soyabean/holoreg">docker image</a> to use:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># pull the image</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> pull soyabean/holoreg:1.0</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># run the image</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-p</span> 8888:8787 <span class="at">-e</span> PASSWORD=passwd <span class="at">-e</span> ROOT=TRUE <span class="at">-it</span> soyabean/holoreg:1.0</span></code></pre></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> pull soyabean/holoreg:0.4.1 <span class="co"># small size, without the Human and Mouse Data Libraries required by BART (https://github.com/zanglab/bart2)</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># docker pull soyabean/holoreg:0.4.2 # full size</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># run the image</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-p</span> 8888:8787 <span class="at">-e</span> PASSWORD=passwd <span class="at">-e</span> ROOT=TRUE <span class="at">-it</span> soyabean/holoreg:0.4.1</span></code></pre></div>
 <p><strong>Notes</strong>:</p>
 <ul>
 <li>After running the above codes, open browser and enter <code>http://localhost:8888/</code>, the user name is <code>rstudio</code>, the password is <code>passwd</code> (set by <code>-e PASSWORD=passwd</code>).</li>
@@ -410,10 +411,11 @@
 <li>The <code>bedtools</code> path (<code>bedtools.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/opt/bedtools</code>.</li>
 <li>The <code>perl library</code> path (<code>perl.lib.path</code> of <code>MotifDiscovery</code> and <code>MD4RNA</code>): <code>/usr/local/share/perl/5.38.2</code>.</li>
 <li>The <code>tomtom</code> path (<code>tomtom.path</code> of <code>MotifComparison</code>): <code>/opt/meme-5.5.9/meme/bin/tomtom</code>.</li>
-<li>The <code>mspc</code> path (<code>mspc.path</code> of <code>GetConsensusPeak</code>): <code>/opt/mspc</code>.</li>
-<li>The <code>bart2</code> path (<code>bart2.path</code> of <code>InferRegulator</code>): <code>/opt/bart2/bin</code>.</li>
+<li>The <code>mspc</code> path (<code>mspc.path</code> of <code>GetConsensusPeak</code>): <code>/opt/mspc/mspc</code>.</li>
+<li>The <code>bart2</code> path (<code>bart2.path</code> of <code>InferRegulator</code>): <code>/opt/bart2/bin/bart2</code>.</li>
 <li>The <code>java</code> path (<code>java.path</code> of <code>InferGRN</code>): <code>/opt/jre1.8.0_77/bin/java</code>.</li>
 <li>The <code>beta</code> path (<code>beta.path</code> of <code>RunBETA</code>): <code>/usr/local/bin/beta</code>.</li>
+<li>The <code>deeptools</code> path (<code>deeptools.path</code> of <code>ReadProfile</code>): <code>/usr/local/bin</code>.</li>
 </ul>
 <hr>
 </div>

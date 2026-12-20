@@ -167,8 +167,8 @@ docker run --rm -p 8888:8787 -e PASSWORD=passwd -e ROOT=TRUE -it soyabean/holore
 * The `bedtools` path (`bedtools.path` of `MotifDiscovery` and `MD4RNA`): `/opt/bedtools`.
 * The `perl library` path (`perl.lib.path` of `MotifDiscovery` and `MD4RNA`): `/usr/local/share/perl/5.38.2`.
 * The `tomtom` path (`tomtom.path` of `MotifComparison`): `/opt/meme-5.5.9/meme/bin/tomtom`.
-* The `mspc` path (`mspc.path` of `GetConsensusPeak`): `/opt/mspc`.
-* The `bart2` path (`bart2.path` of `InferRegulator`): `/opt/bart2/bin`.
+* The `mspc` path (`mspc.path` of `GetConsensusPeak`): `/opt/mspc/mspc`.
+* The `bart2` path (`bart2.path` of `InferRegulator`): `/opt/bart2/bin/bart2`.
 * The `java` path (`java.path` of `InferGRN`): `/opt/jre1.8.0_77/bin/java`.
 * The `beta` path (`beta.path` of `RunBETA`): `/usr/local/bin/beta`.
 * The `deeptools` path (`deeptools.path` of `ReadProfile`): `/usr/local/bin`.

@@ -399,6 +399,9 @@
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">chea3.res</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
 <p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_chea3_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<p>Interactive plot:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPloti.html">RegulatorPloti</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">chea3.res</span>, method <span class="op">=</span> <span class="st">"ChEA3"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 <div id="bart2" class="section level4">
@@ -408,24 +411,24 @@
 <p><a href="https://github.com/zanglab/bart2">BART2</a> requires <strong>Human or Mouse Data Library</strong>. <strong>You should download the data and update the configure file</strong>.</p>
 </div>
 <p>Installation and configuration:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zanglab/bart2.git</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bart2</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install .</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Human and Mouse libraries</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/2kqczz9gixetcr9p4bl650uyrio5zd33.gz <span class="at">-O</span> hg38_library.tar.gz</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf hg38_library.tar.gz</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/bxdggnhp4bjz2l5h2zjlisnzp0ac7axf.gz <span class="at">-O</span> mm10_library.tar.gz</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf mm10_library.tar.gz</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co"># modify the configure file</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> bart.conf </span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co"># [path]</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co"># hg38_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded hg38_library.tar.gz</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="co"># mm10_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded mm10_library.tar.gz</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/zanglab/bart2.git</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> bart2</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install .</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Human and Mouse libraries</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/2kqczz9gixetcr9p4bl650uyrio5zd33.gz <span class="at">-O</span> hg38_library.tar.gz</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf hg38_library.tar.gz</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="fu">wget</span> https://virginia.box.com/shared/static/bxdggnhp4bjz2l5h2zjlisnzp0ac7axf.gz <span class="at">-O</span> mm10_library.tar.gz</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> zxf mm10_library.tar.gz</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co"># modify the configure file</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> bart.conf </span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="co"># [path]</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="co"># hg38_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded hg38_library.tar.gz</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="co"># mm10_library_dir = /project/zanglab_project/hz9fq/bart_library/bart2_library/ # change this to the path of downloaded mm10_library.tar.gz</span></span></code></pre></div>
 <p>Usage:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">bart2.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>
   genes <span class="op">=</span> <span class="va">GSE149838.upsig.df</span><span class="op">$</span><span class="va">Gene</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, method <span class="op">=</span> <span class="st">"BART2"</span>,
   bart2.path <span class="op">=</span> <span class="st">"~/anaconda3/bin/bart2"</span>
@@ -439,15 +442,18 @@
 <span class="co"># 5  MEN1     3.664 1.241e-04  1.500   0.904   0.048         0.0004944    5</span>
 <span class="co"># 6 SIN3A     4.104 2.027e-05  1.053   0.924   0.057         0.0008439    6</span></code></pre></div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">bart2.res</span>, method <span class="op">=</span> <span class="st">"BART2"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
 <p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_bart2_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<p>Interactive plot:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPloti.html">RegulatorPloti</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">bart2.res</span>, method <span class="op">=</span> <span class="st">"BART2"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 <div id="tfea-chip" class="section level4">
 <h4 class="hasAnchor">
 <a href="#tfea-chip" class="anchor"></a>TFEA.ChIP</h4>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">tfea.res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InferRegulator.html">InferRegulator</a></span><span class="op">(</span>
   genes <span class="op">=</span> <span class="va">GSE149838.upsig.ids</span>, control.genes <span class="op">=</span> <span class="va">GSE149838.contorl.ids</span>,
   method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span>
@@ -461,9 +467,12 @@
 <span class="co"># NFATC1 NFATC1 0.94712     57 0.13             1</span>
 <span class="co"># MAFG     MAFG 0.94429     60 0.17             1</span></code></pre></div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">tfea.res</span>, method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span>, label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"RUNX1"</span>, <span class="st">"RUNX2"</span>, <span class="st">"RUNX3"</span><span class="op">)</span><span class="op">)</span></code></pre></div>
 <p><img src="IdentifyRegulator_files/figure-html/debatac_rna_infer_tfea_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<p>Interactive plot:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPloti.html">RegulatorPloti</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">tfea.res</span>, method <span class="op">=</span> <span class="st">"TFEA.ChIP"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 </div>
@@ -479,7 +488,7 @@
 <p>To extract promoters, the provided genes should match the gene ID type of <code>org.anno.list$TxDb</code>.</p>
 </div>
 <p>Motif discovery using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a>:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># check the gene ID type: Entrez Gene ID</span>
 <span class="va">mmu.anno.list</span><span class="op">$</span><span class="va">TxDb</span>
 <span class="co"># TxDb object:</span>
@@ -552,7 +561,7 @@
 <span class="co"># 5                               20.02%</span>
 <span class="co"># 6                                6.65%</span></code></pre></div>
 <p>To identify TFs using <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>, <code>motif.db</code> (known motif database, map identified motifs against <code>motif.db</code>) is required.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># download motif database: https://meme-suite.org/meme/doc/download.html</span>
 <span class="co"># wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz</span>
 <span class="co"># tar -zxvf motif_databases.12.27.tgz</span>
@@ -641,7 +650,7 @@
 <a href="https://github.com/GreenleafLab/chromVARmotifs">chromVARmotifs</a> contains curated/filtered collection of human/mouse motifs from <a href="http://cisbp.ccbr.utoronto.ca/">cisBP database</a>, motifs from <a href="http://homer.ucsd.edu/homer/custom.motifs">HOMER</a>, and motifs from <a href="http://compbio.mit.edu/encode-motifs/">ENCODE</a>.</li>
 </ul>
 <p>Prepare motifs:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># Homer motifs</span>
 <span class="va">motif</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"chromVARmotifs"</span>, set.name <span class="op">=</span> <span class="st">"homer_pwms"</span><span class="op">)</span>
 <span class="va">motif</span>
@@ -666,7 +675,7 @@
 <span class="co"># PFMatrixList of length 1</span>
 <span class="co"># names(1): MA0373.1</span></code></pre></div>
 <p>Run <code>chromVAR</code>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">GSE149836.chromvar.res</span> <span class="op">&lt;-</span>
   <span class="fu"><a href="../reference/RunchromVAR.html">RunchromVAR</a></span><span class="op">(</span>
     daobj <span class="op">=</span> <span class="va">GSE149836.dds.final</span>, org.anno.list <span class="op">=</span> <span class="va">mmu.anno.list</span>, motif <span class="op">=</span> <span class="va">motif</span>,
@@ -737,12 +746,15 @@
 <span class="co"># Ets1-distal(ETS)/CD4+-PolII-ChIP-Seq(Barski_et_al.)/Homer 0.0296267095</span>
 <span class="co"># GABPA(ETS)/Jurkat-GABPa-ChIP-Seq(GSE17954)/Homer          0.0002357457</span></code></pre></div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPlot.html">RegulatorPlot</a></span><span class="op">(</span>
   infer.res <span class="op">=</span> <span class="va">GSE149836.chromvar.res</span>, method <span class="op">=</span> <span class="st">"chromVAR"</span>, reg <span class="op">=</span> <span class="st">"Up"</span>,
   label.tf <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ETS:RUNX(ETS,Runt)"</span>, <span class="st">"ETS1(ETS)"</span>, <span class="st">"RUNX1(Runt)"</span><span class="op">)</span>
 <span class="op">)</span></code></pre></div>
 <p><img src="IdentifyRegulator_files/figure-html/debatac_atac_chromvar_viz-1.png" width="576" style="display: block; margin: auto;"></p>
+<p>Interactive plot:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span class="fu"><a href="../reference/RegulatorPloti.html">RegulatorPloti</a></span><span class="op">(</span>infer.res <span class="op">=</span> <span class="va">GSE149836.chromvar.res</span>, method <span class="op">=</span> <span class="st">"chromVAR"</span>, reg <span class="op">=</span> <span class="st">"Up"</span><span class="op">)</span></code></pre></div>
 <hr>
 </div>
 <div id="motif-enrichment-analysis-1" class="section level3">
@@ -750,7 +762,7 @@
 <a href="#motif-enrichment-analysis-1" class="anchor"></a>Motif enrichment analysis</h3>
 <p>With differentially accessible regions (differential peaks), <code>MotifDiscovery</code> performs motif discovery (<em>de novo</em> motif discovery and known motif enrichment) using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a> and <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>:</p>
 <p>Motif discovery using <a href="http://homer.ucsd.edu/homer/ngs/peakMotifs.html">Homer</a>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="va">GSE149836.upsig.homer</span> <span class="op">&lt;-</span>
   <span class="fu"><a href="../reference/MotifDiscovery.html">MotifDiscovery</a></span><span class="op">(</span>
     genome <span class="op">=</span> <span class="st">"/data/BioII/toC/songyabing/genome/Mus_musculus/UCSC/mm10.fa"</span>,
@@ -796,7 +808,7 @@
 <span class="co"># 5                                2.19%</span>
 <span class="co"># 6                                8.37%</span></code></pre></div>
 <p>To perform motif discovery using <a href="https://meme-suite.org/meme/doc/meme-chip.html">MEME-ChIP</a>, <code>motif.db</code> (known motif database, map identified motifs against <code>motif.db</code>) is required.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># download motif database: https://meme-suite.org/meme/doc/download.html</span>
 <span class="co"># wget https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz</span>
 <span class="co"># tar -zxvf motif_databases.12.27.tgz</span>
@@ -835,7 +847,7 @@
 <h3 class="hasAnchor">
 <a href="#map-peaks-to-motifs" class="anchor"></a>Map peaks to motifs</h3>
 <p>The above two methods has identified condition-specific motifs. Here, we will map peaks to the identified motifs to infer the TFs-CREs network.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># prepare motifs based on MotifDiscovery and RunchromVAR</span>
 <span class="va">ets.runx.motifs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/PrepareMotif.html">PrepareMotif</a></span><span class="op">(</span>source <span class="op">=</span> <span class="st">"chromVARmotifs"</span>, set.name <span class="op">=</span> <span class="st">"homer_pwms"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">76</span>, <span class="fl">77</span>, <span class="fl">247</span>, <span class="fl">248</span><span class="op">)</span><span class="op">]</span>
 <span class="va">ets.runx.motifs</span>
@@ -882,13 +894,13 @@
 <p>The higher the value of matchScore, the better the motif matching.</p>
 </div>
 <p>Visualize the results:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># modify the motif name</span>
 <span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">gsub</a></span><span class="op">(</span>pattern <span class="op">=</span> <span class="st">"/.*"</span>, replacement <span class="op">=</span> <span class="st">""</span>, x <span class="op">=</span> <span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span><span class="op">)</span>
 <span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">ets.runx.peaks</span><span class="op">$</span><span class="va">motif</span><span class="op">)</span></code></pre></div>
 <pre><code>## [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"  
 ## [4] "RUNX(Runt)"         "RUNX1(Runt)"</code></pre>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span class="co"># [1] "ETS:RUNX(ETS,Runt)" "ETS1(ETS)"          "Ets1-distal(ETS)"</span>
 <span class="co"># [4] "RUNX(Runt)"         "RUNX1(Runt)"</span>
 
