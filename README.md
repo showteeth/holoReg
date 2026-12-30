@@ -1,4 +1,4 @@
-# holoReg - Analyze and integrate multi-omics data to reveal gene expression regulation.
+# holoReg - Analyze single-omics data and perform multi-omics integration to reveal gene expression regulation.
 
 # [<mark>Quick start</mark>](https://showteeth.github.io/holoReg/articles/QuickStart.html)
 
@@ -27,7 +27,7 @@
   - **Quality control**: 
     - **Count matrix**: features detected and saturation analysis.
     - **Sample**: sample clustering based on Euclidean distance and Pearson correlation coefficient, principal component analysis (check batch and conduct batch correction), and <span style="color: red;">outlier detection</span>.
-    - **Peak set**: generate profile of peaks around transcription start sites (TSSs) and body regions ('gene', 'transcript', 'exon', 'intron', '3’UTR', and '5’UTR').
+    - **Peak set**: generate profile of peaks around transcription start sites (TSSs) and gene body regions (`gene`, `transcript`, `exon`, `intron`, `3' UTR`, and `5' UTR`).
   - **Principal component analysis**:
     - **Explore**: scree plot (select the useful PCs), biplot (simultaneously display sample similarity and the top contributing features), and PC pairs plot (sample similarity under different PC combinations).
     - **<span style="color: red;">Analyze features with larger loadings (the loading means feature's contribution)</span>**: visualize features with positive/negative loadings, conduct GO enrichment analysis on features with positive/negative loadings.
@@ -45,7 +45,9 @@
     - Compare two motif sets in *meme* format using [Tomtom](https://meme-suite.org/meme/tools/tomtom).
   - **Gene ID conversion and count normalization**
 * **Single-omics analyses for gene expression regulation**:
-  - <span style="color: red;">**Infer regulators (transcription factors) from RNA-seq data**</span> using [BART](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false), [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) and [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988).
+  - <span style="color: red;">**Infer regulators (transcription factors) from RNA-seq data**</span>:
+    - **TF enrichment analysis for human/mouse data** using [BART](https://academic.oup.com/bioinformatics/article/34/16/2867/4956015?login=false), [ChEA3](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6602523) and [TFEA.ChIP](https://academic.oup.com/bioinformatics/article/35/24/5339/5538988).
+    - **Motif enrichment analysis** based on the promoters of differentially expressed genes.
   - <span style="color: red;">**Infer GRN (gene regulatory network) from RNA-seq data**</span>:
     - **Coexpression-based method --- [WGCNA](https://pmc.ncbi.nlm.nih.gov/articles/PMC2631488/)**: find clusters of highly correlated genes (modules), module-trait association analysis, module preservation analysis, select module hub genes, identify trait-associated genes, and perform functional enrichment analysis on genes in a given module.
     - **Tree-based ensemble method --- [GENIE3](https://bioconductor.org/packages/release/bioc/html/GENIE3.html)**: infer TF-target pairs and generate the TF-target network.
@@ -172,6 +174,12 @@ docker run --rm -p 8888:8787 -e PASSWORD=passwd -e ROOT=TRUE -it soyabean/holore
 * The `java` path (`java.path` of `InferGRN`): `/opt/jre1.8.0_77/bin/java`.
 * The `beta` path (`beta.path` of `RunBETA`): `/usr/local/bin/beta`.
 * The `deeptools` path (`deeptools.path` of `ReadProfile`): `/usr/local/bin`.
+
+<hr />
+
+### Shiny application and its Docker image
+
+The Shiny application and its Docker image are available at [holoRegShiny](https://github.com/showteeth/holoRegShiny).
 
 <hr />
 

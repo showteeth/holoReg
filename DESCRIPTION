@@ -97,6 +97,3 @@ Suggests:
     JASPAR2020,
     txdbmaker,
     doRNG
-Remotes:
-    YuLab-SMU/enrichplot,
-    YuLab-SMU/ChIPseeker
